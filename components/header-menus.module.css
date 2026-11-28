@@ -265,13 +265,12 @@
 @media(max-width:1100px) and (max-height:480px) and (orientation:landscape) {
   .mobile:global(.mobile-menu) { --menu-link-size:24px; --menu-link-padding-block:6px; }
   .previewMobile:global(.mobile-menu) { padding-block-end:max(12px, env(safe-area-inset-bottom)); }
-  .previewMobile:global(.mobile-menu)>nav:has(button[aria-controls="full-menu-shop-options"][aria-expanded="false"]) {
+  .previewMobile:global(.mobile-menu)>nav {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-content:start;
     column-gap:24px;
   }
-  .previewMobile:global(.mobile-menu)>nav:has(button[aria-controls="full-menu-shop-options"][aria-expanded="false"]) .mobileLinks { display:contents; }
   .menuDetails { grid-template-columns:auto minmax(0,1fr) auto; margin-top:8px; }
   .menuMotto { grid-column:auto; }
 }

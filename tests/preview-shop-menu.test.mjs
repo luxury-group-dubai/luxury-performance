@@ -58,13 +58,10 @@ test('stock links open the correct stock groups', () => {
   const html = render({ selected: 'stock' });
   assert(html.includes('Used OEM parts')); assert(html.includes('URBAN kits'));
 });
-test('full navigation has a direct Shop link and a separate mobile disclosure', () => {
-  const html = render({ fullNavigation: { expanded: false, onToggle() {} } });
-  assert(html.includes('aria-expanded="false" aria-controls="full-menu-shop-options"'));
-  assert(html.includes('id="full-menu-shop-options"'));
-  assert(html.includes('data-expanded="false"'));
-  assert(html.includes('aria-label="Shop options"'));
-  assert(html.includes('href="/shop"'));
+test('full navigation shows the brand shortcuts with a direct Shop link', () => {
+  const html = render({ fullNavigation: true });
+  assert.match(html, /<a[^>]*data-full-menu-shop="true"[^>]*href="\/shop"[^>]*>SHOP/);
+  assert(!html.includes('aria-expanded'));
   assert(html.includes('role="tablist"'));
   assert(html.includes('aria-label="Shop NOVITEC"'));
   assert(!html.includes('SHOP OVERVIEW'));

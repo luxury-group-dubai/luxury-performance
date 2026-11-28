@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { ActionArrow } from './action-arrow';
 import { ActionLabel } from './action-label';
 import { MenuLogo } from './shop-menu-cards';
@@ -15,18 +15,15 @@ type Props = {
   select: (tab: PreviewShopTab) => void;
   close: () => void;
   dismiss?: () => void;
-  fullNavigation?: { expanded: boolean; onToggle: () => void };
+  fullNavigation?: boolean;
 };
 
 export function PreviewShopMenu({ selected, select, close, dismiss, fullNavigation }: Props) {
   return <div className={`${styles.menu}${fullNavigation ? ` ${styles.fullMenu}` : ''}`}>
     {fullNavigation && <div className={styles.shopHeading}>
-      <Link data-full-menu-shop className={styles.shopHome} href="/shop" onClick={close}>SHOP <ArrowUpRight size={20} /></Link>
-      <button type="button" className={styles.shopToggle} aria-label="Shop options" aria-expanded={fullNavigation.expanded} aria-controls="full-menu-shop-options" onClick={fullNavigation.onToggle}>
-        <ChevronDown size={20} aria-hidden="true" />
-      </button>
+      <Link data-full-menu-shop className={styles.shopHome} href="/shop" onClick={close}>SHOP <ArrowUpRight size={20} aria-hidden="true" /></Link>
     </div>}
-    <div id={fullNavigation ? 'full-menu-shop-options' : undefined} className={styles.shopOptions} data-expanded={fullNavigation?.expanded}>
+    <div>
       <div className={styles.toolbar}>
         <div className={styles.tabs} role="tablist" aria-label="Browse shop">
           {previewShopTabs.map((tab, index) => <button key={tab.key} role="tab" id={`preview-menu-tab-${tab.key}`} aria-controls={`preview-menu-panel-${tab.key}`} aria-selected={selected === tab.key} tabIndex={selected === tab.key ? 0 : -1} onClick={() => select(tab.key)} onKeyDown={event => {
