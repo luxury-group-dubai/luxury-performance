@@ -73,7 +73,6 @@ export function Header() {
   const [shopClosing, setShopClosing] = useState(false);
   const [glassHandoff, setGlassHandoff] = useState(false);
   const [mobileSection, setMobileSection] = useState<ShopMenu>('brands');
-  const [mobileShopOpen, setMobileShopOpen] = useState(false);
   const pathname = usePathname();
   const previewNavigation = true;
   const isShopRoute = pathname === '/shop' || pathname.startsWith('/shop/');
@@ -298,7 +297,6 @@ export function Header() {
         if (open) dismissMenu();
         else {
           setMenuClosing(false);
-          setMobileShopOpen(false);
           setOpen(true);
         }
         setShopMenu(null);
@@ -361,7 +359,7 @@ export function Header() {
     {shopMenu && <div ref={shopGlass} className={`navigation-glass-surface navigation-shop-glass ${shopClosing ? "shop-glass-closing" : ""} ${styles.shopGlass}`} aria-hidden="true" />}
     {(open || menuClosing) && <div className={`navigation-glass-surface navigation-full-glass ${menuClosing ? "navigation-glass-closing" : ""}`} aria-hidden="true" />}
     {(open || menuClosing) && <div inert={menuClosing} aria-hidden={menuClosing || undefined} ref={panel} className={`mobile-menu ${menuClosing ? "navigation-menu-closing" : ""} ${styles.mobile} ${previewNavigation ? styles.previewMobile : ''}`} id="full-navigation"><nav aria-label="Full navigation"><div className={styles.fullShop}>
-      {previewNavigation ? <PreviewShopMenu selected={mobileSection} select={setMobileSection} close={close} fullNavigation={{ expanded: mobileShopOpen, onToggle: () => setMobileShopOpen(expanded => !expanded) }} /> : <ShopContents selected={mobileSection === 'stock' ? 'brands' : mobileSection} select={setMobileSection} prefix="full-shop" close={close} label="SHOP"/>}
+      {previewNavigation ? <PreviewShopMenu selected={mobileSection} select={setMobileSection} close={close} fullNavigation /> : <ShopContents selected={mobileSection === 'stock' ? 'brands' : mobileSection} select={setMobileSection} prefix="full-shop" close={close} label="SHOP"/>}
       </div><div className={styles.mobileLinks}>{!previewNavigation && <span className={styles.sectionLabel}>Explore Luxury Performance</span>}{links.map(link => <Link key={link.name} href={link.href} onClick={close} aria-current={pathname === link.href ? 'page' : undefined}>{link.name}<ArrowUpRight size={20}/></Link>)}
       </div>
     </nav><div className={styles.menuDetails}>
