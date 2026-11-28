@@ -54,6 +54,12 @@
   .fullMenu .logoLink small { bottom:2px; font-size:8px; white-space:nowrap; }
 }
 
+@media (max-width:700px) and (orientation:portrait) {
+  .fullMenu .brandGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fullMenu .brandGrid a.logoLink { min-height:58px; padding-block:4px 14px; }
+  .fullMenu .brandGrid .logoLink > [data-selector-logo] { --selector-artwork-width:clamp(104px,31vw,142px); }
+}
+
 .tabs button { border:0; }
 .tabs button::after { display:none; }
 /* The shared full-menu link styles otherwise add dividers to these tiles. */
