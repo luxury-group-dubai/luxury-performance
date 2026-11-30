@@ -22,6 +22,7 @@ export function PreviewShopMenu({ selected, select, close, dismiss, fullNavigati
   return <div className={`${styles.menu}${fullNavigation ? ` ${styles.fullMenu}` : ''}`}>
     {fullNavigation && <div className={styles.shopHeading}>
       <Link data-full-menu-shop className={styles.shopHome} href="/shop" onClick={close}>SHOP <ArrowUpRight size={20} aria-hidden="true" /></Link>
+      <Link data-full-menu-tuning className={styles.shopHome} href="/tuning" onClick={close}>TUNING <ArrowUpRight size={20} aria-hidden="true" /></Link>
     </div>}
     <div>
       <div className={styles.toolbar}>

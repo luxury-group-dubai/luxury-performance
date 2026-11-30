@@ -34,6 +34,7 @@ export function productBreadcrumbs(product: CatalogProduct, from?: string): Prod
 }
 
 export function productBackLink(product: CatalogProduct, from?: string): ProductCrumb {
+  if (product.handle === 'obd-killer-pro') return { label: 'Back to OBD Killer', href: '/tuning/obd-killer' };
   const context = matchingContext(product, from);
   const crumbs = productBreadcrumbs(product, from);
   const destination = crumbs.at(-1)!;
