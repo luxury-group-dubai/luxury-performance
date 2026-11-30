@@ -28,7 +28,11 @@ export const getCatalog = cache(async () => {
   return hydrateWheelCards(products.filter(p => p.productType !== 'Installation Service' && p.vendor !== 'Luxury Performance Parts' && !p.tags.includes('stockroom_set_components')));
 });
 export const getProduct = cache(async (handle: string, fresh = false) => {
-  const product = (await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, fresh)).product;
+  let { product } = await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, fresh);
+  // A cached miss can outlive publication to the Shopify storefront.
+  if (!product && !fresh) {
+    ({ product } = await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, true));
+  }
   if (product?.descriptionHtml) product.descriptionHtml = formatDescription(product.descriptionHtml);
   const offer = product ? applyWheelOffer(product) : null;
   return offer?.variants.nodes.length ? offer : null;

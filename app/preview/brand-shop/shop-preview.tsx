@@ -141,7 +141,8 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
           <button className={styles.change} onClick={() => go(techart ? { make: active.make, model: active.model } : { make: active.make, choose: '1' })}><RotateCcw size={15} />Change car</button>
         </div>}
       </div>
-      {browsing && <div className={styles.toolbar}>
+    </header>
+    {browsing && <div className={styles.toolbar}>
         {generationTabs && active ? <nav className={`${styles.categories} ${own.generationTabs}`} aria-label="Vehicle generation">
           <button aria-pressed={!vehicleGeneration} onClick={() => go({ make: active.make, model: active.model, sort })}>All generations</button>
           {generations.map(([key, name]) => <button key={key} aria-pressed={vehicleGeneration === key}
@@ -157,8 +158,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
           <CatalogChoice variant="sort" label="Sort parts" value={sort || ''} options={[["", "Default"], ["price-up", "Price: low to high"], ["price-down", "Price: high to low"], ["name", "Name: A–Z"]]}
             onChange={value => go({ ...filters, view: accessories ? 'accessories' : undefined, sort: value || undefined })}><ArrowDownWideNarrow size={18} /><span>Sort</span></CatalogChoice>
         </div>
-      </div>}
-    </header>
+    </div>}
     {hasVehicleFitments && active && !accessories && fitmentOptions.some(option => option.generation === vehicleGeneration) && <section className={own.fitmentSection} aria-label={`${supplier.name} generation and version`}>
       <VehicleVersionPicker versions={fitmentOptions} brand={supplier.name} generation={vehicleGeneration} fit={fit}
         onChange={(generation, fit) => go({ make: active.make, model: active.model, generation, fit, sort })} />

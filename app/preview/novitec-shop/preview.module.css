@@ -29,7 +29,7 @@
   pointer-events:none;
 }
 .change { position:absolute; right:0; bottom:0; display:inline-flex; align-items:center; gap:7px; background:none; border:0; color:#bbb; padding:10px 0 10px 12px; font-size:11px; }
-.searchWrap { position:relative; z-index:3; width:440px; max-width:100%; min-width:0; }
+.searchWrap { position:relative; z-index:36; width:440px; max-width:100%; min-width:0; }
 .searchField { display:flex; height:44px; align-items:center; gap:14px; border:1px solid transparent; padding:0 18px; background:#202122; }
 .searchField input { width:100%; height:100%; padding:0; color:white; background:none; border:none; outline:none; font-size:13px; min-width:0; }
 .searchField input::placeholder { color:#aaa; }
@@ -57,7 +57,8 @@
 .carLabel p { color:#777; font-size:11px; margin-top:8px; }
 .carLabel > svg { flex-shrink:0; }
 .newTag { background:#e2001a; color:#fff; padding:6px 9px; font-size:10px; letter-spacing:.08em; position:absolute; top:0; right:0; }
-.toolbar { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; font-size:12px; margin-top:0; border-bottom:1px solid #ffffff29; }
+.toolbar { position:sticky; top:var(--site-header-height); z-index:35; display:flex; justify-content:space-between; align-items:flex-start; gap:20px; padding-inline:var(--gutter); background:#141516; color:#f6f5f2; font-size:12px; }
+.toolbar::after { content:''; position:absolute; inset:auto var(--gutter) 0; height:1px; background:#ffffff29; pointer-events:none; }
 .categories { display:flex; gap:28px; min-width:0; overflow-x:auto; scrollbar-width:none; }
 .categories::-webkit-scrollbar { display:none; }
 .categories button { flex-shrink:0; white-space:nowrap; border:0; border-bottom:2px solid transparent; padding:16px 0 19px; background:transparent; color:#bcb9b2; font-size:11px; }

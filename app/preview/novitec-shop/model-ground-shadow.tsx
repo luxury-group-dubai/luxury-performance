@@ -5,7 +5,7 @@ import styles from './preview.module.css';
 // Last row of the photographed shadow in each 1116×598 cover.
 const shadowBottom: Record<string, number> = {
   '12cilindri': 442, '12cilindri-coupe-side': 442, '12cilindri-spider-side': 444,
-  '750s': 455, '812-gts': 443, '812-superfast': 443,
+  '750s': 455, '812-gts': 443, '812-superfast': 443, '849-testarossa-cutout': 444,
   'cullinan': 447, 'cullinan-series-ii': 472,
   'f8': 443, 'f8-spider': 443, 'f8-tributo': 443,
   'purosangue': 447, 'revuelto': 439, 'senna': 442,
@@ -15,17 +15,21 @@ const shadowBottom: Record<string, number> = {
 
 export function ModelGroundShadow({ cover }: { cover: string }) {
   const slug = cover.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
+  const separateStrip = slug === '849-testarossa-cutout';
+  const shadow = separateStrip
+    ? '/images/novitec-models/shop-profiles/849-testarossa-shadow.webp'
+    : cover;
   const bottom = shadowBottom[slug] ?? 445;
   // The transparent car profiles share a wheel baseline at y=435.
   const style = {
     '--shadow-crop': `${(bottom - 20) / 598 * 100}%`,
-    '--shadow-shift': `${(437 - bottom) / 598 * 100}%`,
+    '--shadow-shift': separateStrip ? '0%' : `${(437 - bottom) / 598 * 100}%`,
   } as CSSProperties;
 
   return <Image
     className={`${styles.selectedImage} ${styles.selectedShadow}`}
     style={style}
-    src={cover}
+    src={shadow}
     alt=""
     aria-hidden="true"
     width={1116}
