@@ -23,11 +23,12 @@
 .menu .stockLink { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:150px; font-size:22px; white-space:normal; }
 .stockLink small { display:block; margin-top:10px; font-size:12px; color:#aaa; line-height:1.6; }
 .stockLink > svg { flex:none; }
-.fullMenu .shopHeading { display:flex; flex-direction:column; }
+.fullMenu .shopHeading { display:flex; align-items:center; justify-content:space-between; }
 .fullMenu .shopHome { justify-content:space-between; font-size:clamp(22px,2.4vw,36px); font-weight:700; letter-spacing:-.035em; }
 .fullMenu a.shopHome { display:flex; flex:1; align-items:center; padding:var(--menu-link-padding-block) 0; border:0; animation:none; }
 .fullMenu .toolbar { margin-top:12px; }
 .fullMenu .brandGrid, .fullMenu .vehicleGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 16px; }
+.fullMenu .brandGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .fullMenu .brandGrid a.logoLink, .fullMenu .vehicleGrid a.logoLink { min-width:0; padding-inline:8px; }
 .fullMenu .stockGrid { grid-template-columns:1fr; gap:0; }
 .fullMenu .stockLink { min-height:100px; }
@@ -55,9 +56,14 @@
 }
 
 @media (max-width:700px) and (orientation:portrait) {
-  .fullMenu .brandGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .fullMenu .brandGrid a.logoLink { min-height:58px; padding-block:4px 14px; }
-  .fullMenu .brandGrid .logoLink > [data-selector-logo] { --selector-artwork-width:clamp(104px,31vw,142px); }
+  .fullMenu .brandGrid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px 32px;
+    padding-block:14px 26px;
+  }
+  .fullMenu .brandGrid a.logoLink { min-height:72px; padding-block:8px; }
+  .fullMenu .brandGrid .logoLink > [data-selector-logo] { --selector-artwork-width:clamp(110px,34vw,150px); }
+  .fullMenu .brandGrid [data-brand-artwork="lxp-tuning"] { --tuning-wordmark-width:calc(var(--selector-artwork-width) * .6 - 5px); }
 }
 
 .tabs button { border:0; }

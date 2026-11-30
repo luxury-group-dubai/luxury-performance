@@ -151,19 +151,6 @@
   aspect-ratio: 1.38;
 }
 
-.galleryFilters {
-  position: absolute;
-}
-
-.galleryLogo {
-  position: absolute;
-  inset-block-start: 6px;
-  inset-inline-end: 4px;
-  width: clamp(88px, 9vw, 128px);
-  height: auto;
-  filter: url(#obd-killer-white-smile);
-}
-
 .productGallery .productImage {
   height: calc(100% - 48px);
   aspect-ratio: auto;

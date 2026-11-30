@@ -64,6 +64,8 @@ test('full navigation shows the brand shortcuts with a direct Shop link', () => 
   assert(!html.includes('aria-expanded'));
   assert(html.includes('role="tablist"'));
   assert(html.includes('aria-label="Shop NOVITEC"'));
+  assert.match(html, /<a[^>]*aria-label="Shop LXP Tuning"[^>]*href="\/tuning"/);
+  assert(!html.includes('data-full-menu-tuning'));
   assert(!html.includes('SHOP OVERVIEW'));
 });
 test('desktop arrow keys traverse all three tabs and wrap correctly', () => {

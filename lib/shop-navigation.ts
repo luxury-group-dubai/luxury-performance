@@ -8,6 +8,7 @@ export const brandMenu: ShopMenuItem[] = [
   { name: 'Gintani', href: '/partners/gintani', artwork: 'gintani' },
   { name: 'Liberty Walk', href: '/contact?programme=Liberty%20Walk', artwork: 'liberty-walk' },
   { name: 'Voltrix', href: '/contact?programme=Voltrix', artwork: 'voltrix' },
+  { name: 'LXP Tuning', href: '/tuning', artwork: 'lxp-tuning' },
   { name: 'Collectibles', href: '/shop?brand=collectibles', artwork: 'collectibles' },
 ];
 export const usedParts: ShopMenuItem = { name: 'Used parts', href: '/shop/in-stock', artwork: 'lxp', note: 'Previously owned components' };
