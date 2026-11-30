@@ -8,14 +8,14 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border: 1px solid #ffffff38;
+  border: 1px solid #ffffff35;
   border-radius: 50%;
-  background: #18894e;
-  color: #fff;
-  box-shadow: 0 4px 22px #0003, inset 0 1px 0 #ffffff26;
-  transition: background 180ms;
+  background: #151515;
+  color: #25d366;
+  box-shadow: 0 6px 24px #0003, inset 0 1px 0 #ffffff12;
+  transition: border-color 180ms;
 }
-.widget:hover { background: #147540; }
+.widget:hover { border-color: #ffffff70; }
 .widget:focus-visible { outline: 2px solid #c9b594; outline-offset: 5px; }
 .label {
   position: absolute;

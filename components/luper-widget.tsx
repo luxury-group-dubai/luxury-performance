@@ -6,7 +6,7 @@ import {
   AssistantRuntimeProvider, AssistantModalPrimitive, ThreadPrimitive, MessagePrimitive,
   ComposerPrimitive, ErrorPrimitive, ActionBarPrimitive, AuiIf, useAuiState, useLocalRuntime,
 } from '@assistant-ui/react';
-import { ArrowDown, ArrowUp, ArrowUpRight, Info, MessageCircle, Plus, Square, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Info, Plus, Square, X } from 'lucide-react';
 import { contact } from '@/lib/content';
 import { LUPER_MAX_MESSAGE } from '@/lib/luper';
 import { emptyLuperProfile, parseLuperShopping, shoppingWhatsAppHref } from '@/lib/luper-shopping';
@@ -145,7 +145,7 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
     <AssistantModalPrimitive.Root open={open} onOpenChange={setOpen} unstable_openOnRunStart={false} modal={mobile}>
       <AssistantModalPrimitive.Anchor className={launcherStyles.anchor}>
         <AssistantModalPrimitive.Trigger className={launcherStyles.launcher} data-open={open} aria-label={open ? 'Close Luper' : 'Chat with Luper'}>
-          {open ? <X size={22}/> : <MessageCircle size={25} strokeWidth={1.8} aria-hidden="true"/>}
+          {open ? <X size={22}/> : <LuperAvatar size={48}/>}
         </AssistantModalPrimitive.Trigger>
       </AssistantModalPrimitive.Anchor>
       <AssistantModalPrimitive.Content ref={content} className={styles.panel} data-view="luper" data-lxp-chat=""
