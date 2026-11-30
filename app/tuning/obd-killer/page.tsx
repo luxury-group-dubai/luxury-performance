@@ -7,7 +7,7 @@ import { money } from '@/lib/shop/types';
 import { defaultSocialImage } from '@/lib/social-images';
 import styles from '../tuning.module.css';
 import { ObdAddToCart } from './add-to-cart';
-import { ObdDetailsTabs } from './details-tabs';
+import { ProductDetailsTabs } from '@/components/shop/product-details-tabs';
 import { ObdProductGallery } from './product-gallery';
 
 const title = 'OBD Killer UAE | Catalyst & OPF Faults | Luxury Performance';
@@ -86,11 +86,11 @@ export default async function ObdKillerPage() {
         <ObdProductGallery />
       </header>
 
-      <ObdDetailsTabs panels={{
-        description: <DescriptionPanel />,
-        compatibility: <CompatibilityPanel />,
-        installation: <InstallationPanel />,
-      }} />
+      <ProductDetailsTabs className={styles.detailsTabs} label="OBD-Killer PRO details" tabs={[
+        { key: 'description', label: 'Description', content: <DescriptionPanel /> },
+        { key: 'compatibility', label: 'Compatibility & Fault Codes', content: <CompatibilityPanel /> },
+        { key: 'installation', label: 'Installation & FAQ', content: <InstallationPanel /> },
+      ]} />
     </article>
   );
 }
