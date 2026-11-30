@@ -5,10 +5,12 @@ import { ActionArrow } from '@/components/action-arrow';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import { money, type Cart, type CartLine, type CartReply, type OrderPlan } from '@/lib/shop/types';
+import { MoneyAmount } from '@/components/shop/money-amount';
+import type { Cart, CartLine, CartReply, OrderPlan } from '@/lib/shop/types';
 import { installationFor } from '@/lib/shop/installation';
 import { isSpecial } from '@/lib/shop/order-policy';
 import styles from './cart-drawer.module.css';
+import stockStyles from './stock-status.module.css';
 type AddRequest={handle:string;variantId:string;quantity:number;title:string;variantTitle:string;confirmSpecial?:number;installation?:boolean;parentLineId?:string};
 type Context={add:(request:AddRequest)=>Promise<void>;open:()=>void;busy:boolean;count:number};
 const CartContext=createContext<Context|null>(null);
@@ -81,9 +83,13 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
       <div className={styles.itemDetails}>
         <h3><Link href={`/products/${product.handle}`} onClick={onClose}>{product.title}</Link></h3>
         {merchandise.title !== 'Default Title' && <p className={styles.variant}>{merchandise.title}</p>}
-        <span className={`shop-stock${specialOrder ? ' special' : ''} ${styles.stock}`}>
-          {serviceLine ? 'Installation' : specialOrder ? 'Special order' : 'In stock'}
-        </span>
+        {serviceLine ? (
+          <span className={`shop-stock ${styles.installationStatus}`}>Installation</span>
+        ) : (
+          <span className={`${stockStyles.label} ${styles.stock}`} data-status={specialOrder ? 'special' : 'in-stock'}>
+            {specialOrder ? 'Special Order' : 'In stock'}
+          </span>
+        )}
         <div className={styles.itemPurchase}>
           {serviceLine ? (
             <p className={styles.variant}>Quantity {line.quantity} · Matches your exhaust</p>
@@ -97,7 +103,7 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
               })}><Plus size={15} aria-hidden="true" /></button>
             </div>
           )}
-          <span className={styles.price}>{money(line.cost.totalAmount)}</span>
+          <span className={styles.price}><MoneyAmount price={line.cost.totalAmount} /></span>
         </div>
         {serviceLine && <p className={styles.variant}>{line.attributes.find(attribute => attribute.key === 'Installation for')?.value}</p>}
         <button type="button" className={styles.textAction} disabled={busy} aria-label={`Remove ${product.title}`} onClick={() => onUpdate(line.id, 0)}>Remove</button>
@@ -105,7 +111,7 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
           <div className={styles.installation}>
             <p>{installation.title}</p>
             <button type="button" className={styles.textAction} disabled={busy} onClick={() => onInstallation(line.id, !installation.included)}>
-              {installation.included ? 'Remove installation' : `Add installation${installation.quantity > 1 ? ` for ${installation.quantity} units` : ''} + ${money({ ...installation.price, amount: String(Number(installation.price.amount) * installation.quantity) })}`}
+              {installation.included ? 'Remove installation' : <>Add installation{installation.quantity > 1 ? ` for ${installation.quantity} units` : ''} + <MoneyAmount price={{ ...installation.price, amount: String(Number(installation.price.amount) * installation.quantity) }} /></>}
             </button>
           </div>
         )}
@@ -192,7 +198,7 @@ export function CartProvider({children}:{children:ReactNode}){
    </div>
    {cart && count > 0 && (
     <footer className={styles.summary}>
-     <div className={styles.subtotal}><span>Subtotal</span><strong>{money(cart.cost.subtotalAmount)}</strong></div>
+     <div className={styles.subtotal}><span>Subtotal</span><strong><MoneyAmount price={cart.cost.subtotalAmount} /></strong></div>
      <p>Shipping and applicable taxes calculated at checkout.</p>
      <button type="button" className={`shop-button ${styles.primary}`} disabled={busy} onClick={checkout}>
       <ActionLabel>{busy ? 'Updating…' : 'Continue to checkout'}</ActionLabel><ActionArrow direction="right" size={18} />
