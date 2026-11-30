@@ -36,7 +36,7 @@ export function Footer() {
     <div className={`footer-bottom ${styles.bottom}`}>
       <span>A division of The Luxury Group Dubai</span>
       <span className={styles.signature}>Luxury Performance</span>
-      <span className={styles.meta} data-widget-obstacle>© {new Date().getFullYear()} Luxury Performance</span>
+      <span className={styles.meta} data-widget-obstacle>© {new Date().getFullYear()} Luxury Performance Auto Parts</span>
     </div>
   </footer>;
 }
