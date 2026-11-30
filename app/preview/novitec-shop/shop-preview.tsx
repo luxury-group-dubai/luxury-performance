@@ -105,16 +105,15 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
         </div>}
         <button className={styles.change} onClick={() => go({ ...scope(active), choose: '1' })}><RotateCcw size={15} /> Change car</button>
       </div>}</div>
-
-      {active && <div className={styles.toolbar}>
+    </header>
+    {active && <div className={styles.toolbar}>
         <nav className={styles.categories} aria-label="Product categories"><button aria-pressed={!category} onClick={() => go({ ...filters, category: undefined })}>All parts</button>{categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, category: name })}>{name}</button>)}</nav>
         <div className={styles.sortControl}><CatalogChoice variant="sort" label="Sort parts" value={sort || ''}
           options={[["", "Default"], ["price-up", "Price: low to high"], ["price-down", "Price: high to low"], ["name", "Name: A–Z"]]}
           onChange={value => go({ ...filters, sort: value || undefined })}>
           <ArrowDownWideNarrow size={18} aria-hidden="true" /><span>Sort</span>
         </CatalogChoice></div>
-      </div>}
-    </header>
+    </div>}
     {!active ? <section className={`${styles.picker}${!make ? ` ${selectorStyles.manufacturerPicker}` : ''}`} aria-label="Choose your car">
       <div className={styles.pickerTitle}><span>{!make ? 'Select a manufacturer' : !model ? 'Select a model' : 'Select a version'}</span>{choosing && selected && <button onClick={() => chooseCar(selected)}>Return to {selected.name}</button>}</div>
       <div className={!make ? `${selectorStyles.makeGrid} ${styles.manufacturerGrid}` : styles.carGrid}>

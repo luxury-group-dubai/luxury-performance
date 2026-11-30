@@ -18,7 +18,7 @@ const covers: Record<string, string> = {
   purosangue: 'purosangue', revuelto: 'revuelto', urus: 'urus', urus_original: 'urus',
   urus_performante: 'urus-performante', urus_s: 'urus-s',
   sf90: 'sf90', sf90_stradale: 'sf90', sf90_spider: 'sf90-spider',
-  '12cilindri': '12cilindri', f8: 'f8', f8_tributo: 'f8-tributo', f8_spider: 'f8-spider',
+  '12cilindri': '12cilindri', '849_testarossa': '849-testarossa-cutout', f8: 'f8', f8_tributo: 'f8-tributo', f8_spider: 'f8-spider',
   '812': '812-superfast', '812_superfast': '812-superfast', '812_gts': '812-gts',
   '750s': '750s', senna: 'senna', cullinan: 'cullinan',
   cullinan_series_i: 'cullinan', cullinan_series_ii: 'cullinan-series-ii', spectre: 'spectre',
@@ -50,6 +50,7 @@ const graphiteProfiles = new Set(['senna', '812-superfast', 'urus']);
 
 export function novitecShopProfile(model: string, body?: string) {
   const version = body ? `${model}_${body}` : model;
+  if (version === '849_testarossa') return { src: '/images/novitec-models/shop-profiles/849-testarossa-generated-outline.webp', name: novitecModelName(version) };
   if (version === '12cilindri_spider') return { src: '/images/novitec-models/shop-profiles/12cilindri-spider.png', name: novitecModelName(version) };
   if (version === '12cilindri_coupe') return { src: '/images/novitec-models/shop-profiles/12cilindri.webp', name: novitecModelName(version) };
   const profileModel = Object.hasOwn(covers, version) ? version : model;
