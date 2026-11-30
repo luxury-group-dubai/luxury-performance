@@ -1,5 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
-export function formatDescription(html: string) {
+export function formatDescription(html: string, normalizeHeadings = true) {
   const headingRanks: number[] = [];
   const normalizeHeading: sanitizeHtml.Transformer = (tagName, attribs) => {
     const rank = Number(tagName.slice(1));
@@ -14,13 +14,13 @@ export function formatDescription(html: string) {
     allowedAttributes: { a: ['href', 'title'], img: ['src', 'alt', 'width', 'height'], th: ['colspan', 'rowspan', 'scope'], td: ['colspan', 'rowspan'] },
     allowedSchemes: ['https', 'http', 'mailto', 'tel'],
     allowedSchemesByTag: { img: ['https'] },
-    transformTags: {
+    transformTags: normalizeHeadings ? {
       h1: normalizeHeading,
       h2: normalizeHeading,
       h3: normalizeHeading,
       h4: normalizeHeading,
       h5: normalizeHeading,
       h6: normalizeHeading,
-    },
+    } : undefined,
   });
 }

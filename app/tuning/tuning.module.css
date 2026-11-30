@@ -209,49 +209,6 @@
   margin-top: clamp(40px, 6vw, 85px);
 }
 
-.detailTabList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-inline: calc(-1 * var(--gutter));
-  padding-inline: var(--gutter);
-  border-top: 1px solid #434547;
-  border-bottom: 1px solid #434547;
-}
-
-.detailTabList button {
-  min-height: 58px;
-  padding: 10px 6px;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: #bcbec0;
-  font-size: clamp(10px, 1.15vw, 14px);
-  font-weight: 700;
-  line-height: 1.25;
-  text-transform: uppercase;
-}
-
-.detailTabList button:hover,
-.detailTabList button[aria-selected="true"] {
-  color: #fff;
-}
-
-.detailTabList button[aria-selected="true"] {
-  border-bottom-color: currentColor;
-}
-
-.detailTabList button:focus-visible {
-  outline-offset: -5px;
-}
-
-.detailPanel {
-  padding-top: clamp(28px, 3vw, 46px);
-}
-
-.detailPanel:focus-visible {
-  outline: 1px solid #fff;
-  outline-offset: 5px;
-}
-
 .details {
   align-items: start;
 }

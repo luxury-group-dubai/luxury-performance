@@ -4,6 +4,15 @@ export type Photo = { url: string; altText: string | null };
 export type CatalogProduct = { id: string; title: string; handle: string; vendor: string; productType: string; tags: string[]; featuredImage: Photo | null; priceRange: { minVariantPrice: Money }; availableForSale: boolean; programmeCategory?: string };
 export type Variant = { id: string; title: string; sku: string | null; availableForSale: boolean; currentlyNotInStock: boolean; requiresShipping: boolean; price: Money; image: Photo | null; selectedOptions: { name: string; value: string }[] };
 export type Product = CatalogProduct & { description: string; descriptionHtml: string; seo: { title: string | null; description: string | null }; images: { nodes: Photo[] }; variants: { nodes: Variant[]; pageInfo: { hasNextPage: boolean } } };
+export type ProductDetailsPanel = { primaryHtml: string; secondaryHtml: string };
+export type ProductDetailsContent = {
+  description: ProductDetailsPanel;
+  fitment?: ProductDetailsPanel;
+  included?: ProductDetailsPanel;
+  installation?: ProductDetailsPanel;
+  fitmentNote?: string;
+  faq: { question: string; answerHtml: string }[];
+};
 export type InstallationService = { handle: string; title: string; variantId: string; price: Money };
 export type CartLine = { installation?: InstallationService & { quantity: number; included: boolean }; id: string; quantity: number; attributes: { key: string; value: string }[]; cost: { totalAmount: Money }; merchandise: Variant & { product: { title: string; handle: string; featuredImage: Photo | null } } };
 export type Cart = { id?: string; checkoutUrl: string; totalQuantity: number; cost: { subtotalAmount: Money }; lines: { nodes: CartLine[]; pageInfo: { hasNextPage: boolean } } };

@@ -20,6 +20,7 @@ import { novitecModelCover, novitecShopProfile } from '@/lib/shop/novitec-models
 import { brandMakes, brandVehicleName } from '../shop/brand-catalogue';
 import { shopBrandHref, productHref } from '@/lib/shop/routes';
 import styles from '../novitec-shop/preview.module.css';
+import { ModelGroundShadow } from '../novitec-shop/model-ground-shadow';
 import own from './shop-preview.module.css';
 import { VehicleVersionPicker } from './vehicle-version-picker';
 import { capristoFitmentOptions } from '@/lib/shop/capristo-fitment';
@@ -133,7 +134,10 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
           <div className={styles.selectedArtwork} data-tall={porscheModel === 'cayenne' ? 'true' : undefined}><Image className={styles.selectedImage} src={landingProfile.src} alt={`Porsche ${porscheModel === '911' ? '911 Coupé' : 'Cayenne SUV'} model illustration`} width={landingProfile.width} height={landingProfile.height} sizes="(max-width:700px) 85vw, (max-width:1100px) 40vw, 495px" loading="eager" /></div>
         </div>}
         {active && !accessories && <div className={profile ? styles.selectedCar : own.changeOnly}>
-          {profile && <div className={styles.selectedArtwork} data-tall={['urus', 'cullinan', 'purosangue', 'cayenne'].includes(active.model) ? 'true' : undefined}>{cover && <Image className={`${styles.selectedImage} ${styles.selectedShadow}`} src={cover} alt="" aria-hidden="true" width={1116} height={598} sizes="(max-width:700px) 85vw, 40vw" />}<Image className={styles.selectedImage} src={profile.src} alt={`${active.marque} ${activeName}`} width={porscheProfile?.width ?? 1116} height={porscheProfile?.height ?? 598} sizes="(max-width:700px) 85vw, 40vw" /></div>}
+          {profile && <div className={styles.selectedArtwork} data-tall={['urus', 'cullinan', 'purosangue', 'cayenne'].includes(active.model) ? 'true' : undefined}>
+            {cover && <ModelGroundShadow cover={cover} />}
+            <Image className={styles.selectedImage} src={profile.src} alt={`${active.marque} ${activeName}`} width={porscheProfile?.width ?? 1116} height={porscheProfile?.height ?? 598} sizes="(max-width:700px) 85vw, 40vw" />
+          </div>}
           <button className={styles.change} onClick={() => go(techart ? { make: active.make, model: active.model } : { make: active.make, choose: '1' })}><RotateCcw size={15} />Change car</button>
         </div>}
       </div>

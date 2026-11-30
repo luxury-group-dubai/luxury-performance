@@ -1,23 +1,21 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import styles from '../tuning.module.css';
+import styles from './product-details-tabs.module.css';
 
-const tabs = [
-  { key: 'description', label: 'Description' },
-  { key: 'compatibility', label: 'Compatibility & Fault Codes' },
-  { key: 'installation', label: 'Installation & FAQ' },
-] as const;
+export type DetailTab = { key: string; label: string; content: ReactNode };
 
-type TabKey = typeof tabs[number]['key'];
-
-export function ObdDetailsTabs({ panels }: { panels: Record<TabKey, ReactNode> }) {
+export function ProductDetailsTabs({ label, tabs, className }: {
+  label: string;
+  tabs: readonly [DetailTab, ...DetailTab[]];
+  className?: string;
+}) {
   const prefix = useId();
-  const [active, setActive] = useState<TabKey>('description');
+  const [active, setActive] = useState(tabs[0].key);
 
   return (
-    <div className={styles.detailsTabs}>
-      <div role="tablist" aria-label="OBD-Killer PRO details" className={styles.detailTabList}>
+    <div className={className}>
+      <div role="tablist" aria-label={label} className={styles.tabList}>
         {tabs.map((tab, index) => (
           <button
             key={tab.key}
@@ -48,14 +46,14 @@ export function ObdDetailsTabs({ panels }: { panels: Record<TabKey, ReactNode> }
       {tabs.map(tab => (
         <div
           key={tab.key}
-          className={styles.detailPanel}
+          className={styles.panel}
           id={`${prefix}-panel-${tab.key}`}
           role="tabpanel"
           aria-labelledby={`${prefix}-tab-${tab.key}`}
           hidden={active !== tab.key}
           tabIndex={0}
         >
-          {panels[tab.key]}
+          {tab.content}
         </div>
       ))}
     </div>
