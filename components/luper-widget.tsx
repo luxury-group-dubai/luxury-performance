@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   AssistantRuntimeProvider, AssistantModalPrimitive, ThreadPrimitive, MessagePrimitive,
   ComposerPrimitive, ErrorPrimitive, ActionBarPrimitive, AuiIf, useAuiState, useLocalRuntime,
 } from '@assistant-ui/react';
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, Info, MessageCircle, Plus, Square, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Info, Plus, Square, X } from 'lucide-react';
 import { contact } from '@/lib/content';
 import { LUPER_MAX_MESSAGE } from '@/lib/luper';
 import { emptyLuperProfile, parseLuperShopping, shoppingWhatsAppHref } from '@/lib/luper-shopping';
@@ -15,8 +14,10 @@ import { luperAdapter } from '@/lib/luper-assistant-adapter';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
 import { WhatsAppIcon } from './whatsapp-icon';
 import { LuperAvatar } from './luper-avatar';
+import { LuperAvatarArt } from './luper-avatar-art';
+import { useLuperLauncherTransition } from './use-luper-launcher-transition';
 import { useLuperGaze } from './use-luper-gaze';
-import { useLuperViewTransition } from './use-luper-view-transition';
+import { trackEnquiryEvent } from '@/lib/enquiry-analytics';
 import { useLuperMobileKeyboard } from './use-luper-mobile-keyboard';
 import { LuperEnquiryProvider, LuperRecommendations, LuperSelectedOptions, LuperTeamHandoff, useLuperEnquiry } from './luper-shopping';
 import styles from './luper-widget.module.css';
@@ -38,9 +39,9 @@ function TeamLink({ compact = false }: { compact?: boolean }) {
   const origin = process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://luper.invalid');
   const href = shopping || selected.length || hasEnquiry ? shoppingWhatsAppHref(contact.whatsapp, shopping?.profile || emptyLuperProfile(), selected, origin, shopping?.enquirySummary)
     : contact.whatsapp;
-  return <a className={compact ? styles.teamLink : styles.channel} data-channel="whatsapp"
+  return <a className={compact ? styles.teamLink : styles.channel} data-channel="whatsapp" data-enquiry-source="luper_footer"
     href={href} target="_blank" rel="noopener noreferrer"
-    title={hasEnquiry || selected.length ? 'Review your personalized enquiry in WhatsApp before sending.' : 'Open WhatsApp to speak with our team'}>
+    title="Open WhatsApp to speak with our team">
     {compact ? <><WhatsAppIcon size={16}/><span>{selected.length ? 'Discuss options on WhatsApp' : 'WhatsApp our team'}</span><ArrowUpRight size={12}/></> : <>
       <span className={styles.whatsappIcon}><WhatsAppIcon size={28}/></span>
       <span className={styles.channelCopy}><strong>WhatsApp our team</strong><small>Quotes, fitment & installation</small></span><ArrowUpRight size={18}/>
@@ -117,10 +118,19 @@ function LuperThread({ mobile }: { mobile: boolean }) {
 export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } = {}) {
   const runtime = useLocalRuntime(luperAdapter);
   const [open, setOpen] = useState(initialOpen);
-  const [mobile, setMobile] = useState(false);
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 600px)').matches);
   const content = useRef<HTMLDivElement>(null);
-  const { view, changeView } = useLuperViewTransition(content, open);
-  useLuperMobileKeyboard(content, open && mobile && view === 'luper');
+  const { triggerRef, attachPanel, measurePanel } = useLuperLauncherTransition(content);
+  const changeOpen = (next: boolean) => {
+    if (!next) measurePanel();
+    setOpen(next);
+  };
+  useLuperMobileKeyboard(content, open && mobile);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open && !wasOpen.current) trackEnquiryEvent('luper_open');
+    wasOpen.current = open;
+  }, [open]);
   useEffect(() => {
     const query = window.matchMedia('(max-width: 600px)');
     const update = () => setMobile(query.matches);
@@ -138,46 +148,34 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
     return () => observer.disconnect();
   }, [open]);
 
-  return <AssistantRuntimeProvider runtime={runtime}><LuperEnquiryProvider onNavigate={() => setOpen(false)}>
-    <AssistantModalPrimitive.Root open={open} onOpenChange={setOpen} unstable_openOnRunStart={false} modal={mobile}>
+  return <AssistantRuntimeProvider runtime={runtime}><LuperEnquiryProvider onNavigate={() => changeOpen(false)}>
+    <AssistantModalPrimitive.Root open={open} onOpenChange={changeOpen} unstable_openOnRunStart={false} modal={mobile}>
       <AssistantModalPrimitive.Anchor className={launcherStyles.anchor}>
-        <AssistantModalPrimitive.Trigger className={launcherStyles.launcher} data-open={open} aria-label={open ? 'Close chat options' : 'Chat with Luxury Performance'}>
-          {open ? <X size={22}/> : <MessageCircle size={25} strokeWidth={1.8} aria-hidden="true"/>}
+        <AssistantModalPrimitive.Trigger ref={triggerRef} className={launcherStyles.launcher} data-open={open} aria-label={open ? 'Close Luper' : 'Chat with Luper'}>
+          {open ? <X size={22}/> : <LuperAvatar size={48}/>}
         </AssistantModalPrimitive.Trigger>
       </AssistantModalPrimitive.Anchor>
-      <AssistantModalPrimitive.Content ref={content} className={styles.panel} data-view={view} data-lxp-chat=""
-        side="top" align="end" sideOffset={14} collisionPadding={12} aria-label={view === 'home' ? 'Chat with Luxury Performance' : 'LXP Luper AI concierge'}
-        onOpenAutoFocus={event => { if (view === 'home') { event.preventDefault(); content.current?.focus(); } }}
-        onEscapeKeyDown={() => setOpen(false)}>
-        <header className={`${styles.header} ${view === 'luper' ? styles.chatHeader : ''}`}>
-          {view === 'luper' ? <>
-            <button className={styles.iconButton} onClick={() => void changeView('home')} aria-label="Back to chat options"><ArrowLeft size={19}/></button>
-            <div className={styles.avatarIdentity}>
-              <LuperAvatar size={64} interactive/>
-              <div><strong>Luper<span className={styles.aiBadge}>AI</span></strong><small>Your performance specialist</small></div>
-            </div>
-          </> : <div className={styles.identity}>
-            <span className={styles.headerLogo}><Image src="/brand/lxp.svg" alt="LXP" width={30} height={8}/></span>
-            <div><strong>Luxury Performance</strong><small>Beyond ordinary.</small></div>
-          </div>}
+      <AssistantModalPrimitive.Content ref={attachPanel} className={styles.panel} data-view="luper" data-lxp-chat=""
+        side="top" align="end" sideOffset={mobile ? -56 : -60} collisionPadding={12} aria-label="LXP Luper AI concierge"
+        onOpenAutoFocus={event => {
+          if (mobile || !matchMedia('(prefers-reduced-motion: reduce)').matches) { event.preventDefault(); content.current?.focus(); }
+        }}
+        onAnimationEnd={event => {
+          if (event.target === content.current && open && !mobile) content.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
+        }}
+        onEscapeKeyDown={() => changeOpen(false)}>
+        <span className={styles.morphOrb} aria-hidden="true"><LuperAvatarArt size={48}/></span>
+        <header className={`${styles.header} ${styles.chatHeader}`}>
+          <div className={styles.avatarIdentity}>
+            <LuperAvatar size={64} interactive/>
+            <div><strong>Luper<span className={styles.aiBadge}>AI</span></strong><small>Your performance specialist</small></div>
+          </div>
           <div className={styles.controls}>
-            {view === 'luper' && <AuiIf condition={state => !state.thread.isEmpty && !state.thread.isRunning}><NewLuperChat reset={() => runtime.thread.reset()}/></AuiIf>}
-            <button className={styles.iconButton} onClick={() => setOpen(false)} aria-label="Close chat"><X size={20}/></button>
+            <AuiIf condition={state => !state.thread.isEmpty && !state.thread.isRunning}><NewLuperChat reset={() => runtime.thread.reset()}/></AuiIf>
+            <button className={styles.iconButton} onClick={() => changeOpen(false)} aria-label="Close chat"><X size={20}/></button>
           </div>
         </header>
-        {view === 'home' ? <div className={styles.home}>
-          <span className={styles.eyebrow}>Your car. Your conversation.</span>
-          <h2>How can we help?</h2>
-          <p>Explore an idea with Luper,<br/>or go straight to our Dubai team.</p>
-          <div className={styles.channels}>
-            <button className={styles.channel} data-luper-choice="" onClick={() => void changeView('luper')}>
-              <span className={styles.orbOption}><LuperAvatar size={48}/></span>
-              <span className={styles.channelCopy}><strong>Ask Luper <span className={styles.channelBadge}>AI</span></strong><small>Parts, sound, styling & inspiration</small></span><ArrowUpRight size={18}/>
-            </button>
-            <TeamLink />
-          </div>
-          <span className={styles.homeFoot}>Luxury Performance · Dubai</span>
-        </div> : <LuperThread mobile={mobile}/>}
+        <LuperThread mobile={mobile}/>
       </AssistantModalPrimitive.Content>
     </AssistantModalPrimitive.Root>
   </LuperEnquiryProvider></AssistantRuntimeProvider>;

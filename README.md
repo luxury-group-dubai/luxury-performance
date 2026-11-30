@@ -26,7 +26,7 @@ npm start
 - `/partners` and `/partners/[slug]`: brand discovery and vehicle-specific catalogue links.
 - Legacy `/programmes` URLs permanently redirect to the relevant partner pages.
 - `/about`: company, approach and Dubai location.
-- `/contact`: vehicle enquiry builder. No database or email service is required. The user reviews the composed enquiry and chooses to send it in WhatsApp. The website does not store the form or automatically send a message.
+- `/contact`: vehicle enquiry builder. No database or email service is required. Submitting the form opens WhatsApp directly with the composed enquiry; the user taps Send there. The website does not store the form or automatically send a message.
 - Responsive navigation, keyboard focus, reduced-motion support, local font and optimised local photos.
 
 ## Brand and imagery
@@ -72,3 +72,15 @@ Choose the company website domain/hosting separately from the Shopify store. Set
 ## Shopify shop preview
 
 The integrated shop starts at `/shop`. See `SHOP-MIGRATION.md` for the inventory bridge, supported purchase flow, supplier taxonomy and domain migration gates.
+
+### Enquiry measurement
+
+Vercel → luxury-performance → Web Analytics → Events records the following after deployment (the existing Pro plan supports custom events). The same event names are sent to the site's existing Google tag on the production domain; GA reporting depends on its configured tag and consent settings.
+
+- `whatsapp_click`: a WhatsApp handoff, broken down by `source`: `floating_whatsapp`, `luper_footer`, `luper_reply`, `contact_form`, `product_offer`, `allocation_form`, `contact_page`, `footer`, or `site`.
+- `phone_click`: a telephone-link click.
+- `luper_open`, `luper_message_sent`, `luper_reply_received`, `luper_error`: chat engagement and reply failures. Message attempts include retries; cancelled replies are not errors.
+
+These are contact intentions, **not confirmed enquiries or sent WhatsApp messages**. Compare WhatsApp event visitors against site visitors and Luper handoff visitors against Luper users over equivalent date ranges; repeat clicks are not additional customers. Use actual new conversations received by the team as the enquiry count. Compare the source/referrer breakdown to distinguish Google traffic changes from conversion changes. Collection starts with this release; there is no backfill for earlier Luper use.
+
+Custom event properties contain only the button source and page pathname. No names, phone numbers, vehicle details, message text, or WhatsApp URLs are included. Vercel event/page URLs have query strings and fragments removed. Local Google tracking is suppressed; local Vercel events use development logging. Ad blockers and consent choices can reduce observed counts. Recording an event never blocks contact navigation.

@@ -63,7 +63,7 @@ export function ProductOffer({ product, variant, quantity, setSize }: {
         {variant.title !== 'Default Title' && <p>{variant.title}</p>}
         <div className={styles.summary}><span>{unit}</span><span>{Number(variant.price.amount) > 0 ? 'Listed ' + money({ ...variant.price, amount: String(Number(variant.price.amount) * quantity) }) : 'Asking price pending'}</span></div>
       </div>
-      <form action={contact.whatsapp} method="get" target="_blank" rel="noopener noreferrer" className={styles.form} onSubmit={event => {
+      <form data-enquiry-source="product_offer" action={contact.whatsapp} method="get" target="_blank" rel="noopener noreferrer" className={styles.form} onSubmit={event => {
         if (!message || !variant.availableForSale) { event.preventDefault(); setInvalid(true); amountInput.current?.focus(); }
       }}>
         <input type="hidden" name="text" value={message || ''} />

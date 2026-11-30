@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Analytics } from '@vercel/analytics/next';
+import { EnquiryAnalytics } from '@/components/enquiry-analytics';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import localFont from 'next/font/local';
 import { BrandIntro } from '@/components/brand-intro';
@@ -42,5 +42,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         gtag('js', new Date());
       ` }} />
     </head>
-    <body id="top"><script dangerouslySetInnerHTML={{ __html: selectorLogoBootstrap }} /><script dangerouslySetInnerHTML={{ __html: introBootstrap }} /><CartProvider><BrandIntro /><div id="site-shell"><Header /><SmoothScroll /><PageScrollbar /><SiteMotion /><main id="main">{children}</main><Footer />{(process.env.NODE_ENV === 'development' || isLuperEnabled()) ? <DeferredLuperWidget /> : <WhatsAppWidget />}</div></CartProvider><Analytics /><SpeedInsights /></body></html>;
+    <body id="top"><script dangerouslySetInnerHTML={{ __html: selectorLogoBootstrap }} /><script dangerouslySetInnerHTML={{ __html: introBootstrap }} /><CartProvider><BrandIntro /><div id="site-shell"><Header /><SmoothScroll /><PageScrollbar /><SiteMotion /><main id="main">{children}</main><Footer />{(process.env.NODE_ENV === 'development' || isLuperEnabled()) ? <><WhatsAppWidget aboveLuper /><DeferredLuperWidget /></> : <WhatsAppWidget />}</div></CartProvider><EnquiryAnalytics /><SpeedInsights /></body></html>;
 }
