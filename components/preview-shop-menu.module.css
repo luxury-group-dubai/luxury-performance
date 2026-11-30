@@ -23,7 +23,7 @@
 .menu .stockLink { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:150px; font-size:22px; white-space:normal; }
 .stockLink small { display:block; margin-top:10px; font-size:12px; color:#aaa; line-height:1.6; }
 .stockLink > svg { flex:none; }
-.fullMenu .shopHeading { display:flex; align-items:center; justify-content:space-between; }
+.fullMenu .shopHeading { display:flex; flex-direction:column; }
 .fullMenu .shopHome { justify-content:space-between; font-size:clamp(22px,2.4vw,36px); font-weight:700; letter-spacing:-.035em; }
 .fullMenu a.shopHome { display:flex; flex:1; align-items:center; padding:var(--menu-link-padding-block) 0; border:0; animation:none; }
 .fullMenu .toolbar { margin-top:12px; }
