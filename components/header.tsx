@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { HeaderSearch } from './header-search';
 import { CartButton } from './shop/cart-provider';
 import { HomeLink } from './home-link';
+import { BrandLogo } from './brand-logo';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import { inStockShopPath } from '@/lib/shop/taxonomy';
@@ -157,7 +158,6 @@ export function Header() {
   useLayoutEffect(() => {
     let frame = 0;
     let directionAnchor = window.scrollY;
-    let logoGeometryReady = false;
     let film: HTMLElement | null = null;
     let filmStage: HTMLElement | null = null;
     const nav = header.current;
@@ -203,12 +203,8 @@ export function Header() {
       }
       nav.style.setProperty('--glass-progress', String(Math.min(1, Math.max(0, y / 160))));
       const scrolled = y > 32;
-      if (logoGeometryReady && nav.classList.contains('is-scrolled') !== scrolled) {
-        nav.dataset.logoMotion = scrolled ? 'lettering' : 'wings';
-      }
       nav.dataset.compact = String(scrolled);
       nav.classList.toggle('is-scrolled', scrolled);
-      logoGeometryReady = true;
       const pastHero = overlaysHero && y > 32 && hero !== null && heroBottom <= headerHeight;
       const overPartnerBrowsing = !!partnerBrowsing && partnerBrowsing.top <= headerHeight && partnerBrowsing.bottom > headerHeight;
       nav.dataset.pastHero = String(pastHero);
@@ -231,7 +227,6 @@ export function Header() {
       nav.dataset.pastHero = 'false';
       nav.dataset.partnerBrowsing = 'false';
       nav.classList.remove('is-scrolled', 'is-past-hero', 'is-over-partner-browsing');
-      logoGeometryReady = true;
     }
     window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', scroll);
     return () => {
@@ -240,7 +235,6 @@ export function Header() {
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('resize', scroll);
       nav.classList.remove('is-scroll-hidden');
-      delete nav.dataset.logoMotion;
     };
   }, [pathname, overlaysHero, isProductRoute]);
   useLayoutEffect(() => {
@@ -338,16 +332,7 @@ export function Header() {
         <Link href="/about" onClick={close} aria-current={pathname === '/about' ? 'page' : undefined}>ABOUT</Link>
       </nav>
       <HomeLink inert={open} className="brand" onClick={close} aria-label="Luxury Performance home">
-        <span className="company-logo header-logo-art" aria-hidden="true">
-          <span className="header-wing-circle">
-            <svg className="company-emblem header-wings" viewBox="60 310 934 364" focusable="false">
-              <use href="/brand/lxp-winged-black.svg#wings" />
-            </svg>
-          </span>
-          <svg className="header-lettering" viewBox="60 310 934 364" focusable="false">
-            <use href="/brand/lxp-winged-black.svg#lettering" />
-          </svg>
-        </span>
+        <BrandLogo loading="eager" wordmark={false} />
       </HomeLink>
       <div inert={open || menuClosing} className={`header-shop-actions ${styles.actions}`}>
         <div className={styles.utilityActions}>

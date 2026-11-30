@@ -1,6 +1,6 @@
 .hero { --hero-title-size: clamp(40px,4vw,64px); --hero-title-line: calc(var(--hero-title-size) * 1.25); position: relative; isolation: isolate; height: 100svh; min-height: 740px; max-height: 1100px; overflow: clip; background: #151617; color: #fff; }
 .context { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); top: 145px; line-height: 1.7; }
-.context, .cta, .brandNav button, .mobilePlayback { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.context, .cta, .brandNav button { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .context h1 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 .context span { margin-inline: 10px; color: #ffffff80; }
 /* Keep the photograph painted; reveal copy as soon as the logo departs. */
@@ -136,7 +136,6 @@
 .cta svg { flex-shrink: 0; }
 .controls { position: absolute; z-index: 3; bottom: 28px; left: var(--gutter); right: max(var(--gutter), calc(92px + env(safe-area-inset-right, 0px))); display: flex; align-items: center; gap: 32px; }
 .brandNav { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); flex: 1; max-width: 1050px; gap: 4px; }
-.mobilePlayback { display: none; }
 .brandNav button { --chapter-line-height: 2px; --chapter-line-center: 0px; --chapter-line-color: #ffffff40; display: flex; align-items: center; gap: 15px; position: relative; min-height: 62px; padding: 19px 0; background: transparent; color: #c3c3bd; border-top: 1px solid transparent; text-align: left; transition: color 180ms; }
 .brandNav button::before, .progress {
   position: absolute;
@@ -154,6 +153,7 @@
   background: linear-gradient(to right, #fff var(--chapter-hover-end), var(--chapter-line-color) var(--chapter-hover-end));
 }
 .brandNav button:hover { color: #fff; }
+.mobileChapterName { display: none; }
 .chapterPreview {
   --chapter-preview-x: var(--chapter-preview-focus-x);
   position: absolute;
@@ -246,29 +246,29 @@
   .copy p { font-size: 13px; line-height: 1.7; max-width: 40ch; }
   .cta { min-height: 50px; padding: 14px 20px; gap: 20px; }
   .controls {
-    bottom: calc(30px + var(--hero-safe-bottom, 0px));
+    bottom: calc(42px + var(--hero-safe-bottom, 0px));
     left: max(var(--gutter), env(safe-area-inset-left, 0px));
     right: max(var(--gutter), env(safe-area-inset-right, 0px));
-    flex-direction: column;
-    align-items: start;
-    gap: 0;
   }
-  .brandNav { align-self: stretch; flex: none; }
-  .brandNav button { --chapter-line-center: 50%; min-height: 44px; padding: 0; border-top: 0; }
-  .brandNav button > span:not(.progress) { display: none; }
-  .chapterPreview { bottom: calc(50% + 9px); }
-  .mobilePlayback { display: flex; align-items: center; margin-inline-start: -15px; color: #fff; line-height: 1.6; }
-  .mobilePlayback button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; }
-  .mobilePlayback button:disabled { opacity: .45; cursor: default; }
+  .brandNav { max-width: calc(100% - clamp(8px, 40vw - 120px, 44px)); }
+  .brandNav button {
+    align-items: start;
+    min-height: 54px;
+    padding: 10px 2px 0 0;
+    border-top: 0;
+    font-size: clamp(9px, 2.55vw, 11px);
+    letter-spacing: .01em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .desktopChapterName { display: none; }
+  .mobileChapterName { display: block; font-size: clamp(8.75px, 2.45vw, 11px); letter-spacing: -.025em; }
 }
 @media (max-width: 360px) {
   .copy { --hero-description-row: 110.5px; }
-}
-@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
-  .mobilePlayback .playbackToggle + button svg { justify-self: start; margin-inline-start: 7px; }
+  .brandNav button { padding-inline-end: 0; letter-spacing: -.025em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mobilePlayback .playbackToggle { display: none; }
   .layer, .progress, .cta, .chapterPreview { transition: none; }
   .layer[data-active="true"] .glitchWord, .layer[data-active="true"] .glitchWord::before, .layer[data-active="true"] .glitchWord::after { animation: none; }
 }
