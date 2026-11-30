@@ -71,8 +71,6 @@ html[data-lxp-intro="wings"] .site-header .company-emblem{animation:intro-wings 
 .site-header{background:transparent;isolation:isolate;border-bottom:0;transition:box-shadow .45s}
 .site-header:before{content:'';position:absolute;inset:0;z-index:-1;background:rgb(16 16 16 / calc(1 - var(--glass-progress,0) * .16));-webkit-backdrop-filter:blur(calc(var(--glass-progress,0) * 20px)) brightness(calc(1 - var(--glass-progress,0) * .25));backdrop-filter:blur(calc(var(--glass-progress,0) * 20px)) brightness(calc(1 - var(--glass-progress,0) * .25))}
 .site-header.is-scrolled{border-bottom:0;box-shadow:0 12px 36px #0000000c}
-.site-header .company-logo{--compact-logo-scale:.87;transition:transform .55s var(--ease-out)}
-.site-header.is-scrolled .company-logo{transform:scale(var(--compact-logo-scale))}
 .site-header.menu-is-open:before{background:rgba(16,16,16,.84);-webkit-backdrop-filter:blur(24px) saturate(1.15);backdrop-filter:blur(24px) saturate(1.15)}
 .reading-progress{position:fixed;left:0;right:0;top:0;height:2px;background:var(--accent);z-index:80;transform:scaleX(var(--reading-progress,0));transform-origin:left;pointer-events:none}
 html[data-lxp-intro] .reading-progress{opacity:0}
@@ -91,7 +89,6 @@ html[data-lxp-intro] .reading-progress{opacity:0}
 .mobile-menu nav a{animation:detail-arrive .45s var(--ease-out) both}
 .mobile-menu nav a:nth-child(2){animation-delay:.04s}.mobile-menu nav a:nth-child(3){animation-delay:.08s}.mobile-menu nav a:nth-child(4){animation-delay:.12s}.mobile-menu nav a:nth-child(5){animation-delay:.16s}
 @keyframes menu-arrive{from{opacity:0;clip-path:inset(0 0 100%)}to{opacity:1;clip-path:inset(0)}}
-@media(max-width:700px){.site-header .company-logo{--compact-logo-scale:.92}}
 @media(prefers-reduced-motion:reduce){
   .page-arrival,.mobile-menu,.mobile-menu nav a{animation:none!important}
   .reveal-pending .eyebrow{opacity:1;transform:none}.reading-progress{display:none}
@@ -105,7 +102,7 @@ html[data-lxp-intro][data-lxp-intro-home] #site-shell,html[data-lxp-intro][data-
 html[data-lxp-intro][data-lxp-intro-home] .intro-backdrop{background:rgba(16,16,16,.55)}
 @media(prefers-reduced-motion:no-preference){
   html[data-lxp-intro="tracing"][data-lxp-intro-home] .site-header,html[data-lxp-intro="formed"][data-lxp-intro-home] .site-header{visibility:hidden}
-  html[data-lxp-intro]:not([data-lxp-intro="wings"]) .site-header :is(.header-lettering,.header-wings){visibility:hidden}
+  html[data-lxp-intro]:not([data-lxp-intro="wings"]) .site-header .company-emblem{visibility:hidden}
 }
 @keyframes hero-mobile-arrive{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
@@ -152,69 +149,14 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
   box-shadow: 0 0 0 4px #111 !important;
 }
 
-/* Enlarge the emblem at the top without changing the header grid. */
-.site-header .company-logo { transform-origin:center top; }
-.site-header:not(.is-scrolled) .company-logo { transform:scale(1.2); }
-@media(max-width:700px) { .site-header:not(.is-scrolled) .company-logo { transform:scale(1.08); } }
+/* Keep the winged emblem the same size as it is at the top of the page. */
+.site-header .company-logo { transform:scale(1.2); transform-origin:center top; }
+@media(max-width:700px) { .site-header .company-logo { transform:scale(1.08); } }
 
 /* Reveal navigation on upward scroll and keep it available while in use. */
 .site-header { transition:transform .24s ease-out,box-shadow .45s; }
 .site-header.is-scroll-hidden:not(.menu-is-open):not(:has(:focus-visible)) { transform:translateY(-100%); }
 @media (prefers-reduced-motion:reduce) { .site-header { transition:none; } }
-
-/* Use the About timeline's lettering, circle and wing choreography. */
-.site-header { --header-logo-duration:.9s; }
-.site-header .brand { position:relative; }
-.site-header .header-logo-art {
-  --compact-lettering-width:675px;
-  --compact-lettering-left:calc(50% - var(--compact-lettering-width) / 2);
-  /* Account for the top-anchored scale and the lettering's center in the SVG. */
-  --compact-lettering-top:calc(50% / var(--compact-logo-scale) - var(--compact-lettering-width) * 219 / 934);
-  position:relative;
-  display:block;
-  aspect-ratio:934 / 364;
-}
-@media(max-width:1150px) {
-  .site-header .header-logo-art { --compact-lettering-width:clamp(475px,75vw,650px); }
-}
-@media(max-width:700px) {
-  /* The compact SVG canvas extends beyond the visible lettering. */
-  .site-header .header-logo-art { overflow:clip; }
-}
-.site-header .header-wing-circle { position:absolute; inset:0; clip-path:ellipse(54% 138.5% at 50% 60.165%); }
-.site-header .header-wings,.site-header .header-lettering { position:absolute; top:0; left:0; width:100%; height:auto; filter:invert(1); }
-.site-header .header-lettering { pointer-events:none; }
-.site-header .header-lettering use { pointer-events:visiblePainted; }
-.site-header .header-wings { clip-path:polygon(-2.3% 0,102.3% 0,69.61% 100%,30.39% 100%); }
-.site-header.is-scrolled .header-lettering { width:var(--compact-lettering-width); left:var(--compact-lettering-left); top:var(--compact-lettering-top); }
-.site-header.is-scrolled .header-wing-circle { clip-path:ellipse(0% 0% at 50% 60.165%); }
-.site-header.is-scrolled .header-wings { clip-path:polygon(36.46% 0,63.54% 0,60.36% 100%,39.64% 100%); }
-@media (prefers-reduced-motion:no-preference) {
-  .site-header[data-logo-motion="wings"] .header-lettering { animation:headerLetteringIn var(--header-logo-duration) ease-in-out both; }
-  .site-header[data-logo-motion="wings"] .header-wing-circle { animation:headerCircleIn var(--header-logo-duration) ease-in-out both; }
-  .site-header[data-logo-motion="wings"] .header-wings { animation:headerWingsIn var(--header-logo-duration) linear both; }
-  .site-header[data-logo-motion="lettering"] .header-lettering { animation:headerLetteringOut var(--header-logo-duration) ease-in-out reverse both; }
-  .site-header[data-logo-motion="lettering"] .header-wing-circle { animation:headerCircleOut var(--header-logo-duration) ease-in-out reverse both; }
-  .site-header[data-logo-motion="lettering"] .header-wings { animation:headerWingsOut var(--header-logo-duration) linear reverse both; }
-  @keyframes headerLetteringIn { 0%,8% { width:var(--compact-lettering-width); left:var(--compact-lettering-left); top:var(--compact-lettering-top); } 42%,100% { width:100%; left:0; top:0; } }
-  @keyframes headerLetteringOut { 0%,16% { width:var(--compact-lettering-width); left:var(--compact-lettering-left); top:var(--compact-lettering-top); } 32%,100% { width:100%; left:0; top:0; } }
-  @keyframes headerCircleIn { 0%,32% { clip-path:ellipse(0% 0% at 50% 60.165%); } 42% { clip-path:ellipse(11.56% 29.67% at 50% 60.165%); } 75%,100% { clip-path:ellipse(54% 138.5% at 50% 60.165%); } }
-  @keyframes headerCircleOut { 0%,32% { clip-path:ellipse(0% 0% at 50% 60.165%); } 42% { clip-path:ellipse(11.56% 29.67% at 50% 60.165%); } 75%,100% { clip-path:ellipse(54% 138.5% at 50% 60.165%); } }
-  @keyframes headerWingsIn { 0%,42% { clip-path:polygon(36.46% 0,63.54% 0,60.36% 100%,39.64% 100%); animation-timing-function:ease-in; } 47% { clip-path:polygon(34.81% 0,65.19% 0,62% 100%,38% 100%); } 57% { clip-path:polygon(20.22% 0,79.78% 0,62.09% 100%,37.91% 100%); } 75%,100% { clip-path:polygon(-2.3% 0,102.3% 0,69.61% 100%,30.39% 100%); } }
-  @keyframes headerWingsOut { 0%,42% { clip-path:polygon(36.46% 0,63.54% 0,60.36% 100%,39.64% 100%); animation-timing-function:ease-in; } 47% { clip-path:polygon(34.81% 0,65.19% 0,62% 100%,38% 100%); } 57% { clip-path:polygon(20.22% 0,79.78% 0,62.09% 100%,37.91% 100%); } 75%,100% { clip-path:polygon(-2.3% 0,102.3% 0,69.61% 100%,30.39% 100%); } }
-}
-
-/* Keep the outer logo scale in step with the same reversible sequence. */
-@media (prefers-reduced-motion:no-preference) {
-  .site-header[data-logo-motion="wings"] .header-logo-art { animation:headerLogoScaleIn var(--header-logo-duration) ease-in-out both; }
-  .site-header[data-logo-motion="lettering"] .header-logo-art { animation:headerLogoScaleOut var(--header-logo-duration) ease-in-out reverse both; }
-  @keyframes headerLogoScaleIn { 0%,16% { transform:scale(var(--compact-logo-scale)); } 32%,100% { transform:scale(1.2); } }
-  @keyframes headerLogoScaleOut { 0%,16% { transform:scale(var(--compact-logo-scale)); } 32%,100% { transform:scale(1.2); } }
-  @media(max-width:700px) {
-    @keyframes headerLogoScaleIn { 0%,16% { transform:scale(var(--compact-logo-scale)); } 32%,100% { transform:scale(1.08); } }
-    @keyframes headerLogoScaleOut { 0%,16% { transform:scale(var(--compact-logo-scale)); } 32%,100% { transform:scale(1.08); } }
-  }
-}
 
 /* Keep the scroll position of the surface independent of the menu backdrop. */
 .site-header:is(.hero-header:not(.is-past-hero), .contact-header)::before {
@@ -229,14 +171,6 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
   backdrop-filter:var(--scroll-header-filter,blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturation)));
   opacity:1;
   transition:translate .28s ease;
-}
-@media (prefers-reduced-motion:no-preference) {
-  /* The circle begins at 32% going in and at the reversed 42% mark going out. */
-  .site-header[data-logo-motion="wings"] { --header-circle-delay:calc(var(--header-logo-duration) * .32); }
-  .site-header[data-logo-motion="lettering"] { --header-circle-delay:calc(var(--header-logo-duration) * .58); }
-  .site-header:is(.hero-header:not(.is-past-hero), .contact-header)[data-logo-motion]:not(.menu-is-open, .glass-handoff)::before {
-    transition-delay:var(--header-circle-delay);
-  }
 }
 @media (prefers-reduced-motion:reduce) {
   .site-header:is(.hero-header:not(.is-past-hero), .contact-header):not(.menu-is-open)::before { transition:none; }
