@@ -26,11 +26,11 @@ export function Footer() {
       </div>
       <nav className={`${styles.group} ${styles.navigation}`} aria-label="Footer navigation">
         <span className={styles.label}>Discover</span>
+        <Link href="/shop" className={`${styles.store} action-secondary`}>SHOP <ActionArrow size={13} /></Link>
         <Link href="/partners">PARTNERS</Link>
         <Link href="/about">ABOUT</Link>
         <Link href="/news">NEWS</Link>
         <Link href="/contact">CONTACT</Link>
-        <Link href="/shop" className={`${styles.store} action-secondary`}>SHOP <ActionArrow size={13} /></Link>
       </nav>
     </div>
     <div className={`footer-bottom ${styles.bottom}`}>
