@@ -9,6 +9,16 @@
 .artwork[data-brand-artwork="collectibles"] > img { width: 160px; }
 .artwork[data-brand-artwork="voltrix"] > img, .artwork[data-brand-artwork="voltrix"] > svg { width: 91%; }
 .artwork[data-brand-artwork="urban"] > img, .artwork[data-brand-artwork="lxp"] > img { width: 100%; }
+.tuning {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: min(100%, var(--tuning-wordmark-width, 110px));
+  color: #fff;
+}
+
+.tuning img, .tuning svg { width: 100%; }
+
 .fi, .liberty { width: 100%; display: grid; align-items: center; gap: 12px; }
 .fi { grid-template-columns: 1fr 1.83fr; }
 .liberty { grid-template-columns: 17% minmax(0, 1fr); filter: brightness(0) invert(1); }

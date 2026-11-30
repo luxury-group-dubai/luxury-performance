@@ -10,6 +10,7 @@ export const previewShopTabs: { key: PreviewShopTab; label: string; href: string
 ];
 export const previewShopBrands: ShopMenuItem[] = brandMenu.map(item => {
   const brand = item.artwork!;
+  if (brand === 'lxp-tuning') return item;
   if (brand === 'novitec' || previewBrands.some(value => value === brand)) return { ...item, href: previewBrandPath(brand) };
   if (brand === 'collectibles') return { ...item, href: '/shop/collectibles' };
   return { ...item, href: `/contact?programme=${encodeURIComponent(item.name)}`, note: 'Private enquiry' };

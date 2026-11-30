@@ -242,7 +242,7 @@
 @media(max-width:1100px) {
   .previewMobile:global(.mobile-menu) { padding-block-end:max(16px, env(safe-area-inset-bottom)); }
   .previewMobile:global(.mobile-menu)>nav { gap:0; }
-  .mobile nav :is(.mobileLinks>a, [data-full-menu-shop], [data-full-menu-tuning]) { min-height:44px; }
+  .mobile nav :is(.mobileLinks>a, [data-full-menu-shop]) { min-height:44px; }
   .menuDetails {
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
@@ -277,10 +277,10 @@
 @media(prefers-reduced-motion:reduce) { .mobile nav .mobileLinks>a { transition:none; } }
 
 /* Treat SHOP and the other main links as one hover group. */
-.mobile nav :is([data-full-menu-shop], [data-full-menu-tuning]) { font-size:var(--menu-link-size); padding:var(--menu-link-padding-block) 0; border:0; transition:color .2s ease; }
-.mobile nav:has(:is(.mobileLinks > a, [data-full-menu-shop], [data-full-menu-tuning]):is(:hover,:focus-visible)) :is(.mobileLinks > a, [data-full-menu-shop], [data-full-menu-tuning]) { color:#777b79; }
-.mobile nav:has(:is(.mobileLinks > a, [data-full-menu-shop], [data-full-menu-tuning]):is(:hover,:focus-visible)) :is(.mobileLinks > a, [data-full-menu-shop], [data-full-menu-tuning]):is(:hover,:focus-visible) { color:#fff; }
-@media(prefers-reduced-motion:reduce) { .mobile nav :is([data-full-menu-shop], [data-full-menu-tuning]) { transition:none; } }
+.mobile nav [data-full-menu-shop] { font-size:var(--menu-link-size); padding:var(--menu-link-padding-block) 0; border:0; transition:color .2s ease; }
+.mobile nav:has(:is(.mobileLinks > a, [data-full-menu-shop]):is(:hover,:focus-visible)) :is(.mobileLinks > a, [data-full-menu-shop]) { color:#777b79; }
+.mobile nav:has(:is(.mobileLinks > a, [data-full-menu-shop]):is(:hover,:focus-visible)) :is(.mobileLinks > a, [data-full-menu-shop]):is(:hover,:focus-visible) { color:#fff; }
+@media(prefers-reduced-motion:reduce) { .mobile nav [data-full-menu-shop] { transition:none; } }
 
 /* A single solid panel is revealed with the menu, without a second backdrop. */
 .mobile.previewMobile:global(.mobile-menu) { background:#101112; }

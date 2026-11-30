@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { useState } from 'react';
 import overview from '../obd-killer-overview-cutout.webp';
 import connector from '../obd-killer-connectors-cutout.webp';
-import wordmark from '../obd-killer-wordmark.webp';
 import styles from '../tuning.module.css';
 
 const photos = [
@@ -40,27 +39,6 @@ export function ObdProductGallery() {
           </button>
         ))}
       </div>
-      <svg width="0" height="0" className={styles.galleryFilters} aria-hidden="true">
-        <filter id="obd-killer-white-smile" colorInterpolationFilters="sRGB">
-          <feColorMatrix
-            in="SourceGraphic"
-            type="matrix"
-            values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -2 0 0 1 0"
-            result="whiteSmile"
-          />
-          <feComponentTransfer in="whiteSmile" result="brightSmile">
-            <feFuncA type="linear" slope="1.9" />
-          </feComponentTransfer>
-          <feComposite in="brightSmile" in2="SourceGraphic" operator="over" />
-        </filter>
-      </svg>
-      <Image
-        src={wordmark}
-        className={styles.galleryLogo}
-        alt=""
-        sizes="(max-width: 980px) 88px, (max-width: 1420px) 9vw, 128px"
-        loading="eager"
-      />
     </div>
   );
 }

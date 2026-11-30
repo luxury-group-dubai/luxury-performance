@@ -13,6 +13,7 @@ const artwork: Record<string, { name: string; src: string; width: number; height
   voltrix: { name: 'Voltrix', src: '/brand/voltrix.jpg', width: 1600, height: 260 },
   urban: { name: 'URBAN Automotive', src: '/brand/urban.svg', width: 644, height: 102 },
   lxp: { name: 'Luxury Performance', src: '/brand/lxp-white.svg', width: 1088, height: 280 },
+  'lxp-tuning': { name: 'LXP Tuning', src: '/brand/lxp-white.svg', width: 1088, height: 280 },
   collectibles: { name: 'Collectibles', src: '/brand/collectibles-wordmark-script-white.png', width: 1000, height: 180 },
 };
 
@@ -32,7 +33,19 @@ export function BrandArtwork({ brand, labelled = true, className = '', sizes = '
   const item = { ...original, src: compactSource(original.src) };
   const alt = labelled ? item.name : '';
   return <span className={`${styles.artwork} ${className}`} data-brand-artwork={brand} role={labelled ? 'img' : undefined} aria-label={labelled ? item.name : undefined}>
-    {brand === 'fi-exhaust' || brand === 'liberty-walk' ? <span className={brand === 'fi-exhaust' ? styles.fi : styles.liberty}>
+    {brand === 'lxp-tuning' ? <span className={styles.tuning} aria-hidden="true">
+      <Image src={item.src} alt="" width={item.width} height={item.height} unoptimized loading={loading} fetchPriority={selector ? 'high' : undefined} />
+      <svg viewBox="-12 0 456 60" fill="currentColor">
+        <g transform="matrix(1 0 -.18 1 11 0)">
+          <path d="M0 0H67L60 12H38V60H26V12H0Z" />
+          <path d="M76 0H88V36Q88 48 100 48H117Q129 48 129 36V0H141V36Q141 60 117 60H100Q76 60 76 36Z" />
+          <path d="M154 60V0H167L208 42V0H220V60H207L166 18V60Z" />
+          <path d="M234 0H247V60H234Z" />
+          <path d="M261 60V0H274L315 42V0H327V60H314L273 18V60Z" />
+          <path d="M413 0L406 12H364Q352 12 352 24V36Q352 48 364 48H400V36H377L384 25H412V60H364Q340 60 340 36V24Q340 0 364 0Z" />
+        </g>
+      </svg>
+    </span> : brand === 'fi-exhaust' || brand === 'liberty-walk' ? <span className={brand === 'fi-exhaust' ? styles.fi : styles.liberty}>
       <Image src={item.src} alt="" width={item.width} height={item.height} sizes={brand === 'fi-exhaust' ? '60px' : '40px'} unoptimized={selector || item.src.endsWith('.svg') || item.src.endsWith('.avif')} loading={loading} fetchPriority={selector ? 'high' : undefined} />
       <Image src={compactSource(brand === 'fi-exhaust' ? '/brand/fi-exhaust-lettering.png' : '/brand/liberty-walk-lettering.png')} unoptimized={selector} alt={alt} width={brand === 'fi-exhaust' ? 535 : 1200} height={brand === 'fi-exhaust' ? 73 : 137} sizes={brand === 'fi-exhaust' ? (variant === 'hero' ? '(max-width: 700px) 156px, 303px' : '(max-width: 700px) 110px, 128px') : '(max-width: 700px) 140px, 164px'} quality={variant === 'hero' ? 90 : 75} loading={loading} fetchPriority={selector ? 'high' : undefined} />
     </span> : brand === 'voltrix' && selector ? <Image src="/brand/selectors/voltrix.webp" alt={alt} width={400} height={65} unoptimized loading={loading} fetchPriority={selector ? 'high' : undefined} /> : brand === 'voltrix' ? <svg viewBox="0 0 1600 260" aria-hidden="true">

@@ -22,7 +22,6 @@ export function PreviewShopMenu({ selected, select, close, dismiss, fullNavigati
   return <div className={`${styles.menu}${fullNavigation ? ` ${styles.fullMenu}` : ''}`}>
     {fullNavigation && <div className={styles.shopHeading}>
       <Link data-full-menu-shop className={styles.shopHome} href="/shop" onClick={close}>SHOP <ArrowUpRight size={20} aria-hidden="true" /></Link>
-      <Link data-full-menu-tuning className={styles.shopHome} href="/tuning" onClick={close}>TUNING <ArrowUpRight size={20} aria-hidden="true" /></Link>
     </div>}
     <div>
       <div className={styles.toolbar}>
@@ -38,7 +37,7 @@ export function PreviewShopMenu({ selected, select, close, dismiss, fullNavigati
         {!fullNavigation && <div className={styles.actions}><Link className="action-secondary" href="/shop" onClick={close}>SHOP OVERVIEW <ActionArrow size={15} /></Link>{dismiss && <button aria-label="Close shop menu" onClick={dismiss}><X size={19} /></button>}</div>}
       </div>
       {previewShopTabs.map(tab => <div key={tab.key} role="tabpanel" id={`preview-menu-panel-${tab.key}`} aria-labelledby={`preview-menu-tab-${tab.key}`} hidden={selected !== tab.key}>
-        {selected === tab.key && (tab.key === 'brands' ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{previewShopBrands.map(item => <Link key={item.name} className={`${styles.logoLink} ${logoSelection.item}`} href={item.href} onClick={close} prefetch={false} aria-label={`${item.note ? 'Enquire about' : 'Shop'} ${item.name}`}><MenuLogo reveal item={item} />{item.note && <small>{item.note}</small>}</Link>)}</div>
+        {selected === tab.key && (tab.key === 'brands' ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{previewShopBrands.map(item => <Link key={item.name} className={`${styles.logoLink} ${logoSelection.item}`} href={item.href} onClick={close} prefetch={false} aria-label={`${item.note ? 'Enquire about' : 'Shop'} ${item.name}`}><MenuLogo reveal item={item} /></Link>)}</div>
           : tab.key === 'vehicles' ? <><div className={`${styles.vehicleGrid} ${logoSelection.grid}`}>{previewPopularVehicles.map(item => <Link key={item.make} className={`${styles.logoLink} ${logoSelection.item}`} href={item.href} onClick={close} prefetch={false} aria-label={`Choose ${item.name} model`}><ManufacturerLogo make={item.make} name={item.name} /></Link>)}</div><Link className={styles.browseAll} href={tab.href} onClick={close}><ActionLabel>VIEW ALL MANUFACTURERS</ActionLabel><ActionArrow size={15} /></Link></>
             : <div className={styles.stockGrid}>{previewStockLinks.map(item => <Link key={item.name} href={item.href} onClick={close} className={styles.stockLink}><span>{item.name}<small>{item.description}</small></span><ArrowUpRight size={20} /></Link>)}</div>)}
       </div>)}
