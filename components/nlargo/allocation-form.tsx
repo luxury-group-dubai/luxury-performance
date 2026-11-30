@@ -39,7 +39,7 @@ export function AllocationForm({ available }: { available: boolean }) {
     </fieldset>
     <p className={styles.formNote}>We prepare a message for our sales team. You review and send it in WhatsApp. This website does not submit or store your details. An enquiry does not reserve an allocation.</p>
     <div ref={result} tabIndex={-1} role={state === 'error' ? 'alert' : 'status'} className={message ? styles.feedback : undefined}>
-      {state === 'ready' ? <><h3>Your private enquiry is ready.</h3><p>Your details have not been sent yet. Review your message below, then send it to our sales team in WhatsApp.</p><pre className={styles.messagePreview}>{message}</pre><a className={styles.button} href={whatsapp} target="_blank" rel="noopener noreferrer"><ActionLabel>Continue on WhatsApp</ActionLabel> <ActionArrow size={16} /></a></> : message}
+      {state === 'ready' ? <><h3>Your private enquiry is ready.</h3><p>Your details have not been sent yet. Review your message below, then send it to our sales team in WhatsApp.</p><pre className={styles.messagePreview}>{message}</pre><a className={styles.button} data-enquiry-source="allocation_form" href={whatsapp} target="_blank" rel="noopener noreferrer"><ActionLabel>Continue on WhatsApp</ActionLabel> <ActionArrow size={16} /></a></> : message}
     </div>
   </form>;
 }

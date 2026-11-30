@@ -1,5 +1,6 @@
 import type { ChatModelAdapter, ThreadMessage } from '@assistant-ui/react';
 import { parseLuperMessages, type LuperMessage } from './luper';
+import { trackEnquiryEvent } from './enquiry-analytics';
 import { readSseData } from './luper-stream';
 import { parseLuperShopping, type LuperShopping } from './luper-shopping';
 
@@ -42,9 +43,11 @@ export const luperAdapter: ChatModelAdapter = {
     abortSignal.addEventListener('abort', wake);
     try {
       const previous = messages.filter(message => message.role === 'assistant').map(message => parseLuperShopping(message.metadata?.custom?.shopping)).filter(Boolean).at(-1);
+      const context = luperContext(messages);
+      trackEnquiryEvent('luper_message_sent');
       const response = await fetch('/api/luper', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-        body: JSON.stringify({ messages: luperContext(messages), profile: previous?.profile,
+        body: JSON.stringify({ messages: context, profile: previous?.profile,
           page: typeof window === 'undefined' ? '' : window.location.pathname + window.location.search }),
         signal,
       });
@@ -92,6 +95,7 @@ export const luperAdapter: ChatModelAdapter = {
           if (displayed.length < text.length || !finished) await revealDelay(abortSignal);
         } else if (finished) {
           if (failure) throw failure;
+          trackEnquiryEvent('luper_reply_received');
           if (shopping) yield { content: [{ type: 'text', text: displayed }], metadata: { custom: { shopping } } };
           return;
         } else {
@@ -100,6 +104,7 @@ export const luperAdapter: ChatModelAdapter = {
       }
     } catch (error) {
       if (abortSignal.aborted) throw error;
+      trackEnquiryEvent('luper_error');
       if (timedOut) throw new Error('That reply took too long. Please try again or speak with our team.');
       if (error instanceof TypeError) throw new Error('Please check your connection and try again. Our team is also on WhatsApp.');
       throw error;
