@@ -14,6 +14,8 @@ import { luperAdapter } from '@/lib/luper-assistant-adapter';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
 import { WhatsAppIcon } from './whatsapp-icon';
 import { LuperAvatar } from './luper-avatar';
+import { LuperAvatarArt } from './luper-avatar-art';
+import { useLuperLauncherTransition } from './use-luper-launcher-transition';
 import { useLuperGaze } from './use-luper-gaze';
 import { trackEnquiryEvent } from '@/lib/enquiry-analytics';
 import { useLuperMobileKeyboard } from './use-luper-mobile-keyboard';
@@ -116,8 +118,13 @@ function LuperThread({ mobile }: { mobile: boolean }) {
 export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } = {}) {
   const runtime = useLocalRuntime(luperAdapter);
   const [open, setOpen] = useState(initialOpen);
-  const [mobile, setMobile] = useState(false);
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 600px)').matches);
   const content = useRef<HTMLDivElement>(null);
+  const { triggerRef, attachPanel, measurePanel } = useLuperLauncherTransition(content);
+  const changeOpen = (next: boolean) => {
+    if (!next) measurePanel();
+    setOpen(next);
+  };
   useLuperMobileKeyboard(content, open && mobile);
   const wasOpen = useRef(false);
   useEffect(() => {
@@ -141,17 +148,23 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
     return () => observer.disconnect();
   }, [open]);
 
-  return <AssistantRuntimeProvider runtime={runtime}><LuperEnquiryProvider onNavigate={() => setOpen(false)}>
-    <AssistantModalPrimitive.Root open={open} onOpenChange={setOpen} unstable_openOnRunStart={false} modal={mobile}>
+  return <AssistantRuntimeProvider runtime={runtime}><LuperEnquiryProvider onNavigate={() => changeOpen(false)}>
+    <AssistantModalPrimitive.Root open={open} onOpenChange={changeOpen} unstable_openOnRunStart={false} modal={mobile}>
       <AssistantModalPrimitive.Anchor className={launcherStyles.anchor}>
-        <AssistantModalPrimitive.Trigger className={launcherStyles.launcher} data-open={open} aria-label={open ? 'Close Luper' : 'Chat with Luper'}>
+        <AssistantModalPrimitive.Trigger ref={triggerRef} className={launcherStyles.launcher} data-open={open} aria-label={open ? 'Close Luper' : 'Chat with Luper'}>
           {open ? <X size={22}/> : <LuperAvatar size={48}/>}
         </AssistantModalPrimitive.Trigger>
       </AssistantModalPrimitive.Anchor>
-      <AssistantModalPrimitive.Content ref={content} className={styles.panel} data-view="luper" data-lxp-chat=""
-        side="top" align="end" sideOffset={14} collisionPadding={12} aria-label="LXP Luper AI concierge"
-        onOpenAutoFocus={event => { if (mobile) { event.preventDefault(); content.current?.focus(); } }}
-        onEscapeKeyDown={() => setOpen(false)}>
+      <AssistantModalPrimitive.Content ref={attachPanel} className={styles.panel} data-view="luper" data-lxp-chat=""
+        side="top" align="end" sideOffset={mobile ? -56 : -60} collisionPadding={12} aria-label="LXP Luper AI concierge"
+        onOpenAutoFocus={event => {
+          if (mobile || !matchMedia('(prefers-reduced-motion: reduce)').matches) { event.preventDefault(); content.current?.focus(); }
+        }}
+        onAnimationEnd={event => {
+          if (event.target === content.current && open && !mobile) content.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
+        }}
+        onEscapeKeyDown={() => changeOpen(false)}>
+        <span className={styles.morphOrb} aria-hidden="true"><LuperAvatarArt size={48}/></span>
         <header className={`${styles.header} ${styles.chatHeader}`}>
           <div className={styles.avatarIdentity}>
             <LuperAvatar size={64} interactive/>
@@ -159,7 +172,7 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
           </div>
           <div className={styles.controls}>
             <AuiIf condition={state => !state.thread.isEmpty && !state.thread.isRunning}><NewLuperChat reset={() => runtime.thread.reset()}/></AuiIf>
-            <button className={styles.iconButton} onClick={() => setOpen(false)} aria-label="Close chat"><X size={20}/></button>
+            <button className={styles.iconButton} onClick={() => changeOpen(false)} aria-label="Close chat"><X size={20}/></button>
           </div>
         </header>
         <LuperThread mobile={mobile}/>

@@ -5,5 +5,7 @@
 @media(max-width:600px) {
   .anchor { right:max(16px,env(safe-area-inset-right)); bottom:calc(18px + env(safe-area-inset-bottom,0px)); }
   .launcher { width:56px; height:56px; }
-  .launcher[data-open=true] { visibility:hidden; pointer-events:none; }
 }
+
+/* The button becomes the panel; keep its anchor for the reverse transition. */
+.launcher[data-open=true],:global(body:has([data-lxp-chat])) .launcher { visibility:hidden; pointer-events:none; }
