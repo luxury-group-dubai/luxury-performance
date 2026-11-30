@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { contact } from '@/lib/content';
 import { buildOfferMessage } from '@/lib/shop/offer';
-import { money, type Product, type Variant } from '@/lib/shop/types';
+import { CurrencyMark, MoneyAmount } from '@/components/shop/money-amount';
+import type { Product, Variant } from '@/lib/shop/types';
 import styles from './product-offer.module.css';
 
 export function ProductOffer({ product, variant, quantity, setSize }: {
@@ -61,7 +62,7 @@ export function ProductOffer({ product, variant, quantity, setSize }: {
       <div className={styles.product}>
         <h3>{product.title}</h3>
         {variant.title !== 'Default Title' && <p>{variant.title}</p>}
-        <div className={styles.summary}><span>{unit}</span><span>{Number(variant.price.amount) > 0 ? 'Listed ' + money({ ...variant.price, amount: String(Number(variant.price.amount) * quantity) }) : 'Asking price pending'}</span></div>
+        <div className={styles.summary}><span>{unit}</span><span>{Number(variant.price.amount) > 0 ? <>Listed <MoneyAmount price={{ ...variant.price, amount: String(Number(variant.price.amount) * quantity) }} /></> : 'Asking price pending'}</span></div>
       </div>
       <form data-enquiry-source="product_offer" action={contact.whatsapp} method="get" target="_blank" rel="noopener noreferrer" className={styles.form} onSubmit={event => {
         if (!message || !variant.availableForSale) { event.preventDefault(); setInvalid(true); amountInput.current?.focus(); }
@@ -69,7 +70,7 @@ export function ProductOffer({ product, variant, quantity, setSize }: {
         <input type="hidden" name="text" value={message || ''} />
         <label className={styles.field} htmlFor={id + '-amount'}>
           <span>Your total offer <small>for {unit}</small></span>
-          <div className={styles.amount}><span>{variant.price.currencyCode}</span><input ref={amountInput} id={id + '-amount'} type="number" inputMode="decimal" min="0.01" max="99999999.99" step="0.01" required value={amount} onChange={event => { setAmount(event.target.value); setInvalid(false); }} placeholder="Enter your price" aria-invalid={invalid || undefined} aria-describedby={invalid ? id + '-error' : undefined} /></div>
+          <div className={styles.amount}><span><CurrencyMark code={variant.price.currencyCode} /></span><input ref={amountInput} id={id + '-amount'} type="number" inputMode="decimal" min="0.01" max="99999999.99" step="0.01" required value={amount} onChange={event => { setAmount(event.target.value); setInvalid(false); }} placeholder="Enter your price" aria-invalid={invalid || undefined} aria-describedby={invalid ? id + '-error' : undefined} /></div>
         </label>
         {invalid && <p id={id + '-error'} role="alert" className={styles.error}>Enter a price greater than zero, with up to two decimal places.</p>}
         <label className={styles.field}><span>Your name <small>optional</small></span><input autoComplete="name" maxLength={80} value={name} onChange={event => setName(event.target.value)} /></label>

@@ -1,0 +1,16 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--stock-status-border, var(--line));
+  color: var(--product-muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.label[data-status="in-stock"] { color: var(--stock-status-in-stock, #2f6547); }
+.label[data-status="special"] { color: var(--accent); }

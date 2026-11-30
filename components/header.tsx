@@ -77,6 +77,7 @@ export function Header() {
   const previewNavigation = true;
   const isShopRoute = pathname === '/shop' || pathname.startsWith('/shop/');
   const isShop = isShopRoute || pathname === '/studio/capristo';
+  const isProductRoute = pathname.startsWith('/products/');
   const partnerSlug = /^\/partners\/([^/]+)$/.exec(pathname)?.[1];
   const overlaysHero = pathname === '/' || pathname === '/about' || pathname === '/novitec-12cilindri-n-largo' || Boolean(partnerSlug && hasPartnerHeroOverlay(partnerSlug));
   const isContact = pathname === '/contact';
@@ -184,7 +185,7 @@ export function Header() {
         && filmBounds.bottom >= headerHeight + filmStage.offsetHeight;
       const heroFade = Math.min(1, Math.max(0, (heroBottom - headerHeight) / 180));
       const hidden = nav.classList.contains('is-scroll-hidden');
-      if (filmPinned || y <= Math.max(headerHeight * 2, 160)) {
+      if (isProductRoute || filmPinned || y <= Math.max(headerHeight * 2, 160)) {
         nav.classList.remove('is-scroll-hidden');
         directionAnchor = y;
       } else if (hidden) {
@@ -241,7 +242,7 @@ export function Header() {
       nav.classList.remove('is-scroll-hidden');
       delete nav.dataset.logoMotion;
     };
-  }, [pathname, overlaysHero]);
+  }, [pathname, overlaysHero, isProductRoute]);
   useLayoutEffect(() => {
     const nav = header.current;
     const content = dropdown.current;

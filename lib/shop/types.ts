@@ -9,4 +9,10 @@ export type CartLine = { installation?: InstallationService & { quantity: number
 export type Cart = { id?: string; checkoutUrl: string; totalQuantity: number; cost: { subtotalAmount: Money }; lines: { nodes: CartLine[]; pageInfo: { hasNextPage: boolean } } };
 export type OrderPlan = { stock: number; inCart: number; stocked: number; special: number };
 export type CartReply = { cart?: Cart | null; message?: string; confirmation?: OrderPlan; warnings?: { message: string }[]; addedQuantity?: number };
-export const money = (m: Money) => new Intl.NumberFormat('en-AE', { style: 'currency', currency: m.currencyCode, maximumFractionDigits: Number(m.amount) % 1 ? 2 : 0 }).format(Number(m.amount));
+const moneyFormatter = (m: Money) => new Intl.NumberFormat('en-AE', {
+  style: 'currency',
+  currency: m.currencyCode,
+  maximumFractionDigits: Number(m.amount) % 1 ? 2 : 0,
+});
+export const money = (m: Money) => moneyFormatter(m).format(Number(m.amount));
+export const moneyParts = (m: Money) => moneyFormatter(m).formatToParts(Number(m.amount));

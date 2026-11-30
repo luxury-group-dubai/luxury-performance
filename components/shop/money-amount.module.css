@@ -1,0 +1,14 @@
+.amount { white-space: nowrap; }
+
+.dirham {
+  display: inline-block;
+  width: .82em;
+  height: .72em;
+  width: 1.14cap;
+  height: 1cap;
+  vertical-align: baseline;
+  background: currentColor;
+  /* The original CBUAE artwork has transparent padding around the symbol. */
+  -webkit-mask: url('/brand/uae-dirham.png') 58% 50% / 188% auto no-repeat;
+  mask: url('/brand/uae-dirham.png') 58% 50% / 188% auto no-repeat;
+}
