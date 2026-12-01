@@ -49,5 +49,15 @@ export function legacyShopHref(values: ShopRouteFilters) {
 // Navigation context does not change the product's canonical URL.
 export function productHref(handle: string, from?: string) {
   const path = `/products/${handle}`;
-  return from?.startsWith('/shop/') ? `${path}?${new URLSearchParams({ from })}` : path;
+  if (!from?.startsWith('/shop/')) return path;
+  const query = new URLSearchParams({ from });
+  // TECHART 092.100.822.009 uses the Cabrio/Targa base frame, not the Coupé frame.
+  const cataloguePath = from.split('?')[0];
+  if (
+    handle === 'techart-rear-spoiler-iii-for-porsche-911-992-1-092-100-820-009'
+    && /^\/shop\/techart\/porsche\/911\/992-2\/targa-4(?:s|-gts)$/.test(cataloguePath)
+  ) {
+    query.set('variant', '50519182049333');
+  }
+  return `${path}?${query}`;
 }

@@ -16,7 +16,7 @@ function load(path) {
   new Function('require', 'module', 'exports', outputText)(specifier => load(specifier.startsWith('@/') ? resolve(root, specifier.slice(2)) : resolve(dirname(path), specifier)), compiled, compiled.exports);
   return compiled.exports;
 }
-const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref } = load(resolve(root, 'lib/shop/routes.ts'));
+const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref } = load(resolve(root, 'lib/shop/routes.ts'));
 test('brand paths round-trip manufacturer, model and variant without losing filters', () => {
   const target = shopBrandHref('novitec', { make: 'rolls_royce', model: 'cullinan', body: 'series_ii', category: 'Performance & Exhaust', sort: 'price-up' });
   const url = new URL(target, 'https://example.com');
@@ -245,4 +245,29 @@ test('every NOVITEC model and version has distinct metadata and its own canonica
  assert.doesNotMatch(senna.introduction,/suspension|bodywork/);
  assert.equal(novitecModelShopMetadata({brand:'novitec',make:'ferrari',model:'f8',body:'gts'},{},true),undefined);
  assert.equal(novitecModelShopMetadata({brand:'techart',make:'ferrari',model:'f8'},{},true),undefined);
+});
+
+
+test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', () => {
+  const spoiler = 'techart-rear-spoiler-iii-for-porsche-911-992-1-092-100-820-009';
+  const base = { make: 'porsche', model: '911' };
+  for (const fit of ['992_2_carrera_4s', '992_2_carrera_4_gts']) {
+    const from = shopBrandHref('techart', { ...base, fit, body: 'targa', category: 'Aerodynamics' });
+    const href = new URL(productHref(spoiler, from), 'https://example.com');
+    assert.equal(href.pathname, `/products/${spoiler}`);
+    assert.equal(href.searchParams.get('from'), from);
+    assert.equal(href.searchParams.get('variant'), '50519182049333');
+    assert.equal(new URL(productHref('another-part', from), 'https://example.com').searchParams.get('variant'), null);
+  }
+  for (const from of [
+    '/shop/techart/porsche/911/992-2/carrera-4s/coupe',
+    '/shop/techart/porsche/911/992-2/carrera-4s/cabriolet',
+    '/shop/techart/porsche/911/992-2/gt3-touring/coupe',
+    '/shop/techart/porsche/911/992-1/targa-4s',
+  ]) {
+    const href = new URL(productHref(spoiler, from), 'https://example.com');
+    assert.equal(href.searchParams.get('from'), from);
+    assert.equal(href.searchParams.get('variant'), null);
+  }
+  assert.equal(productHref(spoiler), `/products/${spoiler}`);
 });
