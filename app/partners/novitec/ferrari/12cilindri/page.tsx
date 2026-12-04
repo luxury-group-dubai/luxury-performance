@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { nlargoPath } from '@/lib/nlargo-allocation';
-import models from '../../[make]/models.module.css';
-import styles from './versions.module.css';
+import { FerrariVersionPicker } from '../version-picker';
 
 export const metadata: Metadata = {
   title: 'NOVITEC Ferrari 12Cilindri, Spider and N-LARGO',
@@ -36,15 +31,5 @@ const versions = [
 ];
 
 export default function Novitec12CilindriVersions() {
-  return <div className={models.page}><div className={models.inner}>
-    <PartnerBreadcrumbs partner={{ slug: 'novitec', name: 'NOVITEC' }} marque="Ferrari" model="12Cilindri" />
-    <header className={models.heading}><div><h1>Choose your 12Cilindri.</h1><p>Explore the Coupé, Spider or N-LARGO.</p></div></header>
-    <ul className={`${models.grid} ${styles.grid}`} aria-label="Ferrari 12Cilindri versions">
-      {versions.map(version => <li key={version.name}><Link className={models.card} href={version.href}>
-        <span className={models.picture}><Image src={version.image} alt={`Ferrari ${version.name} by NOVITEC`} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={models.image} /></span>
-        <span className={models.cardLabel}><span><small>Ferrari</small><strong>{version.name}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
-        <p className={styles.description}>{version.description}</p><span className={styles.action}>{version.action}</span>
-      </Link></li>)}
-    </ul>
-  </div></div>;
+  return <FerrariVersionPicker model="12Cilindri" introduction="Explore the Coupé, Spider or N-LARGO." versions={versions} />;
 }

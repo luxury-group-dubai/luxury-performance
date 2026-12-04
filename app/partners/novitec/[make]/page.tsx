@@ -6,10 +6,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { getCatalog } from '@/lib/shop/storefront';
-import { label, supplierOf, tagsFor } from '@/lib/shop/taxonomy';
+import { tagsFor } from '@/lib/shop/taxonomy';
 import styles from './models.module.css';
 import { shopBrandHref } from '@/lib/shop/routes';
-import { novitecModelCover } from '@/lib/shop/novitec-models';
+import { novitecModelCover, novitecModelKeys, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
+import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
 import { novitecMarqueContent } from '@/lib/novitec-marques';
 import { newsArticles } from '@/lib/news';
 
@@ -19,12 +20,6 @@ const makes: Record<string, { tag: string; name: string }> = {
   mclaren: { tag: 'mclaren', name: 'McLaren' },
   'rolls-royce': { tag: 'rolls_royce', name: 'Rolls-Royce' },
 };
-
-function modelLabel(model: string) {
-  if (model === '750s') return '750S';
-  if (model === 'cullinan_series_ii') return 'Cullinan Series II';
-  return label(model);
-}
 
 type Props = { params: Promise<{ make: string }> };
 export function generateStaticParams() { return Object.keys(makes).map(make => ({ make })); }
@@ -44,8 +39,11 @@ export default async function NovitecModelsForMake({ params }: Props) {
   if (!brand) notFound();
   const copy = novitecMarqueContent[make];
   const relatedNews = newsArticles.filter(article => article.brand === 'NOVITEC' && article.marque === brand.name).slice(0, 2);
-  const products = (await getCatalog()).filter(product => supplierOf(product) === 'novitec' && tagsFor(product, 'make').includes(brand.tag));
-  const models = [...new Set(products.flatMap(product => tagsFor(product, 'model')).map(model => make === 'ferrari' && ['812_gts', '812_superfast'].includes(model) ? '812' : model))].sort((a, b) => modelLabel(a).localeCompare(modelLabel(b), 'en', { numeric: true }));
+  const products = novitecProductsForMake(await getCatalog(), brand.tag);
+  const models = make === 'ferrari'
+    ? novitecModelKeys(products, brand.tag)
+    : [...new Set(products.flatMap(product => tagsFor(product, 'model')))]
+      .sort((a, b) => novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
   return <div className={styles.page}>
     <div className={styles.inner}>
       <PartnerBreadcrumbs partner={{ slug: 'novitec', name: 'NOVITEC' }} marque={brand.name} />
@@ -62,9 +60,9 @@ export default async function NovitecModelsForMake({ params }: Props) {
           const cover = model === '12cilindri'
             ? '/images/novitec-models/12cilindri-nlargo-side.jpg'
             : novitecModelCover(model);
-          return <li key={model}><Link className={styles.card} href={make === 'ferrari' && ['f8', '812', 'sf90', '12cilindri'].includes(model) ? `/partners/novitec/ferrari/${model}` : shopBrandHref('novitec', { make: brand.tag, model })}>
+          return <li key={model}><Link className={styles.card} href={make === 'ferrari' && (['f8', '812', 'sf90', '12cilindri'].includes(model) || Object.hasOwn(addedFerrariFamilies, model)) ? novitecModelPath(make, model) : shopBrandHref('novitec', { make: brand.tag, model })}>
             <span className={styles.picture}>{cover ? <Image src={cover} alt="" fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={styles.image} /> : <Image src="/brand/novitec.svg" alt="" width={160} height={32} className={styles.placeholder} />}</span>
-            <span className={styles.cardLabel}><span><small>{brand.name}</small><strong>{modelLabel(model)}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
+            <span className={styles.cardLabel}><span><small>{brand.name}</small><strong>{novitecModelName(model)}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
           </Link></li>;
         })}
       </ul> : <p className={styles.empty}>No models are listed online yet. <Link href={shopBrandHref('novitec', { make: brand.tag })}>Explore available {brand.name} parts</Link> or <Link href="/contact">ask our team</Link>.</p>}

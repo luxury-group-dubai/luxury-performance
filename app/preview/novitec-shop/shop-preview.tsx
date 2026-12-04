@@ -17,6 +17,7 @@ import { novitecModelShopCopy } from '@/lib/shop/novitec-model-seo';
 import { nlargoPath } from '@/lib/nlargo-allocation';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
 import { MenuLogo } from '@/components/shop-menu-cards';
+import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { SelectorCarImage } from '@/components/shop/selector-car-image';
 import carPlaceholders from '@/lib/generated/novitec-selector-placeholders.json';
 const placeholders: Record<string, string> = carPlaceholders;
@@ -27,7 +28,7 @@ import { ModelGroundShadow } from './model-ground-shadow';
 import selectorStyles from '../brand-shop/shop-preview.module.css';
 
 
-type Car = { make: string; marque: string; model: string; body?: string; name: string; image?: string; cover?: string; count: number };
+type Car = { make: string; marque: string; model: string; body?: string; name: string; image?: string; photographed?: boolean; cover?: string; count: number };
 const scope = (car: Car): Filters => ({ brand: 'novitec', make: car.make, model: car.model, body: car.body });
 const matchesText = (text: string, query: string) => query.toLowerCase().trim().split(/\s+/).every(word => text.toLowerCase().includes(word));
 
@@ -42,7 +43,12 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
     return novitecModelKeys(inventory, make.tag).flatMap(model => {
       const variants = novitecVariantFamilies[make.tag]?.[model];
       return (variants?.length ? variants.map(variant => ({ body: variant.key, name: variant.name })) : [{ body: undefined, name: novitecModelName(model) }])
-        .map(version => ({ make: make.tag, marque: make.name, model, ...version, image: novitecShopProfile(model, version.body)?.src, cover: novitecModelCover(version.body ? `${model}_${version.body}` : model), count: filterProducts(inventory, { brand: 'novitec', make: make.tag, model, body: version.body }).length }))
+        .map(version => {
+          const profile = novitecShopProfile(model, version.body);
+          return { make: make.tag, marque: make.name, model, ...version, image: profile?.src, photographed: profile?.photographed,
+            cover: novitecModelCover(version.body ? `${model}_${version.body}` : model),
+            count: filterProducts(inventory, { brand: 'novitec', make: make.tag, model, body: version.body }).length };
+        })
         .filter(car => car.count > 0);
     });
   }), [products, makes]);
@@ -99,8 +105,8 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
       </nav>
       <div className={styles.heroContent}><div><h1>{modelCopy ? <><span className={styles.vehicleMarque}>{modelCopy.marque}</span><span>{active?.name || modelCopy.name}</span></> : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{active.name}</span></> : heading}</h1>{modelCopy ? <p>{modelCopy.introduction}</p> : !active && <p>Find the parts and possibilities for your exact model.</p>}
       </div>{active && <div className={styles.selectedCar}>
-        {active.image && <div className={styles.selectedArtwork} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
-          {active.cover && <ModelGroundShadow cover={active.cover} />}
+        {active.image && <div className={styles.selectedArtwork} data-photographed={active.photographed || undefined} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
+          {active.cover && !active.photographed && <ModelGroundShadow cover={active.cover} />}
           <Image className={styles.selectedImage} src={active.image} alt={active.name} width={1116} height={598} sizes="(max-width: 700px) 85vw, 40vw" />
         </div>}
         <button className={styles.change} onClick={() => go({ ...scope(active), choose: '1' })}><RotateCcw size={15} /> Change car</button>
@@ -125,10 +131,18 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
         }) : !model ? models.map(key => {
           const versions = cars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
-          return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', versions.length === 1 ? scope(first) : { make:make.tag,model:key })}>
-            <div className={styles.carPicture}>{first.cover && <SelectorCarImage src={key === '12cilindri' ? '/images/novitec-models/12cilindri-nlargo-side.jpg' : first.cover} placeholder={placeholders[key === '12cilindri' ? '/images/novitec-models/12cilindri-nlargo-side.jpg' : first.cover]} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{versions.length > 1 ? `${versions.length + (key === '12cilindri' ? 1 : 0)} versions` : `${first.count} parts`}</p></div><ArrowUpRight size={21} /></div>
+          const isFamily = Object.hasOwn(novitecVariantFamilies[make.tag] ?? {}, key);
+          const cover = key === '12cilindri'
+            ? '/images/novitec-models/12cilindri-nlargo-side.jpg'
+            : first.cover;
+          const versionCount = versions.length + Number(key === '12cilindri');
+          const label = isFamily
+            ? `${versionCount} ${versionCount === 1 ? 'version' : 'versions'}`
+            : `${first.count} parts`;
+          return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', isFamily ? { make: make.tag, model: key } : scope(first))}>
+            <div className={styles.carPicture}>{cover && <SelectorCarImage src={cover} placeholder={placeholders[cover] ?? cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{label}</p></div><ArrowUpRight size={21} /></div>
           </Link>;
-        }) : <>{variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}><div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover]} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
+        }) : <>{variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}><div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover] ?? car.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
           {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><span className={styles.newTag}>NEW</span><div className={styles.carPicture}><SelectorCarImage src="/images/novitec-models/12cilindri-nlargo-side.jpg" placeholder={placeholders['/images/novitec-models/12cilindri-nlargo-side.jpg']} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
         </>}
       </div>
@@ -136,7 +150,7 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
 
       {categories.filter(name => !category || name === category).map(name => {
         const items = shown.filter(product => categoryOf(product) === name);
-        return <section className={styles.productSection} key={name}><h2>{name} <sup>{items.length}</sup></h2><div className={styles.productGrid}>{items.map(product => <Link key={product.id} className={`shop-product-card ${styles.productCard}`} href={productHref(product.handle, shopBrandHref('novitec', filters))}><div className="shop-product-image">{product.featuredImage && <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />}<span className="shop-product-arrow"><ArrowUpRight size={18} aria-hidden="true" /></span></div><h3>{product.title}</h3><p className="shop-price">From {money(product.priceRange.minVariantPrice)}</p></Link>)}</div></section>;
+        return <section className={styles.productSection} key={name}><h2>{name} <sup>{items.length}</sup></h2><div className={styles.productGrid}>{items.map(product => <Link key={product.id} className={`shop-product-card ${styles.productCard}`} href={productHref(product.handle, shopBrandHref('novitec', filters))}><div className="shop-product-image">{product.featuredImage ? <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" /> : <ProductImagePlaceholder vendor={product.vendor} />}<span className="shop-product-arrow"><ArrowUpRight size={18} aria-hidden="true" /></span></div><h3>{product.title}</h3><p className="shop-price">From {money(product.priceRange.minVariantPrice)}</p></Link>)}</div></section>;
       })}
       {!shown.length && <p>No parts in this collection. <button onClick={() => go(scope(active))}>View all parts for your car</button></p>}
       {(!modelCopy || category || sort) && <Link className={styles.help} href="/contact">Need help choosing parts for your car? Speak to our team <ArrowUpRight size={16} /></Link>}

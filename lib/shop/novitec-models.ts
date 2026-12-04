@@ -2,6 +2,7 @@ import { label, supplierOf, tagsFor, type Filters } from './taxonomy';
 import type { CatalogProduct } from './types';
 import { is12CilindriSpiderProduct } from './novitec-12cilindri-fitment';
 import { novitecVariantFamilies } from './novitec-variants';
+import { addedFerrariModels } from './novitec-ferrari-range';
 
 export const novitecMakes = {
   ferrari: { tag: 'ferrari', name: 'Ferrari' },
@@ -32,6 +33,8 @@ const versionsByMake = Object.fromEntries(Object.entries(novitecVariantFamilies)
 const versionModels: Record<string, string> = { urus_original: 'urus', cullinan_series_i: 'cullinan', '12cilindri_coupe': '12cilindri', '12cilindri_spider': '12cilindri' };
 
 export function novitecModelName(model: string) {
+  const ferrariName = addedFerrariModels[model]?.name;
+  if (ferrariName) return ferrariName;
   if (model === '12cilindri_coupe') return '12Cilindri Coupé';
   if (model === '12cilindri_spider') return '12Cilindri Spider';
   if (model === 'urus_original') return 'Urus';
@@ -43,7 +46,8 @@ export function novitecModelName(model: string) {
 
 export function novitecModelCover(model: string) {
   if (model === '12cilindri_spider' || model === '12cilindri_coupe') return '/images/novitec-models/' + model.replace('_', '-') + '-side.jpg';
-  return Object.hasOwn(covers, model) ? '/images/novitec-models/official-covers/' + covers[model] + '.jpg' : undefined;
+  const cover = addedFerrariModels[model]?.cover ?? (Object.hasOwn(covers, model) ? covers[model] : undefined);
+  return cover && `/images/novitec-models/official-covers/${cover}.jpg`;
 }
 
 const graphiteProfiles = new Set(['senna', '812-superfast', 'urus']);
@@ -53,6 +57,8 @@ export function novitecShopProfile(model: string, body?: string) {
   if (version === '849_testarossa') return { src: '/images/novitec-models/shop-profiles/849-testarossa-generated-outline.webp', name: novitecModelName(version) };
   if (version === '12cilindri_spider') return { src: '/images/novitec-models/shop-profiles/12cilindri-spider.png', name: novitecModelName(version) };
   if (version === '12cilindri_coupe') return { src: '/images/novitec-models/shop-profiles/12cilindri.webp', name: novitecModelName(version) };
+  const ferrariCover = addedFerrariModels[version] && novitecModelCover(version);
+  if (ferrariCover) return { src: ferrariCover, name: novitecModelName(version), photographed: true };
   const profileModel = Object.hasOwn(covers, version) ? version : model;
   if (!Object.hasOwn(covers, profileModel)) return undefined;
   const slug = profileModel === 'f8' ? covers.f8_spider : covers[profileModel];
