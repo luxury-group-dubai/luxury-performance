@@ -1,7 +1,7 @@
 'use client';
 import { useShopParams as useSearchParams } from '@/components/shop/use-shop-params';
 
-import { useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
@@ -28,44 +28,24 @@ import { ModelGroundShadow } from './model-ground-shadow';
 import selectorStyles from '../brand-shop/shop-preview.module.css';
 
 
-function CarPhotoMatte({ id }: { id: string }) {
-  return <svg width="0" height="0" aria-hidden="true" className={styles.photoMatte}>
-    <defs>
-      <filter id={id} x="0" y="0" width="100%" height="100%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
-        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.2126 -.7152 -.0722 0 1" />
-        <feComponentTransfer>
-          <feFuncA type="linear" slope="11" />
-        </feComponentTransfer>
-        <feMorphology operator="dilate" radius=".002 .003" />
-        <feMorphology operator="erode" radius=".002 .003" result="opacity" />
-        <feFlood floodColor="#fff" />
-        <feComposite in2="opacity" operator="out" result="whiteMatte" />
-        {/* Subtract the white matte in premultiplied colour to avoid a light fringe. */}
-        <feComposite in="SourceGraphic" in2="whiteMatte" operator="arithmetic" k2="1" k3="-1" />
-      </filter>
-    </defs>
-  </svg>;
-}
-
-type Car = { make: string; marque: string; model: string; body?: string; name: string; image?: string; photoFloor?: number; cover?: string; count: number };
+type Car = { make: string; marque: string; model: string; body?: string; soldOut?: boolean; name: string; image?: string; separateShadow?: boolean; cover?: string; count: number };
 const scope = (car: Car): Filters => ({ brand: 'novitec', make: car.make, model: car.model, body: car.body });
 const matchesText = (text: string, query: string) => query.toLowerCase().trim().split(/\s+/).every(word => text.toLowerCase().includes(word));
 
 export function NovitecShopPreview({ products }: { products: CatalogProduct[] }) {
   const router = useRouter();
-  const photoMatteId = `novitec-car-${useId().replaceAll(':', '')}`;
   const params = useSearchParams();
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const makes = useMemo(() => Object.values(novitecMakes).filter(make => novitecProductsForMake(products, make.tag).length), [products]);
-  const cars = useMemo(() => makes.flatMap(make => {
+  const cars = useMemo<Car[]>(() => makes.flatMap(make => {
     const inventory = novitecProductsForMake(products, make.tag);
     return novitecModelKeys(inventory, make.tag).flatMap(model => {
       const variants = novitecVariantFamilies[make.tag]?.[model];
-      return (variants?.length ? variants.map(variant => ({ body: variant.key, name: variant.name })) : [{ body: undefined, name: novitecModelName(model) }])
+      return (variants?.length ? variants.map(variant => ({ body: variant.key, name: variant.name, soldOut: variant.soldOut })) : [{ body: undefined, name: novitecModelName(model) }])
         .map(version => {
           const profile = novitecShopProfile(model, version.body);
-          return { make: make.tag, marque: make.name, model, ...version, image: profile?.src, photoFloor: profile?.photoFloor,
+          return { make: make.tag, marque: make.name, model, ...version, image: profile?.src, separateShadow: profile?.separateShadow,
             cover: novitecModelCover(version.body ? `${model}_${version.body}` : model),
             count: filterProducts(inventory, { brand: 'novitec', make: make.tag, model, body: version.body }).length };
         })
@@ -74,11 +54,11 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
   }), [products, makes]);
   const make = makes.find(item => item.tag === params.get('make'));
   const model = make && cars.some(car => car.make === make.tag && car.model === params.get('model')) ? params.get('model')! : undefined;
-  const variants = cars.filter(car => car.make === make?.tag && car.model === model);
-  const selected = variants.find(car => car.body === (params.get('body') || undefined));
+  const listedCars = useMemo(() => cars.filter(car => !car.soldOut), [cars]);
+  const variants = listedCars.filter(car => car.make === make?.tag && car.model === model);
+  const selected = cars.find(car => car.make === make?.tag && car.model === model && car.body === (params.get('body') || undefined));
   const choosing = params.get('choose') === '1';
   const active = selected && !choosing ? selected : undefined;
-  const photoMask = active?.photoFloor && `linear-gradient(#000 ${(active.photoFloor - 27) / 598 * 100}%, transparent ${(active.photoFloor - 13) / 598 * 100}%)`;
   const category = params.get('category') || undefined;
   const sort = params.get('sort') || undefined;
   const filters: Filters = active ? { ...scope(active), category, sort } : { brand: 'novitec' };
@@ -94,14 +74,14 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
     router.push(url, { scroll: changingCar });
   };
   const chooseCar = (car: Car, selectedCategory?: string) => go({ ...scope(car), category: selectedCategory });
-  const allCollections = useMemo(() => cars.flatMap(car => {
+  const allCollections = useMemo(() => listedCars.flatMap(car => {
     const carProducts = prepareNovitecShop(filterProducts(products, scope(car)), scope(car));
     return [...new Set(carProducts.map(categoryOf))].map(name => ({ car, name }));
-  }), [cars, products]);
-  const vehicleResults = search.trim() ? cars.filter(car => matchesText(`${car.marque} ${car.name}`, search)).slice(0, 5) : [];
+  }), [listedCars, products]);
+  const vehicleResults = search.trim() ? listedCars.filter(car => matchesText(`${car.marque} ${car.name}`, search)).slice(0, 5) : [];
   const collectionResults = search.trim() ? allCollections.filter(collection => matchesText(`${collection.car.marque} ${collection.car.name} ${collection.name}`, search)).slice(0, 6) : [];
   const partResults = search.trim() ? products.filter(product => matchesText(product.title, search)).slice(0, 4) : [];
-  const models = [...new Set(cars.filter(car => car.make === make?.tag).map(car => car.model))];
+  const models = [...new Set(listedCars.filter(car => car.make === make?.tag).map(car => car.model))];
   const heading = active ? `${active.marque} ${active.name}` : !make ? 'Start with your car.' : !model ? `Choose your ${make.name}.` : `Choose your ${novitecModelName(model)}.`;
 
   return <div className={`${styles.page}${!make ? ` ${styles.manufacturerPage}` : ''}`}>
@@ -126,14 +106,9 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
       </nav>
       <div className={styles.heroContent}><div><h1>{modelCopy ? <><span className={styles.vehicleMarque}>{modelCopy.marque}</span><span>{active?.name || modelCopy.name}</span></> : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{active.name}</span></> : heading}</h1>{modelCopy ? <p>{modelCopy.introduction}</p> : !active && <p>Find the parts and possibilities for your exact model.</p>}
       </div>{active && <div className={styles.selectedCar}>
-        {active.image && <div className={styles.selectedArtwork} data-photographed={active.photoFloor ? true : undefined} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
-          {active.cover && <ModelGroundShadow cover={active.cover} photoFloor={active.photoFloor} />}
-          {active.photoFloor && <CarPhotoMatte id={photoMatteId} />}
-          <Image className={styles.selectedImage} style={photoMask ? {
-            filter: `url(#${photoMatteId})`,
-            maskImage: photoMask,
-            WebkitMaskImage: photoMask,
-          } : undefined} src={active.image} alt={active.name} width={1116} height={598} sizes="(max-width: 700px) 85vw, 40vw" />
+        {active.image && <div className={styles.selectedArtwork} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
+          {active.cover && <ModelGroundShadow cover={active.cover} separate={active.separateShadow} />}
+          <Image className={styles.selectedImage} src={active.image} alt={active.name} width={1116} height={598} sizes="(max-width: 700px) 85vw, 40vw" />
         </div>}
         <button className={styles.change} onClick={() => go({ ...scope(active), choose: '1' })}><RotateCcw size={15} /> Change car</button>
       </div>}</div>
@@ -155,12 +130,13 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
             {logo ? <MenuLogo reveal item={logo} /> : <span>{item.name}</span>}<ArrowUpRight size={17} aria-hidden="true" />
           </button>;
         }) : !model ? models.map(key => {
-          const versions = cars.filter(car => car.make === make.tag && car.model === key);
+          const versions = listedCars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
           const isFamily = Object.hasOwn(novitecVariantFamilies[make.tag] ?? {}, key);
+          const familyCover = make.tag === 'ferrari' ? novitecModelCover(key) : undefined;
           const cover = key === '12cilindri'
             ? '/images/novitec-models/12cilindri-nlargo-side.jpg'
-            : first.cover;
+            : familyCover ?? first.cover;
           const versionCount = versions.length + Number(key === '12cilindri');
           const label = isFamily
             ? `${versionCount} ${versionCount === 1 ? 'version' : 'versions'}`
@@ -168,8 +144,9 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
           return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', isFamily ? { make: make.tag, model: key } : scope(first))}>
             <div className={styles.carPicture}>{cover && <SelectorCarImage src={cover} placeholder={placeholders[cover] ?? cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{label}</p></div><ArrowUpRight size={21} /></div>
           </Link>;
-        }) : <>{variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}><div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover] ?? car.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
+        }) : <>
           {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><span className={styles.newTag}>NEW</span><div className={styles.carPicture}><SelectorCarImage src="/images/novitec-models/12cilindri-nlargo-side.jpg" placeholder={placeholders['/images/novitec-models/12cilindri-nlargo-side.jpg']} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
+          {variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}><div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover] ?? car.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
         </>}
       </div>
     </section> : <section className={styles.catalogue} aria-label="Products for your car">

@@ -1,25 +1,25 @@
 import type { Filters } from './taxonomy';
 import { addedFerrariFamilies } from './novitec-ferrari-range';
 
-type Variant = { key: string; name: string; model: string; tag: string };
+type Variant = { key: string; name: string; model: string; tag: string; soldOut?: boolean };
 export const novitecVariantFamilies: Record<string, Record<string, readonly Variant[]>> = {
   ferrari: {
     ...addedFerrariFamilies,
     '12cilindri': [
-      { key: 'coupe', name: '12Cilindri Coupé', model: '12cilindri_coupe', tag: '12cilindri' },
       { key: 'spider', name: '12Cilindri Spider', model: '12cilindri_spider', tag: '12cilindri' },
+      { key: 'coupe', name: '12Cilindri Coupé', model: '12cilindri_coupe', tag: '12cilindri' },
     ],
     '812': [
-      { key: 'superfast', name: '812 Superfast', model: '812_superfast', tag: '812_superfast' },
       { key: 'gts', name: '812 GTS', model: '812_gts', tag: '812_gts' },
+      { key: 'superfast', name: '812 Superfast', model: '812_superfast', tag: '812_superfast' },
     ],
     f8: [
-      { key: 'tributo', name: 'F8 Tributo', model: 'f8_tributo', tag: 'f8' },
       { key: 'spider', name: 'F8 Spider', model: 'f8_spider', tag: 'f8' },
+      { key: 'tributo', name: 'F8 Tributo', model: 'f8_tributo', tag: 'f8' },
     ],
     sf90: [
-      { key: 'stradale', name: 'SF90 Stradale', model: 'sf90_stradale', tag: 'sf90' },
       { key: 'spider', name: 'SF90 Spider', model: 'sf90_spider', tag: 'sf90' },
+      { key: 'stradale', name: 'SF90 Stradale', model: 'sf90_stradale', tag: 'sf90' },
     ],
   },
   lamborghini: { urus: [
@@ -36,6 +36,10 @@ export const novitecVariantFamilies: Record<string, Record<string, readonly Vari
 export function novitecFilterVariants(filters: Filters) {
   if (filters.brand !== 'novitec' || !filters.make || !filters.model) return [];
   return novitecVariantFamilies[filters.make]?.[filters.model] ?? [];
+}
+
+export function novitecListedVariants(make: string, model: string) {
+  return (novitecVariantFamilies[make]?.[model] ?? []).filter(variant => !variant.soldOut);
 }
 
 export function normalizeNovitecFilters(filters: Filters): Filters {

@@ -288,3 +288,10 @@ https://www.novitecgroup.com/assets/images/cars/roma__FocusFillMaxWyIwLjAwIiwiMC
 
 official-covers/roma-spider.jpg
 https://www.novitecgroup.com/assets/images/news/ferrari/roma-spider/romaspider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/*-profile.webp (Ferrari range above)
+Each dark-header profile uses its matching NOVITEC official-covers photo.
+Image generation supplied a transparent silhouette in the original side view,
+with the ground shadow removed. The original photo is blended into that
+silhouette. All profiles use the existing 849 Testarossa shadow as a
+separate layer behind the wheels.

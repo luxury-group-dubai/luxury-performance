@@ -2,15 +2,15 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
 import { novitecModelCover, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
+import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { getCatalog } from '@/lib/shop/storefront';
 import { tagsFor } from '@/lib/shop/taxonomy';
 import { FerrariVersionPicker } from '../../ferrari/version-picker';
 
 type Props = { params: Promise<{ make: string; family: string }> };
-const variantsByModel: Record<string, readonly { key: string; name: string; model: string; tag: string }[]> = addedFerrariFamilies;
 const ferrariVariants = (make: string, family: string) =>
-  make === 'ferrari' && Object.hasOwn(variantsByModel, family) ? variantsByModel[family] : undefined;
+  make === 'ferrari' && Object.hasOwn(addedFerrariFamilies, family) ? novitecListedVariants(make, family) : undefined;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { make, family } = await params;

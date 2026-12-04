@@ -2,7 +2,7 @@ import { label, supplierOf, tagsFor, type Filters } from './taxonomy';
 import type { CatalogProduct } from './types';
 import { is12CilindriSpiderProduct } from './novitec-12cilindri-fitment';
 import { novitecVariantFamilies } from './novitec-variants';
-import { addedFerrariModels } from './novitec-ferrari-range';
+import { addedFerrariModels, ferrariModelOrder } from './novitec-ferrari-range';
 
 export const novitecMakes = {
   ferrari: { tag: 'ferrari', name: 'Ferrari' },
@@ -59,9 +59,9 @@ export function novitecShopProfile(model: string, body?: string) {
   if (version === '12cilindri_coupe') return { src: '/images/novitec-models/shop-profiles/12cilindri.webp', name: novitecModelName(version) };
   const ferrariPhoto = addedFerrariModels[version];
   if (ferrariPhoto) return {
-    src: `/images/novitec-models/official-covers/${ferrariPhoto.cover}.jpg`,
+    src: `/images/novitec-models/shop-profiles/${ferrariPhoto.cover}-profile.webp`,
     name: novitecModelName(version),
-    photoFloor: ferrariPhoto.floor,
+    separateShadow: true,
   };
   const profileModel = Object.hasOwn(covers, version) ? version : model;
   if (!Object.hasOwn(covers, profileModel)) return undefined;
@@ -81,10 +81,14 @@ export function novitecProductsForMake(products: CatalogProduct[], make: string)
   return products.filter(product => supplierOf(product) === 'novitec' && tagsFor(product, 'make').includes(make));
 }
 
+const ferrariOrder = new Map(ferrariModelOrder.map((model, position) => [model, position]));
+
 export function novitecModelKeys(products: CatalogProduct[], make: string) {
   return [...new Set(products.flatMap(product => tagsFor(product, 'model')).filter(key => /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(key)).map(key =>
     novitecModelFamily(make, key) ?? key,
-  ))].sort((a, b) => novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
+  ))].sort((a, b) => (make === 'ferrari'
+    ? (ferrariOrder.get(a) ?? Infinity) - (ferrariOrder.get(b) ?? Infinity)
+    : 0) || novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
 }
 
 export function novitecModelVersions(make: string, model: string) {
