@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowUpRight, ArrowDownWideNarrow, Search, X, RotateCcw } from 'lucide-react';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
+import { CapristoImagePlaceholder } from '@/components/shop/capristo-image-placeholder';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
 import { TechartGenerationLinks, TechartModelRange } from '@/components/shop/techart-model-overview';
@@ -171,7 +172,24 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
       })}</div> : <div className={own.modelGrid}>{models.map(car => <button key={car.model} className={`${styles.carCard} ${own.modelCard}`} onClick={() => chooseCar(car)}><div className={styles.carLabel}><h2>{car.name}</h2><ArrowUpRight size={20} aria-hidden="true" /></div></button>)}</div>}
       {make && !models.length && <p>Contact our team for parts for this model.</p>}
     </section> : <section className={styles.catalogue} aria-label="Products for your car">
-      {categories.filter(name => !category || name === category).map(name => { const items = shown.filter(product => categoryOf(product) === name); return <section className={styles.productSection} key={name}><h2>{name}<sup>{items.length}</sup></h2><div className={styles.productGrid}>{items.map(product => <Link key={product.id} href={productHref(product.handle, shopBrandHref(brand, filters))} className={`shop-product-card ${styles.productCard}`}><div className="shop-product-image">{product.featuredImage && <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />}<span className="shop-product-arrow"><ArrowUpRight size={18} /></span></div><h3>{techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}</h3><p className="shop-price">From {money(product.priceRange.minVariantPrice)}</p></Link>)}</div></section>; })}
+      {categories.filter(name => !category || name === category).map(name => {
+        const items = shown.filter(product => categoryOf(product) === name);
+        return <section className={styles.productSection} key={name}>
+          <h2>{name}<sup>{items.length}</sup></h2>
+          <div className={styles.productGrid}>{items.map(product => (
+            <Link key={product.id} href={productHref(product.handle, shopBrandHref(brand, filters))} className={`shop-product-card ${styles.productCard}`}>
+              <div className="shop-product-image">
+                {product.featuredImage ? (
+                  <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />
+                ) : brand === 'capristo' ? <CapristoImagePlaceholder /> : null}
+                <span className="shop-product-arrow"><ArrowUpRight size={18} /></span>
+              </div>
+              <h3>{techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}</h3>
+              <p className="shop-price">From {money(product.priceRange.minVariantPrice)}</p>
+            </Link>
+          ))}</div>
+        </section>;
+      })}
       {!shown.length && <p>No parts in this category. <button onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>View all parts</button></p>}
       {!!review.length && <details className={own.fitmentReview}><summary>Fitment confirmation needed ({review.length})</summary><p>These parts need a compatibility check for your selected Porsche. Contact our team before ordering.</p><ul>{review.map(product => <li key={product.id}><Link href={productHref(product.handle, shopBrandHref(brand, filters))}>{product.title.replace(/^TECHART\s*[-–]\s*/i, '')}<ArrowUpRight size={15} aria-hidden="true" /></Link></li>)}</ul></details>}
       <Link className={styles.help} href={`/contact?programme=${encodeURIComponent(supplier.name)}`}>Need help choosing parts for your car? Speak to our team <ArrowUpRight size={16} /></Link>

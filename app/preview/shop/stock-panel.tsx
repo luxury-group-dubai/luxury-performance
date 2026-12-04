@@ -8,6 +8,7 @@ import { ArrowDownWideNarrow, ArrowUpRight, ChevronDown, X } from 'lucide-react'
 import { MenuLogo } from '@/components/shop-menu-cards';
 import { limitedStock, vehicleMenu } from '@/lib/shop-navigation';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
+import { CapristoImagePlaceholder } from '@/components/shop/capristo-image-placeholder';
 import { categoryOf, label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
 import { isUsedPart, wheelGroupSize, wheelGroupUnit } from '@/lib/shop/used-parts';
 import { money, type CatalogProduct } from '@/lib/shop/types';
@@ -89,7 +90,12 @@ export function StockPanel({ products, usedProducts, failed }: { products: Stock
         <Link href="/contact?programme=URBAN%20Automotive">Enquire about the kits <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div> : shown.length ? <>
         <div className={styles.grid}>{shown.slice(0, visible).map(product => <Link className={`shop-product-card ${styles.card}`} key={product.id} href={`/products/${product.handle}?variant=${product.stockedVariantId}`}>
-          <div className="shop-product-image">{product.featuredImage ? <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" /> : <span>{product.vendor}</span>}<span className="shop-product-arrow"><ArrowUpRight size={18} aria-hidden="true" /></span></div>
+          <div className="shop-product-image">
+            {product.featuredImage ? (
+              <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />
+            ) : supplierOf(product) === 'capristo' ? <CapristoImagePlaceholder /> : <span>{product.vendor}</span>}
+            <span className="shop-product-arrow"><ArrowUpRight size={18} aria-hidden="true" /></span>
+          </div>
           <h3>{product.title}</h3><p className="shop-price">{wheelGroupSize(product) ? `${money(product.priceRange.minVariantPrice)} / ${wheelGroupUnit(wheelGroupSize(product)!)}` : `From ${money(product.priceRange.minVariantPrice)}`}</p>
         </Link>)}</div>
         {shown.length > visible && <button className={styles.more} onClick={() => update({ show: String(visible + 24) })}>Show more parts</button>}
