@@ -70,16 +70,27 @@ function renderNodes(nodes: RichNode[]): string {
   }).join('');
 }
 
-function panel(field: { value: string } | null): ProductDetailsPanel | undefined {
+type PanelHeading = { title: string; aliases: RegExp };
+
+function panel(field: { value: string } | null, heading?: PanelHeading): ProductDetailsPanel | undefined {
   const nodes = richNodes(field);
   if (!nodes.length) return;
-  const split = nodes.findIndex(node => node.type === 'heading' && node.level === 3);
+  const split = nodes.findIndex((node, index) => (!heading || index > 0) && node.type === 'heading' && node.level === 3);
   const primary = split > 0 ? nodes.slice(0, split) : nodes;
   const secondary = split > 0 ? nodes.slice(split) : [];
-  const primaryHtml = formatDescription(renderNodes(primary), false);
-  return primaryHtml.replace(/<[^>]*>/g, '').trim()
-    ? { primaryHtml, secondaryHtml: formatDescription(renderNodes(secondary), false) }
-    : undefined;
+  const [first, ...rest] = primary;
+  let primaryNodes = primary;
+  if (heading && first.type === 'heading') {
+    const existing = first.children?.map(child => child.value ?? '').join('').trim() ?? '';
+    primaryNodes = heading.aliases.test(existing) ? rest : [{ ...first, level: 3 }, ...rest];
+  }
+  const primaryHtml = formatDescription(renderNodes(primaryNodes), false);
+  const secondaryHtml = formatDescription(renderNodes(secondary), false);
+  if (!(primaryHtml + secondaryHtml).replace(/<[^>]*>/g, '').trim()) return;
+  return {
+    primaryHtml: heading ? `<h3>${escapeHtml(heading.title)}</h3>${primaryHtml}` : primaryHtml,
+    secondaryHtml,
+  };
 }
 
 function faqEntries(field: { value: string } | null) {
@@ -105,13 +116,13 @@ export const getProductDetailsContent = cache(async (id: string): Promise<Produc
       : { next: { revalidate: 300 } };
     const { product } = await shopifyAdmin<{ product: ProductFields | null }>(DETAILS_QUERY, { id }, cacheOptions);
     if (!product) return;
-    const description = panel(product.description);
+    const description = panel(product.description, { title: 'Overview', aliases: /^(overview|description|product overview|product description)$/i });
     if (!description) return;
     return {
       description,
-      fitment: panel(product.fitment),
+      fitment: panel(product.fitment, { title: 'Vehicle fitment', aliases: /^(vehicle )?(fitment|compatibility)$/i }),
       included: panel(product.included),
-      installation: panel(product.installation),
+      installation: panel(product.installation, { title: 'Installation', aliases: /^(installation|fitting)$/i }),
       faq: faqEntries(product.faq),
       fitmentNote: product.fitmentNote?.value.trim() || undefined,
     };
