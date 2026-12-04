@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const versions = [
   {
     name: '12Cilindri N-LARGO', image: '/images/novitec-models/12cilindri-nlargo-side.jpg',
-    href: nlargoPath, action: 'Explore N-LARGO',
+    href: nlargoPath, action: 'Explore N-LARGO', isNew: true,
     description: 'Discover the widebody project and discuss a conversion allocation or complete vehicle.',
   },
   {

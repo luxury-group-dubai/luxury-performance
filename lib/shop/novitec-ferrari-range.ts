@@ -33,8 +33,8 @@ export const addedFerrariModels: Record<string, { name?: string; cover: string }
 
 export const addedFerrariFamilies = {
   "296": [
-    { key: "speciale_a", name: "296 Speciale A", model: "296_speciale_a", tag: "296_speciale_a" },
-    { key: "speciale", name: "296 Speciale", model: "296_speciale", tag: "296_speciale" },
+    { key: "speciale_a", name: "296 Speciale A", model: "296_speciale_a", tag: "296_speciale_a", isNew: true },
+    { key: "speciale", name: "296 Speciale", model: "296_speciale", tag: "296_speciale", isNew: true },
     { key: "gts", name: "296 GTS", model: "296_gts", tag: "296_gts" },
     { key: "gtb", name: "296 GTB", model: "296_gtb", tag: "296_gtb" },
     { key: "gts_n_largo", name: "296 GTS N-LARGO", model: "296_gts_n_largo", tag: "296_gts_n_largo", soldOut: true },
