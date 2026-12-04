@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { formatDescription } from './description';
+import { normalizeCatalogPhoto, normalizeProductPhotos } from './product-photos';
 import { approvedWheelOffers, applyWheelOffer, wheelOfferCard } from './used-wheel-offers';
 import type { CatalogProduct, Product } from './types';
 import { CATALOG_QUERY, COLLECTION_QUERY, COLLECTIONS_QUERY, PRODUCT_QUERY } from './queries';
@@ -25,7 +26,7 @@ export const getCatalog = cache(async () => {
     products.push(...data.products.nodes);
     after = data.products.pageInfo.hasNextPage ? data.products.pageInfo.endCursor : null;
   } while (after);
-  return hydrateWheelCards(products.filter(p => p.productType !== 'Installation Service' && p.vendor !== 'Luxury Performance Parts' && !p.tags.includes('stockroom_set_components')));
+  return hydrateWheelCards(products.filter(p => p.productType !== 'Installation Service' && p.vendor !== 'Luxury Performance Parts' && !p.tags.includes('stockroom_set_components')).map(normalizeCatalogPhoto));
 });
 export const getProduct = cache(async (handle: string, fresh = false) => {
   let { product } = await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, fresh);
@@ -34,7 +35,7 @@ export const getProduct = cache(async (handle: string, fresh = false) => {
     ({ product } = await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, true));
   }
   if (product?.descriptionHtml) product.descriptionHtml = formatDescription(product.descriptionHtml);
-  const offer = product ? applyWheelOffer(product) : null;
+  const offer = product ? applyWheelOffer(normalizeProductPhotos(product)) : null;
   return offer?.variants.nodes.length ? offer : null;
 });
 async function hydrateWheelCards(products: CatalogProduct[]): Promise<CatalogProduct[]> {
@@ -51,7 +52,7 @@ export const getCollection = cache(async (handle: string) => {
     const { products: page, ...rest } = data.collection; info = rest;
     products.push(...page.nodes); after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
   } while (after);
-  return { ...info!, products: await hydrateWheelCards(products) };
+  return { ...info!, products: await hydrateWheelCards(products.map(normalizeCatalogPhoto)) };
 });
 export const getCollections = cache(async () => {
   const result: { handle: string; title: string }[] = []; let after: string | null = null;
