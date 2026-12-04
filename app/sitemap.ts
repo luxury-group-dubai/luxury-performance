@@ -6,6 +6,7 @@ import { buildVehicleChoices } from '@/app/preview/shop/vehicle-data';
 import { prepareBrandCatalogue } from '@/app/preview/shop/brand-catalogue';
 import { suppliers } from '@/lib/shop/taxonomy';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
+import { lamborghiniVariantFamilies } from '@/lib/shop/novitec-lamborghini-range';
 import { novitecModelKeys, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
 import { newsArticles } from '@/lib/news';
 
@@ -32,6 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.push(...shopRoutes);
     const ferrariModels = novitecModelKeys(novitecProductsForMake(products, 'ferrari'), 'ferrari');
     routes.push(...ferrariModels.filter(model => Object.hasOwn(addedFerrariFamilies, model)).map(model => novitecModelPath('ferrari', model)));
+    const lamborghiniModels = novitecModelKeys(novitecProductsForMake(products, 'lamborghini'), 'lamborghini');
+    routes.push(...lamborghiniModels.filter(model => Object.hasOwn(lamborghiniVariantFamilies, model)).map(model => novitecModelPath('lamborghini', model)));
     routes.push('/partners', ...partners.map(p => `/partners/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/partners/novitec/${make}`), ...['f8', '812', 'sf90', '12cilindri'].map(model => `/partners/novitec/ferrari/${model}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));
   }
 

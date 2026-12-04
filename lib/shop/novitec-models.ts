@@ -3,6 +3,7 @@ import type { CatalogProduct } from './types';
 import { is12CilindriSpiderProduct } from './novitec-12cilindri-fitment';
 import { novitecVariantFamilies } from './novitec-variants';
 import { addedFerrariModels, ferrariModelOrder } from './novitec-ferrari-range';
+import { lamborghiniFamilyCovers, lamborghiniModelOrder, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 
 export const novitecMakes = {
   ferrari: { tag: 'ferrari', name: 'Ferrari' },
@@ -15,8 +16,14 @@ export function novitecMake(slug: string) {
   return Object.hasOwn(novitecMakes, slug) ? novitecMakes[slug as keyof typeof novitecMakes] : undefined;
 }
 
+const lamborghiniVersions = Object.values(lamborghiniVariantFamilies).flat();
+const lamborghiniNames = Object.fromEntries(lamborghiniVersions.map(version => [version.model, version.name]));
+const lamborghiniCovers = Object.fromEntries(lamborghiniVersions.map(version => [version.model, version.model.replaceAll('_', '-')]));
+
 const covers: Record<string, string> = {
-  purosangue: 'purosangue', revuelto: 'revuelto', urus: 'urus', urus_original: 'urus',
+  ...lamborghiniCovers, temerario: 'temerario',
+  urus_original: 'urus',
+  purosangue: 'purosangue', revuelto: 'revuelto', urus: 'urus',
   urus_performante: 'urus-performante', urus_s: 'urus-s',
   sf90: 'sf90', sf90_stradale: 'sf90', sf90_spider: 'sf90-spider',
   '12cilindri': '12cilindri', '849_testarossa': '849-testarossa-cutout', f8: 'f8', f8_tributo: 'f8-tributo', f8_spider: 'f8-spider',
@@ -37,7 +44,8 @@ export function novitecModelName(model: string) {
   if (ferrariName) return ferrariName;
   if (model === '12cilindri_coupe') return '12Cilindri Coupé';
   if (model === '12cilindri_spider') return '12Cilindri Spider';
-  if (model === 'urus_original') return 'Urus';
+  if (model === 'huracan') return 'Huracán';
+  if (Object.hasOwn(lamborghiniNames, model)) return lamborghiniNames[model];
   if (model === 'cullinan_series_i') return 'Cullinan';
   if (model === '750s') return '750S';
   if (model === 'cullinan_series_ii') return 'Cullinan Series II';
@@ -68,16 +76,31 @@ const ferrariFamilyCovers: Record<string, string> = {
   f12: 'f12-n-largo.jpg',
 };
 
-export function novitecFerrariFamilyCover(model: string) {
+export function novitecModelPickerCover(make: string, model: string) {
+  if (make === 'lamborghini' && Object.hasOwn(lamborghiniFamilyCovers, model)) {
+    return `/images/novitec-models/official-covers/${lamborghiniFamilyCovers[model]}.jpg`;
+  }
+  if (make !== 'ferrari') return novitecModelCover(model);
   return Object.hasOwn(ferrariFamilyCovers, model)
     ? `/images/novitec-models/official-covers/${ferrariFamilyCovers[model]}`
     : novitecModelCover(model);
 }
 
+const lamborghiniProfiles = new Set([
+  'temerario', 'urus_se',
+  ...lamborghiniVariantFamilies.aventador.map(version => version.model),
+  ...lamborghiniVariantFamilies.huracan.map(version => version.model),
+]);
+
 const graphiteProfiles = new Set(['senna', '812-superfast', 'urus']);
 
 export function novitecShopProfile(model: string, body?: string) {
   const version = body ? `${model}_${body}` : model;
+  if (lamborghiniProfiles.has(version)) return {
+    src: `/images/novitec-models/shop-profiles/${version.replaceAll('_', '-')}-profile-v2.webp`,
+    name: novitecModelName(version),
+    separateShadow: true,
+  };
   if (version === '849_testarossa') return { src: '/images/novitec-models/shop-profiles/849-testarossa-generated-outline.webp', name: novitecModelName(version) };
   if (version === '12cilindri_spider') return { src: '/images/novitec-models/shop-profiles/12cilindri-spider.png', name: novitecModelName(version) };
   if (version === '12cilindri_coupe') return { src: '/images/novitec-models/shop-profiles/12cilindri.webp', name: novitecModelName(version) };
@@ -105,14 +128,17 @@ export function novitecProductsForMake(products: CatalogProduct[], make: string)
   return products.filter(product => supplierOf(product) === 'novitec' && tagsFor(product, 'make').includes(make));
 }
 
-const ferrariOrder = new Map(ferrariModelOrder.map((model, position) => [model, position]));
+const marqueOrder: Record<string, Map<string, number>> = {
+  ferrari: new Map(ferrariModelOrder.map((model, position) => [model, position])),
+  lamborghini: new Map(lamborghiniModelOrder.map((model, position) => [model, position])),
+};
 
 export function novitecModelKeys(products: CatalogProduct[], make: string) {
+  const order = marqueOrder[make];
   return [...new Set(products.flatMap(product => tagsFor(product, 'model')).filter(key => /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(key)).map(key =>
     novitecModelFamily(make, key) ?? key,
-  ))].sort((a, b) => (make === 'ferrari'
-    ? (ferrariOrder.get(a) ?? Infinity) - (ferrariOrder.get(b) ?? Infinity)
-    : 0) || novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
+  ))].sort((a, b) => ((order?.get(a) ?? Infinity) - (order?.get(b) ?? Infinity))
+    || novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
 }
 
 export function novitecModelVersions(make: string, model: string) {

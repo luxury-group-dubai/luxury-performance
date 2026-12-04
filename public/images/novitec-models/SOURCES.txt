@@ -309,3 +309,63 @@ https://www.novitecgroup.com/assets/images/cars/amalfi_FocusFillMaxWyIwLjAwIiwiM
 
 official-covers/sf90-xx-spider.jpg
 https://www.novitecgroup.com/assets/images/cars/sf90xxspoider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+NOVITEC Lamborghini model picker photos, 2026-12-04.
+
+official-covers/temerario.jpg
+https://www.novitecgroup.com/assets/images/news/lamborghini/temerario/Temerario__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/urus-se.jpg
+https://www.novitecgroup.com/assets/images/news/lamborghini/urusse/urussec__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-ultimae.jpg
+https://www.novitecgroup.com/assets/images/news/lamborghini/aventador-ultimae/ultimaecar__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-svj.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador-SVJ__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-svj-roadster.jpg
+https://www.novitecgroup.com/assets/images/cars/svj-roadster-v2__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-s.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador-S__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-s-roadster.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador-S-Roadster__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-sv.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador-SV__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-sv-roadster.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador-SV-Roadster__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-coupe.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/aventador-roadster.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Aventador-Roadster__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/huracan-sterrato.jpg
+https://www.novitecgroup.com/assets/images/news/lamborghini/Sterrato/sterrato1__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/huracan-tecnica.jpg
+https://www.novitecgroup.com/assets/images/news/lamborghini/Tecnica/tecnica__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/huracan-sto.jpg
+https://www.novitecgroup.com/assets/images/news/lamborghini/huracan-sto/stostart__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/huracan-evo.jpg
+https://www.novitecgroup.com/assets/images/cars/evorwd__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/huracan-performante.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Huracan-Performante-Spider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/huracan-base.jpg
+https://www.novitecgroup.com/assets/images/cars/lamborghini/NOVITEC_Lamborghini_Huracan-N-Largo__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+Lamborghini shop-profiles/*-profile.webp, 2026-12-04.
+The generated transparent silhouettes retain the official NOVITEC side views.
+The corresponding original catalogue photos are blended into the silhouettes.
+The 849 Testarossa shadow strip is reused behind the wheels.
+The Lamborghini profiles register the two tire contact points independently.
+The dark tire sidewalls retain subtle detail above a softer shadow treatment.
