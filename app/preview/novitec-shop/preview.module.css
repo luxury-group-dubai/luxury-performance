@@ -17,8 +17,6 @@
 .selectedCar { position:relative; width:50%; max-width:495px; flex-shrink:0; padding-bottom:28px; }
 .selectedArtwork { position:relative; width:100%; aspect-ratio:3; }
 .selectedImage { position:absolute; top:50%; left:0; width:100%; height:auto; transform:translateY(-50%); }
-.selectedArtwork[data-photographed] { overflow:hidden; }
-.photoMatte { position:absolute; pointer-events:none; }
 /* Keep the photographed ground shadow from the selector artwork. */
 .selectedShadow {
   --shadow-crop:70%;

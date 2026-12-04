@@ -2,7 +2,7 @@ import { shopBrandHref } from '@/lib/shop/routes';
 import { brandMenu } from '@/lib/shop-navigation';
 import { filterProducts, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
 import { novitecModelFamily, novitecModelName } from '@/lib/shop/novitec-models';
-import { novitecVariantFamilies } from '@/lib/shop/novitec-variants';
+import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import type { CatalogProduct } from '@/lib/shop/types';
 import type { VehicleBrand, VehicleChoice, VehicleChoices } from './vehicle-navigation';
 import { brandMakes, brandVehicleName } from './brand-catalogue';
@@ -23,9 +23,9 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
       });
     }
     const models: VehicleChoice[] = keys.map(slug => {
-      const family = novitecVariantFamilies[make]?.[slug];
-      const variants = family?.map(variant => ({ slug, body: variant.key, name: variant.name, brands: brandsFor(slug, variant.key, variant.tag) })).filter(variant => variant.brands.length);
-      return { slug, name: family ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS'), brands: variants?.length ? [] : brandsFor(slug), ...(variants?.length ? { variants } : {}) };
+      const family = novitecListedVariants(make, slug);
+      const variants = family.map(variant => ({ slug, body: variant.key, name: variant.name, brands: brandsFor(slug, variant.key, variant.tag) })).filter(variant => variant.brands.length);
+      return { slug, name: family.length ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS'), brands: variants.length ? [] : brandsFor(slug), ...(variants.length ? { variants } : {}) };
     }).filter(model => model.variants?.length || model.brands.length).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
     return [make, models];
   }));
