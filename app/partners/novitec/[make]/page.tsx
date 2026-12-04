@@ -9,7 +9,7 @@ import { getCatalog } from '@/lib/shop/storefront';
 import { tagsFor } from '@/lib/shop/taxonomy';
 import styles from './models.module.css';
 import { shopBrandHref } from '@/lib/shop/routes';
-import { novitecModelCover, novitecModelKeys, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
+import { novitecFerrariFamilyCover, novitecModelCover, novitecModelKeys, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
 import { novitecMarqueContent } from '@/lib/novitec-marques';
 import { newsArticles } from '@/lib/news';
@@ -57,9 +57,7 @@ export default async function NovitecModelsForMake({ params }: Props) {
       {copy && <h2 className={styles.modelHeading}>Choose your {brand.name} model.</h2>}
       {models.length ? <ul className={styles.grid} aria-label={`${brand.name} models`}>
         {models.map(model => {
-          const cover = model === '12cilindri'
-            ? '/images/novitec-models/12cilindri-nlargo-side.jpg'
-            : novitecModelCover(model);
+          const cover = make === 'ferrari' ? novitecFerrariFamilyCover(model) : novitecModelCover(model);
           return <li key={model}><Link className={styles.card} href={make === 'ferrari' && (['f8', '812', 'sf90', '12cilindri'].includes(model) || Object.hasOwn(addedFerrariFamilies, model)) ? novitecModelPath(make, model) : shopBrandHref('novitec', { make: brand.tag, model })}>
             <span className={styles.picture}>{cover ? <Image src={cover} alt="" fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={styles.image} /> : <Image src="/brand/novitec.svg" alt="" width={160} height={32} className={styles.placeholder} />}</span>
             <span className={styles.cardLabel}><span><small>{brand.name}</small><strong>{novitecModelName(model)}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>

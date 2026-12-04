@@ -50,6 +50,30 @@ export function novitecModelCover(model: string) {
   return cover && `/images/novitec-models/official-covers/${cover}.jpg`;
 }
 
+// The manufacturer's family cards can use a different version from the parts catalogue.
+const ferrariFamilyCovers: Record<string, string> = {
+  '296': '296-speciale.jpg',
+  '12cilindri': '12cilindri-n-largo-family.jpg',
+  '849_testarossa': '849-testarossa-family.png',
+  amalfi: 'amalfi.jpg',
+  daytona_sp3: 'daytona-sp3.jpg',
+  sf90: 'sf90-xx-spider.jpg',
+  purosangue: 'purosangue.jpg',
+  roma: 'roma-spider.jpg',
+  '812': '812-competizione-a.jpg',
+  f8: 'f8-spider.jpg',
+  '488': '488-pista.jpg',
+  gtc4_lusso: 'gtc4-lusso.jpg',
+  '458': '458-speciale.jpg',
+  f12: 'f12-n-largo.jpg',
+};
+
+export function novitecFerrariFamilyCover(model: string) {
+  return Object.hasOwn(ferrariFamilyCovers, model)
+    ? `/images/novitec-models/official-covers/${ferrariFamilyCovers[model]}`
+    : novitecModelCover(model);
+}
+
 const graphiteProfiles = new Set(['senna', '812-superfast', 'urus']);
 
 export function novitecShopProfile(model: string, body?: string) {

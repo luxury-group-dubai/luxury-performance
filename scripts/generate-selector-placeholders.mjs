@@ -4,7 +4,7 @@ import sharp from 'sharp';
 // Bake the ripple once: loading cards need no canvas, WebGL or animated filters.
 const groups = {
   novitec: [
-    ...(await readdir('public/images/novitec-models/official-covers')).filter(name => name.endsWith('.jpg')).map(name => `/images/novitec-models/official-covers/${name}`),
+    ...(await readdir('public/images/novitec-models/official-covers')).filter(name => /\.(jpg|png)$/.test(name)).map(name => `/images/novitec-models/official-covers/${name}`),
     ...['coupe', 'spider', 'nlargo'].map(name => `/images/novitec-models/12cilindri-${name}-side.jpg`),
   ],
   porsche: (await readdir('public/vehicle-selector/porsche')).filter(name => name.endsWith('.webp')).map(name => `/vehicle-selector/porsche/${name}`),
