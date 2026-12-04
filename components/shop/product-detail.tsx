@@ -12,7 +12,7 @@ import { MoneyAmount } from '@/components/shop/money-amount';
 import { productOptionFields, productOptionChoices, selectProductOption, productOptionLabel } from '@/lib/shop/product-options';
 import { supplierOf, categoryOf, tagsFor, fitLabel } from '@/lib/shop/taxonomy';
 import { partnerForSupplier } from '@/lib/partners';
-import { CapristoImagePlaceholder } from './capristo-image-placeholder';
+import { ProductImagePlaceholder } from './product-image-placeholder';
 import { ProductThumbnails } from './product-thumbnails';
 import { ProductSelect } from './product-select';
 import { ProductDetails } from './product-details';
@@ -41,7 +41,7 @@ export function ProductDetail({product,backLink,initialVariant,installations,vid
  const initial=product.variants.nodes.find(v=>v.id.split('/').pop()===initialVariant)||product.variants.nodes.find(v=>v.availableForSale)||product.variants.nodes[0];
  const images = [...new Map([...product.images.nodes, ...product.variants.nodes.flatMap(v => v.image ? [v.image] : [])].map(image => [image.url, image])).values()];
  const [withInstallation,setWithInstallation]=useState(false);
- const [variantId,setVariantId]=useState(initial.id),[photo,setPhoto]=useState(initial.image?.url||product.images.nodes[0]?.url),[quantity,setQuantity]=useState(1);
+ const [variantId,setVariantId]=useState(initial.id),[photo,setPhoto]=useState(initial.image?.url || product.images.nodes[0]?.url || product.featuredImage?.url),[quantity,setQuantity]=useState(1);
  const variant=product.variants.nodes.find(v=>v.id===variantId)!, cart=useShopCart();
  const used=isUsedPart(product), groupSize=wheelGroupSize(product), setOnly=!!groupSize;
  function select(id:string){setVariantId(id);setQuantity(1);const v=product.variants.nodes.find(v=>v.id===id)!;setPhoto(v.image?.url || product.featuredImage?.url || images[0]?.url);setWithInstallation(false);const url=new URL(location.href);url.searchParams.set('variant',id.split('/').pop()!);history.replaceState(null,'',url);}
@@ -80,7 +80,7 @@ export function ProductDetail({product,backLink,initialVariant,installations,vid
    loading="eager"
    fetchPriority="high"
    />
-  </picture>:['capristo', 'gintani'].includes(product.vendor.toLowerCase()) ? <CapristoImagePlaceholder brand={product.vendor.toLowerCase() as 'capristo' | 'gintani'} /> : <span>{product.vendor}</span>}</div>{images.length>1&&<ProductThumbnails images={images} selected={photo} onSelect={setPhoto}/>}</section><section className="shop-product-information">
+  </picture>:<ProductImagePlaceholder vendor={product.vendor} />}</div>{images.length>1&&<ProductThumbnails images={images} selected={photo} onSelect={setPhoto}/>}</section><section className="shop-product-information">
   <h1>{product.title.replace(/^TECHART\s*[-–]\s*/i, '')}</h1>
   <div className="shop-product-price">{preview && Number(variant.price.amount) === 0 ? 'Price pending' : <MoneyAmount price={variant.price} />}</div>
   {used && <p className="shop-condition">Used · limited to available stock</p>}

@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowUpRight, ArrowDownWideNarrow, Search, X, RotateCcw } from 'lucide-react';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
-import { CapristoImagePlaceholder } from '@/components/shop/capristo-image-placeholder';
+import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
 import { TechartGenerationLinks, TechartModelRange } from '@/components/shop/techart-model-overview';
@@ -181,7 +181,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
               <div className="shop-product-image">
                 {product.featuredImage ? (
                   <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />
-                ) : brand === 'capristo' ? <CapristoImagePlaceholder /> : null}
+                ) : <ProductImagePlaceholder vendor={product.vendor} showVendor={false} />}
                 <span className="shop-product-arrow"><ArrowUpRight size={18} /></span>
               </div>
               <h3>{techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}</h3>

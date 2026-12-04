@@ -7,7 +7,7 @@ import { ArrowDownWideNarrow, ArrowUpRight } from 'lucide-react';
 import { ActionArrow } from '@/components/action-arrow';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
 import { SearchDestinationLabel } from '@/components/shop/search-destination-label';
-import { CapristoImagePlaceholder } from '@/components/shop/capristo-image-placeholder';
+import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { money, type CatalogProduct } from '@/lib/shop/types';
 import { isUsedPart, wheelGroupSize, wheelGroupUnit } from '@/lib/shop/used-parts';
 import type { VehicleChoices } from '../vehicle-navigation';
@@ -36,7 +36,7 @@ export function SearchResults({ query, products, models }: { query: string; prod
     <section className={styles.catalogue} aria-label="Matching parts">
       {products.length ? <>
         <div className={styles.grid}>{sorted.slice(0, visible).map(product => <Link className={`shop-product-card ${styles.card}`} href={`/products/${product.handle}`} key={product.id}>
-          <div className="shop-product-image">{product.featuredImage ? <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw"/> : ['capristo', 'gintani'].includes(product.vendor.toLowerCase()) ? <CapristoImagePlaceholder brand={product.vendor.toLowerCase() as 'capristo' | 'gintani'}/> : <span>{product.vendor}</span>}<span className="shop-product-arrow"><ArrowUpRight size={18}/></span>{isUsedPart(product) && <span className="shop-used">Used</span>}</div>
+          <div className="shop-product-image">{product.featuredImage ? <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw"/> : <ProductImagePlaceholder vendor={product.vendor} />}<span className="shop-product-arrow"><ArrowUpRight size={18}/></span>{isUsedPart(product) && <span className="shop-used">Used</span>}</div>
           <h3>{product.title}</h3><p className="shop-price">{wheelGroupSize(product) ? `${money(product.priceRange.minVariantPrice)} / ${wheelGroupUnit(wheelGroupSize(product)!)}` : `From ${money(product.priceRange.minVariantPrice)}`}</p>
         </Link>)}</div>
         <p className={styles.count}>Showing {Math.min(visible, products.length)} of {products.length} parts</p>
