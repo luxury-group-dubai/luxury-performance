@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
+import { NewVehicleBadge } from '@/components/shop/new-vehicle-badge';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, ArrowDownWideNarrow, Search, X, RotateCcw } from 'lucide-react';
 import type { CatalogProduct } from '@/lib/shop/types';
@@ -28,7 +29,7 @@ import { ModelGroundShadow } from './model-ground-shadow';
 import selectorStyles from '../brand-shop/shop-preview.module.css';
 
 
-type Car = { make: string; marque: string; model: string; body?: string; soldOut?: boolean; name: string; image?: string; separateShadow?: boolean; cover?: string; count: number };
+type Car = { make: string; marque: string; model: string; body?: string; soldOut?: boolean; isNew?: boolean; name: string; image?: string; separateShadow?: boolean; cover?: string; count: number };
 const scope = (car: Car): Filters => ({ brand: 'novitec', make: car.make, model: car.model, body: car.body });
 const matchesText = (text: string, query: string) => query.toLowerCase().trim().split(/\s+/).every(word => text.toLowerCase().includes(word));
 
@@ -42,7 +43,7 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
     const inventory = novitecProductsForMake(products, make.tag);
     return novitecModelKeys(inventory, make.tag).flatMap(model => {
       const variants = novitecVariantFamilies[make.tag]?.[model];
-      return (variants?.length ? variants.map(variant => ({ body: variant.key, name: variant.name, soldOut: variant.soldOut })) : [{ body: undefined, name: novitecModelName(model) }])
+      return (variants?.length ? variants.map(variant => ({ body: variant.key, name: variant.name, soldOut: variant.soldOut, isNew: variant.isNew })) : [{ body: undefined, name: novitecModelName(model) }])
         .map(version => {
           const profile = novitecShopProfile(model, version.body);
           return { make: make.tag, marque: make.name, model, ...version, image: profile?.src, separateShadow: profile?.separateShadow,
@@ -143,8 +144,10 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
             <div className={styles.carPicture}>{cover && <SelectorCarImage src={cover} placeholder={placeholders[cover] ?? cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{label}</p></div><ArrowUpRight size={21} /></div>
           </Link>;
         }) : <>
-          {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><span className={styles.newTag}>NEW</span><div className={styles.carPicture}><SelectorCarImage src="/images/novitec-models/12cilindri-nlargo-side.jpg" placeholder={placeholders['/images/novitec-models/12cilindri-nlargo-side.jpg']} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
-          {variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}><div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover] ?? car.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
+          {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><NewVehicleBadge /><div className={styles.carPicture}><SelectorCarImage src="/images/novitec-models/12cilindri-nlargo-side.jpg" placeholder={placeholders['/images/novitec-models/12cilindri-nlargo-side.jpg']} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
+          {variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}>
+            {car.isNew && <NewVehicleBadge />}
+            <div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover] ?? car.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
         </>}
       </div>
     </section> : <section className={styles.catalogue} aria-label="Products for your car">

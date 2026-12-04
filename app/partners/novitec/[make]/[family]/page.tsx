@@ -36,6 +36,7 @@ export default async function FerrariVersions({ params }: Props) {
 
   return <FerrariVersionPicker model={name} introduction="Select your version to explore NOVITEC parts for your car." versions={available.map(version => ({
     name: version.name,
+    isNew: version.isNew,
     image: novitecModelCover(version.model),
     href: shopBrandHref('novitec', { make, model: family, body: version.key }),
     action: 'Shop parts',

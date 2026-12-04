@@ -1,7 +1,7 @@
 import type { Filters } from './taxonomy';
 import { addedFerrariFamilies } from './novitec-ferrari-range';
 
-type Variant = { key: string; name: string; model: string; tag: string; soldOut?: boolean };
+type Variant = { key: string; name: string; model: string; tag: string; soldOut?: boolean; isNew?: boolean };
 export const novitecVariantFamilies: Record<string, Record<string, readonly Variant[]>> = {
   ferrari: {
     ...addedFerrariFamilies,
