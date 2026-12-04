@@ -367,3 +367,5 @@ Lamborghini shop-profiles/*-profile.webp, 2026-12-04.
 The generated transparent silhouettes retain the official NOVITEC side views.
 The corresponding original catalogue photos are blended into the silhouettes.
 The 849 Testarossa shadow strip is reused behind the wheels.
+The Lamborghini profiles register the two tire contact points independently.
+The dark tire sidewalls retain subtle detail above a softer shadow treatment.

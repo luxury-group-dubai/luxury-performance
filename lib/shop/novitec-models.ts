@@ -97,7 +97,7 @@ const graphiteProfiles = new Set(['senna', '812-superfast', 'urus']);
 export function novitecShopProfile(model: string, body?: string) {
   const version = body ? `${model}_${body}` : model;
   if (lamborghiniProfiles.has(version)) return {
-    src: `/images/novitec-models/shop-profiles/${version.replaceAll('_', '-')}-profile.webp`,
+    src: `/images/novitec-models/shop-profiles/${version.replaceAll('_', '-')}-profile-v2.webp`,
     name: novitecModelName(version),
     separateShadow: true,
   };

@@ -13,7 +13,7 @@ const shadowBottom: Record<string, number> = {
   'urus': 432, 'urus-performante': 439, 'urus-s': 443,
 };
 
-export function ModelGroundShadow({ cover, separate = false }: { cover: string; separate?: boolean }) {
+export function ModelGroundShadow({ cover, separate = false, softContact = false }: { cover: string; separate?: boolean; softContact?: boolean }) {
   const slug = cover.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
   const separateStrip = separate || slug === '849-testarossa-cutout';
   const shadow = separateStrip
@@ -29,6 +29,7 @@ export function ModelGroundShadow({ cover, separate = false }: { cover: string; 
   return <Image
     className={`${styles.selectedImage} ${styles.selectedShadow}`}
     style={style}
+    data-soft-contact={softContact ? true : undefined}
     src={shadow}
     alt=""
     aria-hidden="true"
