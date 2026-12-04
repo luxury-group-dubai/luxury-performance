@@ -57,8 +57,12 @@ export function novitecShopProfile(model: string, body?: string) {
   if (version === '849_testarossa') return { src: '/images/novitec-models/shop-profiles/849-testarossa-generated-outline.webp', name: novitecModelName(version) };
   if (version === '12cilindri_spider') return { src: '/images/novitec-models/shop-profiles/12cilindri-spider.png', name: novitecModelName(version) };
   if (version === '12cilindri_coupe') return { src: '/images/novitec-models/shop-profiles/12cilindri.webp', name: novitecModelName(version) };
-  const ferrariCover = addedFerrariModels[version] && novitecModelCover(version);
-  if (ferrariCover) return { src: ferrariCover, name: novitecModelName(version), photographed: true };
+  const ferrariPhoto = addedFerrariModels[version];
+  if (ferrariPhoto) return {
+    src: `/images/novitec-models/official-covers/${ferrariPhoto.cover}.jpg`,
+    name: novitecModelName(version),
+    photoFloor: ferrariPhoto.floor,
+  };
   const profileModel = Object.hasOwn(covers, version) ? version : model;
   if (!Object.hasOwn(covers, profileModel)) return undefined;
   const slug = profileModel === 'f8' ? covers.f8_spider : covers[profileModel];

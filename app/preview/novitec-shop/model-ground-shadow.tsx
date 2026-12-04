@@ -13,7 +13,7 @@ const shadowBottom: Record<string, number> = {
   'urus': 432, 'urus-performante': 439, 'urus-s': 443,
 };
 
-export function ModelGroundShadow({ cover }: { cover: string }) {
+export function ModelGroundShadow({ cover, photoFloor }: { cover: string; photoFloor?: number }) {
   const slug = cover.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
   const separateStrip = slug === '849-testarossa-cutout';
   const shadow = separateStrip
@@ -22,8 +22,8 @@ export function ModelGroundShadow({ cover }: { cover: string }) {
   const bottom = shadowBottom[slug] ?? 445;
   // The transparent car profiles share a wheel baseline at y=435.
   const style = {
-    '--shadow-crop': `${(bottom - 20) / 598 * 100}%`,
-    '--shadow-shift': separateStrip ? '0%' : `${(437 - bottom) / 598 * 100}%`,
+    '--shadow-crop': `${(photoFloor ? photoFloor - 27 : bottom - 20) / 598 * 100}%`,
+    '--shadow-shift': separateStrip || photoFloor ? '0%' : `${(437 - bottom) / 598 * 100}%`,
   } as CSSProperties;
 
   return <Image
