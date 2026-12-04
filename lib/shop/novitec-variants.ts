@@ -1,8 +1,10 @@
 import type { Filters } from './taxonomy';
+import { addedFerrariFamilies } from './novitec-ferrari-range';
 
 type Variant = { key: string; name: string; model: string; tag: string };
 export const novitecVariantFamilies: Record<string, Record<string, readonly Variant[]>> = {
   ferrari: {
+    ...addedFerrariFamilies,
     '12cilindri': [
       { key: 'coupe', name: '12Cilindri Coupé', model: '12cilindri_coupe', tag: '12cilindri' },
       { key: 'spider', name: '12Cilindri Spider', model: '12cilindri_spider', tag: '12cilindri' },

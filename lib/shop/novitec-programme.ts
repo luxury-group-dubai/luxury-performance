@@ -17,7 +17,7 @@ export function compareProgrammeCategories(a: string, b: string) {
 // Read complete article numbers first; never sort by the numeric suffix itself.
 export function novitecArticleNumbers(value: string) {
   const numbers: string[] = [];
-  for (const match of value.toUpperCase().matchAll(/\b([A-Z]\d)[\s-]*(\d{3})[\s-]*(\d{2})((?:\s*[/,]\s*\d{2}\b)*)/g)) {
+  for (const match of value.toUpperCase().matchAll(/\b([A-Z]\d)[\s-]*(\d[\dA-Z]{2})[\s-]*(\d{2})((?:\s*[/,]\s*\d{2}\b)*)/g)) {
     const prefix = match[1] + match[2];
     numbers.push(prefix + match[3]);
     for (const suffix of match[4].matchAll(/\d{2}/g)) numbers.push(prefix + suffix[0]);
