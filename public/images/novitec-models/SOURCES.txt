@@ -295,3 +295,17 @@ Image generation supplied a transparent silhouette in the original side view,
 with the ground shadow removed. The original photo is blended into that
 silhouette. All profiles use the existing 849 Testarossa shadow as a
 separate layer behind the wheels.
+
+NOVITEC Ferrari family card photos from the official catalogue, 2026-12-04.
+
+official-covers/812-competizione-a.jpg
+https://www.novitecgroup.com/assets/images/cars/testetetst__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/12cilindri-n-largo-family.jpg
+https://www.novitecgroup.com/assets/images/cars/12nlvor__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/849-testarossa-family.png
+https://www.novitecgroup.com/assets/images/cars/amalfi_FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.png
+
+official-covers/sf90-xx-spider.jpg
+https://www.novitecgroup.com/assets/images/cars/sf90xxspoider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
