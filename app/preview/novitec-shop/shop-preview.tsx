@@ -131,8 +131,16 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
         }) : !model ? models.map(key => {
           const versions = cars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
-          return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', versions.length === 1 ? scope(first) : { make:make.tag,model:key })}>
-            <div className={styles.carPicture}>{first.cover && <SelectorCarImage src={key === '12cilindri' ? '/images/novitec-models/12cilindri-nlargo-side.jpg' : first.cover} placeholder={placeholders[key === '12cilindri' ? '/images/novitec-models/12cilindri-nlargo-side.jpg' : first.cover] ?? first.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{versions.length > 1 ? `${versions.length + (key === '12cilindri' ? 1 : 0)} versions` : `${first.count} parts`}</p></div><ArrowUpRight size={21} /></div>
+          const isFamily = Object.hasOwn(novitecVariantFamilies[make.tag] ?? {}, key);
+          const cover = key === '12cilindri'
+            ? '/images/novitec-models/12cilindri-nlargo-side.jpg'
+            : first.cover;
+          const versionCount = versions.length + Number(key === '12cilindri');
+          const label = isFamily
+            ? `${versionCount} ${versionCount === 1 ? 'version' : 'versions'}`
+            : `${first.count} parts`;
+          return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', isFamily ? { make: make.tag, model: key } : scope(first))}>
+            <div className={styles.carPicture}>{cover && <SelectorCarImage src={cover} placeholder={placeholders[cover] ?? cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{label}</p></div><ArrowUpRight size={21} /></div>
           </Link>;
         }) : <>{variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}><div className={styles.carPicture}>{car.cover && <SelectorCarImage src={car.cover} placeholder={placeholders[car.cover] ?? car.cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{car.count} parts</p></div><ArrowUpRight size={21} /></div></Link>)}
           {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><span className={styles.newTag}>NEW</span><div className={styles.carPicture}><SelectorCarImage src="/images/novitec-models/12cilindri-nlargo-side.jpg" placeholder={placeholders['/images/novitec-models/12cilindri-nlargo-side.jpg']} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
