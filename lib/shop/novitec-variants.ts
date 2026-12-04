@@ -1,5 +1,6 @@
 import type { Filters } from './taxonomy';
 import { addedFerrariFamilies } from './novitec-ferrari-range';
+import { lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 
 type Variant = { key: string; name: string; model: string; tag: string; soldOut?: boolean; isNew?: boolean };
 export const novitecVariantFamilies: Record<string, Record<string, readonly Variant[]>> = {
@@ -22,11 +23,7 @@ export const novitecVariantFamilies: Record<string, Record<string, readonly Vari
       { key: 'stradale', name: 'SF90 Stradale', model: 'sf90_stradale', tag: 'sf90' },
     ],
   },
-  lamborghini: { urus: [
-    { key: 'original', name: 'Urus', model: 'urus_original', tag: 'urus' },
-    { key: 's', name: 'Urus S', model: 'urus_s', tag: 'urus_s' },
-    { key: 'performante', name: 'Urus Performante', model: 'urus_performante', tag: 'urus_performante' },
-  ] },
+  lamborghini: lamborghiniVariantFamilies,
   rolls_royce: { cullinan: [
     { key: 'series_i', name: 'Cullinan', model: 'cullinan_series_i', tag: 'cullinan' },
     { key: 'series_ii', name: 'Cullinan Series II', model: 'cullinan_series_ii', tag: 'cullinan_series_ii' },

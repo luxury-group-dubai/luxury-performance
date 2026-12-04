@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { nlargoPath } from '@/lib/nlargo-allocation';
-import { FerrariVersionPicker } from '../version-picker';
+import { NovitecVersionPicker } from '../../version-picker';
 
 export const metadata: Metadata = {
   title: 'NOVITEC Ferrari 12Cilindri, Spider and N-LARGO',
@@ -31,5 +31,5 @@ const versions = [
 ];
 
 export default function Novitec12CilindriVersions() {
-  return <FerrariVersionPicker model="12Cilindri" introduction="Explore the Coupé, Spider or N-LARGO." versions={versions} />;
+  return <NovitecVersionPicker marque="Ferrari" model="12Cilindri" introduction="Explore the Coupé, Spider or N-LARGO." versions={versions} />;
 }

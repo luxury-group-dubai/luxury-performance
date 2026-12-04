@@ -16,7 +16,11 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
     function brandsFor(model: string, body?: string, tag = model): VehicleBrand[] {
       return suppliers.filter(supplier => supplier.slug !== 'collectibles').flatMap(supplier => {
         const brandModel = supplier.slug === 'novitec' || model === '812' ? model : tag;
-        const filters = { brand: supplier.slug, make, model: brandModel, ...(body ? { body } : {}) };
+        let filters = { brand: supplier.slug, make, model: brandModel, ...(body ? { body } : {}) };
+        const originalLamborghini = make === 'lamborghini' && (model === 'aventador' && body === 'coupe' || model === 'huracan' && body === 'base');
+        if (supplier.slug !== 'novitec' && originalLamborghini && !filterProducts(inventory, filters).length) {
+          filters = { brand: supplier.slug, make, model };
+        }
         if (!filterProducts(inventory, filters).length) return [];
         const artwork = brandMenu.find(brand => brand.artwork === supplier.slug);
         return [{ ...artwork, slug: supplier.slug, name: supplier.name, href: shopBrandHref(supplier.slug, filters), ...(supplier.slug === 'urban' ? { artwork: 'urban' } : {}) }];

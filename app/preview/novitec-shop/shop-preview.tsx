@@ -11,7 +11,7 @@ import { ArrowUpRight, ArrowDownWideNarrow, Search, X, RotateCcw } from 'lucide-
 import type { CatalogProduct } from '@/lib/shop/types';
 import { money } from '@/lib/shop/types';
 import { categoryOf, filterProducts, type Filters } from '@/lib/shop/taxonomy';
-import { novitecFerrariFamilyCover, novitecMakes, novitecModelCover, novitecModelKeys, novitecModelName, novitecProductsForMake, novitecShopProfile } from '@/lib/shop/novitec-models';
+import { novitecModelPickerCover, novitecMakes, novitecModelCover, novitecModelKeys, novitecModelName, novitecProductsForMake, novitecShopProfile } from '@/lib/shop/novitec-models';
 import { novitecVariantFamilies } from '@/lib/shop/novitec-variants';
 import { compareProgrammeCategories, prepareNovitecShop } from '@/lib/shop/novitec-programme';
 import { novitecModelShopCopy } from '@/lib/shop/novitec-model-seo';
@@ -134,7 +134,7 @@ export function NovitecShopPreview({ products }: { products: CatalogProduct[] })
           const versions = listedCars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
           const isFamily = Object.hasOwn(novitecVariantFamilies[make.tag] ?? {}, key);
-          const familyCover = make.tag === 'ferrari' ? novitecFerrariFamilyCover(key) : undefined;
+          const familyCover = make.tag === 'ferrari' || make.tag === 'lamborghini' ? novitecModelPickerCover(make.tag, key) : undefined;
           const cover = familyCover ?? first.cover;
           const versionCount = versions.length + Number(key === '12cilindri');
           const label = isFamily
