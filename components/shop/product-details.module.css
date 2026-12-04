@@ -64,6 +64,11 @@
   margin-block-start: 14px;
   padding-block-start: 14px;
 }
+.richCopy h3 + h4 {
+  border-block-start: 0;
+  margin-block-start: 0;
+  padding-block-start: 0;
+}
 .richCopy :is(ul, ol) {
   padding-inline-start: 1.25em;
   font-size: 14px;
