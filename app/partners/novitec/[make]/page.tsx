@@ -1,5 +1,6 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
+import { SelectorCarImage } from '@/components/shop/selector-car-image';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -60,7 +61,10 @@ export default async function NovitecModelsForMake({ params }: Props) {
           const familyPage = (make === 'ferrari' && (['f8', '812', 'sf90', '12cilindri'].includes(model) || Object.hasOwn(addedFerrariFamilies, model)))
             || (make === 'lamborghini' && Object.hasOwn(lamborghiniVariantFamilies, model));
           return <li key={model}><Link className={styles.card} href={familyPage ? novitecModelPath(make, model) : shopBrandHref('novitec', { make: brand.tag, model })}>
-            <span className={styles.picture}>{cover ? <Image src={cover} alt="" fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={styles.image} /> : <Image src="/brand/novitec.svg" alt="" width={160} height={32} className={styles.placeholder} />}</span>
+            <span className={styles.picture}>{cover ? brand.tag === 'rolls_royce'
+              ? <SelectorCarImage src={cover} placeholder={cover} cutout width={1116} height={598} sizes="(max-width: 1100px) 45vw, 30vw" />
+              : <Image src={cover} alt="" fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={styles.image} />
+              : <Image src="/brand/novitec.svg" alt="" width={160} height={32} className={styles.placeholder} />}</span>
             <span className={styles.cardLabel}><span><small>{brand.name}</small><strong>{novitecModelName(model)}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
           </Link></li>;
         })}

@@ -4,4 +4,6 @@
 .artwork { opacity:0; }
 .frame[data-ready=true] .placeholder { opacity:0; }
 .frame[data-ready=true] .artwork { opacity:1; }
+.cutout { position:relative; display:block; width:100%; height:100%; }
+.cutout::before { content:''; position:absolute; inset:0; background:url('/images/novitec-models/shop-profiles/849-testarossa-shadow.webp') center / contain no-repeat; opacity:.48; pointer-events:none; }
 @media(prefers-reduced-motion:reduce) { .placeholder, .artwork { transition:none; } }
