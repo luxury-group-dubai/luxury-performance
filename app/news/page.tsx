@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '@/lib/social-images';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { NewsCard } from '@/components/news-card';
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: 'The latest partner launches, performance upgrades and updates from Luxury Performance in Dubai.',
   alternates: { canonical: '/news' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-  openGraph: { title: 'News | Luxury Performance', description: 'Partner launches and updates from Luxury Performance in Dubai.', url: '/news' },
+  openGraph: { title: 'News | Luxury Performance', description: 'Partner launches and updates from Luxury Performance in Dubai.', url: '/news', images: [defaultSocialImage] },
 };
 export default async function News({ searchParams }: Props) {
   const { brand } = await searchParams;

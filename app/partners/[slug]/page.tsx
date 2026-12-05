@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '@/lib/social-images';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 /* eslint-disable @next/next/no-img-element */
@@ -116,8 +117,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = partners.find(p => p.slug === slug);
   if (!p) return { title: 'Partner not found' };
-  const heroAsset = p.slug === 'novitec' ? novitecNlargoHero : partnerHeroImages[p.slug];
-  return { title: p.seo?.title || `${p.name} in Dubai`, description: p.seo?.description || p.intro + ' ' + p.detail, alternates: { canonical: `/partners/${p.slug}` }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true }, openGraph: { title: p.seo?.title || `${p.name} | Luxury Performance`, description: p.seo?.description || p.intro, images: [{ url: heroAsset?.image || p.image, alt: heroAsset?.alt || p.imageAlt }] } };
+  return { title: p.seo?.title || `${p.name} in Dubai`, description: p.seo?.description || p.intro + ' ' + p.detail, alternates: { canonical: `/partners/${p.slug}` }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true }, openGraph: { title: p.seo?.title || `${p.name} | Luxury Performance`, description: p.seo?.description || p.intro, images: [defaultSocialImage] } };
 }
 export default async function PartnerPage({ params, searchParams }: Props) {
   const { slug } = await params;

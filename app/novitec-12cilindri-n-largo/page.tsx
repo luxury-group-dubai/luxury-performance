@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '@/lib/social-images';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ActionArrow } from '@/components/action-arrow';
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   title: 'Ferrari 12Cilindri N-LARGO | Private Allocation', description,
   alternates: { canonical: nlargoPath },
   openGraph: { title: 'Ferrari 12Cilindri N-LARGO — Luxury Performance', description, url: nlargoPath,
-    images: [{ url: '/images/nlargo/release-front.webp', width: 1920, height: 1280, alt: 'NOVITEC Ferrari 12Cilindri N-LARGO' }] },
+    images: [defaultSocialImage] },
 };
 
 export default function NlargoAllocationPage() {

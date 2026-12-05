@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '@/lib/social-images';
 import { huracanProductSkus, huracanVersion, matchesHuracanSku } from '@/lib/shop/novitec-huracan-fitment';
 import { matchingContext, productBackLink } from '@/lib/shop/product-breadcrumbs';
 import { notFound } from 'next/navigation';
@@ -8,7 +9,7 @@ import { getProductVideos } from '@/lib/shop/videos-server';
 import { ProductDetail } from '@/components/shop/product-detail';
 import { getProductDetailsContent, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
 type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;from?:string}>};
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const p=await getProduct(handle);return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:p.featuredImage?[p.featuredImage.url]:[]}:undefined,robots:{index:process.env.SHOP_SEO_LIVE==='true',follow:true}};}
+export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const p=await getProduct(handle);return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:[defaultSocialImage]}:undefined,robots:{index:process.env.SHOP_SEO_LIVE==='true',follow:true}};}
 export default async function ProductPage({ params, searchParams }: Props) {
   const { handle } = await params;
   const p = await getProduct(handle);
