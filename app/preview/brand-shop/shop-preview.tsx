@@ -10,6 +10,7 @@ import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
+import cardSelection from '@/components/shop/logo-selection.module.css';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
 import { TechartGenerationLinks, TechartModelRange } from '@/components/shop/techart-model-overview';
 import { TechartStepPicker, techartStepHeading } from '@/components/shop/techart-step-picker';
@@ -165,11 +166,11 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         onChange={(generation, fit) => go({ make: active.make, model: active.model, generation, fit, sort })} />
     </section>}
     {modelLanding && porscheModel ? <TechartModelRange model={porscheModel} products={products}/> : !browsing ? <section className={`${styles.picker}${!porscheModel && !techart ? ` ${own.manufacturerPicker}` : ''}`} aria-label="Choose your car"><div className={styles.pickerTitle}><span>{modelLanding ? 'Choose your generation' : techart ? 'Select an option' : make ? 'Select a model' : 'Select a manufacturer'}</span>{!!unassigned.length && <button onClick={() => go({ view: 'accessories' })}>Accessories & controls</button>}</div>
-      {techart && porscheOptions ? <TechartStepPicker options={porscheOptions} model={porscheModel} generation={porscheGeneration} body={body} fit={fit} /> : !make ? <div className={`${own.makeGrid}${brand === 'gintani' ? ` ${own.twoColumnMakes}` : ''}`}>{makes.map(item => {
-        return <button key={item.key} className={own.makeCard} data-make={item.key} aria-label={`Choose ${item.name}`} onClick={() => chooseMake(item.key)}>
-          <ManufacturerLogo make={item.key} name={item.name} /><ArrowUpRight size={17} />
+      {techart && porscheOptions ? <TechartStepPicker options={porscheOptions} model={porscheModel} generation={porscheGeneration} body={body} fit={fit} highlightSelection /> : !make ? <div className={`${own.makeGrid} ${cardSelection.grid}${brand === 'gintani' ? ` ${own.twoColumnMakes}` : ''}`}>{makes.map(item => {
+        return <button key={item.key} className={`${own.makeCard} ${cardSelection.item}`} data-make={item.key} aria-label={`Choose ${item.name}`} onClick={() => chooseMake(item.key)}>
+          <ManufacturerLogo make={item.key} name={item.name} />
         </button>;
-      })}</div> : <div className={own.modelGrid}>{models.map(car => <button key={car.model} className={`${styles.carCard} ${own.modelCard}`} onClick={() => chooseCar(car)}><div className={styles.carLabel}><h2>{car.name}</h2><ArrowUpRight size={20} aria-hidden="true" /></div></button>)}</div>}
+      })}</div> : <div className={`${own.modelGrid} ${cardSelection.grid}`}>{models.map(car => <button key={car.model} className={`${styles.carCard} ${own.modelCard} ${cardSelection.item}`} onClick={() => chooseCar(car)}><div className={styles.carLabel}><h2>{car.name}</h2><ArrowUpRight size={20} aria-hidden="true" /></div></button>)}</div>}
       {make && !models.length && <p>Contact our team for parts for this model.</p>}
     </section> : <section className={styles.catalogue} aria-label="Products for your car">
       {categories.filter(name => !category || name === category).map(name => {
