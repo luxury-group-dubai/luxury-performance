@@ -32,5 +32,5 @@ export function mclarenModelCover(model: string) {
 
 export function mclarenModelProfile(model: string) {
   if (!Object.hasOwn(coverNames, model)) return undefined;
-  return `/images/novitec-models/shop-profiles/mclaren-${coverNames[model]}.webp`;
+  return `/images/novitec-models/shop-profiles/mclaren-${coverNames[model]}-v2.webp`;
 }

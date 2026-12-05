@@ -63,7 +63,7 @@ test('NOVITEC McLaren catalogue headers have an exact profile and separate shado
   for (const [model, body] of selections) {
     const profile = novitecShopProfile(model, body);
     const slug = [model, body].filter(Boolean).join('-');
-    assert.equal(profile?.src, `/images/novitec-models/shop-profiles/mclaren-${slug}.webp`);
+    assert.equal(profile?.src, `/images/novitec-models/shop-profiles/mclaren-${slug}-v2.webp`);
     assert.ok(profile.separateShadow);
     assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
   }
