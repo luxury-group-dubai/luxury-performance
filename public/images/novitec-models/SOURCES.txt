@@ -369,3 +369,39 @@ The corresponding original catalogue photos are blended into the silhouettes.
 The 849 Testarossa shadow strip is reused behind the wheels.
 The Lamborghini profiles register the two tire contact points independently.
 The dark tire sidewalls retain subtle detail above a softer shadow treatment.
+
+NOVITEC McLaren model picker photos, 2026-12-05.
+
+official-covers/mclaren-570s-coupe.jpg
+https://www.novitecgroup.com/assets/images/cars/mclaren/NOVITEC_McLaren_570S-570C__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-570s-spider.jpg
+https://www.novitecgroup.com/assets/images/cars/mclaren/NOVITEC_McLaren_570S-Spider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-600lt-coupe.jpg
+https://www.novitecgroup.com/assets/images/cars/mclaren/NOVITEC_McLaren_600LT__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-600lt-spider.jpg
+https://www.novitecgroup.com/assets/images/cars/mclaren/NOVITEC_McLaren_600LT-Spider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-720s-coupe.jpg
+https://www.novitecgroup.com/assets/images/cars/mclaren/NOVITEC_McLaren_720S__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-720s-spider.jpg
+https://www.novitecgroup.com/assets/images/cars/mclaren/NOVITEC_McLaren_720S-Spider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-765lt-coupe.jpg
+https://www.novitecgroup.com/assets/images/cars/765lt__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-765lt-spider.jpg
+https://www.novitecgroup.com/assets/images/cars/765ltspider__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-artura-coupe.jpg
+https://www.novitecgroup.com/assets/images/news/mclaren/artura2/arturashow__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-gt.jpg
+https://www.novitecgroup.com/assets/images/cars/test-GT-v2__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+official-covers/mclaren-artura-spider.jpg
+https://www.mclarenbeverlyhills.com/artura-spider
+https://d3db308o62tvsz.cloudfront.net/staticmedia/67461e42f3725edbc2b59fa4/b067cc92fda206e7a445191dde6dcc2a.jpeg

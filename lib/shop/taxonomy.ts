@@ -2,7 +2,7 @@ import { huracanProductSkus } from './novitec-huracan-fitment';
 import { ferrariVersionMatch, is812Selection, isSF90Body, isSF90Selection } from './novitec-ferrari-fitment';
 import { matchesSearch } from './search';
 import { f8BodyMatch, isF8Body, isF8Selection } from './novitec-f8-fitment';
-import { novitecFilterModelKeys } from './novitec-variants';
+import { novitecFilterModelKeys, novitecFilterVariants } from './novitec-variants';
 import { is12CilindriSpiderProduct } from './novitec-12cilindri-fitment';
 import { valvetronicProductFitments, valvetronicVehicles } from './valvetronic-fitment';
 import { capristoProductFitments } from './capristo-fitment';
@@ -87,6 +87,9 @@ export function filterProducts(products: CatalogProduct[], f: Filters) {
   const sf90Body = isSF90Selection(f) && isSF90Body(f.body) ? f.body : undefined;
   const version812 = is812Selection(f) ? (f.model === '812_gts' || f.body === 'gts' ? 'gts' : 'superfast') : undefined;
   const modelKeys = novitecFilterModelKeys(f);
+  const mclarenFit = f.make === 'mclaren' && f.body
+    ? novitecFilterVariants(f).find(variant => variant.key === f.body)?.model
+    : undefined;
   const spider12Cilindri = f.brand === 'novitec' && f.make === 'ferrari' && f.model === '12cilindri' && f.body === 'spider';
   const fits = f.fit && f.brand !== 'valvetronic' ? f.brand === 'techart' && f.model === '911' ? techartFitKeys(f.fit, f.body) : [f.fit] : [];
   const generation = f.brand === 'techart' && !f.fit ? f.generation : undefined;
@@ -107,7 +110,9 @@ export function filterProducts(products: CatalogProduct[], f: Filters) {
     const skus = huracanProductSkus(f, product.handle);
     return skus === undefined || skus.length > 0;
   };
-  const result = products.filter(p => matchesHuracan(p) && (!f.brand || supplierOf(p) === f.brand) && (!f.make || tagsFor(p, 'make').includes(f.make)) && (!f.model || tagsFor(p, 'model').some(model => modelKeys.includes(model))) && matchesVehicleFitment(p) && (!spider12Cilindri || is12CilindriSpiderProduct(p)) && (!generation || tagsFor(p, 'fit').some(fit => techartGeneration(fit) === generation)) && (!fits.length || tagsFor(p, 'fit').some(fit => fits.includes(fit))) && (!f8Body || f8BodyMatch(p, f8Body) === 'allowed') && (!sf90Body || ferrariVersionMatch(p, sf90Body) === 'allowed') && (!version812 || ferrariVersionMatch(p, version812) === 'allowed') && matchesCategory(p) && (!f.q || matchesSearch(p, f.q)));
+  const result = products.filter(p => matchesHuracan(p) && (!f.brand || supplierOf(p) === f.brand) && (!f.make || tagsFor(p, 'make').includes(f.make)) && (!f.model || tagsFor(p, 'model').some(model => modelKeys.includes(model)))
+    && (!mclarenFit || tagsFor(p, 'fit').includes(mclarenFit))
+    && matchesVehicleFitment(p) && (!spider12Cilindri || is12CilindriSpiderProduct(p)) && (!generation || tagsFor(p, 'fit').some(fit => techartGeneration(fit) === generation)) && (!fits.length || tagsFor(p, 'fit').some(fit => fits.includes(fit))) && (!f8Body || f8BodyMatch(p, f8Body) === 'allowed') && (!sf90Body || ferrariVersionMatch(p, sf90Body) === 'allowed') && (!version812 || ferrariVersionMatch(p, version812) === 'allowed') && matchesCategory(p) && (!f.q || matchesSearch(p, f.q)));
   if (f.sort === 'price-up') result.sort((a,b) => Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount));
   if (f.sort === 'price-down') result.sort((a,b) => Number(b.priceRange.minVariantPrice.amount) - Number(a.priceRange.minVariantPrice.amount));
   if (f.sort === 'name') result.sort((a,b) => a.title.localeCompare(b.title));
