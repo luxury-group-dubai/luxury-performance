@@ -217,34 +217,65 @@ test('Purosangue model SEO has its own canonical and indexable live page',()=>{
  assert.equal(novitecModelShopMetadata({...scope,model:'unsupported'}, {},true),undefined);
 });
 
-test('every NOVITEC model and version has distinct metadata and its own canonical',()=>{
- const {novitecVariantFamilies}=load(resolve(root,'lib/shop/novitec-variants.ts'));
- const {novitecModelShopCopy}=load(resolve(root,'lib/shop/novitec-model-seo.ts'));
- const makes={ferrari:['purosangue','12cilindri','812','f8','sf90'],lamborghini:['revuelto','urus'],mclaren:['750s','senna'],rolls_royce:['cullinan','spectre']};
- const titles=new Set();let count=0;
- for(const [make,models] of Object.entries(makes)) for(const model of models) {
-  const bodies=[undefined,...(novitecVariantFamilies[make]?.[model] || []).map(v=>v.key)];
-  for(const body of bodies) {
-   const scope={brand:'novitec',make,model,body};
-   const copy=novitecModelShopCopy(scope);
-   const metadata=novitecModelShopMetadata(scope,{},true);
-   const canonical=shopBrandHref('novitec',scope);
-   assert.ok(copy?.introduction,canonical);assert.ok(copy?.fitment,canonical);
-   assert.equal(metadata.alternates.canonical,canonical);
-   assert.equal(metadata.robots.index,true,canonical);
-   assert.equal(titles.has(metadata.title),false,metadata.title);titles.add(metadata.title);count++;
-   const filtered=novitecModelShopMetadata(scope,{category:'Wheels',sort:'price-up'},true);
-   assert.equal(filtered.robots.index,false);assert.equal(filtered.alternates.canonical,canonical);
-   assert.equal(novitecModelShopMetadata(scope,{},false).robots.index,false);
+test('NOVITEC model and version pages have distinct metadata and the expected canonicals', () => {
+  const { novitecModelShopCopy } = load(resolve(root, 'lib/shop/novitec-model-seo.ts'));
+  const lamborghiniVersions = {
+    'urus/se': 'Urus SE',
+    'huracan/base/rwd': 'Huracán RWD',
+    'huracan/base/rwd-spyder': 'Huracán RWD Spyder',
+    'huracan/base/coupe': 'Huracán Coupé',
+    'huracan/base/spyder': 'Huracán Spyder',
+    'huracan/evo/rwd': 'Huracán EVO RWD',
+    'huracan/evo/rwd-spyder': 'Huracán EVO RWD Spyder',
+    'huracan/evo/coupe': 'Huracán EVO Coupé',
+    'huracan/evo/spyder': 'Huracán EVO Spyder',
+    'huracan/performante/coupe': 'Huracán Performante Coupé',
+    'huracan/performante/spyder': 'Huracán Performante Spyder',
+  };
+  const pathsByMake = {
+    ferrari: [
+      'purosangue', '12cilindri', '12cilindri/coupe', '12cilindri/spider',
+      '812', '812/superfast', '812/gts', 'f8', 'f8/tributo', 'f8/spider',
+      'sf90', 'sf90/stradale', 'sf90/spider',
+    ],
+    lamborghini: ['revuelto', 'urus', 'urus/original', 'urus/s', 'urus/performante', ...Object.keys(lamborghiniVersions)],
+    mclaren: ['750s', 'senna'],
+    'rolls-royce': ['cullinan', 'cullinan/series-i', 'cullinan/series-ii', 'spectre'],
+  };
+  const titles = new Map();
+  for (const [make, paths] of Object.entries(pathsByMake)) {
+    for (const path of paths) {
+      const canonical = `/shop/novitec/${make}/${path}`;
+      const scope = shopPathFilters(canonical);
+      const copy = novitecModelShopCopy(scope);
+      const metadata = novitecModelShopMetadata(scope, {}, true);
+
+      assert.ok(copy?.introduction, canonical);
+      assert.ok(copy.fitment, canonical);
+      assert.ok(metadata?.title && metadata.description, canonical);
+      assert.equal(shopBrandHref('novitec', scope), canonical, canonical);
+      assert.equal(metadata.alternates.canonical, canonical, canonical);
+      assert.equal(metadata.openGraph.url, canonical, canonical);
+      assert.deepEqual(metadata.robots, { index: true, follow: true }, canonical);
+      assert.equal(titles.has(metadata.title), false, `${canonical} shares its title with ${titles.get(metadata.title)}`);
+      titles.set(metadata.title, canonical);
+
+      const version = make === 'lamborghini' && lamborghiniVersions[path];
+      if (version) assert.equal(metadata.title, `NOVITEC Lamborghini ${version} Parts Dubai`, canonical);
+
+      const filtered = novitecModelShopMetadata(scope, { category: 'Wheels', sort: 'price-up' }, true);
+      assert.deepEqual(filtered.robots, { index: false, follow: true }, canonical);
+      assert.equal(filtered.alternates.canonical, canonical, canonical);
+      assert.equal(novitecModelShopMetadata(scope, {}, false).robots.index, false, canonical);
+    }
   }
- }
- assert.equal(count,24);
- const spectre=novitecModelShopCopy({brand:'novitec',make:'rolls_royce',model:'spectre'});
- assert.doesNotMatch(spectre.introduction+spectre.description,/exhaust/i);
- const senna=novitecModelShopCopy({brand:'novitec',make:'mclaren',model:'senna'});
- assert.doesNotMatch(senna.introduction,/suspension|bodywork/);
- assert.equal(novitecModelShopMetadata({brand:'novitec',make:'ferrari',model:'f8',body:'gts'},{},true),undefined);
- assert.equal(novitecModelShopMetadata({brand:'techart',make:'ferrari',model:'f8'},{},true),undefined);
+
+  const spectre = novitecModelShopCopy({ brand: 'novitec', make: 'rolls_royce', model: 'spectre' });
+  assert.doesNotMatch(spectre.introduction + spectre.description, /exhaust/i);
+  const senna = novitecModelShopCopy({ brand: 'novitec', make: 'mclaren', model: 'senna' });
+  assert.doesNotMatch(senna.introduction, /suspension|bodywork/);
+  assert.equal(novitecModelShopMetadata({ brand: 'novitec', make: 'ferrari', model: 'f8', body: 'gts' }, {}, true), undefined);
+  assert.equal(novitecModelShopMetadata({ brand: 'techart', make: 'ferrari', model: 'f8' }, {}, true), undefined);
 });
 
 
@@ -291,8 +322,6 @@ test('Huracán keeps nested version routes disjoint from the six main programmes
       const path = `${parent}/${body}/${submodel.replaceAll('_', '-')}`;
       assert.equal(shopBrandHref('novitec', scope), path);
       assert.deepEqual(shopPathFilters(path), scope);
-      const { novitecModelShopMetadata } = load(resolve(root, 'lib/shop/novitec-model-seo.ts'));
-      assert.equal(novitecModelShopMetadata(scope, {}, true).alternates.canonical, path);
     }
   }
 });
