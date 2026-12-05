@@ -1,6 +1,6 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
-import { SelectorCarImage } from '@/components/shop/selector-car-image';
+import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -11,6 +11,8 @@ import { getCatalog } from '@/lib/shop/storefront';
 import styles from './models.module.css';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { novitecModelPickerCover, novitecModelKeys, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
+import { novitecListedVariants } from '@/lib/shop/novitec-variants';
+import { filterProducts } from '@/lib/shop/taxonomy';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
 import { lamborghiniVariantFamilies } from '@/lib/shop/novitec-lamborghini-range';
 import { novitecMarqueContent } from '@/lib/novitec-marques';
@@ -57,13 +59,14 @@ export default async function NovitecModelsForMake({ params }: Props) {
       {copy && <h2 className={styles.modelHeading}>Choose your {brand.name} model.</h2>}
       {models.length ? <ul className={styles.grid} aria-label={`${brand.name} models`}>
         {models.map(model => {
-          const cover = novitecModelPickerCover(brand.tag, model);
+          const version = novitecListedVariants(brand.tag, model).find(({ key }) =>
+            filterProducts(products, { brand: 'novitec', make: brand.tag, model, body: key }).length > 0);
+          const cover = novitecModelPickerCover(brand.tag, model, version?.key);
           const familyPage = (make === 'ferrari' && (['f8', '812', 'sf90', '12cilindri'].includes(model) || Object.hasOwn(addedFerrariFamilies, model)))
             || (make === 'lamborghini' && Object.hasOwn(lamborghiniVariantFamilies, model));
           return <li key={model}><Link className={styles.card} href={familyPage ? novitecModelPath(make, model) : shopBrandHref('novitec', { make: brand.tag, model })}>
-            <span className={styles.picture}>{cover ? brand.tag === 'rolls_royce'
-              ? <SelectorCarImage src={cover} placeholder={cover} cutout width={1116} height={598} sizes="(max-width: 1100px) 45vw, 30vw" />
-              : <Image src={cover} alt="" fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={styles.image} />
+            <span className={styles.picture}>{cover
+              ? <SelectorCarCutout src={cover} sizes="(max-width: 1100px) 45vw, 30vw" />
               : <Image src="/brand/novitec.svg" alt="" width={160} height={32} className={styles.placeholder} />}</span>
             <span className={styles.cardLabel}><span><small>{brand.name}</small><strong>{novitecModelName(model)}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
           </Link></li>;

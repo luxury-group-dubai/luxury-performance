@@ -28,12 +28,6 @@ export const lamborghiniVariantFamilies = {
   ],
 };
 
-export const lamborghiniFamilyCovers: Record<string, string> = {
-  urus: 'urus-se',
-  aventador: 'aventador-ultimae',
-  huracan: 'huracan-tecnica',
-};
-
 export function lamborghiniProfilePath(slug: string) {
   return `/images/novitec-models/shop-profiles/${slug}-profile-v3.webp`;
 }

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { filterUrl } from '@/lib/shop/taxonomy';
 import { shopBrandHref } from '@/lib/shop/routes';
+import { novitecShopProfile } from '@/lib/shop/novitec-models';
 import styles from '../../[make]/models.module.css';
 
 export const metadata: Metadata = {
@@ -15,9 +16,9 @@ export const metadata: Metadata = {
 };
 
 const versions = [
-  { key: 'spider', name: 'F8 Spider', image: 'f8-spider.jpg' },
-  { key: 'tributo', name: 'F8 Tributo', image: 'f8-tributo.jpg' },
-] as const;
+  { key: 'spider', name: 'F8 Spider' },
+  { key: 'tributo', name: 'F8 Tributo' },
+].map(version => ({ ...version, image: novitecShopProfile('f8', version.key)?.src }));
 
 export default function NovitecF8() {
   return <div className={styles.page}><div className={styles.inner}>
@@ -27,7 +28,7 @@ export default function NovitecF8() {
     </header>
     <ul className={styles.grid} aria-label="Ferrari F8 versions">{versions.map(version => <li key={version.key}>
       <Link className={styles.card} href={shopBrandHref('novitec', { make: 'ferrari', model: 'f8', body: version.key })}>
-        <span className={styles.picture}><Image src={`/images/novitec-models/official-covers/${version.image}`} alt="" fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 45vw, 30vw" quality={90} className={styles.image} /></span>
+        <span className={styles.picture}>{version.image && <SelectorCarCutout src={version.image} sizes="(max-width: 1100px) 45vw, 30vw" />}</span>
         <span className={styles.cardLabel}><span><small>Ferrari</small><strong>{version.name}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
       </Link>
     </li>)}</ul>

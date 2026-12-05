@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
 import { lamborghiniVariantFamilies } from '@/lib/shop/novitec-lamborghini-range';
-import { novitecMake, novitecModelCover, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
+import { novitecMake, novitecModelName, novitecModelPath, novitecProductsForMake, novitecShopProfile } from '@/lib/shop/novitec-models';
 import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { getCatalog } from '@/lib/shop/storefront';
@@ -43,7 +43,7 @@ export default async function NovitecFamilyVersions({ params }: Props) {
   return <NovitecVersionPicker marque={marque} model={name} introduction="Select your version to explore NOVITEC parts for your car." versions={available.map(version => ({
     name: version.name,
     isNew: version.isNew,
-    image: novitecModelCover(version.model),
+    image: novitecShopProfile(family, version.key)?.src,
     href: shopBrandHref('novitec', { make, model: family, body: version.key }),
     action: huracanVersions({ brand: 'novitec', make, model: family, body: version.key }).length ? 'Choose version' : 'Shop parts',
   }))} />;

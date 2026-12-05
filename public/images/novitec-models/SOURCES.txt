@@ -453,3 +453,6 @@ https://www.novitecgroup.com/assets/images/news/rolls-royce/spectre/spectrecar__
 
 shop-profiles/wraith-profile-v3.webp (regenerated from model cover)
 https://www.novitecgroup.com/assets/images/cars/rollsroyce/NOVITEC_RollsRoyce_Wraith__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/12cilindri-n-largo-profile-v3.webp
+Transparent selection-card cutout regenerated from the existing NOVITEC 12Cilindri N-LARGO side-profile photo (12cilindri-nlargo-side.jpg).

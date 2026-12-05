@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { shopBrandHref } from '@/lib/shop/routes';
-import { nlargoPath } from '@/lib/nlargo-allocation';
+import { nlargoPath, nlargoSelectorProfile } from '@/lib/nlargo-allocation';
+import { novitecShopProfile } from '@/lib/shop/novitec-models';
 import { NovitecVersionPicker } from '../../version-picker';
 
 export const metadata: Metadata = {
@@ -12,18 +13,18 @@ export const metadata: Metadata = {
 
 const versions = [
   {
-    name: '12Cilindri N-LARGO', image: '/images/novitec-models/12cilindri-nlargo-side.jpg',
+    name: '12Cilindri N-LARGO', image: nlargoSelectorProfile,
     href: nlargoPath, action: 'Explore N-LARGO', isNew: true,
     description: 'Discover the widebody project and discuss a conversion allocation or complete vehicle.',
   },
   {
-    name: '12Cilindri Spider', image: '/images/novitec-models/12cilindri-spider-side.jpg',
+    name: '12Cilindri Spider', image: novitecShopProfile('12cilindri', 'spider')?.src,
     href: shopBrandHref('novitec', { make: 'ferrari', model: '12cilindri', body: 'spider' }),
     action: 'Explore Spider parts',
     description: 'Browse the NOVITEC parts catalogue for the Ferrari 12Cilindri Spider.',
   },
   {
-    name: '12Cilindri Coupé', image: '/images/novitec-models/12cilindri-coupe-side.jpg',
+    name: '12Cilindri Coupé', image: novitecShopProfile('12cilindri', 'coupe')?.src,
     href: shopBrandHref('novitec', { make: 'ferrari', model: '12cilindri', body: 'coupe' }),
     action: 'Explore Coupé parts',
     description: 'Browse the NOVITEC parts catalogue for the Ferrari 12Cilindri Coupé.',

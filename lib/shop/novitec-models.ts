@@ -1,9 +1,9 @@
 import { filterProducts, label, supplierOf, tagsFor, type Filters } from './taxonomy';
 import type { CatalogProduct } from './types';
 import { is12CilindriSpiderProduct } from './novitec-12cilindri-fitment';
-import { normalizeNovitecFilters, novitecVariantFamilies } from './novitec-variants';
+import { normalizeNovitecFilters, novitecListedVariants, novitecVariantFamilies } from './novitec-variants';
 import { addedFerrariModels, ferrariModelOrder } from './novitec-ferrari-range';
-import { lamborghiniFamilyCovers, lamborghiniModelOrder, lamborghiniProfilePath, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
+import { lamborghiniModelOrder, lamborghiniProfilePath, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 import { mclarenModelCover, mclarenModelOrder, mclarenModelProfile, mclarenNames } from './novitec-mclaren-range';
 import { rollsRoyceCoverSlugs, rollsRoyceModelOrder, rollsRoyceNames } from './novitec-rolls-royce-range';
 
@@ -62,36 +62,9 @@ export function novitecModelCover(model: string) {
   return cover && `/images/novitec-models/official-covers/${cover}.jpg`;
 }
 
-// The manufacturer's family cards can use a different version from the parts catalogue.
-const ferrariFamilyCovers: Record<string, string> = {
-  '296': '296-speciale.jpg',
-  '12cilindri': '12cilindri-n-largo-family.jpg',
-  '849_testarossa': '849-testarossa-family.png',
-  amalfi: 'amalfi.jpg',
-  daytona_sp3: 'daytona-sp3.jpg',
-  sf90: 'sf90-xx-spider.jpg',
-  purosangue: 'purosangue.jpg',
-  roma: 'roma-spider.jpg',
-  '812': '812-competizione-a.jpg',
-  f8: 'f8-spider.jpg',
-  '488': '488-pista.jpg',
-  gtc4_lusso: 'gtc4-lusso.jpg',
-  '458': '458-speciale.jpg',
-  f12: 'f12-n-largo.jpg',
-};
-
 export function novitecModelPickerCover(make: string, model: string, body?: string) {
-  if (make === 'rolls_royce') {
-    const version = body ?? novitecVariantFamilies[make]?.[model]?.[0]?.key;
-    return novitecShopProfile(model, version)?.src ?? novitecModelCover(model);
-  }
-  if (make === 'lamborghini' && Object.hasOwn(lamborghiniFamilyCovers, model)) {
-    return `/images/novitec-models/official-covers/${lamborghiniFamilyCovers[model]}.jpg`;
-  }
-  if (make !== 'ferrari') return novitecModelCover(model);
-  return Object.hasOwn(ferrariFamilyCovers, model)
-    ? `/images/novitec-models/official-covers/${ferrariFamilyCovers[model]}`
-    : novitecModelCover(model);
+  const version = body ?? novitecListedVariants(make, model)[0]?.key;
+  return novitecShopProfile(model, version)?.src;
 }
 
 const lamborghiniProfiles = new Set([
