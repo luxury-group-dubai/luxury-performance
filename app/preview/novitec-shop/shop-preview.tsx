@@ -128,7 +128,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
       </nav>
       <div className={styles.heroContent}><div><h1>{modelCopy ? <><span className={styles.vehicleMarque}>{modelCopy.marque}</span><span>{active?.name || modelCopy.name}</span></> : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{active.name}</span></> : heading}</h1>{modelCopy ? <p>{modelCopy.introduction}</p> : !active && <p>Find the parts and possibilities for your exact model.</p>}
       </div>{active && <div className={active.submodel ? styles.selectionAction : styles.selectedCar}>
-        {active.image && <div className={styles.selectedArtwork} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
+        {active.image && <div className={styles.selectedArtwork} data-make={active.make} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
           {active.cover && <ModelGroundShadow
             cover={active.cover}
             separate={active.separateShadow}
