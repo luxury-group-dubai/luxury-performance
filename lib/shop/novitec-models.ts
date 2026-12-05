@@ -6,6 +6,7 @@ import { addedFerrariModels, ferrariModelOrder } from './novitec-ferrari-range';
 import { lamborghiniModelOrder, lamborghiniProfilePath, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 import { mclarenModelCover, mclarenModelOrder, mclarenModelProfile, mclarenNames } from './novitec-mclaren-range';
 import { rollsRoyceCoverSlugs, rollsRoyceModelOrder, rollsRoyceNames } from './novitec-rolls-royce-range';
+import { nlargoSelectorProfile } from '../nlargo-allocation';
 
 export const novitecMakes = {
   ferrari: { tag: 'ferrari', name: 'Ferrari' },
@@ -62,8 +63,9 @@ export function novitecModelCover(model: string) {
   return cover && `/images/novitec-models/official-covers/${cover}.jpg`;
 }
 
-export function novitecModelPickerCover(make: string, model: string, body?: string) {
-  const version = body ?? novitecListedVariants(make, model)[0]?.key;
+export function novitecModelPickerCover(make: string, model: string, availableBody?: string) {
+  if (make === 'ferrari' && model === '12cilindri') return nlargoSelectorProfile;
+  const version = availableBody ?? novitecListedVariants(make, model)[0]?.key;
   return novitecShopProfile(model, version)?.src;
 }
 
