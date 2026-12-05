@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '../social-images';
 import type { ShopRouteFilters } from './routes';
 import { normalizeNovitecFilters, novitecVariantFamilies } from './novitec-variants';
 import { novitecModelName } from './novitec-models';
@@ -90,6 +91,6 @@ export function novitecModelShopMetadata(scope: ShopRouteFilters, query: Record<
   return {
     title:copy.title, description:copy.description,
     alternates:{canonical}, robots:{index:live && !filtered,follow:true},
-    openGraph:{title:copy.title,description:copy.description,url:canonical},
+    openGraph:{title:copy.title,description:copy.description,url:canonical,images:[defaultSocialImage]},
   };
 }

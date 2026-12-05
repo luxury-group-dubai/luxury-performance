@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '@/lib/social-images';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import type { Metadata } from 'next';
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const copy = novitecMarqueContent[make];
   const title = copy?.title || `NOVITEC for ${brand.name}`;
   const description = copy?.description || `Explore NOVITEC parts for your ${brand.name}. Choose your model to find the available upgrades.`;
-  return { title, description, ...(copy ? { openGraph: { title, description, url: `/partners/novitec/${make}` } } : {}), alternates: { canonical: `/partners/novitec/${make}` }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true } };
+  return { title, description, ...(copy ? { openGraph: { title, description, url: `/partners/novitec/${make}`, images: [defaultSocialImage] } } : {}), alternates: { canonical: `/partners/novitec/${make}` }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true } };
 }
 
 export default async function NovitecModelsForMake({ params }: Props) {

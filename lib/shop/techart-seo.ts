@@ -1,3 +1,4 @@
+import { defaultSocialImage } from '../social-images';
 import type { ShopRouteFilters } from './routes';
 
 const models = {
@@ -28,6 +29,6 @@ export function techartShopMetadata(scope: ShopRouteFilters, query: Record<strin
     description: copy.description,
     alternates: { canonical },
     robots: { index: live && !selection, follow: true },
-    openGraph: { title: copy.title, description: copy.description, url: canonical },
+    openGraph: { title: copy.title, description: copy.description, url: canonical, images: [defaultSocialImage] },
   };
 }
