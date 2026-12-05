@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
-import styles from './preview.module.css';
+import styles from './model-ground-shadow.module.css';
 
 const artworkHeight = 598;
 const profileWheelBaseline = 435;
@@ -33,7 +33,7 @@ export function ModelGroundShadow({ cover, separate = false, softContact = false
   } as CSSProperties;
 
   return <Image
-    className={`${styles.selectedImage} ${styles.selectedShadow}`}
+    className={styles.shadow}
     style={style}
     data-soft-contact={softContact ? true : undefined}
     src={shadow}

@@ -1,0 +1,23 @@
+.shadow {
+  position:absolute;
+  top:50%;
+  left:0;
+  width:100%;
+  height:auto;
+  --shadow-crop:70%;
+  --shadow-shift:0%;
+  --shadow-feather:2%;
+  mix-blend-mode:multiply;
+  clip-path:inset(var(--shadow-crop) 0 0);
+  transform:translateY(calc(-50% + var(--shadow-shift)));
+  -webkit-mask-image:linear-gradient(to bottom, transparent var(--shadow-crop), #000 calc(var(--shadow-crop) + var(--shadow-feather)), #000);
+  mask-image:linear-gradient(to bottom, transparent var(--shadow-crop), #000 calc(var(--shadow-crop) + var(--shadow-feather)), #000);
+  pointer-events:none;
+}
+
+.shadow[data-soft-contact] {
+  opacity:.74;
+  --shadow-feather:1.5%;
+  transform-origin:center var(--shadow-strip-baseline);
+  transform:translateY(calc(-50% + var(--shadow-wheel-offset) + .84%)) scaleY(1.85);
+}
