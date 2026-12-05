@@ -25,6 +25,7 @@ export function ValvetronicExhaustCinema() {
     let disposed=false,started=false,failed=false,frame=0,generation=0;
     const mobile=matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
     const preloadDistance=mobile?1600:2400;
+    const precedingFilm = document.getElementById('purosangue');
     // Download and build only when approaching the section; reuse the import after mobile release.
     let sceneModule:Promise<typeof import('./valvetronic-exhaust-scene')>|undefined;
     function loadScene() { return sceneModule??=import('./valvetronic-exhaust-scene'); }
@@ -48,7 +49,10 @@ export function ValvetronicExhaustCinema() {
     }
     function queue() { if(!frame) frame=requestAnimationFrame(update); }
     function approaching(bounds:DOMRect) {
-      return bounds.top<window.innerHeight+preloadDistance && bounds.bottom>-(mobile?window.innerHeight:preloadDistance);
+      const viewportHeight = window.innerHeight;
+      if (bounds.top >= viewportHeight + preloadDistance || bounds.bottom <= -(mobile ? viewportHeight : preloadDistance)) return false;
+      // Importing and preparing the 3D scene can block the preceding sticky film.
+      return !precedingFilm || precedingFilm.getBoundingClientRect().bottom <= viewportHeight;
     }
     function release() {
       if(!started) return;
