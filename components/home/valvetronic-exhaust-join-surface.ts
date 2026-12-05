@@ -47,10 +47,10 @@ export function mapExhaustJoinSurface(geometry: THREE.BufferGeometry, parents: P
     }
     return {project,uv};
   });
-  const triangles = parents.map(() => [] as number[]), point = new THREE.Vector3();
+  const triangles = parents.map(() => [] as number[]), point = new THREE.Vector3(), vertex = new THREE.Vector3();
   for(let i=0;i<position.count;i+=3) {
     point.set(0,0,0);
-    for(let k=0;k<3;k++)point.add(new THREE.Vector3().fromBufferAttribute(position,i+k));
+    for(let k=0;k<3;k++)point.add(vertex.fromBufferAttribute(position,i+k));
     point.multiplyScalar(1/3);
     const scores = prepared.map(parent=>parent.project(point).distance);
     triangles[scores.indexOf(Math.min(...scores))].push(i);
@@ -61,7 +61,7 @@ export function mapExhaustJoinSurface(geometry: THREE.BufferGeometry, parents: P
   triangles.forEach((list,materialIndex) => {
     const start = positions.length/3;
     for(const triangle of list) {
-      const mapped = [0,1,2].map(k=>prepared[materialIndex].uv(new THREE.Vector3().fromBufferAttribute(position,triangle+k)));
+      const mapped = [0,1,2].map(k=>prepared[materialIndex].uv(vertex.fromBufferAttribute(position,triangle+k)));
       if(Math.max(...mapped.map(p=>p.v))-Math.min(...mapped.map(p=>p.v))>.5)for(const p of mapped)if(p.v<.5)p.v+=1;
       for(let k=0;k<3;k++) {
         const index = triangle+k, uv = mapped[k];
