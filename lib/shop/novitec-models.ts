@@ -5,6 +5,7 @@ import { normalizeNovitecFilters, novitecVariantFamilies } from './novitec-varia
 import { addedFerrariModels, ferrariModelOrder } from './novitec-ferrari-range';
 import { lamborghiniFamilyCovers, lamborghiniModelOrder, lamborghiniProfilePath, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 import { mclarenModelCover, mclarenModelOrder, mclarenModelProfile, mclarenNames } from './novitec-mclaren-range';
+import { rollsRoyceCoverSlugs, rollsRoyceModelOrder, rollsRoyceNames } from './novitec-rolls-royce-range';
 
 export const novitecMakes = {
   ferrari: { tag: 'ferrari', name: 'Ferrari' },
@@ -29,8 +30,8 @@ const covers: Record<string, string> = {
   sf90: 'sf90', sf90_stradale: 'sf90', sf90_spider: 'sf90-spider',
   '12cilindri': '12cilindri', '849_testarossa': '849-testarossa-cutout', f8: 'f8', f8_tributo: 'f8-tributo', f8_spider: 'f8-spider',
   '812': '812-superfast', '812_superfast': '812-superfast', '812_gts': '812-gts',
-  '750s': '750s', senna: 'senna', cullinan: 'cullinan',
-  cullinan_series_i: 'cullinan', cullinan_series_ii: 'cullinan-series-ii', spectre: 'spectre',
+  '750s': '750s', senna: 'senna',
+  ...rollsRoyceCoverSlugs,
 };
 
 const versionsByMake = Object.fromEntries(Object.entries(novitecVariantFamilies).map(([make, families]) =>
@@ -48,9 +49,8 @@ export function novitecModelName(model: string) {
   if (model === 'huracan') return 'Huracán';
   if (Object.hasOwn(lamborghiniNames, model)) return lamborghiniNames[model];
   if (Object.hasOwn(mclarenNames, model)) return mclarenNames[model];
-  if (model === 'cullinan_series_i') return 'Cullinan';
+  if (Object.hasOwn(rollsRoyceNames, model)) return rollsRoyceNames[model];
   if (model === '750s') return '750S';
-  if (model === 'cullinan_series_ii') return 'Cullinan Series II';
   return label(model).replace(/^F8 /i, 'F8 ').replace(/^SF90 /i, 'SF90 ');
 }
 
@@ -133,6 +133,11 @@ export function novitecShopProfile(model: string, body?: string) {
     name: novitecModelName(version),
     separateShadow: true,
   };
+  if (Object.hasOwn(rollsRoyceCoverSlugs, version)) return {
+    src: `/images/novitec-models/shop-profiles/${rollsRoyceCoverSlugs[version]}-profile-v3.webp`,
+    name: novitecModelName(version),
+    separateShadow: true,
+  };
   const ferrariPhoto = addedFerrariModels[version];
   const ferrariSlug = ferrariProfileSlugs[version] ?? (soldOutFerrariModels.has(version) ? undefined : ferrariPhoto?.cover);
   if (ferrariSlug) return {
@@ -167,6 +172,7 @@ const marqueOrder: Record<string, Map<string, number>> = {
   ferrari: new Map(ferrariModelOrder.map((model, position) => [model, position])),
   lamborghini: new Map(lamborghiniModelOrder.map((model, position) => [model, position])),
   mclaren: new Map(mclarenModelOrder.map((model, position) => [model, position])),
+  rolls_royce: new Map(rollsRoyceModelOrder.map((model, position) => [model, position])),
 };
 
 export function novitecModelKeys(products: CatalogProduct[], make: string) {

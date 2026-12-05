@@ -1,0 +1,408 @@
+{
+  "ghost_ii_series_ii": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/ghost-ii-2/ghost-series2/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "title": "POWER OPTIMIZED EXHAUST SYSTEM WITH FLAP-REGULATION",
+            "article": "R1 111 41 / R1 111 43"
+          },
+          {
+            "title": "POWER OPTIMIZED EXHAUST SYSTEM WITHOUT FLAP-REGULATION",
+            "article": "R1 111 45 / R1 111 48"
+          },
+          {
+            "title": "SPOFEC SWITCHTRONIC",
+            "article": "R1 111 42"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP2",
+            "article": "R4 111 80 / R4 111 85 / R4 111 91 / R4 111 96"
+          },
+          {
+            "title": "SP3",
+            "article": "R4 111 20 / R4 111 25 / R4 111 31 / R4 111 36"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 111 61 / R4 111 62 / R4 111 63 / R4 111 64"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "LOWERINGKIT",
+            "article": "R5 111 02"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 111 40 / R5 111 50"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "title": "SIDE PANELS (SET)",
+            "article": "R6 111 42 / R6 111 43"
+          },
+          {
+            "title": "REAR BUMPER",
+            "article": "R6 111 45 / R6 111 48"
+          },
+          {
+            "title": "REAR SPOILER LIP",
+            "article": "R6 111 46"
+          },
+          {
+            "title": "FRONT BUMPER",
+            "article": "R6 111 51"
+          }
+        ]
+      }
+    ]
+  },
+  "ghost_ii": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/ghost-ii-2/ghost-ii/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "title": "POWER OPTIMIZED EXHAUST SYSTEM WITH FLAP-REGULATION",
+            "article": "R1 111 41 / R1 111 43"
+          },
+          {
+            "title": "SPOFEC SWITCHTRONIC",
+            "article": "R1 111 42"
+          },
+          {
+            "title": "POWER OPTIMIZED EXHAUST SYSTEM WITHOUT FLAP-REGULATION",
+            "article": "R1 111 45 / R1 111 48"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP3",
+            "article": "R4 111 20 / R4 111 25 / R4 111 30 / R4 111 35"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 111 61 / R4 111 62 / R4 111 13 / R4 111 14"
+          },
+          {
+            "title": "SP2",
+            "article": "R4 111 80 / R4 111 85 / R4 111 90 / R4 111 95"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 111 30"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 111 40 / R5 111 50"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "title": "FRONT BUMPER",
+            "article": "R6 111 40 / R6 111 41"
+          },
+          {
+            "title": "SIDE PANELS (SET)",
+            "article": "R6 111 42 / R6 111 43"
+          },
+          {
+            "title": "REAR BUMPER",
+            "article": "R6 111 45 / R6 111 48"
+          },
+          {
+            "title": "REAR SPOILER LIP",
+            "article": "R6 111 46"
+          }
+        ]
+      }
+    ]
+  },
+  "ghost_series_ii": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/ghost-ii-2/ghost-series-ii/",
+    "sections": [
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP3",
+            "article": "R4 111 05 / R4 111 15 / R4 111 55 / R4 111 65 / R4 111 75"
+          },
+          {
+            "title": "SP2",
+            "article": "R4 111 40 / R4 111 45 / R4 111 50 / R4 111 60 / R4 111 70"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 111 71 / R4 111 72 / R4 111 73 / R4 111 74 / R4 111 76"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 111 01"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 111 12 / R5 111 15"
+          }
+        ]
+      }
+    ]
+  },
+  "ghost_original": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/ghost-ii-2/ghost/",
+    "sections": [
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP3",
+            "article": "R4 111 05 / R4 111 15 / R4 111 55 / R4 111 65 / R4 111 75"
+          },
+          {
+            "title": "SP2",
+            "article": "R4 111 40 / R4 111 45 / R4 111 50 / R4 111 60 / R4 111 70"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 111 71 / R4 111 72 / R4 111 73 / R4 111 74 / R4 111 76"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 111 01"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 111 12 / R5 111 15"
+          }
+        ]
+      }
+    ]
+  },
+  "phantom_series_ii": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/phantom-2/phantom-ii/",
+    "sections": [
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP2",
+            "article": "R4 222 10 / R4 222 20 / R4 222 30 / R4 222 00 / R4 222 BR / R4 222 PO"
+          },
+          {
+            "title": "SP3",
+            "article": "R4 222 15 / R4 222 25 / R4 222 35 / R4 222 05 / R4 222 BR / R4 222 PO"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 222 55 / R4 222 65 / R4 222 75 / R4 222 45 / R4 222 BR / R4 222 PO"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 222 01"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 222 20 / R5 222 30"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "title": "FRONT BUMPER",
+            "article": "R6 222 01"
+          },
+          {
+            "title": "ADD-ON PART FENDER",
+            "article": "R6 222 02"
+          },
+          {
+            "title": "SIDE PANELS (SET)",
+            "article": "R6 222 03"
+          },
+          {
+            "title": "REAR BUMPER",
+            "article": "R6 222 04"
+          },
+          {
+            "title": "REARSPOILER LIP",
+            "article": "R6 222 05"
+          }
+        ]
+      }
+    ]
+  },
+  "phantom_original": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/phantom-2/phantom/",
+    "sections": [
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP2",
+            "article": "R4 222 10 / R4 222 20 / R4 222 30 / R4 222 00 / R4 222 BR / R4 222 PO"
+          },
+          {
+            "title": "SP3",
+            "article": "R4 222 15 / R4 222 25 / R4 222 35 / R4 222 05 / R4 222 BR / R4 222 PO"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 222 55 / R4 222 65 / R4 222 75 / R4 222 45 / R4 222 BR / R4 222 PO"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 222 01"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 222 20 / R5 222 30"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "title": "FRONT BUMPER",
+            "article": "R6 222 01"
+          },
+          {
+            "title": "ADD-ON PART FENDER",
+            "article": "R6 222 02"
+          },
+          {
+            "title": "SIDE PANELS (SET)",
+            "article": "R6 222 03"
+          },
+          {
+            "title": "REAR BUMPER",
+            "article": "R6 222 04"
+          },
+          {
+            "title": "REARSPOILER LIP",
+            "article": "R6 222 05"
+          }
+        ]
+      }
+    ]
+  },
+  "wraith": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/wraith/wraith/",
+    "sections": [
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP3",
+            "article": "R4 111 05 / R4 111 15 / R4 111 55 / R4 111 65 / R4 111 75"
+          },
+          {
+            "title": "SP2",
+            "article": "R4 111 40 / R4 111 45 / R4 111 50 / R4 111 60 / R4 111 70"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 111 71 / R4 111 72 / R4 111 73 / R4 111 74 / R4 111 76"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 111 01"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 111 12 / R5 111 15"
+          }
+        ]
+      }
+    ]
+  },
+  "dawn": {
+    "source": "https://www.novitecgroup.com/en/brands/rolls-royce/dawn/dawn/",
+    "sections": [
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "title": "SP3",
+            "article": "R4 111 05 / R4 111 15 / R4 111 55 / R4 111 65 / R4 111 75"
+          },
+          {
+            "title": "SP2",
+            "article": "R4 111 40 / R4 111 45 / R4 111 50 / R4 111 60 / R4 111 70"
+          },
+          {
+            "title": "SP4",
+            "article": "R4 111 71 / R4 111 72 / R4 111 73 / R4 111 74 / R4 111 76"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "title": "SPOFEC CAN-TRONIC SUSPENSION CONTROL MODULE",
+            "article": "R5 111 01"
+          },
+          {
+            "title": "ALUMINIUM SPACERS",
+            "article": "R5 111 12 / R5 111 15"
+          }
+        ]
+      }
+    ]
+  }
+}

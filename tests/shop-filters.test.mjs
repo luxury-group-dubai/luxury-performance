@@ -89,6 +89,26 @@ test('NOVITEC Ferrari catalogue headers have current cutouts for the available v
   assert.equal(profiles.size, 29);
 });
 
+test('NOVITEC Rolls-Royce groups matching catalogue variants and uses distinct header cutouts', () => {
+  const make = 'rolls_royce';
+  const families = ['cullinan', 'ghost', 'phantom'];
+  const profiles = [
+    ...['spectre', 'wraith', 'dawn'].map(model => novitecShopProfile(model)),
+    ...families.flatMap(model => novitecListedVariants(make, model).map(variant => novitecShopProfile(model, variant.key))),
+  ];
+  assert.equal(new Set(profiles.map(profile => profile?.src)).size, 11);
+  assert.ok(profiles.every(profile => profile?.separateShadow && existsSync(resolve(root, 'public', '.' + profile.src))));
+
+  const part = (model) => ({ vendor: 'Novitec', tags: ['brand_novitec', 'car_rolls_royce', `model_${model}`] });
+  const ghost = part('ghost_ii');
+  const ghostSeriesII = part('ghost_ii_series_ii');
+  const dawn = part('dawn');
+  const scope = { brand: 'novitec', make, model: 'ghost' };
+  assert.deepEqual(filterProducts([ghost, ghostSeriesII, dawn], scope), [ghost, ghostSeriesII]);
+  assert.deepEqual(filterProducts([ghost, ghostSeriesII, dawn], { ...scope, body: 'ii' }), [ghost]);
+  assert.deepEqual(filterProducts([ghost, ghostSeriesII, dawn], { ...scope, body: 'ii_series_ii' }), [ghostSeriesII]);
+});
+
 test('NOVITEC Lamborghini catalogue headers have profiles for every selectable version', () => {
   const photos = new Set();
   const models = [['temerario'], ['revuelto'], ...Object.entries(lamborghiniVariantFamilies)

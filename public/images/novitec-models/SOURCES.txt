@@ -418,3 +418,38 @@ The profile-v3 WebP cutouts were regenerated using the matching NOVITEC selector
 
 NOVITEC Ferrari catalogue header profiles, 2026-12-05.
 The profile-v3 WebP cutouts were regenerated using the Ferrari selector photographs listed above, including the separate 12Cilindri Coupé and Spider profiles.
+
+NOVITEC SPOFEC Rolls-Royce model reference photos and transparent dark-header profiles.
+
+shop-profiles/cullinan-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/holder/cully2__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/cullinan-series-ii-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/news/rolls-royce/cullinan-overdose-series-2/cuov2__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/dawn-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/cars/rollsroyce/NOVITEC_RollsRoyce_Dawn__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/ghost-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/cars/rollsroyce/NOVITEC_RollsRoyce_Ghost__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/ghost-ii-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/news/rolls-royce/ghost-2-BB/auswahlghost2bb__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/ghost-ii-series-ii-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/news/rolls-royce/ghost-series-2-2/dfg__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/ghost-series-ii-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/cars/rollsroyce/NOVITEC_RollsRoyce_Ghost-Series-II__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/phantom-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/cars/rollsroyce/NOVITEC_RollsRoyce_Phantom__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/phantom-series-ii-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/news/rolls-royce/Phantom-II/phantom8vorschau__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/spectre-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/news/rolls-royce/spectre/spectrecar__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
+
+shop-profiles/wraith-profile-v3.webp (regenerated from model cover)
+https://www.novitecgroup.com/assets/images/cars/rollsroyce/NOVITEC_RollsRoyce_Wraith__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTExNiw1OThd.jpg
