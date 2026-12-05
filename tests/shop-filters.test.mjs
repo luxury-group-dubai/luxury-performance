@@ -138,6 +138,9 @@ test('NOVITEC family cards show the first listed profile or the requested versio
     assert.ok(novitecPlaceholders[cover], cover);
   }
   const { nlargoSelectorProfile } = load(resolve(root, 'lib/nlargo-allocation.ts'));
+  for (const body of [undefined, 'spider', 'coupe']) {
+    assert.equal(novitecModelPickerCover('ferrari', '12cilindri', body), nlargoSelectorProfile);
+  }
   assert.ok(novitecPlaceholders[nlargoSelectorProfile], nlargoSelectorProfile);
 });
 
