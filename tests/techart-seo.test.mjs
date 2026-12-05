@@ -3,10 +3,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import ts from 'typescript';
 
-const source = readFileSync(new URL('../lib/shop/techart-seo.ts', import.meta.url), 'utf8');
-const compiled = { exports: {} };
-new Function('exports', ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(compiled.exports);
-const { techartShopMetadata } = compiled.exports;
+function load(url) {
+  const source = readFileSync(url, 'utf8');
+  const compiled = { exports: {} };
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
+  new Function('require', 'exports', outputText)(specifier => load(new URL(`${specifier}.ts`, url)), compiled.exports);
+  return compiled.exports;
+}
+
+const { techartShopMetadata } = load(new URL('../lib/shop/techart-seo.ts', import.meta.url));
 
 test('TECHART model search destinations have distinct metadata and self canonicals', () => {
   const titles = new Set();

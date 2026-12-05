@@ -85,7 +85,7 @@ test('NOVITEC shop groups mixed models without changing other supplier tabs or c
 test('legacy 812 links select the family and correct variant, including exclusive fitment', () => {
   const filters = normalizeNovitecFilters({ brand: 'novitec', make: 'ferrari', model: '812_gts', category: 'Aerodynamics' });
   assert.deepEqual(filters, { brand: 'novitec', make: 'ferrari', model: '812', body: 'gts', category: 'Aerodynamics' });
-  assert.deepEqual(novitecFilterVariants(filters).map(v => v.name), ['812 Superfast', '812 GTS']);
+  assert.deepEqual(novitecFilterVariants(filters).map(v => v.name), ['812 GTS', '812 Superfast']);
   const shared = { ...programmePart('F6 812 01', 'Aerodynamics'), title: 'Front spoiler for 812 Superfast and GTS', tags: ['car_ferrari', 'model_812_superfast', 'model_812_gts'] };
   const coupe = { ...shared, title: 'Rear spoiler for 812 Superfast' };
   const spider = { ...shared, title: 'Rear spoiler for 812 GTS' };
@@ -104,7 +104,11 @@ test('12Cilindri Spider filter uses verified shared fitment without the Coupé s
 });
 
 test('Urus and Cullinan families offer catalogue variants with distinct model tags', () => {
-  for (const [make, family, variantTags] of [['lamborghini', 'urus', ['urus', 'urus_s', 'urus_performante']], ['rolls_royce', 'cullinan', ['cullinan', 'cullinan_series_ii']]]) {
+  const families = [
+    ['lamborghini', 'urus', ['urus', 'urus_s', 'urus_performante', 'urus_se']],
+    ['rolls_royce', 'cullinan', ['cullinan', 'cullinan_series_ii']],
+  ];
+  for (const [make, family, variantTags] of families) {
     const products = variantTags.map(model => ({ ...programmePart(model), tags: ['car_' + make, 'model_' + model] }));
     const filters = { brand: 'novitec', make, model: family };
     assert.equal(filterProducts(products, filters).length, products.length);
