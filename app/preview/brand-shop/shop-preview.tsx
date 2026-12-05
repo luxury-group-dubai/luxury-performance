@@ -21,7 +21,7 @@ import { novitecModelCover, novitecShopProfile } from '@/lib/shop/novitec-models
 import { brandMakes, brandVehicleName } from '../shop/brand-catalogue';
 import { shopBrandHref, productHref } from '@/lib/shop/routes';
 import styles from '../novitec-shop/preview.module.css';
-import { ModelGroundShadow } from '../novitec-shop/model-ground-shadow';
+import { ModelGroundShadow } from '@/components/shop/model-ground-shadow';
 import own from './shop-preview.module.css';
 import { VehicleVersionPicker } from './vehicle-version-picker';
 import { capristoFitmentOptions } from '@/lib/shop/capristo-fitment';

@@ -3,6 +3,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { ModelGroundShadow } from './model-ground-shadow';
 import styles from './selector-car-image.module.css';
 
 type Props = {
@@ -18,7 +19,10 @@ type Props = {
 export function SelectorCarImage(props: Props) {
   if (props.cutout) {
     return <span className={styles.cutout} aria-hidden="true">
-      <Image src={props.src} alt="" fill sizes={props.sizes} style={{ objectFit: 'contain', mixBlendMode: 'normal' }} />
+      <span className={styles.cutoutCanvas}>
+        <ModelGroundShadow cover={props.src} separate softContact />
+        <Image src={props.src} alt="" fill sizes={props.sizes} style={{ objectFit: 'contain', mixBlendMode: 'normal' }} />
+      </span>
     </span>;
   }
   return <CarReveal key={props.src} {...props} />;

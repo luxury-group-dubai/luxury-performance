@@ -26,7 +26,7 @@ const placeholders: Record<string, string> = carPlaceholders;
 import { vehicleMenu } from '@/lib/shop-navigation';
 import { shopBrandHref, productHref } from '@/lib/shop/routes';
 import styles from './preview.module.css';
-import { ModelGroundShadow } from './model-ground-shadow';
+import { ModelGroundShadow } from '@/components/shop/model-ground-shadow';
 import selectorStyles from '../brand-shop/shop-preview.module.css';
 
 
