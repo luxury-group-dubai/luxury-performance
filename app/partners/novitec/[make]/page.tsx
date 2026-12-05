@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { getCatalog } from '@/lib/shop/storefront';
-import { tagsFor } from '@/lib/shop/taxonomy';
 import styles from './models.module.css';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { novitecModelPickerCover, novitecModelKeys, novitecModelName, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
@@ -42,10 +41,7 @@ export default async function NovitecModelsForMake({ params }: Props) {
   const copy = novitecMarqueContent[make];
   const relatedNews = newsArticles.filter(article => article.brand === 'NOVITEC' && article.marque === brand.name).slice(0, 2);
   const products = novitecProductsForMake(await getCatalog(), brand.tag);
-  const models = make === 'ferrari' || make === 'lamborghini' || make === 'mclaren'
-    ? novitecModelKeys(products, brand.tag)
-    : [...new Set(products.flatMap(product => tagsFor(product, 'model')))]
-      .sort((a, b) => novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
+  const models = novitecModelKeys(products, brand.tag);
   if (make === 'lamborghini' && !models.includes('huracan')) models.push('huracan');
   return <div className={styles.page}>
     <div className={styles.inner}>

@@ -2,6 +2,7 @@ import type { Filters } from './taxonomy';
 import { addedFerrariFamilies } from './novitec-ferrari-range';
 import { lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 import { mclarenVariantFamilies } from './novitec-mclaren-range';
+import { rollsRoyceVariantFamilies } from './novitec-rolls-royce-range';
 
 type Variant = { key: string; name: string; model: string; tag: string; soldOut?: boolean; isNew?: boolean };
 export const novitecVariantFamilies: Record<string, Record<string, readonly Variant[]>> = {
@@ -26,10 +27,7 @@ export const novitecVariantFamilies: Record<string, Record<string, readonly Vari
   },
   lamborghini: lamborghiniVariantFamilies,
   mclaren: mclarenVariantFamilies,
-  rolls_royce: { cullinan: [
-    { key: 'series_i', name: 'Cullinan', model: 'cullinan_series_i', tag: 'cullinan' },
-    { key: 'series_ii', name: 'Cullinan Series II', model: 'cullinan_series_ii', tag: 'cullinan_series_ii' },
-  ] },
+  rolls_royce: rollsRoyceVariantFamilies,
 };
 
 export function novitecFilterVariants(filters: Filters) {
