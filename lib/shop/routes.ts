@@ -16,7 +16,8 @@ export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
   const filters = normalizeNovitecFilters({ ...values, brand, ...(brand === 'valvetronic' && values.model ? { model: valvetronicModelKey(values.model) } : {}) });
   if (brand === 'techart' && (!filters.make || filters.make === 'porsche')) return extras(techartPath(normalizeTechartRoute(filters), values.choose === '1'), filters, ['fit', 'generation', 'choose']);
   const path = ['/shop', slug(brand), ...(filters.make ? [slug(filters.make)] : []), ...(filters.make && filters.model ? [slug(filters.model)] : []), ...(filters.make && filters.model && filters.body ? [slug(filters.body)] : [])].join('/');
-  return extras(path, { ...values, ...filters });
+  const submodel = brand === 'novitec' && filters.make === 'lamborghini' && filters.model === 'huracan' && filters.body && filters.submodel;
+  return extras(submodel ? `${path}/${slug(submodel)}` : path, { ...values, ...filters });
 }
 export function vehicleBrowseHref(make?: string, model?: string, body?: string) {
   return ['/shop/vehicles', ...(make ? [slug(make)] : []), ...(make && model ? [slug(model)] : []), ...(make && model && body ? [slug(body)] : [])].join('/');
@@ -36,7 +37,8 @@ export function shopPathFilters(pathname: string): ShopRouteFilters {
     const selection = parseTechartPath(segments[3], segments.slice(4));
     return { brand: 'techart', make: 'porsche', model: key(segments[3]), ...(selection ?? { generation: 'invalid' }) };
   }
-  return { brand: key(segments[1]), make: key(segments[2]), model: key(segments[3]), body: key(segments[4]) };
+  const isHuracan = segments[1] === 'novitec' && segments[2] === 'lamborghini' && segments[3] === 'huracan';
+  return { brand: key(segments[1]), make: key(segments[2]), model: key(segments[3]), body: key(segments[4]), ...(isHuracan ? { submodel: key(segments[5]) } : {}) };
 }
 export function legacyShopHref(values: ShopRouteFilters) {
   if (values.q) return `/shop/search?${new URLSearchParams({ q: values.q })}`;

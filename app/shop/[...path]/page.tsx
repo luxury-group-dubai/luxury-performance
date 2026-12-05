@@ -5,6 +5,8 @@ import { getCatalog } from '@/lib/shop/storefront';
 import { label, suppliers, supplierOf, tagsFor } from '@/lib/shop/taxonomy';
 import { shopBrandHref, shopPathFilters } from '@/lib/shop/routes';
 import { novitecVariantFamilies } from '@/lib/shop/novitec-variants';
+import { huracanVersion } from '@/lib/shop/novitec-huracan-fitment';
+import { huracanVariantPrices } from '@/lib/shop/novitec-huracan-storefront';
 import { nlargoPath } from '@/lib/nlargo-allocation';
 import { NovitecShopPreview } from '../../preview/novitec-shop/shop-preview';
 import { BrandShopPreview } from '../../preview/brand-shop/shop-preview';
@@ -23,7 +25,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { path } = await params;
   const scope = shopPathFilters('/shop/' + path.join('/'));
   if (scope.brand === 'techart' && (!scope.make || scope.make === 'porsche')) return techartShopMetadata(scope, await searchParams, process.env.SHOP_SEO_LIVE === 'true');
-  const modelMetadata = novitecModelShopMetadata(scope, await searchParams, process.env.SHOP_SEO_LIVE === 'true');
+  const live = process.env.SHOP_SEO_LIVE === 'true';
+  const hasListings = !scope.submodel || (huracanVersion(scope) && filterProducts(await getCatalog(), scope).length > 0);
+  const modelMetadata = novitecModelShopMetadata(scope, await searchParams, live && Boolean(hasListings));
   if (modelMetadata) return modelMetadata;
   const brand = suppliers.find(item => item.slug === scope.brand);
   const name = [brand?.name, scope.make && label(scope.make), scope.model && label(scope.model), scope.body && label(scope.body)].filter(Boolean).join(' ');
@@ -33,9 +37,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 export default async function Page({ params, searchParams }: Props) {
   const { path } = await params;
-  if (path.length > (path[0] === 'techart' ? 6 : 4) || path.some(part => !/^[a-z0-9_-]+$/.test(part))) notFound();
+  const isHuracan = path[0] === 'novitec' && path[1] === 'lamborghini' && path[2] === 'huracan';
+  if (path.length > (path[0] === 'techart' ? 6 : isHuracan ? 5 : 4) || path.some(part => !/^[a-z0-9_-]+$/.test(part))) notFound();
   const pathname = '/shop/' + path.join('/');
   const scope = shopPathFilters(pathname);
+  if (isHuracan && path[4] && !huracanVersion(scope)) notFound();
   if (scope.brand === 'techart' && (scope.generation === 'invalid' || scope.make && scope.make !== 'porsche')) notFound();
   const query = Object.fromEntries(Object.entries(await searchParams).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]));
   if (scope.view === 'stock') {
@@ -68,9 +74,12 @@ export default async function Page({ params, searchParams }: Props) {
   if (canonical.split('?')[0] !== pathname || brand.slug === 'techart' && ['fit', 'generation', 'body', 'choose', 'model', 'make'].some(key => !!query[key])) permanentRedirect(canonical);
   const products = catalog.filter(product => supplierOf(product) === brand.slug);
   if (scope.make && !products.some(product => tagsFor(product, 'make').includes(scope.make!))) notFound();
-  if (scope.model && !choices[scope.make!]?.some(item => item.slug === scope.model) && !products.some(product => tagsFor(product, 'model').includes(scope.model!))) notFound();
+  if (!isHuracan && scope.model && !choices[scope.make!]?.some(item => item.slug === scope.model) && !products.some(product => tagsFor(product, 'model').includes(scope.model!))) notFound();
   if (brand.slug === 'novitec' && scope.body && !novitecVariantFamilies[scope.make!]?.[scope.model!]?.some(item => item.key === scope.body)) notFound();
-  if (brand.slug === 'novitec') return <NovitecShopPreview products={products} />;
+  if (brand.slug === 'novitec') {
+    const prices = scope.submodel ? await huracanVariantPrices(filterProducts(products, scope), scope) : undefined;
+    return <NovitecShopPreview products={products} huracanPrices={prices} />;
+  }
   if (previewBrands.some(item => item === brand.slug)) return <BrandShopPreview key={brand.slug} brand={brand.slug} products={products} />;
   return <Catalog products={products} filters={filters} title={`${brand.name} Parts`} basePath="/shop" />;
 }

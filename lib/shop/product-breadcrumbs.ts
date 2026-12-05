@@ -2,11 +2,12 @@ import type { CatalogProduct } from './types';
 import { filterProducts, label, supplierOf, suppliers, tagsFor, type Filters } from './taxonomy';
 import { shopBrandHref, shopPathFilters } from './routes';
 import { techartSelection, vehicleBodyMatch } from './techart-fitment';
+import { huracanVersion } from './novitec-huracan-fitment';
 
 export type ProductCrumb = { label: string; href?: string };
 
 // Treat incoming navigation context as a suggestion, never as fitment evidence.
-function matchingContext(product: CatalogProduct, from?: string): Filters | undefined {
+export function matchingContext(product: CatalogProduct, from?: string): Filters | undefined {
   if (typeof from !== 'string' || !from || from.length > 1800 || !from.startsWith('/shop/') || /[\\\\#]/.test(from)) return;
   const url = new URL(from, 'https://www.luxuryperformance.com');
   const scope = shopPathFilters(url.pathname);
@@ -36,6 +37,8 @@ export function productBreadcrumbs(product: CatalogProduct, from?: string): Prod
 export function productBackLink(product: CatalogProduct, from?: string): ProductCrumb {
   if (product.handle === 'obd-killer-pro') return { label: 'Back to OBD Killer', href: '/tuning/obd-killer' };
   const context = matchingContext(product, from);
+  const huracan = context && huracanVersion(context);
+  if (huracan) return { label: `Back to ${huracan.name} parts`, href: shopBrandHref('novitec', context) };
   const crumbs = productBreadcrumbs(product, from);
   const destination = crumbs.at(-1)!;
   return { label: `Back to ${destination.label === 'SHOP' ? 'shop' : destination.label + ' parts'}`, href: context ? shopBrandHref(supplierOf(product), context) : destination.href };

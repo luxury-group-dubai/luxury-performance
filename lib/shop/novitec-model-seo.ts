@@ -1,6 +1,7 @@
 import type { ShopRouteFilters } from './routes';
 import { normalizeNovitecFilters, novitecVariantFamilies } from './novitec-variants';
 import { novitecModelName } from './novitec-models';
+import { huracanVersion } from './novitec-huracan-fitment';
 
 export const purosangueShopCopy = {
   make: 'ferrari', model: 'purosangue',
@@ -63,11 +64,13 @@ export function novitecModelShopCopy(input: ShopRouteFilters) {
   const variants = novitecVariantFamilies[profile.make]?.[scope.model!];
   const version = scope.body ? variants?.find(item => item.key === scope.body) : undefined;
   if (scope.body && !version) return;
-  const name = version ? scope.model === 'urus' && scope.body === 'original' ? 'Urus Original' : scope.model === 'cullinan' && scope.body === 'series_i' ? 'Cullinan Series I' : version.name : novitecModelName(scope.model!);
+  const submodel = huracanVersion(scope);
+  if (scope.submodel && !submodel) return;
+  const name = submodel?.name ?? (version ? scope.model === 'urus' && scope.body === 'original' ? 'Urus Original' : scope.model === 'cullinan' && scope.body === 'series_i' ? 'Cullinan Series I' : version.name : novitecModelName(scope.model!));
   const vehicle = `${profile.marque} ${name}`;
   const parts = profile.parts || 'exhausts, carbon fibre parts, forged wheels and suspension';
   return {
-    make:profile.make, model:scope.model!, body:scope.body, marque:profile.marque, name,
+    make:profile.make, model:scope.model!, body:scope.body, submodel:scope.submodel, marque:profile.marque, name,
     title:`NOVITEC ${vehicle} Parts Dubai`,
     description:`Shop NOVITEC ${vehicle} parts in Dubai. Explore ${parts}, with help checking fitment, finishes and availability.`,
     introduction:`NOVITEC ${parts} for your ${vehicle}. Supplied from Dubai, with help choosing the right parts.`,
@@ -82,7 +85,7 @@ export function novitecModelShopCopy(input: ShopRouteFilters) {
 export function novitecModelShopMetadata(scope: ShopRouteFilters, query: Record<string, unknown>, live: boolean) {
   const copy = novitecModelShopCopy(scope);
   if (!copy) return;
-  const canonical = `/shop/novitec/${copy.make.replaceAll('_','-')}/${copy.model.replaceAll('_','-')}${copy.body ? `/${copy.body.replaceAll('_','-')}` : ''}`;
+  const canonical = `/shop/novitec/${copy.make.replaceAll('_','-')}/${copy.model.replaceAll('_','-')}${copy.body ? `/${copy.body.replaceAll('_','-')}` : ''}${copy.submodel ? `/${copy.submodel.replaceAll('_','-')}` : ''}`;
   const filtered = ['q', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'].some(key => Array.isArray(query[key]) ? query[key].some(Boolean) : Boolean(query[key]));
   return {
     title:copy.title, description:copy.description,
