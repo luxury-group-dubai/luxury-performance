@@ -5,7 +5,7 @@ import { getCatalog } from '@/lib/shop/storefront';
 import { label, suppliers, supplierOf, tagsFor } from '@/lib/shop/taxonomy';
 import { shopBrandHref, shopPathFilters } from '@/lib/shop/routes';
 import { novitecVariantFamilies } from '@/lib/shop/novitec-variants';
-import { huracanVersion } from '@/lib/shop/novitec-huracan-fitment';
+import { huracanVersion, huracanVersions } from '@/lib/shop/novitec-huracan-fitment';
 import { huracanVariantPrices } from '@/lib/shop/novitec-huracan-storefront';
 import { nlargoPath } from '@/lib/nlargo-allocation';
 import { NovitecShopPreview } from '../../preview/novitec-shop/shop-preview';
@@ -77,8 +77,10 @@ export default async function Page({ params, searchParams }: Props) {
   if (!isHuracan && scope.model && !choices[scope.make!]?.some(item => item.slug === scope.model) && !products.some(product => tagsFor(product, 'model').includes(scope.model!))) notFound();
   if (brand.slug === 'novitec' && scope.body && !novitecVariantFamilies[scope.make!]?.[scope.model!]?.some(item => item.key === scope.body)) notFound();
   if (brand.slug === 'novitec') {
-    const prices = scope.submodel ? await huracanVariantPrices(filterProducts(products, scope), scope) : undefined;
-    return <NovitecShopPreview products={products} huracanPrices={prices} />;
+    const versions = scope.submodel ? [scope.submodel] : query.choose === '1' ? [] : huracanVersions(scope).map(version => version.key);
+    const prices = versions.length ? await huracanVariantPrices(products, versions.map(submodel => ({ ...scope, submodel }))) : undefined;
+    const counts = prices && !scope.submodel ? Object.fromEntries(Object.entries(prices).map(([version, parts]) => [version, Object.keys(parts).length])) : undefined;
+    return <NovitecShopPreview products={products} huracanPrices={scope.submodel ? prices?.[scope.submodel] : undefined} huracanCounts={counts} />;
   }
   if (previewBrands.some(item => item === brand.slug)) return <BrandShopPreview key={brand.slug} brand={brand.slug} products={products} />;
   return <Catalog products={products} filters={filters} title={`${brand.name} Parts`} basePath="/shop" />;

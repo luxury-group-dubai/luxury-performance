@@ -34,7 +34,11 @@ type Car = { make: string; marque: string; model: string; body?: string; submode
 const scope = (car: Car): Filters => ({ brand: 'novitec', make: car.make, model: car.model, body: car.body, submodel: car.submodel });
 const matchesText = (text: string, query: string) => query.toLowerCase().trim().split(/\s+/).every(word => text.toLowerCase().includes(word));
 
-export function NovitecShopPreview({ products, huracanPrices }: { products: CatalogProduct[]; huracanPrices?: Record<string, Money> }) {
+export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
+  products: CatalogProduct[];
+  huracanPrices?: Record<string, Money>;
+  huracanCounts?: Record<string, number>;
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const [search, setSearch] = useState('');
@@ -160,14 +164,13 @@ export function NovitecShopPreview({ products, huracanPrices }: { products: Cata
           return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', isFamily ? { make: make.tag, model: key } : scope(first))}>
             <div className={styles.carPicture}>{cover && <SelectorCarImage src={cover} placeholder={placeholders[cover] ?? cover} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{label}</p></div><ArrowUpRight size={21} /></div>
           </Link>;
-        }) : selected && submodels.length && !choosing ? submodels.map(version => <Link
-          key={version.key}
-          className={styles.carCard}
-          href={shopBrandHref('novitec', { ...scope(selected), submodel: version.key })}
-        >
-          <div className={styles.carPicture}><SelectorCarImage src={version.image} placeholder={version.image} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div>
-          <div className={styles.carLabel}><div><small>{selected.marque}</small><h2>{version.name}</h2></div><ArrowUpRight size={21} /></div>
-        </Link>) : <>
+        }) : selected && submodels.length && !choosing ? submodels.map(version => {
+          const count = huracanCounts?.[version.key];
+          return <Link key={version.key} className={styles.carCard} href={shopBrandHref('novitec', { ...scope(selected), submodel: version.key })}>
+            <div className={styles.carPicture}><SelectorCarImage src={version.image} placeholder={version.image} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div>
+            <div className={styles.carLabel}><div><small>{selected.marque}</small><h2>{version.name}</h2>{count !== undefined && <p>{count} {count === 1 ? 'part' : 'parts'}</p>}</div><ArrowUpRight size={21} /></div>
+          </Link>;
+        }) : <>
           {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><NewVehicleBadge /><div className={styles.carPicture}><SelectorCarImage src="/images/novitec-models/12cilindri-nlargo-side.jpg" placeholder={placeholders['/images/novitec-models/12cilindri-nlargo-side.jpg']} width={1116} height={598} sizes="(max-width:700px) 90vw, 40vw" /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
           {variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}>
             {car.isNew && <NewVehicleBadge />}
