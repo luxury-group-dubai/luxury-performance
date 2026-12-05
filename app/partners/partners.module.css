@@ -357,7 +357,21 @@
   width: 100%;
   filter: brightness(0);
 }
-.page[data-partner="gintani"] .capristoCategories { background: var(--paper); }
+.gintaniCategories { background: var(--paper); }
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (view-timeline-name: --capristo-split) {
+    .gintaniCategories .capristoCategorySidebar {
+      /* Reveal the right column without resizing the sticky artwork on scroll. */
+      width: 100cqw;
+      clip-path: inset(0 50% 0 0);
+      animation-name: gintaniSplitEntrance;
+    }
+  }
+}
+@keyframes gintaniSplitEntrance {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(0 50% 0 0); }
+}
 @media (max-width: 700px) {
   .introduction.gintaniIntroduction { grid-template-columns: minmax(0, 1fr); }
   .gintaniIntroPhotoArtwork { bottom: calc(-1 * (var(--gintani-intro-padding) + clamp(28px, 8vw, 52px))); }
@@ -374,6 +388,7 @@
 .gintaniSystemPhoto {
   position: relative;
   aspect-ratio: 1;
+  content-visibility: auto;
   margin-bottom: 20px;
   background: radial-gradient(ellipse at 47% 38%, #363636, #242424 48%, #181818 82%);
 }

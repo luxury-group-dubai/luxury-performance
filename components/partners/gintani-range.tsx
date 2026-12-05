@@ -63,7 +63,7 @@ export function GintaniRange() {
         sizes="(min-width: 1800px) 1600px, 90vw" loading="lazy" />
     </div>
     <div id="gintani-range" className={styles.capristoBrowsing} data-partner-browsing>
-      <section className={styles.capristoCategories} aria-labelledby="gintani-range-title">
+      <section className={`${styles.capristoCategories} ${styles.gintaniCategories}`} aria-labelledby="gintani-range-title">
         <div className={styles.capristoCategorySidebar}>
           <div className={styles.capristoCategoryBackdrop}>
             <Image src="/images/partners/gintani/hero.webp" alt="" fill sizes="100vw" />
