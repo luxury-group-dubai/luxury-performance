@@ -166,7 +166,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         onChange={(generation, fit) => go({ make: active.make, model: active.model, generation, fit, sort })} />
     </section>}
     {modelLanding && porscheModel ? <TechartModelRange model={porscheModel} products={products}/> : !browsing ? <section className={`${styles.picker}${!porscheModel && !techart ? ` ${own.manufacturerPicker}` : ''}`} aria-label="Choose your car"><div className={styles.pickerTitle}><span>{modelLanding ? 'Choose your generation' : techart ? 'Select an option' : make ? 'Select a model' : 'Select a manufacturer'}</span>{!!unassigned.length && <button onClick={() => go({ view: 'accessories' })}>Accessories & controls</button>}</div>
-      {techart && porscheOptions ? <TechartStepPicker options={porscheOptions} model={porscheModel} generation={porscheGeneration} body={body} fit={fit} highlightSelection /> : !make ? <div className={`${own.makeGrid} ${cardSelection.grid}${brand === 'gintani' ? ` ${own.twoColumnMakes}` : ''}`}>{makes.map(item => {
+      {techart && porscheOptions ? <TechartStepPicker options={porscheOptions} model={porscheModel} generation={porscheGeneration} body={body} fit={fit} liftOnHover /> : !make ? <div className={`${own.makeGrid} ${cardSelection.grid}${brand === 'gintani' ? ` ${own.twoColumnMakes}` : ''}`}>{makes.map(item => {
         return <button key={item.key} className={`${own.makeCard} ${cardSelection.item}`} data-make={item.key} aria-label={`Choose ${item.name}`} onClick={() => chooseMake(item.key)}>
           <ManufacturerLogo make={item.key} name={item.name} />
         </button>;
