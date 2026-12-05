@@ -3,16 +3,16 @@ import sharp from 'sharp';
 
 // Bake the ripple once: loading cards need no canvas, WebGL or animated filters.
 const groups = {
-  novitec: [
-    ...(await readdir('public/images/novitec-models/official-covers')).filter(name => /\.(jpg|png)$/.test(name)).map(name => `/images/novitec-models/official-covers/${name}`),
-    ...['coupe', 'spider', 'nlargo'].map(name => `/images/novitec-models/12cilindri-${name}-side.jpg`),
-  ],
+  novitec: (await readdir('public/images/novitec-models/shop-profiles'))
+    .filter(name => /(?:-profile-v3|^mclaren-.+-v2|^750s|^senna-graphite)\.webp$/.test(name))
+    .map(name => `/images/novitec-models/shop-profiles/${name}`),
   porsche: (await readdir('public/vehicle-selector/porsche')).filter(name => name.endsWith('.webp')).map(name => `/vehicle-selector/porsche/${name}`),
 };
 for (const [group, sources] of Object.entries(groups)) {
   const placeholders = {};
+  const placeholderWidth = group === 'novitec' ? 160 : 192;
   for (const src of sources) {
-    const { data, info } = await sharp(`public${src}`).resize({ width: 192 }).flatten({ background: '#fff' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const { data, info } = await sharp(`public${src}`).resize({ width: placeholderWidth }).flatten({ background: '#fff' }).greyscale().raw().toBuffer({ resolveWithObject: true });
     const { width, height } = info;
     const output = Buffer.alloc(width * height * 4);
     const sample = (x, y) => data[Math.max(0, Math.min(height - 1, Math.round(y))) * width + Math.max(0, Math.min(width - 1, Math.round(x)))];
