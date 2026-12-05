@@ -80,7 +80,11 @@ const ferrariFamilyCovers: Record<string, string> = {
   f12: 'f12-n-largo.jpg',
 };
 
-export function novitecModelPickerCover(make: string, model: string) {
+export function novitecModelPickerCover(make: string, model: string, body?: string) {
+  if (make === 'rolls_royce') {
+    const version = body ?? novitecVariantFamilies[make]?.[model]?.[0]?.key;
+    return novitecShopProfile(model, version)?.src ?? novitecModelCover(model);
+  }
   if (make === 'lamborghini' && Object.hasOwn(lamborghiniFamilyCovers, model)) {
     return `/images/novitec-models/official-covers/${lamborghiniFamilyCovers[model]}.jpg`;
   }

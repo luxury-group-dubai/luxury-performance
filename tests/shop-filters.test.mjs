@@ -17,7 +17,7 @@ function load(path) {
   return compiled.exports;
 }
 const { updateFilters, filterUrl, fitOptions, filterProducts, techartFitmentLabel } = load(resolve(root, 'lib/shop/taxonomy.ts'));
-const { novitecModelProducts, novitecModelScope, novitecModelFamily, novitecShopProfile } = load(resolve(root, 'lib/shop/novitec-models.ts'));
+const { novitecModelProducts, novitecModelScope, novitecModelFamily, novitecModelPickerCover, novitecShopProfile } = load(resolve(root, 'lib/shop/novitec-models.ts'));
 const { prepareNovitecProgramme, prepareNovitecShop, novitecArticleNumbers } = load(resolve(root, 'lib/shop/novitec-programme.ts'));
 const { normalizeNovitecFilters, novitecFilterVariants, novitecListedVariants } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
 const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
@@ -98,6 +98,11 @@ test('NOVITEC Rolls-Royce groups matching catalogue variants and uses distinct h
   ];
   assert.equal(new Set(profiles.map(profile => profile?.src)).size, 11);
   assert.ok(profiles.every(profile => profile?.separateShadow && existsSync(resolve(root, 'public', '.' + profile.src))));
+  for (const model of [...families, 'spectre', 'wraith', 'dawn']) {
+    const newest = novitecListedVariants(make, model)[0]?.key;
+    assert.equal(novitecModelPickerCover(make, model), novitecShopProfile(model, newest)?.src);
+  }
+  assert.equal(novitecModelPickerCover(make, 'cullinan', 'series_i'), novitecShopProfile('cullinan', 'series_i')?.src);
 
   const part = (model) => ({ vendor: 'Novitec', tags: ['brand_novitec', 'car_rolls_royce', `model_${model}`] });
   const ghost = part('ghost_ii');

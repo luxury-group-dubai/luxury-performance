@@ -12,9 +12,15 @@ type Props = {
   height: number;
   sizes?: string;
   optimized?: boolean;
+  cutout?: boolean;
 };
 
 export function SelectorCarImage(props: Props) {
+  if (props.cutout) {
+    return <span className={styles.cutout} aria-hidden="true">
+      <Image src={props.src} alt="" fill sizes={props.sizes} style={{ objectFit: 'contain', mixBlendMode: 'normal' }} />
+    </span>;
+  }
   return <CarReveal key={props.src} {...props} />;
 }
 
