@@ -3,7 +3,7 @@ import type { CatalogProduct } from './types';
 import { is12CilindriSpiderProduct } from './novitec-12cilindri-fitment';
 import { normalizeNovitecFilters, novitecVariantFamilies } from './novitec-variants';
 import { addedFerrariModels, ferrariModelOrder } from './novitec-ferrari-range';
-import { lamborghiniFamilyCovers, lamborghiniModelOrder, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
+import { lamborghiniFamilyCovers, lamborghiniModelOrder, lamborghiniProfilePath, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
 import { mclarenModelCover, mclarenModelOrder, mclarenModelProfile, mclarenNames } from './novitec-mclaren-range';
 
 export const novitecMakes = {
@@ -91,19 +91,25 @@ export function novitecModelPickerCover(make: string, model: string) {
 }
 
 const lamborghiniProfiles = new Set([
-  'temerario', 'urus_se',
-  ...lamborghiniVariantFamilies.aventador.map(version => version.model),
-  ...lamborghiniVariantFamilies.huracan.map(version => version.model),
+  'temerario', 'revuelto', 'urus',
+  ...lamborghiniVersions.map(version => version.model),
 ]);
 
-const graphiteProfiles = new Set(['senna', '812-superfast', 'urus']);
+const lamborghiniProfileAliases: Record<string, string> = {
+  urus_original: 'urus',
+  huracan_base: 'huracan-base-coupe',
+  huracan_evo: 'huracan-evo-coupe',
+  huracan_performante: 'huracan-performante-coupe',
+};
+
+const graphiteProfiles = new Set(['senna', '812-superfast']);
 
 export function novitecShopProfile(model: string, body?: string) {
   const version = body ? `${model}_${body}` : model;
   const mclarenProfile = mclarenModelProfile(version);
   if (mclarenProfile) return { src: mclarenProfile, name: novitecModelName(version), separateShadow: true };
   if (lamborghiniProfiles.has(version)) return {
-    src: `/images/novitec-models/shop-profiles/${version.replaceAll('_', '-')}-profile-v2.webp`,
+    src: lamborghiniProfilePath(lamborghiniProfileAliases[version] ?? version.replaceAll('_', '-')),
     name: novitecModelName(version),
     separateShadow: true,
   };

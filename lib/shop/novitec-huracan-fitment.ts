@@ -1,4 +1,5 @@
 import confirmedSkus from './novitec-huracan-skus.json';
+import { lamborghiniProfilePath } from './novitec-lamborghini-range';
 import type { Filters } from './taxonomy';
 
 const versions: Record<string, readonly { key: string; name: string }[]> = {
@@ -30,10 +31,14 @@ const isHuracan = ({ brand, make, model }: Filters) => brand === 'novitec' && ma
 export function huracanVersions(filters: Filters) {
   const { body } = filters;
   if (!isHuracan(filters) || !body || !Object.hasOwn(versions, body)) return [];
-  return versions[body].map(version => ({
-    ...version,
-    image: `/images/novitec-models/official-covers/huracan-${body}-${version.key.replaceAll('_', '-')}.jpg`,
-  }));
+  return versions[body].map(version => {
+    const slug = `huracan-${body}-${version.key.replaceAll('_', '-')}`;
+    return {
+      ...version,
+      image: `/images/novitec-models/official-covers/${slug}.jpg`,
+      profile: lamborghiniProfilePath(slug),
+    };
+  });
 }
 
 export function huracanVersion(filters: Filters) {

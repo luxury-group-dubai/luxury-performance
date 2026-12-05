@@ -70,7 +70,16 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
   const submodels = huracanVersions(selectedScope);
   const selectedSubmodel = huracanVersion(selectedScope);
   const active = selected && !choosing && (!submodels.length || selectedSubmodel)
-    ? selectedSubmodel ? { ...selected, submodel: selectedSubmodel.key, name: selectedSubmodel.name, image: undefined, cover: undefined } : selected
+    ? selectedSubmodel
+      ? {
+          ...selected,
+          submodel: selectedSubmodel.key,
+          name: selectedSubmodel.name,
+          image: selectedSubmodel.profile,
+          cover: selectedSubmodel.image,
+          separateShadow: true,
+        }
+      : selected
     : undefined;
   const category = params.get('category') || undefined;
   const sort = params.get('sort') || undefined;
@@ -127,7 +136,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
         {selectedSubmodel && !choosing && <><span aria-hidden="true">/</span><span aria-current="page">{selectedSubmodel.name}</span></>}
       </nav>
       <div className={styles.heroContent}><div><h1>{modelCopy ? <><span className={styles.vehicleMarque}>{modelCopy.marque}</span><span>{active?.name || modelCopy.name}</span></> : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{active.name}</span></> : heading}</h1>{modelCopy ? <p>{modelCopy.introduction}</p> : !active && <p>Find the parts and possibilities for your exact model.</p>}
-      </div>{active && <div className={active.submodel ? styles.selectionAction : styles.selectedCar}>
+      </div>{active && <div className={styles.selectedCar}>
         {active.image && <div className={styles.selectedArtwork} data-make={active.make} data-model={active.model} data-body={active.body} data-tall={active.model === 'urus' || active.model === 'cullinan' || active.model === 'purosangue' ? 'true' : undefined}>
           {active.cover && <ModelGroundShadow
             cover={active.cover}

@@ -412,3 +412,6 @@ The header cutouts were regenerated from the corresponding NOVITEC selector phot
 shop-profiles/mclaren-artura-spider-v2.webp
 The left-facing profile was regenerated using McLaren's Artura Spider studio reference.
 https://cars-assets-production.mclaren.com/1425/conversions/mclaren_automotive_artura_spider_side-1000.png
+
+NOVITEC Lamborghini catalogue header profiles, 2026-12-05.
+The profile-v3 WebP cutouts were regenerated using the matching NOVITEC selector photographs listed above, including the exact Huracán Coupé, Spyder and RWD variants.

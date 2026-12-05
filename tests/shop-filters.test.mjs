@@ -20,6 +20,8 @@ const { updateFilters, filterUrl, fitOptions, filterProducts, techartFitmentLabe
 const { novitecModelProducts, novitecModelScope, novitecModelFamily, novitecShopProfile } = load(resolve(root, 'lib/shop/novitec-models.ts'));
 const { prepareNovitecProgramme, prepareNovitecShop, novitecArticleNumbers } = load(resolve(root, 'lib/shop/novitec-programme.ts'));
 const { normalizeNovitecFilters, novitecFilterVariants } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
+const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
+const { lamborghiniVariantFamilies } = load(resolve(root, 'lib/shop/novitec-lamborghini-range.ts'));
 
 const programmePart = (article, productType = 'Exhaust') => ({
   id: article, title: 'NOVITEC part ' + article, handle: 'part-' + article.replaceAll(' ', '-'),
@@ -67,6 +69,27 @@ test('NOVITEC McLaren catalogue headers have an exact profile and separate shado
     assert.ok(profile.separateShadow);
     assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
   }
+});
+
+test('NOVITEC Lamborghini catalogue headers have profiles for every selectable version', () => {
+  const photos = new Set();
+  const models = [['temerario'], ['revuelto'], ...Object.entries(lamborghiniVariantFamilies)
+    .flatMap(([model, variants]) => variants.map(variant => [model, variant.key]))];
+  for (const [model, body] of models) {
+    const profile = novitecShopProfile(model, body);
+    assert.ok(profile?.separateShadow, [model, body].filter(Boolean).join('/'));
+    photos.add(profile.src);
+  }
+  for (const body of ['base', 'evo', 'performante']) {
+    const versions = huracanVersions({ brand: 'novitec', make: 'lamborghini', model: 'huracan', body });
+    for (const version of versions) {
+      const slug = `huracan-${body}-${version.key.replaceAll('_', '-')}`;
+      assert.equal(version.profile, `/images/novitec-models/shop-profiles/${slug}-profile-v3.webp`);
+      photos.add(version.profile);
+    }
+  }
+  assert.equal(photos.size, 28);
+  for (const src of photos) assert.ok(existsSync(resolve(root, 'public', '.' + src)), src);
 });
 
 test('NOVITEC abbreviated article variants match their published product group', () => {
