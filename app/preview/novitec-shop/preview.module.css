@@ -36,7 +36,8 @@
 }
 .selectedArtwork[data-make="mclaren"] .selectedShadow[data-soft-contact] {
   --shadow-feather:1.25%;
-  transform:translateY(calc(-51% + var(--shadow-shift))) scaleY(2.15);
+  transform-origin:center var(--shadow-strip-baseline);
+  transform:translateY(calc(-50% + var(--shadow-wheel-offset))) scaleY(2.15);
 }
 .change { position:absolute; right:0; bottom:0; display:inline-flex; align-items:center; gap:7px; background:none; border:0; color:#bbb; padding:10px 0 10px 12px; font-size:11px; }
 .selectionAction { flex-shrink:0; }
