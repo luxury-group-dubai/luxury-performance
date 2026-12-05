@@ -6,7 +6,7 @@
  :global(#novitec) + .film{margin-block-start:var(--film-header)}
  :global(#novitec) + .film::before{content:'';position:absolute;inset-inline:0;inset-block-end:100%;block-size:var(--film-header);background:inherit}
 }
-.stage{--camera-scale:1;--camera-x:0%;--camera-y:0%;--upgrade-cut:100%;--reveal-position:0%;--scan-opacity:0;--car-light:1;position:relative;min-height:650px;height:calc(var(--film-viewport-height) - var(--film-header));max-height:1000px;overflow:clip;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:20px var(--gutter,5vw) 32px;background:radial-gradient(ellipse at 70% 51%,#2a2b2d 0%,#161718 35%,#0b0c0d 72%);border-bottom:1px solid #ffffff12}
+.stage{--camera-scale:1;--camera-x:0%;--camera-y:0%;--upgrade-cut:100%;--reveal-position:0%;--scan-opacity:0;position:relative;min-height:650px;height:calc(var(--film-viewport-height) - var(--film-header));max-height:1000px;overflow:clip;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:20px var(--gutter,5vw) 32px;background:radial-gradient(ellipse at 70% 51%,#2a2b2d 0%,#161718 35%,#0b0c0d 72%);border-bottom:1px solid #ffffff12}
 .edition{display:flex;align-items:center;gap:9px;color:#bfc0b9;white-space:nowrap}
 .edition>span{width:5px;height:5px;border-radius:50%;background:#c9b594;box-shadow:0 0 10px #c9b59466}
 .edition i{font-style:normal;color:#6f726e;margin-left:10px}
@@ -29,16 +29,13 @@
 .floor>span:last-child{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0,transparent calc(30% - 1px),#b5bcad13 calc(30% - 1px),#b5bcad13 30%);mask-image:linear-gradient(transparent,#000,transparent)}
 /* The visible tire ends 340 source pixels below the image centre. Keep it 24px above the controls. */
 .carRig{--rig-width:94%;--rig-top:61;position:absolute;width:min(var(--rig-width),calc((100cqh - var(--rig-top) * 1cqh - 24px) * 1672 / 340));aspect-ratio:1672/941;left:56%;top:calc(var(--rig-top) * 1%);transform:translate(-50%,-50%);pointer-events:none}
-.camera{width:100%;height:100%;position:relative;transform:translate3d(var(--camera-x),var(--camera-y),0) scale(var(--camera-scale));transform-origin:50% 50%;will-change:transform;filter:brightness(var(--car-light))}
+.camera{width:100%;height:100%;position:relative;transform:translate3d(var(--camera-x),var(--camera-y),0) scale(var(--camera-scale));transform-origin:50% 50%;will-change:transform;filter:var(--car-light-filter,none)}
 .carImage{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;user-select:none}
-.retainedBody,.upgradeParts,.spoilerParts,.roofParts{mask-size:100% 100%;mask-repeat:no-repeat}
 .original{clip-path:inset(0 0 0 calc(100% - var(--upgrade-cut)))}
-.retainedBody{mask-image:url('/images/purosangue-film/retained-body-mask.svg')}
-.upgradeParts{mask-image:url('/images/purosangue-film/upgrade-parts-mask.svg')}
-/* Keep the replacement registered to the same source coordinates as the body. */
-.roofParts{mask-image:url('/images/purosangue-film/roof-oriented-mask.svg')}
-.spoilerParts{mask-image:url('/images/purosangue-film/rear-lip-mask.svg')}
 .upgraded{position:absolute;inset:0;clip-path:inset(0 var(--upgrade-cut) 0 0);will-change:clip-path}
+/* Only the initial wipe needs the extra clipped layers. */
+.stage[data-revealed=true]:not(.comparing) .original,.stage[data-revealed=true] .lightMask{visibility:hidden}
+.stage[data-revealed=true] .upgraded{clip-path:none;will-change:auto}
 .carShadow{position:absolute;left:7%;right:7%;top:75%;height:9%;border-radius:50%;background:#000;filter:blur(18px);opacity:.75;transform:rotate(-3deg)}
 .lightMask{position:absolute;inset:0;mask-image:url('/images/purosangue-film/stock-light-mask.webp');mask-size:100% 100%;pointer-events:none;mix-blend-mode:screen;opacity:.12}
 .lightMask>span{position:absolute;inset:-15% -5%;width:65%;transform:translateX(var(--light-x,-120%)) skewX(-22deg);background:linear-gradient(90deg,transparent,#fff 45%,#fff9 60%,transparent)}

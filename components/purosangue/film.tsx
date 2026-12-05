@@ -24,9 +24,9 @@ export function PurosangueFilm() {
   const [split, setSplit] = useState(50);
   const [mediaNear, setMediaNear] = useState(false);
   const titleId = useId();
-  const carDetailed = playing || chapter > 0;
+  const carDetailed = comparing;
   const carImageSizes = carDetailed ? '(max-width: 700px) 260vw, 180vw' : '(max-width: 700px) calc((100vw - 48px) * 1.13), (max-width: 900px) calc((100vw - 50px) * 1.13), (min-width: 1600px) calc((100vw - 2 * clamp(24px, 5vw, 88px)) * 0.87), calc((100vw - 2 * clamp(24px, 5vw, 88px)) * 0.94)';
-  const carImageQuality = playing || chapter > 0 ? 90 : 75;
+  const carImageQuality = carDetailed ? 90 : 75;
   const current = filmChapters[chapter];
 
   useEffect(() => {
@@ -125,10 +125,11 @@ export function PurosangueFilm() {
         if (path !== leaderPath) { leaderPath = path; leader.current?.setAttribute('d', path); }
       }
       property('--upgrade-cut', `${(1 - f.reveal) * 100}%`);
+      data('revealed', String(f.reveal === 1));
       property('--reveal-position', `${f.reveal * 100}%`);
       property('--scan-opacity', f.reveal > .01 && f.reveal < .99 ? '.65' : '0');
       property('--light-x', `${-120 + f.light * 290}%`);
-      property('--car-light', String(simple ? 1 : f.brightness));
+      property('--car-light-filter', simple || f.brightness === 1 ? 'none' : `brightness(${f.brightness})`);
       const detailsStart = filmTiming.widebodyZoom[0];
       property('--film-buffer-progress', String(clamp(progress / detailsStart)));
       property('--film-progress', String(progress));
@@ -223,7 +224,7 @@ export function PurosangueFilm() {
           const step = steps[index];
           const t = clamp((now - began) / step.duration);
           const eased = t * t * (3 - 2 * t);
-          frameEl!.dataset.transition = step.name;
+          data('transition', step.name);
           paint(step.from + (step.to - step.from) * eased, false, step.fromMix + (step.toMix - step.fromMix) * eased, step.cameraFrom);
           if (t >= 1) { index++; began = now; }
           if (index < steps.length) seekRaf = requestAnimationFrame(tick);
@@ -330,10 +331,8 @@ export function PurosangueFilm() {
             <div className={styles.carShadow} aria-hidden="true" />
             <picture>{!carDetailed && <><source media="(max-width: 700px)" type="image/avif" srcSet="/images/purosangue-film/stock-overview.avif" /><source media="(min-width: 701px)" type="image/avif" srcSet="/images/purosangue-film/stock-overview-1200.avif 1200w, /images/purosangue-film/stock-overview-1672.avif 1672w" sizes={carImageSizes} /></>}<Image className={`${styles.carImage} ${styles.original}`} style={comparing ? { clipPath: `inset(0 0 0 ${split}%)` } : undefined} src="/images/purosangue-film/stock.png" alt="Original red Ferrari Purosangue, shown from the rear left" width={1672} height={941} sizes={carImageSizes} quality={carImageQuality} loading={mediaNear ? 'eager' : 'lazy'} draggable={false} /></picture>
             <div className={styles.upgraded} style={comparing ? { clipPath: `inset(0 ${100 - split}% 0 0)` } : undefined}>
-              <picture>{!carDetailed && <><source media="(max-width: 700px)" type="image/avif" srcSet="/images/purosangue-film/stock-overview.avif" /><source media="(min-width: 701px)" type="image/avif" srcSet="/images/purosangue-film/stock-overview-1200.avif 1200w, /images/purosangue-film/stock-overview-1672.avif 1672w" sizes={carImageSizes} /></>}<Image className={`${styles.carImage} ${styles.retainedBody}`} src="/images/purosangue-film/stock.png" alt="" aria-hidden="true" width={1672} height={941} sizes={carImageSizes} quality={carImageQuality} loading={mediaNear ? 'eager' : 'lazy'} draggable={false} /></picture>
-              <Image className={`${styles.carImage} ${styles.upgradeParts}`} src="/images/purosangue-film/novitec.png" alt="Illustrative NOVITEC ESTESO build with painted widebody arches, NF10 wheels, carbon details and black tailpipes" width={1672} height={941} sizes={carImageSizes} quality={carImageQuality} loading={mediaNear ? 'eager' : 'lazy'} draggable={false} />
-              <Image className={`${styles.carImage} ${styles.roofParts}`} src="/images/purosangue-film/roof-user-selected.png" alt="" aria-hidden="true" width={1672} height={941} sizes={carImageSizes} quality={carImageQuality} loading={mediaNear ? 'eager' : 'lazy'} draggable={false} />
-              <Image className={`${styles.carImage} ${styles.spoilerParts}`} src="/images/purosangue-film/rear-lip-fitted.png" alt="" aria-hidden="true" width={1672} height={941} sizes={carImageSizes} quality={carImageQuality} loading={mediaNear ? 'eager' : 'lazy'} draggable={false} />
+              {/* The registered body and part masks are baked into one texture for the camera. */}
+              <Image className={styles.carImage} src="/images/purosangue-film/novitec-composite.webp" alt="Illustrative NOVITEC ESTESO build with painted widebody arches, NF10 wheels, carbon details and black tailpipes" width={1672} height={941} unoptimized loading={mediaNear ? 'eager' : 'lazy'} draggable={false} />
             </div>
             <div className={styles.lightMask} aria-hidden="true"><span /></div>
             <span className={styles.revealLine} aria-hidden="true" />
