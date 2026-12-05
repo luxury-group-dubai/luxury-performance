@@ -155,7 +155,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
           const versions = listedCars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
           const isFamily = Object.hasOwn(novitecVariantFamilies[make.tag] ?? {}, key);
-          const familyCover = make.tag === 'ferrari' || make.tag === 'lamborghini' ? novitecModelPickerCover(make.tag, key) : undefined;
+          const familyCover = novitecModelPickerCover(make.tag, key);
           const cover = familyCover ?? first.cover;
           const versionCount = versions.length + Number(key === '12cilindri');
           const label = isFamily

@@ -35,6 +35,27 @@ test('NOVITEC model order follows publisher sequence rather than article number'
     ['F1 012 10', 'F1 012 11', 'F1 012 80', 'F1 012 90', 'F1 012 88']);
 });
 
+test('NOVITEC McLaren body pages only include parts verified for that version', () => {
+  const part = (id, tags) => ({ ...programmePart(id), tags: ['car_mclaren', ...tags] });
+  const products = [
+    part('coupe-intakes', ['model_720s', 'model_765lt', 'fit_720s_coupe', 'fit_765lt_coupe']),
+    part('spider-intakes', ['model_720s', 'model_765lt', 'fit_720s_spider', 'fit_765lt_spider']),
+    part('shared-exhaust', ['model_720s', 'fit_720s_coupe', 'fit_720s_spider']),
+    part('unverified-body', ['model_720s']),
+    part('gt-only', ['model_gt']),
+  ];
+  const ids = model => novitecModelProducts(products, 'mclaren', model).map(product => product.id);
+  assert.deepEqual(ids('720s_coupe'), ['coupe-intakes', 'shared-exhaust']);
+  assert.deepEqual(ids('720s_spider'), ['spider-intakes', 'shared-exhaust']);
+  assert.deepEqual(ids('765lt_spider'), ['spider-intakes']);
+  assert.deepEqual(ids('gt'), ['gt-only']);
+  assert.deepEqual(ids('720s'), ['coupe-intakes', 'spider-intakes', 'shared-exhaust', 'unverified-body']);
+  for (const model of ['artura', '765lt', '720s', '600lt', '570s']) {
+    const variants = novitecFilterVariants({ brand: 'novitec', make: 'mclaren', model });
+    assert.deepEqual(variants.map(variant => variant.key).sort(), ['coupe', 'spider']);
+  }
+});
+
 test('NOVITEC abbreviated article variants match their published product group', () => {
   assert.deepEqual(novitecArticleNumbers('F4 012 00 / 01 / 70 / 96 /97'),
     ['F401200', 'F401201', 'F401270', 'F401296', 'F401297']);

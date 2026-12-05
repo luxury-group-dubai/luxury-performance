@@ -42,7 +42,7 @@ export default async function NovitecModelsForMake({ params }: Props) {
   const copy = novitecMarqueContent[make];
   const relatedNews = newsArticles.filter(article => article.brand === 'NOVITEC' && article.marque === brand.name).slice(0, 2);
   const products = novitecProductsForMake(await getCatalog(), brand.tag);
-  const models = make === 'ferrari' || make === 'lamborghini'
+  const models = make === 'ferrari' || make === 'lamborghini' || make === 'mclaren'
     ? novitecModelKeys(products, brand.tag)
     : [...new Set(products.flatMap(product => tagsFor(product, 'model')))]
       .sort((a, b) => novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
