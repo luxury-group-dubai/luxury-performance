@@ -31,17 +31,11 @@
 }
 .selectedShadow[data-soft-contact] {
   opacity:.74;
-  transform-origin:center var(--shadow-crop);
-  transform:translateY(calc(-50% + var(--shadow-shift))) scaleY(1.65);
-}
-.selectedArtwork[data-make="mclaren"] .selectedShadow[data-soft-contact] {
   --shadow-feather:1.5%;
   transform-origin:center var(--shadow-strip-baseline);
   transform:translateY(calc(-50% + var(--shadow-wheel-offset) + .84%)) scaleY(1.85);
 }
 .change { position:absolute; right:0; bottom:0; display:inline-flex; align-items:center; gap:7px; background:none; border:0; color:#bbb; padding:10px 0 10px 12px; font-size:11px; }
-.selectionAction { flex-shrink:0; }
-.selectionAction .change { position:static; }
 .searchWrap { position:relative; z-index:36; width:440px; max-width:100%; min-width:0; }
 .searchField { display:flex; height:44px; align-items:center; gap:14px; border:1px solid transparent; padding:0 18px; background:#202122; }
 .searchField input { width:100%; height:100%; padding:0; color:white; background:none; border:none; outline:none; font-size:13px; min-width:0; }
