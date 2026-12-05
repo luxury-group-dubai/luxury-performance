@@ -36,7 +36,7 @@ const galleryImageSizes = [
   'calc(50vw - 118px)',
 ].join(', ');
 
-export function ProductDetail({product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent}:{product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent}){
+export function ProductDetail({product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment}:{product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string}){
  const previewHome = previewPath ?? '/shop/in-stock';
  const initial=product.variants.nodes.find(v=>v.id.split('/').pop()===initialVariant)||product.variants.nodes.find(v=>v.availableForSale)||product.variants.nodes[0];
  const images = [...new Map([...product.images.nodes, ...product.variants.nodes.flatMap(v => v.image ? [v.image] : [])].map(image => [image.url, image])).values()];
@@ -53,10 +53,10 @@ export function ProductDetail({product,backLink,initialVariant,installations,vid
  const mobileGallery = photo ? galleryImageSources(photo, mobileGalleryWidths, 576, 65).srcSet : undefined;
  const stockStatus = previewPath ? 'draft' : !variant.availableForSale ? 'unavailable' : variant.currentlyNotInStock ? 'special' : 'in-stock';
  const stockLabels = { draft: 'Draft', unavailable: 'Out of stock', special: 'Special Order', 'in-stock': 'In stock' };
- const variantNotes = detailsContent && (variant.sku || detailsContent.fitmentNote) ? (
+ const variantNotes = (detailsContent || vehicleFitment) && (variant.sku || detailsContent?.fitmentNote) ? (
   <div className={detailsStyles.variantNotes}>
    {variant.sku && <p className={detailsStyles.partNumber} role="status">Part number <strong>{variant.sku}</strong></p>}
-   {detailsContent.fitmentNote && <p className={detailsStyles.fitment}>{detailsContent.fitmentNote}</p>}
+   {detailsContent?.fitmentNote && <p className={detailsStyles.fitment}>{detailsContent.fitmentNote}</p>}
   </div>
  ) : null;
  return <div className="shop-page shop-product-page">
@@ -83,6 +83,7 @@ export function ProductDetail({product,backLink,initialVariant,installations,vid
   </picture>:<ProductImagePlaceholder vendor={product.vendor} />}</div>{images.length>1&&<ProductThumbnails images={images} selected={photo} onSelect={setPhoto}/>}</section><section className="shop-product-information">
   <h1>{product.title.replace(/^TECHART\s*[-–]\s*/i, '')}</h1>
   <div className="shop-product-price">{preview && Number(variant.price.amount) === 0 ? 'Price pending' : <MoneyAmount price={variant.price} />}</div>
+  {vehicleFitment && <p className={detailsStyles.fitment}>Selected vehicle: Lamborghini {vehicleFitment}</p>}
   {used && <p className="shop-condition">Used · limited to available stock</p>}
   {setOnly && <p className={offerStyles.setUnit}>{groupSize === 4 ? 'Complete set' : groupSize === 3 ? 'Three-wheel lot' : 'Wheel pair'} · {groupSize} wheels · Sold together</p>}
   {product.variants.nodes.length > 1 && <div className="shop-product-options">

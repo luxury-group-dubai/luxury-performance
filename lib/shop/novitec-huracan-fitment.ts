@@ -1,0 +1,52 @@
+import confirmedSkus from './novitec-huracan-skus.json';
+import type { Filters } from './taxonomy';
+
+const versions: Record<string, readonly { key: string; name: string }[]> = {
+  base: [
+    { key: 'rwd', name: 'Huracán RWD' },
+    { key: 'rwd_spyder', name: 'Huracán RWD Spyder' },
+    { key: 'coupe', name: 'Huracán Coupé' },
+    { key: 'spyder', name: 'Huracán Spyder' },
+  ],
+  evo: [
+    { key: 'rwd', name: 'Huracán EVO RWD' },
+    { key: 'rwd_spyder', name: 'Huracán EVO RWD Spyder' },
+    { key: 'coupe', name: 'Huracán EVO Coupé' },
+    { key: 'spyder', name: 'Huracán EVO Spyder' },
+  ],
+  performante: [
+    { key: 'coupe', name: 'Huracán Performante Coupé' },
+    { key: 'spyder', name: 'Huracán Performante Spyder' },
+  ],
+};
+
+// Entries require an exact NOVITEC sub-model listing and a matching 2026 price-sheet SKU.
+// A group tag or an absent listing does not establish compatibility.
+const skus: Record<string, Record<string, readonly string[]>> = confirmedSkus;
+const normalizeSku = (sku: string) => sku.replace(/[\s-]/g, '').toUpperCase();
+
+const isHuracan = ({ brand, make, model }: Filters) => brand === 'novitec' && make === 'lamborghini' && model === 'huracan';
+
+export function huracanVersions(filters: Filters) {
+  const { body } = filters;
+  if (!isHuracan(filters) || !body || !Object.hasOwn(versions, body)) return [];
+  return versions[body].map(version => ({
+    ...version,
+    image: `/images/novitec-models/official-covers/huracan-${body}-${version.key.replaceAll('_', '-')}.jpg`,
+  }));
+}
+
+export function huracanVersion(filters: Filters) {
+  return huracanVersions(filters).find(version => version.key === filters.submodel);
+}
+
+export function huracanProductSkus(filters: Filters, handle: string): readonly string[] | undefined {
+  if (!filters.submodel || !isHuracan(filters)) return undefined;
+  if (!huracanVersion(filters)) return [];
+  const parts = skus[`${filters.body}/${filters.submodel}`];
+  return Object.hasOwn(parts, handle) ? parts[handle] : [];
+}
+
+export function matchesHuracanSku(allowed: readonly string[], sku: string | null) {
+  return !!sku && allowed.some(candidate => normalizeSku(candidate) === normalizeSku(sku));
+}

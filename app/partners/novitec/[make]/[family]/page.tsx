@@ -1,3 +1,4 @@
+import { huracanVersions } from '@/lib/shop/novitec-huracan-fitment';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
@@ -35,7 +36,7 @@ export default async function NovitecFamilyVersions({ params }: Props) {
   if (!versions || !marque) notFound();
   const products = novitecProductsForMake(await getCatalog(), make);
   const models = new Set(products.flatMap(product => tagsFor(product, 'model')));
-  const available = versions.filter(version => models.has(version.tag));
+  const available = make === 'lamborghini' && family === 'huracan' ? versions : versions.filter(version => models.has(version.tag));
   if (!available.length) notFound();
   const name = novitecModelName(family);
 
@@ -44,6 +45,6 @@ export default async function NovitecFamilyVersions({ params }: Props) {
     isNew: version.isNew,
     image: novitecModelCover(version.model),
     href: shopBrandHref('novitec', { make, model: family, body: version.key }),
-    action: 'Shop parts',
+    action: huracanVersions({ brand: 'novitec', make, model: family, body: version.key }).length ? 'Choose version' : 'Shop parts',
   }))} />;
 }

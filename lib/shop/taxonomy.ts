@@ -1,3 +1,4 @@
+import { huracanProductSkus } from './novitec-huracan-fitment';
 import { ferrariVersionMatch, is812Selection, isSF90Body, isSF90Selection } from './novitec-ferrari-fitment';
 import { matchesSearch } from './search';
 import { f8BodyMatch, isF8Body, isF8Selection } from './novitec-f8-fitment';
@@ -68,7 +69,7 @@ export function categoryOf(p: CatalogProduct) {
   return /accessor/.test(type) ? 'Accessories' : 'Other parts';
 }
 export const inStockShopPath = '/shop/in-stock';
-export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; category?: string; q?: string; sort?: string; page?: string };
+export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; submodel?: string; category?: string; q?: string; sort?: string; page?: string };
 export function techartFitKeys(fit: string, body?: string) {
   // Both distinct 992.1 cars have parts in this shared manufacturer column.
   // Model-specific approval is applied separately by bodyMatch.
@@ -102,7 +103,11 @@ export function filterProducts(products: CatalogProduct[], f: Filters) {
       : product.programmeCategory === 'Performance & Exhaust' && ['Performance', 'Exhaust'].includes(f.category) ? true
       : categoryOf(product) === f.category
   );
-  const result = products.filter(p => (!f.brand || supplierOf(p) === f.brand) && (!f.make || tagsFor(p, 'make').includes(f.make)) && (!f.model || tagsFor(p, 'model').some(model => modelKeys.includes(model))) && matchesVehicleFitment(p) && (!spider12Cilindri || is12CilindriSpiderProduct(p)) && (!generation || tagsFor(p, 'fit').some(fit => techartGeneration(fit) === generation)) && (!fits.length || tagsFor(p, 'fit').some(fit => fits.includes(fit))) && (!f8Body || f8BodyMatch(p, f8Body) === 'allowed') && (!sf90Body || ferrariVersionMatch(p, sf90Body) === 'allowed') && (!version812 || ferrariVersionMatch(p, version812) === 'allowed') && matchesCategory(p) && (!f.q || matchesSearch(p, f.q)));
+  const matchesHuracan = (product: CatalogProduct) => {
+    const skus = huracanProductSkus(f, product.handle);
+    return skus === undefined || skus.length > 0;
+  };
+  const result = products.filter(p => matchesHuracan(p) && (!f.brand || supplierOf(p) === f.brand) && (!f.make || tagsFor(p, 'make').includes(f.make)) && (!f.model || tagsFor(p, 'model').some(model => modelKeys.includes(model))) && matchesVehicleFitment(p) && (!spider12Cilindri || is12CilindriSpiderProduct(p)) && (!generation || tagsFor(p, 'fit').some(fit => techartGeneration(fit) === generation)) && (!fits.length || tagsFor(p, 'fit').some(fit => fits.includes(fit))) && (!f8Body || f8BodyMatch(p, f8Body) === 'allowed') && (!sf90Body || ferrariVersionMatch(p, sf90Body) === 'allowed') && (!version812 || ferrariVersionMatch(p, version812) === 'allowed') && matchesCategory(p) && (!f.q || matchesSearch(p, f.q)));
   if (f.sort === 'price-up') result.sort((a,b) => Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount));
   if (f.sort === 'price-down') result.sort((a,b) => Number(b.priceRange.minVariantPrice.amount) - Number(a.priceRange.minVariantPrice.amount));
   if (f.sort === 'name') result.sort((a,b) => a.title.localeCompare(b.title));
@@ -114,6 +119,7 @@ export function updateFilters(current: Filters, changes: Partial<Filters>): Filt
   const next = { ...current, ...changes, page: undefined };
   if ('brand' in changes) return { brand: changes.brand, ...(next.stock ? { stock: next.stock } : {}) };
   if ('make' in changes) next.model = undefined;
+  if ('make' in changes || 'model' in changes || 'body' in changes) next.submodel = undefined;
   if ('make' in changes || 'model' in changes) next.generation = undefined;
   if ('make' in changes || 'model' in changes || 'generation' in changes) {
     next.fit = undefined;

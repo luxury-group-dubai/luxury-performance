@@ -45,6 +45,7 @@ export default async function NovitecModelsForMake({ params }: Props) {
     ? novitecModelKeys(products, brand.tag)
     : [...new Set(products.flatMap(product => tagsFor(product, 'model')))]
       .sort((a, b) => novitecModelName(a).localeCompare(novitecModelName(b), 'en', { numeric: true }));
+  if (make === 'lamborghini' && !models.includes('huracan')) models.push('huracan');
   return <div className={styles.page}>
     <div className={styles.inner}>
       <PartnerBreadcrumbs partner={{ slug: 'novitec', name: 'NOVITEC' }} marque={brand.name} />

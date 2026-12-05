@@ -271,3 +271,52 @@ test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', (
   }
   assert.equal(productHref(spoiler), `/products/${spoiler}`);
 });
+
+test('Huracán keeps nested version routes disjoint from the six main programmes', () => {
+  const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
+  const family = { brand: 'novitec', make: 'lamborghini', model: 'huracan' };
+  const parent = '/shop/novitec/lamborghini/huracan';
+  const groups = {
+    base: ['rwd', 'rwd_spyder', 'coupe', 'spyder'],
+    evo: ['rwd', 'rwd_spyder', 'coupe', 'spyder'],
+    performante: ['coupe', 'spyder'],
+    sterrato: [],
+    tecnica: [],
+    sto: [],
+  };
+  for (const [body, keys] of Object.entries(groups)) {
+    assert.deepEqual(huracanVersions({ ...family, body }).map(version => version.key), keys);
+    for (const submodel of keys) {
+      const scope = { ...family, body, submodel };
+      const path = `${parent}/${body}/${submodel.replaceAll('_', '-')}`;
+      assert.equal(shopBrandHref('novitec', scope), path);
+      assert.deepEqual(shopPathFilters(path), scope);
+      const { novitecModelShopMetadata } = load(resolve(root, 'lib/shop/novitec-model-seo.ts'));
+      assert.equal(novitecModelShopMetadata(scope, {}, true).alternates.canonical, path);
+    }
+  }
+});
+
+test('Huracán listings and options require positive fitment at SKU level', () => {
+  const { filterProducts } = load(resolve(root, 'lib/shop/taxonomy.ts'));
+  const { huracanProductSkus, matchesHuracanSku } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
+  const { productBackLink } = load(resolve(root, 'lib/shop/product-breadcrumbs.ts'));
+  const evo = { brand: 'novitec', make: 'lamborghini', model: 'huracan', body: 'evo' };
+  const makeProduct = (sku, group = 'evo') => ({
+    handle: 'novitec-lamborghini-huracan-' + sku,
+    vendor: 'NOVITEC', tags: ['brand_novitec', 'car_lamborghini', 'model_huracan_' + group],
+  });
+  const badge = makeProduct('l6-222-99');
+  const spoiler = makeProduct('l6-222-76');
+  const scoop = makeProduct('l6-222-65', 'performante');
+  assert.deepEqual(huracanProductSkus({ ...evo, submodel: 'rwd' }, badge.handle), ['L6 222 94']);
+  assert.deepEqual(huracanProductSkus({ ...evo, submodel: 'coupe' }, badge.handle), ['L6 222 99']);
+  assert.deepEqual(filterProducts([spoiler], { ...evo, submodel: 'rwd_spyder' }), [spoiler]);
+  assert.deepEqual(filterProducts([spoiler], { ...evo, submodel: 'spyder' }), []);
+  assert.deepEqual(filterProducts([scoop], { ...evo, body: 'performante', submodel: 'spyder' }), []);
+  assert.deepEqual(filterProducts([scoop], { ...evo, body: 'performante', submodel: 'coupe' }), [scoop]);
+  assert.equal(matchesHuracanSku(['L4 222 10 + L4 222 BR'], 'L4-222-10 + L4 222 BR'), true);
+  assert.equal(matchesHuracanSku(['L4 222 10 + L4 222 BR'], 'L4 222 10'), false);
+  const destination = shopBrandHref('novitec', { ...evo, submodel: 'rwd' });
+  assert.equal(productBackLink(badge, destination).href, destination);
+});

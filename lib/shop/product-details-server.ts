@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { shopifyAdmin } from './admin';
 import { formatDescription } from './description';
-import type { ProductDetailsContent, ProductDetailsPanel } from './types';
+import type { ProductDetailsContent, ProductDetailsPanel, Variant } from './types';
 
 const DETAILS_QUERY = `query ProductDetailsContent($id: ID!) {
   product(id: $id) {
@@ -107,6 +107,38 @@ function faqEntries(field: { value: string } | null) {
     question,
     answerHtml: formatDescription(renderNodes(answer), false),
   })).filter(entry => entry.answerHtml);
+}
+
+export function scopeHuracanProductDetails(content: ProductDetailsContent, vehicle: { key: string; name: string }, variants: Variant[]): ProductDetailsContent {
+  const isRwd = vehicle.key.startsWith('rwd');
+  const isSpyder = vehicle.key.endsWith('spyder');
+  const otherVehicleNote = /(?:^|[ (])(?:not for RWD|except RWD)\b/i;
+  const requiresRwd = /\b(?:only for RWD|RWD only)\b/i;
+  const coupeOnly = /\b(?:not (?:for )?(?:the )?Spyder|coup[eé] only)\b/i;
+  const matchesVehicle = (html: string) => html.replace(/<li>.*?<\/li>/g, line => {
+    const text = line.replace(/<[^>]+>/g, ' ');
+    return (isRwd ? otherVehicleNote.test(text) : requiresRwd.test(text)) || (isSpyder && coupeOnly.test(text)) ? '' : line;
+  });
+  const configurationRows = variants.map(variant =>
+    `<li><strong>${escapeHtml(variant.sku || '')}</strong> · ${escapeHtml(variant.title)}</li>`,
+  ).join('');
+  return {
+    ...content,
+    fitmentNote: undefined,
+    description: {
+      primaryHtml: matchesVehicle(content.description.primaryHtml),
+      secondaryHtml: matchesVehicle(content.description.secondaryHtml),
+    },
+    fitment: {
+      primaryHtml: matchesVehicle(content.fitment?.primaryHtml || '<h3>Vehicle fitment</h3>')
+        .replace(/<h3>Vehicle fitment<\/h3>(?:<p>.*?<\/p>)?/, `<h3>Vehicle fitment</h3><p>Lamborghini ${escapeHtml(vehicle.name)}</p>`),
+      secondaryHtml: matchesVehicle(content.fitment?.secondaryHtml || ''),
+    },
+    included: {
+      primaryHtml: content.included?.primaryHtml || '<h3>What’s included</h3><p>The part specified by the selected NOVITEC article number.</p>',
+      secondaryHtml: `<h4>Part numbers for this version</h4><ul>${configurationRows}</ul>`,
+    },
+  };
 }
 
 export const getProductDetailsContent = cache(async (id: string): Promise<ProductDetailsContent | undefined> => {

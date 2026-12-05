@@ -7,6 +7,9 @@ import { prepareBrandCatalogue } from '@/app/preview/shop/brand-catalogue';
 import { suppliers } from '@/lib/shop/taxonomy';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
 import { lamborghiniVariantFamilies } from '@/lib/shop/novitec-lamborghini-range';
+import { huracanVersions } from '@/lib/shop/novitec-huracan-fitment';
+import { shopBrandHref } from '@/lib/shop/routes';
+import { filterProducts } from '@/lib/shop/taxonomy';
 import { novitecModelKeys, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
 import { newsArticles } from '@/lib/news';
 
@@ -28,6 +31,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           if (segments[2] === 'techart' && length !== 3 && length !== 5) continue;
           shopRoutes.add(segments.slice(0, length).join('/'));
         }
+      }
+    }
+    for (const version of lamborghiniVariantFamilies.huracan) {
+      const scope = { brand: 'novitec', make: 'lamborghini', model: 'huracan', body: version.key };
+      for (const submodel of huracanVersions(scope)) {
+        const exact = { ...scope, submodel: submodel.key };
+        if (filterProducts(products, exact).length) shopRoutes.add(shopBrandHref('novitec', exact));
       }
     }
     routes.push(...shopRoutes);
