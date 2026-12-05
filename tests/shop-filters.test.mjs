@@ -114,6 +114,26 @@ test('NOVITEC Rolls-Royce groups matching catalogue variants and uses distinct h
   assert.deepEqual(filterProducts([ghost, ghostSeriesII, dawn], { ...scope, body: 'ii_series_ii' }), [ghostSeriesII]);
 });
 
+test('NOVITEC family cards show the first listed profile or the requested version', () => {
+  const cases = [
+    ['ferrari', '296', 'speciale_a', 'gtb'],
+    ['ferrari', 'sf90', 'spider', 'stradale'],
+    ['lamborghini', 'urus', 'se', 'performante'],
+    ['lamborghini', 'huracan', 'sterrato', 'tecnica'],
+    ['mclaren', '720s', 'spider', 'coupe'],
+    ['mclaren', '570s', 'coupe', 'spider'],
+  ];
+  for (const [make, model, first, other] of cases) {
+    assert.equal(novitecModelPickerCover(make, model), novitecShopProfile(model, first)?.src);
+    assert.equal(novitecModelPickerCover(make, model, other), novitecShopProfile(model, other)?.src);
+    assert.notEqual(novitecModelPickerCover(make, model), novitecModelPickerCover(make, model, other));
+  }
+  for (const model of ['750s', 'senna']) {
+    const cover = novitecModelPickerCover('mclaren', model);
+    assert.ok(cover && existsSync(resolve(root, 'public', '.' + cover)));
+  }
+});
+
 test('NOVITEC Lamborghini catalogue headers have profiles for every selectable version', () => {
   const photos = new Set();
   const models = [['temerario'], ['revuelto'], ...Object.entries(lamborghiniVariantFamilies)

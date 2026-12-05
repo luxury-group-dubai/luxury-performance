@@ -14,6 +14,7 @@ export const nlargoAllocation: {
 };
 
 export const nlargoPath = '/novitec-12cilindri-n-largo';
+export const nlargoSelectorProfile = '/images/novitec-models/shop-profiles/12cilindri-n-largo-profile-v3.webp';
 export const nlargoAvailable = nlargoAllocation.status === 'available';
 export const nlargoStatus = nlargoAvailable ? 'Only 1 allocation available' : 'Fully allocated';
 export const nlargoCta = nlargoAvailable ? 'Enquire about allocation' : 'Discuss future opportunities';
