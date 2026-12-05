@@ -25,6 +25,7 @@ import { PreviewShopMenu } from './preview-shop-menu';
 const VehicleMenu = dynamic(() => import('./vehicle-menu').then(module => module.VehicleMenu), { loading: () => <p role="status">Loading vehicles…</p> });
 
 type ShopMenu = PreviewShopTab;
+const SHOP_HOVER_OPEN_DELAY = 160;
 const menus = [{ key: 'brands' as const, label: 'By brand' }, { key: 'vehicles' as const, label: 'By vehicle' }];
 const links = [{ name: 'HOME', href: '/' }, { name: 'PARTNERS', href: '/partners' }, { name: 'ABOUT', href: '/about' }, { name: 'NEWS', href: '/news' }, { name: 'CONTACT', href: '/contact' }];
 function BrandMenu({ close }: { close: () => void }) {
@@ -92,20 +93,27 @@ export function Header() {
   const shopPinned = useRef(false);
   const shopMenuRef = useRef(shopMenu);
   useLayoutEffect(() => { shopMenuRef.current = shopMenu; }, [shopMenu]);
+  const hoverOpen = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverClose = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHoverOpen = useCallback(() => {
+    if (hoverOpen.current === null) return;
+    clearTimeout(hoverOpen.current);
+    hoverOpen.current = null;
+  }, []);
   const cancelHoverClose = useCallback(() => {
     if (hoverClose.current === null) return;
     clearTimeout(hoverClose.current);
     hoverClose.current = null;
   }, []);
   const closeShop = useCallback(() => {
+    cancelHoverOpen();
     cancelHoverClose();
     shopPinned.current = false;
     if (!shopMenuRef.current) { setShopClosing(false); return; }
     if (header.current?.classList.contains('is-scrolled')) setGlassHandoff(true);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setShopMenu(null);
     else setShopClosing(true);
-  }, [cancelHoverClose]);
+  }, [cancelHoverOpen, cancelHoverClose]);
   useEffect(() => { if (!shopClosing) return; const timer = window.setTimeout(() => { setShopMenu(null); setShopClosing(false); }, 440); return () => window.clearTimeout(timer); }, [shopClosing]);
   const close = () => { setOpen(false); setMenuClosing(false); closeShop(); };
   const dismissMenu = () => {
@@ -119,12 +127,21 @@ export function Header() {
   function openShopOnHover(event: ReactPointerEvent<HTMLElement>) {
     if (event.pointerType !== 'mouse' || open) return;
     cancelHoverClose();
-    setShopClosing(false);
-    setShopMenu(current => current ?? 'brands');
+    if (shopMenuRef.current) {
+      setShopClosing(false);
+      return;
+    }
+    cancelHoverOpen();
+    hoverOpen.current = setTimeout(() => {
+      hoverOpen.current = null;
+      setShopMenu(current => current ?? 'brands');
+    }, SHOP_HOVER_OPEN_DELAY);
   }
 
   function scheduleShopClose(event: ReactPointerEvent<HTMLElement>) {
-    if (event.pointerType !== 'mouse' || shopPinned.current) return;
+    if (event.pointerType !== 'mouse') return;
+    cancelHoverOpen();
+    if (shopPinned.current) return;
     const next = event.relatedTarget;
     if (next instanceof Node && (shopTrigger.current?.contains(next) || dropdown.current?.contains(next))) return;
     cancelHoverClose();
@@ -140,12 +157,14 @@ export function Header() {
       closeShop();
       return;
     }
+    cancelHoverOpen();
     cancelHoverClose();
     shopPinned.current = true;
     setShopClosing(false);
     setShopMenu(current => current ?? 'brands');
   }
 
+  useEffect(() => cancelHoverOpen, [pathname, cancelHoverOpen]);
   useEffect(() => cancelHoverClose, [cancelHoverClose]);
   // React rewrites className when a menu changes; restore the scroll state before paint.
   useLayoutEffect(() => {
@@ -296,6 +315,7 @@ export function Header() {
         }
         setShopMenu(null);
         setShopClosing(false);
+        cancelHoverOpen();
         cancelHoverClose();
         shopPinned.current = false;
         setMobileSection('brands');
@@ -306,7 +326,7 @@ export function Header() {
             <Link href="/shop" onClick={close} aria-current={isShopRoute ? 'page' : undefined}>SHOP</Link>
             <button ref={shopTrigger} className={styles.trigger} aria-label="Open shop shortcuts" aria-expanded={Boolean(shopMenu)} aria-controls="shop-menu" onClick={toggleShop} onKeyDown={event => {
               if (event.key !== 'ArrowDown') return;
-              event.preventDefault(); cancelHoverClose(); shopPinned.current = true;
+              event.preventDefault(); cancelHoverOpen(); cancelHoverClose(); shopPinned.current = true;
               setShopMenu(current => current ?? 'brands');
               requestAnimationFrame(() => dropdown.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
             }}><ChevronDown size={12} /></button>
@@ -315,6 +335,7 @@ export function Header() {
             onKeyDown={event => {
               if (event.key !== 'ArrowDown') return;
               event.preventDefault();
+              cancelHoverOpen();
               cancelHoverClose();
               shopPinned.current = true;
               setShopMenu(current => current ?? 'brands');
