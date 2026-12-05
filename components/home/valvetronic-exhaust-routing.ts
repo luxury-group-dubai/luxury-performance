@@ -265,7 +265,11 @@ export function mergedExhaustJunction(branches: JunctionBranch[], center: THREE.
       if (offset) p.add(offset);
       return { p, radius: radiusAt(at) + .003 };
     });
-    return points.slice(1).map((end, i) => ({ start: points[i].p, direction: end.p.clone().sub(points[i].p), radius: points[i].radius, endRadius: end.radius })).filter(s => s.direction.lengthSq() > 1e-12);
+    return points.slice(1).map((end, i) => {
+      const start = points[i];
+      const direction = end.p.clone().sub(start.p);
+      return { start: start.p, direction, lengthSquared: direction.lengthSq(), radius: start.radius, endRadius: end.radius };
+    }).filter(segment => segment.lengthSquared > 1e-12);
   });
   const material = new THREE.MeshBasicMaterial(), surface = new MarchingCubes(resolution, material, false, false, 18000);
   surface.isolation = 0;
@@ -274,7 +278,7 @@ export function mergedExhaustJunction(branches: JunctionBranch[], center: THREE.
     let distance = Infinity;
     for (const segment of branch) {
       const x = point.x - segment.start.x, y = point.y - segment.start.y, z = point.z - segment.start.z;
-      const p = THREE.MathUtils.clamp((x * segment.direction.x + y * segment.direction.y + z * segment.direction.z) / segment.direction.lengthSq(), 0, 1);
+      const p = THREE.MathUtils.clamp((x * segment.direction.x + y * segment.direction.y + z * segment.direction.z) / segment.lengthSquared, 0, 1);
       const dx = x - p * segment.direction.x, dy = y - p * segment.direction.y, dz = z - p * segment.direction.z;
       distance = Math.min(distance, Math.sqrt(dx * dx + dy * dy + dz * dz) - THREE.MathUtils.lerp(segment.radius, segment.endRadius, p));
     }

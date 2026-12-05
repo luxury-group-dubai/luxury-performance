@@ -29,7 +29,7 @@ export type ExhaustScene = {
   zoom(direction: number): void;
   dispose(): void;
 };
-type Options = { quality?: 'balanced'; cinematic?: boolean; floor?: boolean; directProgress?: boolean; fitWithZoom?: boolean; initialIsolated?: boolean; initialRouteColors?: boolean; reducedMotion: boolean; canvasLabel?: string; referenceFrame?: HTMLElement; topOverflow?(): number; scrollPose?(progress: number): ExhaustScrollPose; onInteract(): void; onError(): void };
+type Options = { quality?: 'balanced'; cinematic?: boolean; riseFromBelow?: boolean; floor?: boolean; directProgress?: boolean; fitWithZoom?: boolean; initialIsolated?: boolean; initialRouteColors?: boolean; reducedMotion: boolean; canvasLabel?: string; referenceFrame?: HTMLElement; topOverflow?(): number; scrollPose?(progress: number): ExhaustScrollPose; onInteract(): void; onError(): void };
 
 /** Photo-based display reconstruction; not engineering or fitment geometry. */
 export function createExhaustScene(host: HTMLDivElement, options: Options): ExhaustScene {
@@ -95,14 +95,24 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   const grainWidth = limited ? 1024 : options.cinematic ? 4096 : 2048, grainHeight = limited ? 256 : options.cinematic ? 1024 : 512;
   const grainBytes = new Uint8Array(grainWidth * grainHeight * 4);
   const hash = (n: number) => { const v=Math.sin(n*127.1)*43758.5453; return v-Math.floor(v); };
-  for (let y = 0; y < grainHeight; y++) for (let x = 0; x < grainWidth; x++) {
-    const index = (y * grainWidth + x) * 4, cell = Math.floor(x/128), phase = (x%128)/128;
-    const blend = phase*phase*(3-2*phase);
-    const streak = THREE.MathUtils.lerp(hash(y*991+cell),hash(y*991+cell+1),blend)-.5;
-    const fine = hash(x+y*grainWidth)-.5;
-    grainBytes[index] = Math.round(128+streak*60+fine*12);
-    grainBytes[index+1] = Math.round(180+streak*36+fine*14);
-    grainBytes[index+2] = grainBytes[index+1]; grainBytes[index+3] = 255;
+  const grainCellSize = 128;
+  const blend = Array.from({ length: grainCellSize }, (_, i) => THREE.MathUtils.smoothstep(i / grainCellSize, 0, 1));
+  for (let y = 0; y < grainHeight; y++) {
+    const row = y * grainWidth;
+    let left = hash(y * 991);
+    for (let x = 0; x < grainWidth; x += grainCellSize) {
+      const right = hash(y * 991 + x / grainCellSize + 1);
+      for (let i = 0; i < grainCellSize; i++) {
+        const pixel = row + x + i;
+        const streak = THREE.MathUtils.lerp(left, right, blend[i]) - .5;
+        const fine = hash(pixel) - .5;
+        const index = pixel * 4;
+        grainBytes[index] = Math.round(128 + streak * 60 + fine * 12);
+        grainBytes[index + 1] = grainBytes[index + 2] = Math.round(180 + streak * 36 + fine * 14);
+        grainBytes[index + 3] = 255;
+      }
+      left = right;
+    }
   }
   const grain = new THREE.DataTexture(grainBytes, grainWidth, grainHeight);
   grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(4,6);
@@ -312,7 +322,7 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   function applyAppearance() {
     const titanium = selectedFinish === 'titanium';
     coloredTubes.forEach(({ geometry, material, routeColorAt }) => {
-      if(!geometry.getAttribute('color')) {
+      if(routeColorsEnabled && !geometry.getAttribute('color')) {
         const segments = geometry.parameters.tubularSegments, rings = geometry.parameters.radialSegments + 1;
         const colors = new Float32Array(geometry.attributes.position.count * 3), color = new THREE.Color();
         for (let i = 0; i <= segments; i++) {
@@ -379,6 +389,17 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   type Transition = { start: number; fromOrientation: THREE.Quaternion; toOrientation: THREE.Quaternion; fromRadius: number; toRadius: number; fromTarget: THREE.Vector3; toTarget: THREE.Vector3 };
   let transition: Transition | null = null;
   let scrollProgress = options.reducedMotion ? 1 : 0,requestedProgress=scrollProgress,firstProgress=true,scrollDirty=true;
+  let riseStarted: number | null = null;
+  const openingLift = scrollPose(0).lift;
+  const riseBounds = options.riseFromBelow && !options.reducedMotion ? new THREE.Box3().setFromObject(model) : null;
+  const riseCorners: THREE.Vector3[] = [];
+  if (riseBounds) {
+    for (const x of [riseBounds.min.x, riseBounds.max.x]) {
+      for (const y of [riseBounds.min.y, riseBounds.max.y]) {
+        for (const z of [riseBounds.min.z, riseBounds.max.z]) riseCorners.push(new THREE.Vector3(x, y, z));
+      }
+    }
+  }
   let scrollVelocity=0;
   type ScrollArrival={from:number;to:number;start:number;tangent:number};
   let scrollArrival:ScrollArrival|null=null;
@@ -400,7 +421,20 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
     }
   }
   const cinemaEye=new THREE.Vector3(),cinemaUp=new THREE.Vector3(0,0,1),cinemaScreenUp=new THREE.Vector3();
-  function applyScrollPose() {
+  const viewRotation = new THREE.Quaternion();
+  const viewCorner = new THREE.Vector3();
+  function belowFrameLift() {
+    viewRotation.copy(camera.quaternion).invert();
+    const projection = camera.projectionMatrix.elements;
+    let top = -Infinity;
+    for (const corner of riseCorners) {
+      viewCorner.copy(corner).applyQuaternion(model.quaternion).add(model.position).sub(camera.position).applyQuaternion(viewRotation);
+      // The bottom of the canvas is clipY = -clipW, including the camera's view offset.
+      top = Math.max(top, projection[5] * viewCorner.y + (projection[9] + projection[11]) * viewCorner.z);
+    }
+    return Math.min(openingLift, -top / projection[5] - .06);
+  }
+  function applyScrollPose(rise = 1) {
     const pose = scrollPose(options.reducedMotion ? 1 : scrollProgress);
     target.set(pose.target[0],pose.target[1],pose.target[2]); controls.target.copy(target);
     // The exhaust roof is +Z. Orbiting about it reveals the left/right sides
@@ -417,12 +451,14 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
     model.visible=pose.visible;
     model.rotation.x=pose.bodyPitch;
     cinemaScreenUp.set(0,1,0).applyQuaternion(camera.quaternion);
-    model.position.copy(cinemaScreenUp).multiplyScalar(pose.lift);
-    if(pose.modelOffset) {
-      model.position.x += pose.modelOffset[0];
-      model.position.y += pose.modelOffset[1];
-      model.position.z += pose.modelOffset[2];
+    model.position.set(0, 0, 0);
+    if (pose.modelOffset) model.position.set(...pose.modelOffset);
+    let lift = THREE.MathUtils.lerp(openingLift, pose.lift, rise);
+    if (riseCorners.length && (pose.lift < 0 || rise < 1)) {
+      const scrollRise = THREE.MathUtils.clamp((pose.lift - openingLift) / -openingLift, 0, 1);
+      lift = THREE.MathUtils.lerp(belowFrameLift(), 0, scrollRise * rise);
     }
+    model.position.addScaledVector(cinemaScreenUp, lift);
     if(floorShadow) floorShadow.opacity = .3 / (1 + Math.max(0, pose.modelOffset?.[2] ?? 0) * .9);
     renderer.toneMappingExposure=pose.exposure;
     scene.environmentIntensity=pose.environment;
@@ -442,12 +478,15 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
       // Keep a 60 Hz phase so fractional RAF times do not halve the frame rate.
       if(mobileFrameDue && now+.75<mobileFrameDue) { invalidate(); return; }
       mobileFrameDue=mobileFrameDue && now-mobileFrameDue<interval ? mobileFrameDue+interval : now+interval;
-    } else if(lastCinemaFrame && floating && !scrollDirty && now-lastCinemaFrame<32) { invalidate(); return; }
+    } else if(lastCinemaFrame && floating && riseStarted === null && !scrollDirty && now-lastCinemaFrame<32) { invalidate(); return; }
     const cameraDelta=lastCinemaFrame?Math.min(now-lastCinemaFrame,64):16;
     lastCinemaFrame=now; scrollDirty=false;
     if(options.cinematic && tracking) advanceScroll(now,cameraDelta);
     if(options.cinematic) {
-      applyScrollPose();
+      if (riseStarted === 0) riseStarted = now;
+      const rise = riseStarted === null ? 1 : THREE.MathUtils.smoothstep(now - riseStarted, 0, 750);
+      applyScrollPose(rise);
+      if (rise === 1) riseStarted = null;
       if(floating) {
         model.position.addScaledVector(cinemaScreenUp,Math.sin(now*.00125)*.045*scrollPose(scrollProgress).floatAmount);
         scene.environmentRotation.y+=Math.sin(now*.00045)*.025;
@@ -469,7 +508,7 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
     }
     controls.update(); target.copy(controls.target);
     renderer.render(scene, camera);
-    if (transition || autoRotate || interacting || floating || tracking) invalidate();
+    if (transition || autoRotate || interacting || floating || tracking || riseStarted !== null) invalidate();
   }
   function view(value: ExhaustView) {
     autoRotate = false;
@@ -579,7 +618,15 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
         // A complete hidden frame uploads the actual mesh buffers, including the joins.
         renderer.render(scene,camera);
         assertPreparationActive();
-        if(options.cinematic) { scrollProgress=requestedProgress; scrollVelocity=0; scrollArrival=null; firstProgress=false; applyScrollPose(); }
+        if(options.cinematic) {
+          scrollProgress = requestedProgress;
+          scrollVelocity = 0;
+          scrollArrival = null;
+          firstProgress = false;
+          // If loading overtook the scroll reveal, keep the camera at the current shot and rise into it.
+          if (options.riseFromBelow && !options.reducedMotion && scrollPose(scrollProgress).visible) riseStarted = 0;
+          applyScrollPose(riseStarted === null ? 1 : 0);
+        }
         controls.update(); renderer.render(scene,camera);
         assertPreparationActive();
         prepared=true; preparing=false; lastCinemaFrame=0; mobileFrameDue=0; scrollDirty=true; invalidate();
