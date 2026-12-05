@@ -5,9 +5,10 @@
 .frame[data-ready=true] .placeholder { opacity:0; }
 .frame[data-ready=true] .artwork { opacity:1; }
 .cutout { display:flex; justify-content:center; width:100%; height:100%; }
-.cutoutCanvas { position:relative; height:100%; max-width:100%; aspect-ratio:1116 / 598; }
+.cutoutCanvas { position:relative; height:100%; max-width:100%; aspect-ratio:1116 / 598; --cutout-shadow-opacity:.92; }
 .cutoutCanvas .frame, .cutoutCanvas .frame img { mix-blend-mode:normal; }
 .cutoutCanvas .frame img { width:100%; height:100%; object-fit:contain; }
-.cutout img[data-soft-contact] { opacity:.92; transition:opacity .22s ease; }
-@media (hover: hover) { a:hover .cutout img[data-soft-contact] { opacity:.43; } }
+.cutoutCanvas > img[data-soft-contact] { opacity:0; transition:opacity .22s ease; }
+.cutoutCanvas:has(> .frame[data-ready=true]) > img[data-soft-contact] { opacity:var(--cutout-shadow-opacity); }
+@media (hover: hover) { a:hover .cutoutCanvas { --cutout-shadow-opacity:.43; } }
 @media(prefers-reduced-motion:reduce) { .placeholder, .artwork, .cutout img[data-soft-contact] { transition:none; } }
