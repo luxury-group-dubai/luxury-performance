@@ -29,3 +29,8 @@ const coverNames: Record<string, string> = {
 export function mclarenModelCover(model: string) {
   return Object.hasOwn(coverNames, model) ? `/images/novitec-models/official-covers/mclaren-${coverNames[model]}.jpg` : undefined;
 }
+
+export function mclarenModelProfile(model: string) {
+  if (!Object.hasOwn(coverNames, model)) return undefined;
+  return `/images/novitec-models/shop-profiles/mclaren-${coverNames[model]}.webp`;
+}

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ function load(path) {
   return compiled.exports;
 }
 const { updateFilters, filterUrl, fitOptions, filterProducts, techartFitmentLabel } = load(resolve(root, 'lib/shop/taxonomy.ts'));
-const { novitecModelProducts, novitecModelScope, novitecModelFamily } = load(resolve(root, 'lib/shop/novitec-models.ts'));
+const { novitecModelProducts, novitecModelScope, novitecModelFamily, novitecShopProfile } = load(resolve(root, 'lib/shop/novitec-models.ts'));
 const { prepareNovitecProgramme, prepareNovitecShop, novitecArticleNumbers } = load(resolve(root, 'lib/shop/novitec-programme.ts'));
 const { normalizeNovitecFilters, novitecFilterVariants } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
 
@@ -53,6 +53,19 @@ test('NOVITEC McLaren body pages only include parts verified for that version', 
   for (const model of ['artura', '765lt', '720s', '600lt', '570s']) {
     const variants = novitecFilterVariants({ brand: 'novitec', make: 'mclaren', model });
     assert.deepEqual(variants.map(variant => variant.key).sort(), ['coupe', 'spider']);
+  }
+});
+
+test('NOVITEC McLaren catalogue headers have an exact profile and separate shadow', () => {
+  const selections = ['artura', '765lt', '720s', '600lt', '570s']
+    .flatMap(model => ['coupe', 'spider'].map(body => [model, body]));
+  selections.push(['gt']);
+  for (const [model, body] of selections) {
+    const profile = novitecShopProfile(model, body);
+    const slug = [model, body].filter(Boolean).join('-');
+    assert.equal(profile?.src, `/images/novitec-models/shop-profiles/mclaren-${slug}.webp`);
+    assert.ok(profile.separateShadow);
+    assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
   }
 });
 
