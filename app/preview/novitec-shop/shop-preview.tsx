@@ -141,7 +141,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
           {active.cover && <ModelGroundShadow
             cover={active.cover}
             separate={active.separateShadow}
-            softContact={active.separateShadow && (active.make === 'lamborghini' || active.make === 'mclaren')}
+            softContact={active.separateShadow && ['ferrari', 'lamborghini', 'mclaren'].includes(active.make)}
           />}
           <Image className={styles.selectedImage} src={active.image} alt={active.name} width={1116} height={598} sizes="(max-width: 700px) 85vw, 40vw" />
         </div>}

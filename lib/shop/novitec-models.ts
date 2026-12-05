@@ -102,6 +102,26 @@ const lamborghiniProfileAliases: Record<string, string> = {
   huracan_performante: 'huracan-performante-coupe',
 };
 
+const ferrariProfileSlugs: Record<string, string> = {
+  '12cilindri': '12cilindri-coupe',
+  '12cilindri_coupe': '12cilindri-coupe',
+  '12cilindri_spider': '12cilindri-spider',
+  '849_testarossa': '849-testarossa',
+  purosangue: 'purosangue',
+  '812': '812-superfast',
+  '812_superfast': '812-superfast',
+  '812_gts': '812-gts',
+  f8: 'f8-spider',
+  f8_spider: 'f8-spider',
+  f8_tributo: 'f8-tributo',
+  sf90: 'sf90-stradale',
+  sf90_stradale: 'sf90-stradale',
+  sf90_spider: 'sf90-spider',
+};
+
+const soldOutFerrariModels = new Set(Object.values(novitecVariantFamilies.ferrari)
+  .flat().filter(variant => variant.soldOut).map(variant => variant.model));
+
 const graphiteProfiles = new Set(['senna', '812-superfast']);
 
 export function novitecShopProfile(model: string, body?: string) {
@@ -113,10 +133,13 @@ export function novitecShopProfile(model: string, body?: string) {
     name: novitecModelName(version),
     separateShadow: true,
   };
-  if (version === '849_testarossa') return { src: '/images/novitec-models/shop-profiles/849-testarossa-generated-outline.webp', name: novitecModelName(version) };
-  if (version === '12cilindri_spider') return { src: '/images/novitec-models/shop-profiles/12cilindri-spider.png', name: novitecModelName(version) };
-  if (version === '12cilindri_coupe') return { src: '/images/novitec-models/shop-profiles/12cilindri.webp', name: novitecModelName(version) };
   const ferrariPhoto = addedFerrariModels[version];
+  const ferrariSlug = ferrariProfileSlugs[version] ?? (soldOutFerrariModels.has(version) ? undefined : ferrariPhoto?.cover);
+  if (ferrariSlug) return {
+    src: `/images/novitec-models/shop-profiles/${ferrariSlug}-profile-v3.webp`,
+    name: novitecModelName(version),
+    separateShadow: true,
+  };
   if (ferrariPhoto) return {
     src: `/images/novitec-models/shop-profiles/${ferrariPhoto.cover}-profile.webp`,
     name: novitecModelName(version),

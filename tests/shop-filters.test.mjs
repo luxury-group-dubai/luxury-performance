@@ -19,7 +19,7 @@ function load(path) {
 const { updateFilters, filterUrl, fitOptions, filterProducts, techartFitmentLabel } = load(resolve(root, 'lib/shop/taxonomy.ts'));
 const { novitecModelProducts, novitecModelScope, novitecModelFamily, novitecShopProfile } = load(resolve(root, 'lib/shop/novitec-models.ts'));
 const { prepareNovitecProgramme, prepareNovitecShop, novitecArticleNumbers } = load(resolve(root, 'lib/shop/novitec-programme.ts'));
-const { normalizeNovitecFilters, novitecFilterVariants } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
+const { normalizeNovitecFilters, novitecFilterVariants, novitecListedVariants } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
 const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
 const { lamborghiniVariantFamilies } = load(resolve(root, 'lib/shop/novitec-lamborghini-range.ts'));
 
@@ -69,6 +69,24 @@ test('NOVITEC McLaren catalogue headers have an exact profile and separate shado
     assert.ok(profile.separateShadow);
     assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
   }
+});
+
+test('NOVITEC Ferrari catalogue headers have current cutouts for the available versions', () => {
+  const standalones = ['849_testarossa', 'amalfi', 'daytona_sp3', 'purosangue', 'gtc4_lusso'];
+  const families = ['296', '12cilindri', 'sf90', 'roma', '812', 'f8', '488', '458', 'f12'];
+  const selections = [
+    ...standalones.map(model => [model]),
+    ...families.flatMap(model => novitecListedVariants('ferrari', model).map(variant => [model, variant.key])),
+  ];
+  const profiles = new Set();
+  for (const [model, body] of selections) {
+    const profile = novitecShopProfile(model, body);
+    assert.ok(profile?.separateShadow, [model, body].filter(Boolean).join('/'));
+    assert.match(profile.src, /-profile-v3\.webp$/);
+    assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
+    profiles.add(profile.src);
+  }
+  assert.equal(profiles.size, 29);
 });
 
 test('NOVITEC Lamborghini catalogue headers have profiles for every selectable version', () => {

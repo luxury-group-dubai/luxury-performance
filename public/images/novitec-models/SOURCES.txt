@@ -415,3 +415,6 @@ https://cars-assets-production.mclaren.com/1425/conversions/mclaren_automotive_a
 
 NOVITEC Lamborghini catalogue header profiles, 2026-12-05.
 The profile-v3 WebP cutouts were regenerated using the matching NOVITEC selector photographs listed above, including the exact Huracán Coupé, Spyder and RWD variants.
+
+NOVITEC Ferrari catalogue header profiles, 2026-12-05.
+The profile-v3 WebP cutouts were regenerated using the Ferrari selector photographs listed above, including the separate 12Cilindri Coupé and Spider profiles.
