@@ -407,7 +407,8 @@ https://www.mclarenbeverlyhills.com/artura-spider
 https://d3db308o62tvsz.cloudfront.net/staticmedia/67461e42f3725edbc2b59fa4/b067cc92fda206e7a445191dde6dcc2a.jpeg
 
 NOVITEC McLaren catalogue header profiles, 2026-12-05.
-The profiles use the corresponding NOVITEC selector photographs listed above.
+The header cutouts were regenerated from the corresponding NOVITEC selector photographs above.
 
-shop-profiles/mclaren-artura-spider.webp
+shop-profiles/mclaren-artura-spider-v2.webp
+The left-facing profile was regenerated using McLaren's Artura Spider studio reference.
 https://cars-assets-production.mclaren.com/1425/conversions/mclaren_automotive_artura_spider_side-1000.png
