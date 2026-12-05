@@ -7,7 +7,7 @@ import styles from './selector-car-image.module.css';
 
 type Props = {
   src: string;
-  placeholder: string;
+  placeholder?: string;
   width: number;
   height: number;
   sizes?: string;
@@ -39,7 +39,7 @@ function CarReveal({ src, placeholder, width, height, sizes, optimized = true }:
 
   const attributes = { src, width, height, ref: image };
   return <span className={styles.frame} data-ready={ready} aria-hidden="true">
-    <span className={styles.placeholder}><img src={placeholder} width={width} height={height} alt="" /></span>
+    {placeholder && <span className={styles.placeholder}><img src={placeholder} width={width} height={height} alt="" /></span>}
     <span className={styles.artwork}>{optimized ? <Image {...attributes} alt="" sizes={sizes} /> : <img {...attributes} alt="" loading="lazy" />}</span>
   </span>;
 }

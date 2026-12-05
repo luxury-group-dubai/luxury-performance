@@ -22,6 +22,7 @@ const { prepareNovitecProgramme, prepareNovitecShop, novitecArticleNumbers } = l
 const { normalizeNovitecFilters, novitecFilterVariants, novitecListedVariants } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
 const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
 const { lamborghiniVariantFamilies } = load(resolve(root, 'lib/shop/novitec-lamborghini-range.ts'));
+const novitecPlaceholders = load(resolve(root, 'lib/generated/novitec-selector-placeholders.json'));
 
 const programmePart = (article, productType = 'Exhaust') => ({
   id: article, title: 'NOVITEC part ' + article, handle: 'part-' + article.replaceAll(' ', '-'),
@@ -68,6 +69,7 @@ test('NOVITEC McLaren catalogue headers have an exact profile and separate shado
     assert.equal(profile?.src, `/images/novitec-models/shop-profiles/mclaren-${slug}-v2.webp`);
     assert.ok(profile.separateShadow);
     assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
+    assert.ok(novitecPlaceholders[profile.src], profile.src);
   }
 });
 
@@ -84,6 +86,7 @@ test('NOVITEC Ferrari catalogue headers have current cutouts for the available v
     assert.ok(profile?.separateShadow, [model, body].filter(Boolean).join('/'));
     assert.match(profile.src, /-profile-v3\.webp$/);
     assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
+    assert.ok(novitecPlaceholders[profile.src], profile.src);
     profiles.add(profile.src);
   }
   assert.equal(profiles.size, 29);
@@ -98,6 +101,7 @@ test('NOVITEC Rolls-Royce groups matching catalogue variants and uses distinct h
   ];
   assert.equal(new Set(profiles.map(profile => profile?.src)).size, 11);
   assert.ok(profiles.every(profile => profile?.separateShadow && existsSync(resolve(root, 'public', '.' + profile.src))));
+  assert.ok(profiles.every(profile => novitecPlaceholders[profile.src]));
   for (const model of [...families, 'spectre', 'wraith', 'dawn']) {
     const newest = novitecListedVariants(make, model)[0]?.key;
     assert.equal(novitecModelPickerCover(make, model), novitecShopProfile(model, newest)?.src);
@@ -131,7 +135,10 @@ test('NOVITEC family cards show the first listed profile or the requested versio
   for (const model of ['750s', 'senna']) {
     const cover = novitecModelPickerCover('mclaren', model);
     assert.ok(cover && existsSync(resolve(root, 'public', '.' + cover)));
+    assert.ok(novitecPlaceholders[cover], cover);
   }
+  const { nlargoSelectorProfile } = load(resolve(root, 'lib/nlargo-allocation.ts'));
+  assert.ok(novitecPlaceholders[nlargoSelectorProfile], nlargoSelectorProfile);
 });
 
 test('NOVITEC Lamborghini catalogue headers have profiles for every selectable version', () => {
@@ -152,7 +159,10 @@ test('NOVITEC Lamborghini catalogue headers have profiles for every selectable v
     }
   }
   assert.equal(photos.size, 28);
-  for (const src of photos) assert.ok(existsSync(resolve(root, 'public', '.' + src)), src);
+  for (const src of photos) {
+    assert.ok(existsSync(resolve(root, 'public', '.' + src)), src);
+    assert.ok(novitecPlaceholders[src], src);
+  }
 });
 
 test('NOVITEC abbreviated article variants match their published product group', () => {

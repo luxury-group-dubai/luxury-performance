@@ -6,6 +6,8 @@
 .frame[data-ready=true] .artwork { opacity:1; }
 .cutout { display:flex; justify-content:center; width:100%; height:100%; }
 .cutoutCanvas { position:relative; height:100%; max-width:100%; aspect-ratio:1116 / 598; }
+.cutoutCanvas .frame, .cutoutCanvas .frame img { mix-blend-mode:normal; }
+.cutoutCanvas .frame img { width:100%; height:100%; object-fit:contain; }
 .cutout img[data-soft-contact] { opacity:.92; transition:opacity .22s ease; }
 @media (hover: hover) { a:hover .cutout img[data-soft-contact] { opacity:.43; } }
 @media(prefers-reduced-motion:reduce) { .placeholder, .artwork, .cutout img[data-soft-contact] { transition:none; } }
