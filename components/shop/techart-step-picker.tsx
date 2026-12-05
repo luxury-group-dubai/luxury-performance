@@ -8,23 +8,26 @@ import placeholders from '@/lib/generated/porsche-selector-placeholders.json';
 import { SelectorCarImage } from './selector-car-image';
 import { techartGenerationIntroductions } from './techart-model-overview';
 import styles from './techart-step-picker.module.css';
+import cardSelection from './logo-selection.module.css';
 
 export type TechartOptions = Record<'911' | 'cayenne', VehicleGeneration[]>;
-type Props = { options: TechartOptions; model?: '911' | 'cayenne'; generation?: string; body?: string; fit?: string; headingLevel?: 2 | 3 };
+type Props = { options: TechartOptions; model?: '911' | 'cayenne'; generation?: string; body?: string; fit?: string; headingLevel?: 2 | 3; highlightSelection?: boolean };
 
 export function techartStepHeading({ model, generation, fit }: Pick<Props, 'model' | 'generation' | 'body' | 'fit'>) {
   return !model ? 'Choose your Porsche.' : !generation ? `Choose your ${model === '911' ? '911' : 'Cayenne'} generation.`
     : !fit ? 'Choose your variant.' : 'Choose your body style.';
 }
 
-export function TechartStepPicker({ options, model, generation, body, fit, headingLevel = 2 }: Props) {
+export function TechartStepPicker({ options, model, generation, body, fit, headingLevel = 2, highlightSelection = false }: Props) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
+  const selectionGrid = highlightSelection ? ` ${cardSelection.grid}` : '';
+  const selectionItem = highlightSelection ? ` ${cardSelection.item}` : '';
   if (!model) return <section className={styles.picker} aria-label="Choose your Porsche.">
-    <div className={styles.modelGrid}>
+    <div className={`${styles.modelGrid}${selectionGrid}`}>
       {(['911', 'cayenne'] as const).filter(key => options[key].length).map(key => {
         const image = options[key].at(-1)?.bodies[0]?.choices[0]?.image;
         return <details key={key} className={styles.model} name="techart-model">
-          <summary className={styles.card}>
+          <summary className={`${styles.card}${selectionItem}`}>
             <div className={styles.image}>{image && <SelectorCarImage {...image} placeholder={(placeholders as Record<string, string>)[image.src] || image.src} optimized={false} />}</div>
             <div className={styles.caption}><Heading>Porsche {key === '911' ? '911' : 'Cayenne'}</Heading><ChevronDown size={20} aria-hidden="true" /></div>
             <p>Choose generation</p>
@@ -49,8 +52,8 @@ export function TechartStepPicker({ options, model, generation, body, fit, headi
     : state.availableBodies.map(item => ({ name: item.name, detail: 'Explore matching parts', filters: { ...base, body: item.key }, image: item.choices.find(choice => choice.fit === fit)?.image }));
   const generationStep = !!model && !generation;
   return <section className={styles.picker} aria-label={techartStepHeading({ model, generation, body, fit })}>
-    <div className={generationStep ? styles.generations : styles.grid}>
-      {cards.map(card => <Link className={generationStep ? styles.generation : styles.card} key={card.name} href={shopBrandHref('techart', card.filters)}>
+    <div className={`${generationStep ? styles.generations : styles.grid}${selectionGrid}`}>
+      {cards.map(card => <Link className={`${generationStep ? styles.generation : styles.card}${selectionItem}`} key={card.name} href={shopBrandHref('techart', card.filters)}>
         {!generationStep && <div className={styles.image}>{card.image && <SelectorCarImage {...card.image} placeholder={(placeholders as Record<string, string>)[card.image.src] || card.image.src} optimized={false} />}</div>}
         <div className={styles.caption}><Heading>{card.name}</Heading><ArrowUpRight size={18} aria-hidden="true" /></div>
         {!generationStep && <p>{card.detail}</p>}
