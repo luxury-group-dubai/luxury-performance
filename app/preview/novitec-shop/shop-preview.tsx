@@ -158,7 +158,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
     </div>}
     {!active ? <section className={`${styles.picker}${!make ? ` ${selectorStyles.manufacturerPicker}` : ''}`} aria-label="Choose your car">
       <div className={styles.pickerTitle}><span>{!make ? 'Select a manufacturer' : !model ? 'Select a model' : submodels.length && !choosing ? 'Select your exact version' : 'Select a version'}</span>{choosing && selected && <button onClick={() => chooseCar(selected)}>Return to {selected.name}</button>}</div>
-      <div className={`${!make ? `${selectorStyles.makeGrid} ${styles.manufacturerGrid}` : styles.carGrid} ${cardSelection.grid}`}>
+      <div className={make ? styles.carGrid : `${selectorStyles.makeGrid} ${styles.manufacturerGrid} ${cardSelection.grid}`}>
         {!make ? makes.map(item => {
           const logo = vehicleMenu.find(vehicle => vehicle.href.endsWith(`make=${item.tag}`));
           return <button className={`${selectorStyles.makeCard} ${cardSelection.item}`} key={item.tag} aria-label={`Choose ${item.name}`} onClick={() => go({ make: item.tag })}>
@@ -173,18 +173,18 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
           const label = isFamily
             ? `${versionCount} ${versionCount === 1 ? 'version' : 'versions'}`
             : `${first.count} parts`;
-          return <Link className={`${styles.carCard} ${cardSelection.item}`} key={key} href={shopBrandHref('novitec', isFamily ? { make: make.tag, model: key } : scope(first))}>
+          return <Link className={styles.carCard} key={key} href={shopBrandHref('novitec', isFamily ? { make: make.tag, model: key } : scope(first))}>
             <div className={styles.carPicture}>{cover && <SelectorCarCutout src={cover} sizes={selectorSizes} />}</div><div className={styles.carLabel}><div><small>{make.name}</small><h2>{novitecModelName(key)}</h2><p>{label}</p></div><ArrowUpRight size={21} /></div>
           </Link>;
         }) : selected && submodels.length && !choosing ? submodels.map(version => {
           const count = huracanCounts?.[version.key];
-          return <Link key={version.key} className={`${styles.carCard} ${cardSelection.item}`} href={shopBrandHref('novitec', { ...scope(selected), submodel: version.key })}>
+          return <Link key={version.key} className={styles.carCard} href={shopBrandHref('novitec', { ...scope(selected), submodel: version.key })}>
             <div className={styles.carPicture}><SelectorCarCutout src={version.profile} sizes={selectorSizes} /></div>
             <div className={styles.carLabel}><div><small>{selected.marque}</small><h2>{version.name}</h2>{count !== undefined && <p>{count} {count === 1 ? 'part' : 'parts'}</p>}</div><ArrowUpRight size={21} /></div>
           </Link>;
         }) : <>
-          {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project} ${cardSelection.item}`} href={nlargoPath}><NewVehicleBadge /><div className={styles.carPicture}><SelectorCarCutout src={nlargoSelectorProfile} sizes={selectorSizes} /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
-          {variants.map(car => <Link className={`${styles.carCard} ${cardSelection.item}`} key={car.name} href={shopBrandHref('novitec', scope(car))}>
+          {make.tag === 'ferrari' && model === '12cilindri' && <Link className={`${styles.carCard} ${styles.project}`} href={nlargoPath}><NewVehicleBadge /><div className={styles.carPicture}><SelectorCarCutout src={nlargoSelectorProfile} sizes={selectorSizes} /></div><div className={styles.carLabel}><div><small>Exclusive project</small><h2>12Cilindri N-LARGO</h2><p>Explore the conversion allocation</p></div><ArrowUpRight size={21} /></div></Link>}
+          {variants.map(car => <Link className={styles.carCard} key={car.name} href={shopBrandHref('novitec', scope(car))}>
             {car.isNew && <NewVehicleBadge />}
             <div className={styles.carPicture}>{car.image && <SelectorCarCutout src={car.image} sizes={selectorSizes} />}</div><div className={styles.carLabel}><div><small>{car.marque}</small><h2>{car.name}</h2><p>{huracanVersions(scope(car)).length ? 'Choose your version' : car.count ? `${car.count} parts` : 'View parts'}</p></div><ArrowUpRight size={21} /></div>
           </Link>)}
