@@ -279,11 +279,19 @@ test('NOVITEC model and version pages have distinct metadata and the expected ca
 });
 
 
-test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', () => {
+test('only the six confirmed spoiler cards preselect the Cabrio/Targa part', () => {
   const spoiler = 'techart-rear-spoiler-iii-for-porsche-911-992-1-092-100-820-009';
   const base = { make: 'porsche', model: '911' };
-  for (const fit of ['992_2_carrera_4s', '992_2_carrera_4_gts']) {
-    const from = shopBrandHref('techart', { ...base, fit, body: 'targa', category: 'Aerodynamics' });
+  for (const [fit, body, route] of [
+    ['992_2_carrera_4s', 'targa', '992-2/targa-4s'],
+    ['992_2_carrera_4_gts', 'targa', '992-2/targa-4-gts'],
+    ['992_2_carrera_4s', 'cabriolet', '992-2/carrera-4s/cabriolet'],
+    ['992_1_carrera_4', 'targa', '992-1/targa-4'],
+    ['992_1_carrera_4s', 'targa', '992-1/targa-4s'],
+    ['992_1_carrera_4_gts', 'targa', '992-1/targa-4-gts'],
+  ]) {
+    const from = shopBrandHref('techart', { ...base, fit, body, category: 'Aerodynamics' });
+    assert.equal(new URL(from, 'https://example.com').pathname, `/shop/techart/porsche/911/${route}`);
     const href = new URL(productHref(spoiler, from), 'https://example.com');
     assert.equal(href.pathname, `/products/${spoiler}`);
     assert.equal(href.searchParams.get('from'), from);
@@ -292,9 +300,8 @@ test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', (
   }
   for (const from of [
     '/shop/techart/porsche/911/992-2/carrera-4s/coupe',
-    '/shop/techart/porsche/911/992-2/carrera-4s/cabriolet',
     '/shop/techart/porsche/911/992-2/gt3-touring/coupe',
-    '/shop/techart/porsche/911/992-1/targa-4s',
+    '/shop/techart/porsche/911/992-1/carrera-4s/cabriolet',
   ]) {
     const href = new URL(productHref(spoiler, from), 'https://example.com');
     assert.equal(href.searchParams.get('from'), from);
