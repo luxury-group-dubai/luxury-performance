@@ -37,3 +37,14 @@ export function techartStep(options: VehicleGeneration[], input: Filters) {
     : body && !filters.fit && body.choices.length === 1 ? { ...filters, fit: body.choices[0].fit } : undefined;
   return { filters, generation, bodies, body, choice, variants, variant, availableBodies, invalid, next };
 }
+
+export function techartUpgradeOptions(options: VehicleGeneration[], upgrade?: string) {
+  if (!upgrade) return options;
+  return options.map(generation => ({
+    ...generation,
+    bodies: generation.bodies.map(body => ({
+      ...body,
+      choices: body.choices.filter(choice => choice.count > 0),
+    })).filter(body => body.choices.length),
+  })).filter(generation => generation.bodies.length);
+}

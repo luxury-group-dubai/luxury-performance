@@ -22,7 +22,7 @@ const brand = {
 export function techartShopMetadata(scope: ShopRouteFilters, query: Record<string, unknown>, live: boolean) {
   const copy = scope.model === '911' || scope.model === 'cayenne' ? models[scope.model] : brand;
   const canonical = `/shop/techart${scope.model ? `/porsche/${scope.model}` : ''}`;
-  const selectionKeys = ['q', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'];
+  const selectionKeys = ['q', 'upgrade', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'];
   const selection = !!scope.generation || !!scope.fit || !!scope.body || (!!scope.make && !scope.model) || selectionKeys.some(key => Boolean(query[key]));
   return {
     title: copy.title,

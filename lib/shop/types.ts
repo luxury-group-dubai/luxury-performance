@@ -13,6 +13,12 @@ export type ProductDetailsContent = {
   fitmentNote?: string;
   faq: { question: string; answerHtml: string }[];
 };
+export type VariantConfiguration = {
+  fitment: string[];
+  photos: string[];
+  motorsport: boolean;
+  details: ProductDetailsContent;
+};
 export type InstallationService = { handle: string; title: string; variantId: string; price: Money };
 export type CartLine = { installation?: InstallationService & { quantity: number; included: boolean }; id: string; quantity: number; attributes: { key: string; value: string }[]; cost: { totalAmount: Money }; merchandise: Variant & { product: { title: string; handle: string; featuredImage: Photo | null } } };
 export type Cart = { id?: string; checkoutUrl: string; totalQuantity: number; cost: { subtotalAmount: Money }; lines: { nodes: CartLine[]; pageInfo: { hasNextPage: boolean } } };

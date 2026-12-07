@@ -23,8 +23,8 @@ npm start
 ## Pages and interactions
 
 - Home: editorial introduction, keyboard-accessible expertise panels, brand and model collections, company and contact sections.
-- `/partners` and `/partners/[slug]`: brand discovery and vehicle-specific catalogue links.
-- Legacy `/programmes` URLs permanently redirect to the relevant partner pages.
+- `/upgrades` and `/upgrades/[slug]`: brand discovery and vehicle-specific catalogue links.
+- Legacy `/partners` and `/programmes` URLs permanently redirect to their current destinations.
 - `/about`: company, approach and Dubai location.
 - `/contact`: vehicle enquiry builder. No database or email service is required. Submitting the form opens WhatsApp directly with the composed enquiry; the user taps Send there. The website does not store the form or automatically send a message.
 - Responsive navigation, keyboard focus, reduced-motion support, local font and optimised local photos.

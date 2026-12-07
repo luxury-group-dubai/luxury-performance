@@ -152,7 +152,7 @@ export function ValvetronicExhaustCinema() {
       {status==='loading' && <p role="status" className={styles.loading}><i aria-hidden="true"/>Loading the details</p>}
       {status==='unavailable' && <p role="status" className={styles.loading}>Explore the Huracán system below.</p>}
       <div className={styles.bottom}>
-        <div className={styles.caption}><p>Every curve. One unmistakable sound.</p><Link className="action-secondary" href="/partners/valvetronic">Explore Valvetronic Designs <ActionArrow size={17} strokeWidth={1.4} /></Link></div>
+        <div className={styles.caption}><p>Every curve. One unmistakable sound.</p><Link className="action-secondary" href="/upgrades/valvetronic">Explore Valvetronic Designs <ActionArrow size={17} strokeWidth={1.4} /></Link></div>
         <span className={styles.scrollHint}>Scroll to reveal <ArrowDown size={15} strokeWidth={1.2} aria-hidden="true"/></span>
         <fieldset className={styles.finishes} disabled={status!=='ready'}><legend className="sr-only">Exhaust finish</legend>
           <button type="button" aria-pressed={finish==='titanium'} onClick={()=>chooseFinish('titanium')}><i className={styles.titanium} aria-hidden="true"/>Titanium</button>

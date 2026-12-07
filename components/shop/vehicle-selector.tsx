@@ -37,7 +37,7 @@ export function SelectedVehicle({ selection, compact = false }: { selection: Tec
     <img {...image} alt="" />
     <div className={styles.selectedDetails}>
       <p>{name}</p>
-      <Link className={styles.change} href={`/partners/techart?${query}#vehicles`}>Change car</Link>
+      <Link className={styles.change} href={`/upgrades/techart?${query}#vehicles`}>Change car</Link>
     </div>
   </div>;
 }

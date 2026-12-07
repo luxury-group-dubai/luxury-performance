@@ -69,7 +69,7 @@ export function categoryOf(p: CatalogProduct) {
   return /accessor/.test(type) ? 'Accessories' : 'Other parts';
 }
 export const inStockShopPath = '/shop/in-stock';
-export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; submodel?: string; category?: string; q?: string; sort?: string; page?: string };
+export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; submodel?: string; upgrade?: string; category?: string; q?: string; sort?: string; page?: string };
 export function techartFitKeys(fit: string, body?: string) {
   // Both distinct 992.1 cars have parts in this shared manufacturer column.
   // Model-specific approval is applied separately by bodyMatch.
@@ -138,7 +138,7 @@ export function updateFilters(current: Filters, changes: Partial<Filters>): Filt
 }
 export function filterUrl(basePath: string, filters: Filters) {
   const params = new URLSearchParams();
-  for (const key of ['stock', 'brand', 'make', 'model', 'generation', 'fit', 'body', 'category', 'q', 'sort', 'page'] as const) {
+  for (const key of ['stock', 'brand', 'make', 'model', 'generation', 'fit', 'body', 'upgrade', 'category', 'q', 'sort', 'page'] as const) {
     const value = filters[key]?.trim();
     if (value) params.set(key, value);
   }

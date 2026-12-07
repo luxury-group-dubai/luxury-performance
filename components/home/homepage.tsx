@@ -30,10 +30,10 @@ export function Homepage() {
     <section id="brands" className={`${styles.container} ${styles.section}`} aria-labelledby="brands-title">
       <div className={styles.sectionHead}>
         <h2 id="brands-title">The names behind<br />the performance.</h2>
-        <Link href="/partners" className={styles.textLink}>Explore our partners</Link>
+        <Link href="/upgrades" className={styles.textLink}>Explore our upgrade brands</Link>
       </div>
       <div className={styles.brandGrid}>
-        {brands.map(brand => <Link key={brand.slug} href={`/partners/${brand.slug}`} className={styles.brandItem} data-brand={brand.slug}>
+        {brands.map(brand => <Link key={brand.slug} href={`/upgrades/${brand.slug}`} className={styles.brandItem} data-brand={brand.slug}>
           <div className={styles.brandLogo}><img src={`/brand/navigation/${brand.logo}`} alt="" width="180" height="48" loading="lazy" /></div>
           <div><h3>{brand.name}</h3><p>{brand.line}</p></div>
         </Link>)}
@@ -53,8 +53,8 @@ export function Homepage() {
         <div className={styles.featureCopy}>
           <h2 id="techart-title">TECHART.<br />For your Porsche.</h2>
           <p>Choose your model, generation and body style. Then explore the exterior, wheel, interior and performance options that fit.</p>
-          <Link className={styles.button} href="/partners/techart#vehicles">Choose your Porsche</Link>
-          <Link className={styles.textLink} href="/partners/techart">Explore TECHART</Link>
+          <Link className={styles.button} href="/upgrades/techart#vehicles">Choose your Porsche</Link>
+          <Link className={styles.textLink} href="/upgrades/techart">Explore TECHART</Link>
         </div>
       </div>
     </section>
@@ -63,7 +63,7 @@ export function Homepage() {
       <Suspense fallback={<div className={styles.productGrid} aria-label="Loading products">{[0,1,2,3].map(index => <div key={index} className={styles.productImage} aria-hidden="true" />)}</div>}>
         <HomeProducts />
       </Suspense>
-      <div className={styles.modelLinks} aria-label="More NOVITEC parts"><span>More from NOVITEC</span>{novitecModels.slice(1).map(([name,make,model]) => <Link key={model} href={`/shop?brand=novitec&make=${make}&model=${model}`}>{name}</Link>)}<Link href="/shop?brand=novitec&make=ferrari">NOVITEC for Ferrari</Link><Link href="/partners/novitec">Explore NOVITEC</Link></div>
+      <div className={styles.modelLinks} aria-label="More NOVITEC parts"><span>More from NOVITEC</span>{novitecModels.slice(1).map(([name,make,model]) => <Link key={model} href={`/shop?brand=novitec&make=${make}&model=${model}`}>{name}</Link>)}<Link href="/shop?brand=novitec&make=ferrari">NOVITEC for Ferrari</Link><Link href="/upgrades/novitec">Explore NOVITEC</Link></div>
     </section>
     <section className={styles.dark} aria-labelledby="valvetronic-title">
       <div className={`${styles.container} ${styles.feature}`}>
@@ -71,7 +71,7 @@ export function Homepage() {
         <div className={styles.featureCopy}>
           <h2 id="valvetronic-title">Valvetronic Designs.</h2>
           <p>Explore valved sport exhaust systems, downpipes and supporting components. Watch sound videos on selected product pages.</p>
-          <Link className={styles.button} href="/partners/valvetronic">Shop Valvetronic</Link>
+          <Link className={styles.button} href="/upgrades/valvetronic">Shop Valvetronic</Link>
           <div className={styles.featureLinks}><Link href="/shop?brand=valvetronic&make=porsche">Porsche</Link><Link href="/shop?brand=valvetronic&make=bmw">BMW</Link><Link href="/shop?brand=valvetronic&make=mercedes">Mercedes-Benz</Link></div>
         </div>
       </div>

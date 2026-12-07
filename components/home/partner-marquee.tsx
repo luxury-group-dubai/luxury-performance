@@ -14,7 +14,7 @@ const partners: PartnerLogo[] = [
   { name: 'Valvetronic Designs', slug: 'valvetronic' },
   { name: 'TECHART', slug: 'techart' },
   { name: 'FI Exhaust', slug: 'fi-exhaust' },
-  { name: 'Gintani', slug: 'gintani', href: '/partners/gintani', label: 'Explore Gintani' },
+  { name: 'Gintani', slug: 'gintani', href: '/upgrades/gintani', label: 'Explore Gintani' },
   { name: 'Liberty Walk', slug: 'liberty-walk', href: '/contact?programme=Liberty%20Walk', label: 'Enquire about Liberty Walk' },
   { name: 'Voltrix', slug: 'voltrix', href: '/contact?programme=Voltrix', label: 'Enquire about Voltrix' },
 ];
@@ -78,7 +78,7 @@ export function PartnerMarquee() {
                   {logos.map(partner => (
                     <Link
                       key={partner.slug}
-                      href={partner.href ?? `/partners/${partner.slug}`}
+                      href={partner.href ?? `/upgrades/${partner.slug}`}
                       prefetch={false}
                       tabIndex={duplicate ? -1 : undefined}
                       aria-label={duplicate ? undefined : partner.label ?? `Explore ${partner.name}`}

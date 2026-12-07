@@ -20,7 +20,11 @@ export function VehicleVersionPicker({ versions, brand, generation, fit, onChang
       <legend>Version</legend>
       <div className={styles.fitmentOptions}>
         <button type="button" aria-pressed={!fit} onClick={() => onChange(generation)}>All versions</button>
-        {choices.map(version => <button key={version.key} type="button" aria-pressed={fit === version.key} onClick={() => onChange(generation, version.key)}>{version.version}<small>{version.count}</small></button>)}
+        {choices.map(version => {
+          return <button key={version.key} type="button" aria-pressed={fit === version.key} onClick={() => onChange(generation, version.key)}>
+            {version.version}<small>{version.count}</small>
+          </button>;
+        })}
       </div>
     </fieldset>}
   </div>;

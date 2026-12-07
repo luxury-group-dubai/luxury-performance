@@ -44,14 +44,14 @@ test('shop brands link to shopping or explicitly labelled enquiries', () => {
     const item = previewShopBrands.find(item => item.artwork === brand);
     assert(item.href.startsWith('/contact?programme=')); assert.equal(item.note, 'Private enquiry');
   }
-  assert(!previewShopBrands.some(item => item.href.startsWith('/partners/')));
+  assert(!previewShopBrands.some(item => item.href.startsWith('/upgrades/')));
 });
 test('manufacturer shortcuts preserve the selected make and provide the complete directory', () => {
   for (const item of previewPopularVehicles) {
     const url = new URL(item.href, 'https://example.com');
-    assert.equal(url.pathname, `/shop/vehicles/${item.make.replaceAll('_', '-')}`);
+    assert.equal(url.pathname, `/shop/brands/${item.make.replaceAll('_', '-')}`);
   }
-  assert(render({ selected: 'vehicles' }).includes('href="/shop/vehicles"'));
+  assert(render({ selected: 'vehicles' }).includes('href="/shop/brands"'));
 });
 test('stock links open the correct stock groups', () => {
   assert.deepEqual(previewStockLinks.map(item => new URL(item.href, 'https://example.com').searchParams.get('stock_group')), [null, 'used', 'urban']);

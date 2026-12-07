@@ -20,7 +20,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
     <header className="contact-intro">
         <h1>Contact</h1>
         <p>Need a part or planning an upgrade? Tell us about your car and we’ll help with fitment, availability and the next steps.</p>
-        <p>You can also <Link href="/shop">browse the shop</Link> or <Link href="/partners">explore our partner brands</Link> before starting your enquiry.</p>
+        <p>You can also <Link href="/shop">browse the shop</Link> or <Link href="/upgrades">explore our partner brands</Link> before starting your enquiry.</p>
     </header>
     <EnquiryForm initialInterest={interest} initialVehicle={typeof query.vehicle==='string'?query.vehicle.slice(0,150):''} programme={typeof query.programme==='string'?query.programme.slice(0,100):''} />
     <div className="contact-details">

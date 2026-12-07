@@ -8,7 +8,7 @@ import { renderToPipeableStream } from 'react-dom/server';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
-const source = readFileSync(new URL('../app/partners/[slug]/page.tsx', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../app/upgrades/[slug]/page.tsx', import.meta.url), 'utf8');
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 });

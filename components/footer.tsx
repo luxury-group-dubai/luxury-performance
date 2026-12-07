@@ -27,7 +27,8 @@ export function Footer() {
       <nav className={`${styles.group} ${styles.navigation}`} aria-label="Footer navigation">
         <span className={styles.label}>Discover</span>
         <Link href="/shop" className={`${styles.store} action-secondary`}>SHOP <ActionArrow size={13} /></Link>
-        <Link href="/partners">PARTNERS</Link>
+        <Link href="/upgrades">UPGRADES</Link>
+        <Link href="/brands">BRANDS</Link>
         <Link href="/tuning">TUNING</Link>
         <Link href="/about">ABOUT</Link>
         <Link href="/news">NEWS</Link>

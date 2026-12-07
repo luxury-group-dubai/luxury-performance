@@ -5,9 +5,9 @@ type Props = { partner: { slug: string; name: string }; marque?: string; model?:
 
 export function PartnerBreadcrumbs({ partner, marque, model }: Props) {
   const items = [
-    { name: 'PARTNERS', href: '/partners' },
-    { name: partner.name, href: `/partners/${partner.slug}` },
-    ...(marque ? [{ name: marque, href: `/partners/${partner.slug}/${marque.toLowerCase().replaceAll(' ', '-')}` }] : []),
+    { name: 'UPGRADES', href: '/upgrades' },
+    { name: partner.name, href: `/upgrades/${partner.slug}` },
+    ...(marque ? [{ name: marque, href: `/upgrades/${partner.slug}/${marque.toLowerCase().replaceAll(' ', '-')}` }] : []),
     ...(model ? [{ name: model, href: '' }] : []),
   ];
   return <nav className={styles.trail} aria-label="Breadcrumb">

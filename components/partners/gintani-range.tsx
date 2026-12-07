@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BrandArtwork } from '@/components/brand-artwork';
 import newsprint from '@/components/hero-newsprint.module.css';
 import { ArrowLink } from '@/components/ui';
-import styles from '@/app/partners/partners.module.css';
+import styles from '@/app/upgrades/partners.module.css';
 import { CapristoChapterNav } from './capristo-chapter-nav';
 import { PartnerFaq } from './partner-faq';
 

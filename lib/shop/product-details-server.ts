@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { shopifyAdmin } from './admin';
 import { formatDescription } from './description';
-import type { ProductDetailsContent, ProductDetailsPanel, Variant } from './types';
+import type { ProductDetailsContent, ProductDetailsPanel, Variant, VariantConfiguration } from './types';
 
 const DETAILS_QUERY = `query ProductDetailsContent($id: ID!) {
   product(id: $id) {
@@ -141,6 +141,19 @@ export function scopeHuracanProductDetails(content: ProductDetailsContent, vehic
   };
 }
 
+function detailsFromFields(product: ProductFields): ProductDetailsContent | undefined {
+  const description = panel(product.description, { title: 'Overview', aliases: /^(overview|description|product overview|product description)$/i });
+  if (!description) return;
+  return {
+    description,
+    fitment: panel(product.fitment, { title: 'Vehicle fitment', aliases: /^(vehicle )?(fitment|compatibility)$/i }),
+    included: panel(product.included),
+    installation: panel(product.installation, { title: 'Installation', aliases: /^(installation|fitting)$/i }),
+    faq: faqEntries(product.faq),
+    fitmentNote: product.fitmentNote?.value.trim() || undefined,
+  };
+}
+
 export const getProductDetailsContent = cache(async (id: string): Promise<ProductDetailsContent | undefined> => {
   try {
     const cacheOptions = process.env.NODE_ENV === 'development'
@@ -148,18 +161,53 @@ export const getProductDetailsContent = cache(async (id: string): Promise<Produc
       : { next: { revalidate: 300 } };
     const { product } = await shopifyAdmin<{ product: ProductFields | null }>(DETAILS_QUERY, { id }, cacheOptions);
     if (!product) return;
-    const description = panel(product.description, { title: 'Overview', aliases: /^(overview|description|product overview|product description)$/i });
-    if (!description) return;
-    return {
-      description,
-      fitment: panel(product.fitment, { title: 'Vehicle fitment', aliases: /^(vehicle )?(fitment|compatibility)$/i }),
-      included: panel(product.included),
-      installation: panel(product.installation, { title: 'Installation', aliases: /^(installation|fitting)$/i }),
-      faq: faqEntries(product.faq),
-      fitmentNote: product.fitmentNote?.value.trim() || undefined,
-    };
+    return detailsFromFields(product);
   } catch {
     // The existing Shopify description remains available if custom data cannot load.
     return undefined;
+  }
+});
+
+const VARIANT_CONFIGURATION_QUERY = `query VariantConfigurations($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on ProductVariant {
+      id
+      configuration: metafield(namespace: "lxp_details", key: "configuration") { value }
+    }
+  }
+}`;
+
+export const getVariantConfigurations = cache(async (ids: string[]): Promise<Record<string, VariantConfiguration>> => {
+  try {
+    const { nodes } = await shopifyAdmin<{ nodes: ({ id: string; configuration: { value: string } | null } | null)[] }>(
+      VARIANT_CONFIGURATION_QUERY, { ids },
+      process.env.NODE_ENV === 'development' ? { cache: 'no-store' } : { next: { revalidate: 300 } },
+    );
+    return Object.fromEntries(nodes.flatMap(node => {
+      if (!node?.configuration) return [];
+      try {
+        const data = JSON.parse(node.configuration.value) as {
+          sections?: Partial<Record<keyof ProductFields, string>>;
+          fitment?: unknown[];
+          photos?: unknown[];
+          motorsport?: boolean;
+        };
+        const field = (key: keyof ProductFields) => {
+          const value = data.sections?.[key];
+          return typeof value === 'string' ? { value } : null;
+        };
+        const details = detailsFromFields({
+          description: field('description'), fitment: field('fitment'), included: field('included'),
+          installation: field('installation'), faq: field('faq'), fitmentNote: field('fitmentNote'),
+        });
+        const fitment = Array.isArray(data.fitment) ? data.fitment.filter((value): value is string => typeof value === 'string') : [];
+        const photos = Array.isArray(data.photos) ? data.photos.filter((value): value is string => typeof value === 'string') : [];
+        return details ? [[node.id, { fitment, photos, motorsport: data.motorsport === true, details }]] : [];
+      } catch {
+        return [];
+      }
+    }));
+  } catch {
+    return {};
   }
 });

@@ -69,7 +69,7 @@ export function techartRedirect(pathname: string, search: URLSearchParams) {
   const query = Object.fromEntries(search) as Filters & { choose?: string };
   const segments = pathname.split('/').filter(Boolean);
   let filters: Filters;
-  if (pathname === '/partners/techart') {
+  if (pathname === '/upgrades/techart' || pathname === '/partners/techart') {
     if (!query.model && !query.fit && !query.generation) return;
     filters = { ...query, brand: 'techart', make: 'porsche', model: query.model || '911' };
   } else if (pathname === '/shop' && query.brand === 'techart' && !query.q) {

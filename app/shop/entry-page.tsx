@@ -5,7 +5,10 @@ import { ShopEntryPreview } from '../preview/shop/shop-entry';
 import { getPreviewStock } from '../preview/shop/stock-data';
 import { buildVehicleChoices } from '../preview/shop/vehicle-data';
 import { prepareBrandCatalogue } from '../preview/shop/brand-catalogue';
-export async function ShopEntryPage({ inStock = false }: { inStock?: boolean }) {
+import type { VehicleChoices } from '../preview/shop/vehicle-navigation';
+
+export async function ShopEntryPage({ inStock = false, vehicleChoices }: { inStock?: boolean; vehicleChoices?: VehicleChoices }) {
+  if (vehicleChoices) return <ShopEntryPreview models={vehicleChoices} stockProducts={[]} usedStockProducts={[]} stockFailed={false} />;
   const products = await getCatalog();
   const models = buildVehicleChoices(prepareBrandCatalogue(products));
   if (!inStock) return <ShopEntryPreview models={models} stockProducts={[]} usedStockProducts={[]} stockFailed={false} />;

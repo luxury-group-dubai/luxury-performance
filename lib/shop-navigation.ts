@@ -1,11 +1,11 @@
 export type ShopMenuItem = { name: string; href: string; logo?: string; wordmark?: string; logoClass?: string; artwork?: string; note?: string };
 export const brandMenu: ShopMenuItem[] = [
-  { name: 'NOVITEC', href: '/partners/novitec#top', artwork: 'novitec' },
-  { name: 'Valvetronic Designs', href: '/partners/valvetronic#top', artwork: 'valvetronic' },
-  { name: 'TECHART', href: '/partners/techart#top', artwork: 'techart' },
-  { name: 'FI Exhaust', href: '/partners/fi-exhaust#top', artwork: 'fi-exhaust' },
-  { name: 'Capristo', href: '/partners/capristo', artwork: 'capristo' },
-  { name: 'Gintani', href: '/partners/gintani', artwork: 'gintani' },
+  { name: 'NOVITEC', href: '/upgrades/novitec#top', artwork: 'novitec' },
+  { name: 'Valvetronic Designs', href: '/upgrades/valvetronic#top', artwork: 'valvetronic' },
+  { name: 'TECHART', href: '/upgrades/techart#top', artwork: 'techart' },
+  { name: 'FI Exhaust', href: '/upgrades/fi-exhaust#top', artwork: 'fi-exhaust' },
+  { name: 'Capristo', href: '/upgrades/capristo', artwork: 'capristo' },
+  { name: 'Gintani', href: '/upgrades/gintani', artwork: 'gintani' },
   { name: 'Liberty Walk', href: '/contact?programme=Liberty%20Walk', artwork: 'liberty-walk' },
   { name: 'Voltrix', href: '/contact?programme=Voltrix', artwork: 'voltrix' },
   { name: 'LXP Tuning', href: '/tuning', artwork: 'lxp-tuning' },

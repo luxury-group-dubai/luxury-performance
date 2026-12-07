@@ -58,6 +58,6 @@ export default function NlargoAllocationPage() {
       <div className={styles.enquiryIntro}><p className={styles.eyebrow}>A private conversation</p><span className={styles.status}>{nlargoStatus}</span><h2 id="enquiry-title">{nlargoAvailable ? 'Make it yours.' : 'Stay in the conversation.'}</h2><p>{nlargoAvailable ? 'Tell us about your plans for the N-LARGO. Our sales team will discuss the allocation, specification and next steps with you personally.' : 'Leave your details for a personal conversation about future NOVITEC opportunities.'}</p><p className={styles.scope}>Specification and commercial details are discussed privately.</p><a className={styles.direct} href={contact.whatsapp} target="_blank" rel="noopener noreferrer">Prefer to speak directly?<br /><strong>WhatsApp {contact.phone}</strong><ActionArrow size={18} /></a></div>
       <AllocationForm available={nlargoAvailable} />
     </section>
-    <nav className={styles.related} aria-label="Explore NOVITEC"><Link href="/partners/novitec">Explore NOVITEC <ActionArrow size={16} /></Link><Link href="/shop?brand=novitec&make=ferrari&model=12cilindri">12Cilindri parts <ActionArrow size={16} /></Link></nav>
+    <nav className={styles.related} aria-label="Explore NOVITEC"><Link href="/upgrades/novitec">Explore NOVITEC <ActionArrow size={16} /></Link><Link href="/shop?brand=novitec&make=ferrari&model=12cilindri">12Cilindri parts <ActionArrow size={16} /></Link></nav>
   </div>;
 }

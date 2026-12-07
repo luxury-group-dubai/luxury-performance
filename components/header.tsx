@@ -26,8 +26,18 @@ const VehicleMenu = dynamic(() => import('./vehicle-menu').then(module => module
 
 type ShopMenu = PreviewShopTab;
 const SHOP_HOVER_OPEN_DELAY = 160;
-const menus = [{ key: 'brands' as const, label: 'By brand' }, { key: 'vehicles' as const, label: 'By vehicle' }];
-const links = [{ name: 'HOME', href: '/' }, { name: 'PARTNERS', href: '/partners' }, { name: 'ABOUT', href: '/about' }, { name: 'NEWS', href: '/news' }, { name: 'CONTACT', href: '/contact' }];
+const menus = [{ key: 'brands' as const, label: 'Upgrades' }, { key: 'vehicles' as const, label: 'Brands' }];
+const primaryLinks = [
+  { name: 'UPGRADES', href: '/upgrades' },
+  { name: 'BRANDS', href: '/brands' },
+  { name: 'ABOUT', href: '/about' },
+];
+const fullMenuLinks = [
+  { name: 'HOME', href: '/' },
+  ...primaryLinks,
+  { name: 'NEWS', href: '/news' },
+  { name: 'CONTACT', href: '/contact' },
+];
 function BrandMenu({ close }: { close: () => void }) {
   return <>
     <MenuCards items={brandMenu} close={close} logoOnly />
@@ -80,7 +90,7 @@ export function Header() {
   const isShopRoute = pathname === '/shop' || pathname.startsWith('/shop/');
   const isShop = isShopRoute || pathname === '/studio/capristo';
   const keepHeaderVisible = isShopRoute || pathname.startsWith('/products/');
-  const partnerSlug = /^\/partners\/([^/]+)$/.exec(pathname)?.[1];
+  const partnerSlug = /^\/upgrades\/([^/]+)$/.exec(pathname)?.[1];
   const overlaysHero = pathname === '/' || pathname === '/about' || pathname === '/novitec-12cilindri-n-largo' || Boolean(partnerSlug && hasPartnerHeroOverlay(partnerSlug));
   const isContact = pathname === '/contact';
   const solidSurface = !overlaysHero && !isContact;
@@ -190,7 +200,7 @@ export function Header() {
       const edge = hero?.getAttribute('data-header-hero') === 'end' ? 'top' : 'bottom';
       const heroBottom = hero?.getBoundingClientRect()[edge] ?? 0;
       const headerHeight = nav.offsetHeight;
-      const partnerBrowsing = pathname === '/partners/capristo' || pathname === '/partners/gintani'
+      const partnerBrowsing = pathname === '/upgrades/capristo' || pathname === '/upgrades/gintani'
         ? document.querySelector('[data-partner-browsing]')?.getBoundingClientRect()
         : undefined;
       if (pathname === '/' && !film?.isConnected) {
@@ -344,13 +354,12 @@ export function Header() {
           {shopMenu && <div inert={shopClosing} aria-hidden={shopClosing || undefined} className={`${styles.dropdown} ${shopClosing ? "shop-dropdown-closing" : ""} ${previewNavigation ? styles.previewDropdown : ''}`} id="shop-menu" ref={dropdown} onPointerEnter={cancelHoverClose} onPointerLeave={scheduleShopClose}>
             {previewNavigation ? <PreviewShopMenu selected={shopMenu} select={setShopMenu} close={close} dismiss={() => { closeShop(); shopTrigger.current?.focus(); }} /> : <ShopContents selected={shopMenu === 'stock' ? 'brands' : shopMenu} select={setShopMenu} prefix="desktop-shop" close={close} dismiss={() => { closeShop(); shopTrigger.current?.focus(); }}/> }
             <div className={styles.menuFooter}>
-              <Link className="action-secondary" href="/partners" onClick={close}>Explore all partners <ActionArrow size={15}/></Link>
+              <Link className="action-secondary" href="/upgrades" onClick={close}>Explore upgrade brands <ActionArrow size={15}/></Link>
               <Link className="action-secondary" href="/contact" onClick={close}>Need help with fitment? <ActionArrow size={15}/></Link>
             </div>
           </div>}
         </div>
-        <Link href="/partners" onClick={close} aria-current={pathname === '/partners' ? 'page' : undefined}>PARTNERS</Link>
-        <Link href="/about" onClick={close} aria-current={pathname === '/about' ? 'page' : undefined}>ABOUT</Link>
+        {primaryLinks.map(link => <Link key={link.href} href={link.href} onClick={close} aria-current={pathname === link.href ? 'page' : undefined}>{link.name}</Link>)}
       </nav>
       <HomeLink inert={open} className="brand" onClick={close} aria-label="Luxury Performance home">
         <BrandLogo loading="eager" wordmark={false} />
@@ -367,7 +376,7 @@ export function Header() {
     {(open || menuClosing) && <div className={`navigation-glass-surface navigation-full-glass ${menuClosing ? "navigation-glass-closing" : ""}`} aria-hidden="true" />}
     {(open || menuClosing) && <div inert={menuClosing} aria-hidden={menuClosing || undefined} ref={panel} className={`mobile-menu ${menuClosing ? "navigation-menu-closing" : ""} ${styles.mobile} ${previewNavigation ? styles.previewMobile : ''}`} id="full-navigation"><nav aria-label="Full navigation"><div className={styles.fullShop}>
       {previewNavigation ? <PreviewShopMenu selected={mobileSection} select={setMobileSection} close={close} fullNavigation /> : <ShopContents selected={mobileSection === 'stock' ? 'brands' : mobileSection} select={setMobileSection} prefix="full-shop" close={close} label="SHOP"/>}
-      </div><div className={styles.mobileLinks}>{!previewNavigation && <span className={styles.sectionLabel}>Explore Luxury Performance</span>}{links.map(link => <Link key={link.name} href={link.href} onClick={close} aria-current={pathname === link.href ? 'page' : undefined}>{link.name}<ArrowUpRight size={20}/></Link>)}
+      </div><div className={styles.mobileLinks}>{!previewNavigation && <span className={styles.sectionLabel}>Explore Luxury Performance</span>}{fullMenuLinks.map(link => <Link key={link.href} href={link.href} onClick={close} aria-current={pathname === link.href ? 'page' : undefined}>{link.name}<ArrowUpRight size={20}/></Link>)}
       </div>
     </nav><div className={styles.menuDetails}>
       <p className={styles.menuMotto}>BEYOND ORDINARY.</p>
