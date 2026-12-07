@@ -99,7 +99,7 @@ export function novitecModelShopMetadata(scope: ShopRouteFilters, query: Record<
   const copy = novitecModelShopCopy(scope);
   if (!copy) return;
   const canonical = `/shop/novitec/${copy.make.replaceAll('_','-')}/${copy.model.replaceAll('_','-')}${copy.body ? `/${copy.body.replaceAll('_','-')}` : ''}${copy.submodel ? `/${copy.submodel.replaceAll('_','-')}` : ''}`;
-  const filtered = ['q', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'].some(key => Array.isArray(query[key]) ? query[key].some(Boolean) : Boolean(query[key]));
+  const filtered = ['q', 'upgrade', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'].some(key => Array.isArray(query[key]) ? query[key].some(Boolean) : Boolean(query[key]));
   return {
     title:copy.title, description:copy.description,
     alternates:{canonical}, robots:{index:live && !filtered,follow:true},

@@ -1,10 +1,10 @@
 import { permanentRedirect } from 'next/navigation';
 
 const destinations = new Map([
-  ['novitec-ferrari', '/partners/novitec'],
-  ['novitec-mclaren', '/partners/novitec'],
-  ['techart-porsche', '/partners/techart'],
-  ['fi-exhaust-lamborghini', '/partners/fi-exhaust'],
+  ['novitec-ferrari', '/upgrades/novitec'],
+  ['novitec-mclaren', '/upgrades/novitec'],
+  ['techart-porsche', '/upgrades/techart'],
+  ['fi-exhaust-lamborghini', '/upgrades/fi-exhaust'],
 ]);
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {

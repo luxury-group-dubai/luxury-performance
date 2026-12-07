@@ -10,14 +10,14 @@ import { techartGenerationIntroductions } from './techart-model-overview';
 import styles from './techart-step-picker.module.css';
 
 export type TechartOptions = Record<'911' | 'cayenne', VehicleGeneration[]>;
-type Props = { options: TechartOptions; model?: '911' | 'cayenne'; generation?: string; body?: string; fit?: string; headingLevel?: 2 | 3; liftOnHover?: boolean };
+type Props = { options: TechartOptions; model?: '911' | 'cayenne'; generation?: string; body?: string; fit?: string; headingLevel?: 2 | 3; liftOnHover?: boolean; upgrade?: string };
 
 export function techartStepHeading({ model, generation, fit }: Pick<Props, 'model' | 'generation' | 'body' | 'fit'>) {
   return !model ? 'Choose your Porsche.' : !generation ? `Choose your ${model === '911' ? '911' : 'Cayenne'} generation.`
     : !fit ? 'Choose your variant.' : 'Choose your body style.';
 }
 
-export function TechartStepPicker({ options, model, generation, body, fit, headingLevel = 2, liftOnHover = false }: Props) {
+export function TechartStepPicker({ options, model, generation, body, fit, headingLevel = 2, upgrade, liftOnHover = false }: Props) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const pickerClass = liftOnHover ? `${styles.picker} ${styles.liftOnHover}` : styles.picker;
   if (!model) return <section className={pickerClass} aria-label="Choose your Porsche.">
@@ -32,7 +32,7 @@ export function TechartStepPicker({ options, model, generation, body, fit, headi
           </summary>
           <div className={styles.expanded}>
             <div className={styles.generations}>
-              {[...options[key]].reverse().map(item => <Link className={styles.generation} key={item.key} href={shopBrandHref('techart', { make: 'porsche', model: key, generation: item.key })}>
+              {[...options[key]].reverse().map(item => <Link className={styles.generation} key={item.key} href={shopBrandHref('techart', { make: 'porsche', model: key, generation: item.key, upgrade })}>
                 <span className={styles.caption}><span>{item.name}</span><ArrowUpRight size={16} aria-hidden="true" /></span>
                 {techartGenerationIntroductions[item.key] && <small className={styles.introduced}>Introduced {techartGenerationIntroductions[item.key]}</small>}
               </Link>)}
@@ -51,7 +51,7 @@ export function TechartStepPicker({ options, model, generation, body, fit, headi
   const generationStep = !!model && !generation;
   return <section className={pickerClass} aria-label={techartStepHeading({ model, generation, body, fit })}>
     <div className={generationStep ? styles.generations : styles.grid}>
-      {cards.map(card => <Link className={generationStep ? styles.generation : styles.card} key={card.name} href={shopBrandHref('techart', card.filters)}>
+      {cards.map(card => <Link className={generationStep ? styles.generation : styles.card} key={card.name} href={shopBrandHref('techart', { ...card.filters, upgrade })}>
         {!generationStep && <div className={styles.image}>{card.image && <SelectorCarImage {...card.image} placeholder={(placeholders as Record<string, string>)[card.image.src] || card.image.src} optimized={false} />}</div>}
         <div className={styles.caption}><Heading>{card.name}</Heading><ArrowUpRight size={18} aria-hidden="true" /></div>
         {!generationStep && <p>{card.detail}</p>}

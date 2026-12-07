@@ -2,3 +2,45 @@
 .logo[data-make="chevrolet"] { max-width:120px; height:40px; }
 .monochrome { filter:brightness(0) invert(1); }
 .name { font-size:20px; font-weight:700; text-align:center; text-transform:uppercase; }
+
+.emblem,
+.largeMark {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: var(--brand-mark-height, clamp(70px, 8vw, 110px));
+}
+.emblem > img {
+  width: auto;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+}
+/* Crop the padding baked into the original navigation assets. */
+.emblem > [data-emblem="rolls_royce"] {
+  clip-path: inset(25.4% 36% 25.4% 35.8% round 3%);
+  transform: scale(1.95);
+}
+.emblem > [data-emblem="porsche"] {
+  clip-path: inset(0 0 10%);
+  transform: translateY(5.5%);
+}
+.emblem > [data-emblem="mercedes"] {
+  clip-path: inset(0 31% 35% 31%);
+  transform: translateY(24%) scale(1.5);
+}
+.emblem > [data-emblem="mclaren"] {
+  height: calc(var(--brand-mark-height, clamp(70px, 8vw, 110px)) * .64);
+  clip-path: inset(0 0 0 86.06%);
+  transform: translateX(-43.03%);
+}
+.largeMark [data-selector-logo] {
+  width: min(100%, 330px);
+  --selector-artwork-width: 100%;
+}
+.largeMark [data-selector-logo-artwork] img {
+  max-width: 100%;
+  height: calc(var(--brand-mark-height, 100px) * .78);
+  object-fit: contain;
+}

@@ -4,8 +4,8 @@ import { vehicleStepHref } from './vehicle-navigation';
 
 export type PreviewShopTab = 'brands' | 'vehicles' | 'stock';
 export const previewShopTabs: { key: PreviewShopTab; label: string; href: string }[] = [
-  { key: 'brands', label: 'BY BRAND', href: '/shop' },
-  { key: 'vehicles', label: 'BY VEHICLE', href: '/shop/vehicles' },
+  { key: 'brands', label: 'UPGRADES', href: '/shop' },
+  { key: 'vehicles', label: 'BRANDS', href: '/shop/brands' },
   { key: 'stock', label: 'IN STOCK', href: '/shop/in-stock' },
 ];
 export const previewShopBrands: ShopMenuItem[] = brandMenu.map(item => {

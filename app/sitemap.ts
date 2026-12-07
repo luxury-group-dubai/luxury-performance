@@ -12,6 +12,7 @@ import { shopBrandHref } from '@/lib/shop/routes';
 import { filterProducts } from '@/lib/shop/taxonomy';
 import { novitecModelKeys, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
 import { newsArticles } from '@/lib/news';
+import { carBrandPath } from './brands/catalogue';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3002';
@@ -20,9 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (process.env.SHOP_SEO_LIVE === 'true') {
     const products = await getCatalog();
     const choices = buildVehicleChoices(prepareBrandCatalogue(products));
-    const shopRoutes = new Set<string>(['/shop/vehicles', inStockShopPath, ...suppliers.map(item => `/shop/${item.slug}`)]);
+    const shopRoutes = new Set<string>(['/brands', inStockShopPath, ...suppliers.map(item => `/shop/${item.slug}`)]);
     for (const [make, models] of Object.entries(choices)) {
-      shopRoutes.add(`/shop/vehicles/${make.replaceAll('_', '-')}`);
+      if (models.length) routes.push(carBrandPath(make));
       for (const model of models) for (const choice of model.variants ?? [model]) for (const brand of choice.brands) {
         const path = brand.href.split('?')[0];
         const segments = path.split('/');
@@ -45,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.push(...ferrariModels.filter(model => Object.hasOwn(addedFerrariFamilies, model)).map(model => novitecModelPath('ferrari', model)));
     const lamborghiniModels = novitecModelKeys(novitecProductsForMake(products, 'lamborghini'), 'lamborghini');
     routes.push(...lamborghiniModels.filter(model => Object.hasOwn(lamborghiniVariantFamilies, model)).map(model => novitecModelPath('lamborghini', model)));
-    routes.push('/partners', ...partners.map(p => `/partners/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/partners/novitec/${make}`), ...['f8', '812', 'sf90', '12cilindri'].map(model => `/partners/novitec/ferrari/${model}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));
+    routes.push('/upgrades', ...partners.map(p => `/upgrades/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/upgrades/novitec/${make}`), ...['f8', '812', 'sf90', '12cilindri'].map(model => `/upgrades/novitec/ferrari/${model}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));
   }
 
   return [...new Set(routes)].map(path => ({ url: new URL(path, origin).toString() }));

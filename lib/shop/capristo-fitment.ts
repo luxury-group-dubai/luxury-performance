@@ -1,3 +1,4 @@
+import { jaguarDrivetrainLabels } from './jaguar-exhausts';
 import type { CatalogProduct } from './types';
 
 export type CapristoFitment = { key: string; generation?: string; generationLabel?: string; version: string };
@@ -19,6 +20,13 @@ export function capristoFitLabel(value: string) {
 }
 
 export function capristoFitment(key: string, make: string, model: string): CapristoFitment | undefined {
+  if (make === 'jaguar' && model === 'f_type') {
+    if (key === 'f_type_s') return { key, version: 'S · Exhaust only' };
+    const [, version, drivetrain] = /^f_type_([rs])_(2wd|4wd)$/.exec(key) ?? [];
+    if (drivetrain === '2wd' || drivetrain === '4wd') {
+      return { key, generation: drivetrain, generationLabel: jaguarDrivetrainLabels[drivetrain], version: version.toUpperCase() };
+    }
+  }
   let value = key;
   if (make === 'porsche') {
     const families: Record<string, RegExp> = {
@@ -52,7 +60,8 @@ export function capristoFitment(key: string, make: string, model: string): Capri
   const version = generation ? value.replace(generation, '').replace(/^_|_$/g, '').replace(/__+/g, '_') : value;
   return {
     key, generation,
-    generationLabel: generation ? capristoFitLabel(generation).replace(/\b[a-z]+\d+[a-z]?\b/gi, word => word.toUpperCase()) : undefined,
+    generationLabel: generation ? capristoFitLabel(generation)
+      .replace(/\b(?:[a-z]+\d+[a-z]?|[24]wd)\b/gi, word => word.toUpperCase()) : undefined,
     version: version ? capristoFitLabel(version) : 'Standard',
   };
 }

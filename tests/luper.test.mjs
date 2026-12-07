@@ -413,7 +413,7 @@ test('broad NOVITEC 812 enquiries lead to the vehicle range before individual pa
 test('a general vehicle enquiry uses its shop page without implying a product choice', () => {
   const result = catalog.rankLuperCatalog([catalogProduct('911', 'Porsche 911 exhaust', 'porsche', '911')],
     [{ role: 'user', content: 'Porsche 911' }], shopping.emptyLuperProfile(), '');
-  assert.equal(result.candidates[0].href, '/shop/vehicles/porsche/911');
+  assert.equal(result.candidates[0].href, '/shop/brands/porsche/911');
   assert.equal(result.candidates[0].title, 'Porsche 911');
   assert.equal(result.candidates[0].subtitle, 'Browse all available brands for this vehicle');
   assert.equal(result.candidates.some(card => card.kind === 'product'), false);
@@ -425,7 +425,7 @@ test('Urus all-brand browsing is never mislabeled as the partner with no supplie
     catalogProduct('urus-v', 'Valvetronic Lamborghini Urus exhaust', 'lamborghini', 'urus'),
   ];
   const result = catalog.rankLuperCatalog(products, [{ role: 'user', content: 'urus' }], shopping.emptyLuperProfile(), '');
-  assert.equal(result.candidates[0].href, '/shop/vehicles/lamborghini/urus');
+  assert.equal(result.candidates[0].href, '/shop/brands/lamborghini/urus');
   assert.equal(result.candidates[0].title, 'Lamborghini Urus');
   assert.doesNotMatch(result.candidates[0].title, /FI Exhaust/);
 });
@@ -438,7 +438,7 @@ test('bare F8 lookups use a verified browse reply, while outages never claim abs
     const found = catalog.rankLuperCatalog(products, messages, shopping.emptyLuperProfile(), '');
     const result = luperBrowseReply(messages, found);
     assert.match(result.reply, /browse the Ferrari F8 range/);
-    assert.equal(result.shopping.recommendations[0].href, '/shop/vehicles/ferrari/f8');
+    assert.equal(result.shopping.recommendations[0].href, '/shop/brands/ferrari/f8');
     assert.equal(result.shopping.contactTeam, false);
   }
   const messages = [{ role: 'user', content: 'F8 exhaust' }];
@@ -467,7 +467,7 @@ test('API serves F8 range lookups without an AI call or budget reservation', asy
     assert.equal(response.status, 200);
     const events = await streamEvents(response.body);
     assert.match(events[0].delta, /Ferrari F8 range/);
-    assert.equal(events[1].shopping.recommendations[0].href, '/shop/vehicles/ferrari/f8');
+    assert.equal(events[1].shopping.recommendations[0].href, '/shop/brands/ferrari/f8');
     assert.equal(events[2].type, 'done');
   } finally {
     global.fetch = originalFetch;
@@ -598,7 +598,7 @@ test('legacy collection destinations redirect to the current shop without extern
   assert.equal(legacyCollectionHref('brand-techart'), '/shop/techart');
   assert.equal(legacyCollectionHref('ferrari-f8', { brand: 'novitec' }), '/shop/novitec/ferrari/f8');
   assert.equal(legacyCollectionHref('rolls-royce-cullinan', { brand: ['novitec'] }), '/shop/novitec/rolls-royce/cullinan');
-  assert.equal(legacyCollectionHref('ferrari-purosangue'), '/shop/vehicles/ferrari/purosangue');
+  assert.equal(legacyCollectionHref('ferrari-purosangue'), '/shop/brands/ferrari/purosangue');
   assert.equal(legacyCollectionHref('unknown', { brand: '//evil.test' }), null);
 });
 
@@ -654,16 +654,16 @@ test('a changed vehicle does not inherit the previous supplier or hide other bra
   ];
   const found = catalog.rankLuperCatalog(products, [{ role: 'user', content: 'NOVITEC 812' }, { role: 'user', content: 'F8' }],
     { ...shopping.emptyLuperProfile(), make: 'Ferrari', model: '812' }, '');
-  assert.equal(found.directBrowse[0].href, '/shop/vehicles/ferrari/f8');
+  assert.equal(found.directBrowse[0].href, '/shop/brands/ferrari/f8');
 });
 
 
 test('Valvetronic model aliases still resolve after canonical shop family grouping', () => {
   const cases = [
-    ['mercedes_benz', 'g63', 'Mercedes-Benz G63', '/shop/vehicles/mercedes-benz/g-class'],
-    ['mercedes_benz', 'c63s', 'Mercedes-Benz C63S', '/shop/vehicles/mercedes-benz/c63'],
-    ['bmw', 'm5cs', 'BMW M5CS', '/shop/vehicles/bmw/m5'],
-    ['bmw', 'm340', 'BMW M340', '/shop/vehicles/bmw/m340i'],
+    ['mercedes_benz', 'g63', 'Mercedes-Benz G63', '/shop/brands/mercedes-benz/g-class'],
+    ['mercedes_benz', 'c63s', 'Mercedes-Benz C63S', '/shop/brands/mercedes-benz/c63'],
+    ['bmw', 'm5cs', 'BMW M5CS', '/shop/brands/bmw/m5'],
+    ['bmw', 'm340', 'BMW M340', '/shop/brands/bmw/m340i'],
   ];
   for (const [make, model, query, expected] of cases) {
     const products = [catalogProduct(model, `${query} exhaust`, make, model)];

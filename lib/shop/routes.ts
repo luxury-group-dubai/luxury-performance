@@ -2,11 +2,12 @@ import type { Filters } from './taxonomy';
 import { normalizeNovitecFilters } from './novitec-variants';
 import { valvetronicModelKey } from './valvetronic-models';
 import { normalizeTechartRoute, parseTechartPath, techartPath } from './techart-routes';
+import { lxpCategoryScope } from './lxp-categories';
 
 export type ShopRouteFilters = Filters & { choose?: string; view?: string; stock_group?: string; show?: string };
 const slug = (value: string) => encodeURIComponent(value.replaceAll('_', '-'));
 const key = (value?: string) => value?.replaceAll('-', '_');
-const extraKeys = ['category', 'sort', 'q', 'fit', 'generation', 'choose', 'view', 'stock_group', 'show', 'page'] as const;
+const extraKeys = ['upgrade', 'category', 'sort', 'q', 'fit', 'generation', 'choose', 'view', 'stock_group', 'show', 'page'] as const;
 function extras(path: string, filters: ShopRouteFilters, omit: string[] = []) {
   const query = new URLSearchParams();
   for (const name of extraKeys) if (filters[name] && !omit.includes(name)) query.set(name, filters[name]!);
@@ -19,8 +20,16 @@ export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
   const submodel = brand === 'novitec' && filters.make === 'lamborghini' && filters.model === 'huracan' && filters.body && filters.submodel;
   return extras(submodel ? `${path}/${slug(submodel)}` : path, { ...values, ...filters });
 }
-export function vehicleBrowseHref(make?: string, model?: string, body?: string) {
-  return ['/shop/vehicles', ...(make ? [slug(make)] : []), ...(make && model ? [slug(model)] : []), ...(make && model && body ? [slug(body)] : [])].join('/');
+export function vehicleBrowseHref(make?: string, model?: string, body?: string, upgrade?: string) {
+  const path = ['/shop/brands', ...(make ? [slug(make)] : []), ...(make && model ? [slug(model)] : []), ...(make && model && body ? [slug(body)] : [])].join('/');
+  return withShopUpgrade(path, upgrade);
+}
+export function withShopUpgrade(href: string, upgrade?: string) {
+  if (!upgrade) return href;
+  const [path, query] = href.split('?');
+  const params = new URLSearchParams(query);
+  params.set('upgrade', upgrade);
+  return `${path}?${params}`;
 }
 export function stockBrowseHref(values: ShopRouteFilters = {}) {
   const query = new URLSearchParams();
@@ -30,7 +39,7 @@ export function stockBrowseHref(values: ShopRouteFilters = {}) {
 export function shopPathFilters(pathname: string): ShopRouteFilters {
   const segments = pathname.split('/').filter(Boolean);
   if (segments[0] !== 'shop' || !segments[1]) return {};
-  if (segments[1] === 'vehicles') return { view: 'vehicles', make: key(segments[2]), model: key(segments[3]), body: key(segments[4]) };
+  if (segments[1] === 'brands' || segments[1] === 'vehicles') return { view: 'vehicles', make: key(segments[2]), model: key(segments[3]), body: key(segments[4]) };
   if (segments[1] === 'in-stock') return { view: 'stock' };
   if (segments[1] === 'search') return {};
   if (segments[1] === 'techart' && segments[2] === 'porsche' && segments[3]) {
@@ -44,7 +53,7 @@ export function legacyShopHref(values: ShopRouteFilters) {
   if (values.q) return `/shop/search?${new URLSearchParams({ q: values.q })}`;
   if (values.stock === 'in-stock' || values.view === 'stock') return stockBrowseHref(values);
   if (values.brand) return shopBrandHref(values.brand, values);
-  if (values.make || values.view === 'vehicles') return vehicleBrowseHref(values.make, values.model, values.body);
+  if (values.make || values.view === 'vehicles') return vehicleBrowseHref(values.make, values.model, values.body, values.upgrade);
   return '/shop';
 }
 
@@ -62,4 +71,17 @@ export function productHref(handle: string, from?: string) {
     query.set('variant', '50519182049333');
   }
   return `${path}?${query}`;
+}
+
+export function productCardHrefs(handle: string, from?: string) {
+  const canonical = productHref(handle);
+  if (from && lxpCategoryScope(from.split('?')[0])) return { href: canonical, destination: productHref(handle, from) };
+  const source = shopPathFilters(from?.split('?')[0] ?? '');
+  if (!source.make || !source.model || !source.brand) return { href: canonical, destination: canonical };
+  const destination = productHref(handle, from);
+
+  // Exact Huracán fitment scopes the available SKUs on the server. The Targa
+  // spoiler needs its preselected variant even when opened in a new tab.
+  const needsFitment = Boolean(source.submodel) || new URLSearchParams(destination.split('?')[1]).has('variant');
+  return { href: needsFitment ? destination : canonical, destination };
 }

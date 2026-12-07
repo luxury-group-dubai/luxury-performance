@@ -325,6 +325,7 @@
   .mobile:not(:global(.navigation-menu-closing)) .mobileLinks > a:nth-child(3) { animation-delay:.18s; }
   .mobile:not(:global(.navigation-menu-closing)) .mobileLinks > a:nth-child(4) { animation-delay:.22s; }
   .mobile:not(:global(.navigation-menu-closing)) .mobileLinks > a:nth-child(5) { animation-delay:.26s; }
+  .mobile:not(:global(.navigation-menu-closing)) .mobileLinks > a:nth-child(6) { animation-delay:.30s; }
   .mobile:not(:global(.navigation-menu-closing)) .menuDetails { animation-delay:.20s; }
   @keyframes full-menu-content-in { from { opacity:0; transform:translateY(70%); } to { opacity:1; transform:translateY(0); } }
 }

@@ -32,7 +32,7 @@ test('vehicle entry includes manufacturers beyond the old navigation list', () =
 });
 test('single-brand models open products and multiple brands open brand selection', () => {
   const choices = buildVehicleChoices([part('Capristo', 'toyota', 'supra'), part('Valvetronic Designs', 'toyota', 'supra'), part('Valvetronic Designs', 'subaru', 'wrx')]);
-  assert.equal(vehicleChoiceHref('toyota', choices.toyota[0]), '/shop/vehicles/toyota/supra');
+  assert.equal(vehicleChoiceHref('toyota', choices.toyota[0]), '/shop/brands/toyota/supra');
   const target = new URL(vehicleChoiceHref('subaru', choices.subaru[0]), 'https://example.com');
   assert.equal(target.pathname, '/shop/valvetronic/subaru/wrx');
 });

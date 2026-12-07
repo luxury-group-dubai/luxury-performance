@@ -114,7 +114,7 @@ const divisions = [
     image: '/images/nlargo/hero-front-red.webp',
     story: 'Today, we bring that workshop experience to owners choosing their next upgrade. At LXP, we help you find the exhaust, wheels or carbon fibre parts that fit your car.',
     alt: 'Front view of the NOVITEC Ferrari 12Cilindri N-LARGO under red studio lights',
-    href: '/partners', link: 'Meet our partners',
+    href: '/upgrades', link: 'Meet our partners',
   },
 ].map(division => {
   const slug = division.period.toLowerCase();

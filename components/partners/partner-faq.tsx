@@ -102,7 +102,7 @@ const questions = {
   novitec: [
     {
       question: 'Which cars does NOVITEC support?',
-      answer: <>Explore NOVITEC for <Link href="/partners/novitec/ferrari">Ferrari</Link>, <Link href="/partners/novitec/lamborghini">Lamborghini</Link>, <Link href="/partners/novitec/mclaren">McLaren</Link> and <Link href="/partners/novitec/rolls-royce">Rolls-Royce</Link>. Available parts depend on the model, generation and body style. Choose your exact vehicle before ordering.</>,
+      answer: <>Explore NOVITEC for <Link href="/upgrades/novitec/ferrari">Ferrari</Link>, <Link href="/upgrades/novitec/lamborghini">Lamborghini</Link>, <Link href="/upgrades/novitec/mclaren">McLaren</Link> and <Link href="/upgrades/novitec/rolls-royce">Rolls-Royce</Link>. Available parts depend on the model, generation and body style. Choose your exact vehicle before ordering.</>,
     },
     {
       question: 'How do I check whether a NOVITEC part fits my car?',

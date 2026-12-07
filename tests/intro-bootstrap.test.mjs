@@ -134,7 +134,7 @@ test('bootstrap releases the page if hydration never arrives', () => {
 
 test('direct partner visits paint immediately and preserve anchors without consuming the homepage intro', () => {
   const storage = new Map();
-  for (const pathname of ['/partners/valvetronic', '/partners/techart', '/partners/novitec/ferrari']) {
+  for (const pathname of ['/upgrades', '/upgrades/valvetronic', '/upgrades/techart', '/upgrades/novitec/ferrari']) {
     const result = page({ pathname, storage, reload: true, hash: '#vehicles' });
     assert.equal(result.dataset.lxpIntro, undefined);
     assert.equal(result.scrolls.length, 0);

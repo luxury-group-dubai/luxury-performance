@@ -16,7 +16,7 @@ function load(path) {
   new Function('require', 'module', 'exports', outputText)(specifier => load(specifier.startsWith('@/') ? resolve(root, specifier.slice(2)) : resolve(dirname(path), specifier)), compiled, compiled.exports);
   return compiled.exports;
 }
-const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref } = load(resolve(root, 'lib/shop/routes.ts'));
+const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref, productCardHrefs } = load(resolve(root, 'lib/shop/routes.ts'));
 test('brand paths round-trip manufacturer, model and variant without losing filters', () => {
   const target = shopBrandHref('novitec', { make: 'rolls_royce', model: 'cullinan', body: 'series_ii', category: 'Performance & Exhaust', sort: 'price-up' });
   const url = new URL(target, 'https://example.com');
@@ -35,11 +35,11 @@ test('TECHART trim filters survive the clean vehicle URL', () => {
   assert.equal(target, '/shop/techart/porsche/911/992-2/targa-4-gts');
 });
 test('stock, vehicle and search legacy links use their production destinations', () => {
-  assert.equal(legacyShopHref({ view: 'vehicles', make: 'ferrari', model: '12cilindri', body: 'spider' }), '/shop/vehicles/ferrari/12cilindri/spider');
+  assert.equal(legacyShopHref({ view: 'vehicles', make: 'ferrari', model: '12cilindri', body: 'spider' }), '/shop/brands/ferrari/12cilindri/spider');
   assert.equal(legacyShopHref({ stock: 'in-stock' }), '/shop/in-stock');
   assert.equal(stockBrowseHref({ view: 'stock', stock_group: 'used', show: '48' }), '/shop/in-stock?stock_group=used&show=48');
   assert.equal(legacyShopHref({ q: 'carbon & exhaust' }), '/shop/search?q=carbon+%26+exhaust');
-  assert.equal(vehicleBrowseHref('alfa_romeo', '4c'), '/shop/vehicles/alfa-romeo/4c');
+  assert.equal(vehicleBrowseHref('alfa_romeo', '4c'), '/shop/brands/alfa-romeo/4c');
   assert.deepEqual(shopPathFilters('/shop/search'), {});
   assert.deepEqual(shopPathFilters('/shop/in-stock'), { view: 'stock' });
 });
@@ -76,12 +76,12 @@ test('Valvetronic vehicle links preserve make scopes and untagged range searches
 
 const { legacyCollectionHref } = load(resolve(root, 'lib/shop/legacy-collections.ts'));
 test('retired Shopify collection aliases keep vehicle and body context', () => {
-  assert.equal(legacyCollectionHref('f8-spider-copy-1'), '/shop/vehicles/ferrari/f8/spider');
-  assert.equal(legacyCollectionHref('812-gts-copy'), '/shop/vehicles/ferrari/812/gts');
-  assert.equal(legacyCollectionHref('ferrari-812-copy-1'), '/shop/vehicles/ferrari/812');
-  assert.equal(legacyCollectionHref('750s-coupe-copy'), '/shop/vehicles/mclaren/750s');
-  assert.equal(legacyCollectionHref('urus-performante'), '/shop/vehicles/lamborghini/urus/performante');
-  assert.equal(legacyCollectionHref('car-rolls-royce-1'), '/shop/vehicles/rolls-royce');
+  assert.equal(legacyCollectionHref('f8-spider-copy-1'), '/shop/brands/ferrari/f8/spider');
+  assert.equal(legacyCollectionHref('812-gts-copy'), '/shop/brands/ferrari/812/gts');
+  assert.equal(legacyCollectionHref('ferrari-812-copy-1'), '/shop/brands/ferrari/812');
+  assert.equal(legacyCollectionHref('750s-coupe-copy'), '/shop/brands/mclaren/750s');
+  assert.equal(legacyCollectionHref('urus-performante'), '/shop/brands/lamborghini/urus/performante');
+  assert.equal(legacyCollectionHref('car-rolls-royce-1'), '/shop/brands/rolls-royce');
 });
 test('retired brand and category collections lead to relevant current ranges', () => {
   assert.equal(legacyCollectionHref('techart-porsche-911'), '/shop/techart/porsche/911');
@@ -149,8 +149,9 @@ test('legacy TECHART migrations retain category, sort and tracking values withou
   assert.equal(target,'/shop/techart/porsche/911/992-2/carrera-t/coupe?category=Exhaust&sort=price-up&utm_source=google');
   const next=new URL(target,'https://example.com');
   assert.equal(techartRedirect(next.pathname,next.searchParams),undefined);
+  assert.equal(techartRedirect('/upgrades/techart',new URLSearchParams('model=cayenne')),'/shop/techart/porsche/cayenne');
   assert.equal(techartRedirect('/partners/techart',new URLSearchParams('model=cayenne')),'/shop/techart/porsche/cayenne');
-  assert.equal(techartRedirect('/partners/techart',new URLSearchParams()),undefined);
+  assert.equal(techartRedirect('/upgrades/techart',new URLSearchParams()),undefined);
   assert.equal(techartRedirect('/shop',new URLSearchParams('brand=capristo&make=ferrari')),undefined);
 });
 
@@ -176,7 +177,41 @@ test('legacy TECHART migrations retain category, sort and tracking values withou
   assert.equal(shopBrandHref('techart',{...base,fit:carrera.fit,body:'targa'}),'/shop/techart/porsche/911/992-2/targa-4s');
 });
 
-const { productBreadcrumbs, productBackLink } = load(resolve(root,'lib/shop/product-breadcrumbs.ts'));
+const { productBreadcrumbs, productBackLink, sameSiteShopReferrer } = load(resolve(root,'lib/shop/product-breadcrumbs.ts'));
+const { lxpCategoryOf, lxpCategoryScope } = load(resolve(root, 'lib/shop/lxp-categories.ts'));
+
+test('LXP combines exhausts and engine tuning across suppliers', () => {
+  const downpipe = { vendor: 'Valvetronic Designs', title: 'Lexus downpipes', productType: 'Downpipes', tags: ['make_lexus'] };
+  const exhaust = { vendor: 'NOVITEC', title: 'Ferrari exhaust', productType: 'Exhaust', tags: [], programmeCategory: 'Performance & Exhaust' };
+  const tuning = { ...exhaust, title: 'Ferrari engine tuning module', productType: 'Engine tuning' };
+  assert.equal(lxpCategoryOf(downpipe).slug, 'performance-and-exhausts');
+  assert.equal(lxpCategoryOf(exhaust).slug, 'performance-and-exhausts');
+  assert.equal(lxpCategoryOf(tuning).slug, 'performance-and-exhausts');
+  for (const legacy of ['exhausts', 'performance-and-tuning']) {
+    assert.equal(lxpCategoryScope(`/shop/brands/ferrari/upgrades/${legacy}`).category.slug, 'performance-and-exhausts');
+  }
+});
+
+test('upgrade browsing keeps the category across the model and supplier steps', () => {
+  const { vehicleChoiceHref } = load(resolve(root, 'app/preview/shop/vehicle-navigation.ts'));
+  const upgrade = 'performance-and-exhausts';
+  const coupe = { slug: '12cilindri', body: 'coupe', brands: [{ href: '/shop/novitec/ferrari/12cilindri/coupe' }] };
+  const family = { slug: '12cilindri', brands: [], variants: [coupe] };
+  assert.equal(vehicleBrowseHref('ferrari', undefined, undefined, upgrade), '/shop/brands/ferrari?upgrade=performance-and-exhausts');
+  assert.equal(vehicleChoiceHref('ferrari', family, upgrade), '/shop/brands/ferrari/12cilindri?upgrade=performance-and-exhausts');
+  assert.equal(vehicleChoiceHref('ferrari', coupe, upgrade), '/shop/novitec/ferrari/12cilindri/coupe?upgrade=performance-and-exhausts');
+  assert.equal(vehicleChoiceHref('ferrari', coupe), coupe.brands[0].href);
+  assert.equal(shopBrandHref('techart', { make: 'porsche', model: '911', upgrade }), '/shop/techart/porsche/911?upgrade=performance-and-exhausts');
+});
+
+test('the product back link retains a verified upgrade category', () => {
+  const product = { handle: 'lexus-exhaust', vendor: 'Valvetronic Designs', title: 'Lexus valved exhaust system', productType: 'Exhaust', tags: ['make_lexus', 'model_lc_500'] };
+  const from = '/shop/valvetronic/lexus/lc-500?upgrade=performance-and-exhausts&page=2';
+  assert.deepEqual(productCardHrefs(product.handle, from), { href: '/products/lexus-exhaust', destination: productHref(product.handle, from) });
+  assert.equal(productBackLink(product, from).href, from);
+  assert.equal(productBackLink(product, '/shop/brands/lexus/upgrades/exhausts').href, '/shop/brands/lexus?upgrade=performance-and-exhausts');
+  assert.equal(productBackLink(product, from.replace('performance-and-exhausts', 'wheels')).href, '/shop/valvetronic/lexus/lc-500');
+});
 const hood = {handle:'techart-aero-engine-hood-for-porsche-cayenne-e3-2',title:'TECHART Aero Engine Hood',vendor:'TECHART',productType:'Aerodynamics',tags:['car_make_porsche','car_model_cayenne','fit_e3_2_turbo_e_hybrid'],priceRange:{minVariantPrice:{amount:'100',currencyCode:'AED'}}};
 test('product breadcrumbs preserve verified vehicle context and exact final shop filters',()=>{
   const from='/shop/techart/porsche/cayenne/e3-2/turbo-e-hybrid/suv?category=Aerodynamics&sort=price-up';
@@ -197,6 +232,15 @@ test('multi-model products do not invent a vehicle on direct visits',()=>{
 
 test('direct product back links use the broad model shop',()=>{
   assert.equal(productBackLink(hood).href,'/shop/techart/porsche/cayenne');
+});
+
+test('clean product links retain a verified shop referrer for Back', () => {
+  const host = 'www.luxuryperformance.com';
+  const from = '/shop/techart/porsche/cayenne/e3-2/turbo-e-hybrid/suv?category=Aerodynamics';
+  assert.equal(productBackLink(hood, sameSiteShopReferrer(`https://${host}${from}`, host)).href, from);
+  for (const referrer of [null, 'invalid', `https://other.example${from}`, `https://${host}.other.example${from}`, `https://${host}/contact`, `ftp://${host}${from}`]) {
+    assert.equal(sameSiteShopReferrer(referrer, host), undefined, referrer);
+  }
 });
 
 const {novitecModelShopMetadata}=load(resolve(root,'lib/shop/novitec-model-seo.ts'));
@@ -279,6 +323,19 @@ test('NOVITEC model and version pages have distinct metadata and the expected ca
 });
 
 
+test('product cards expose clean links and retain model context for same-tab navigation', () => {
+  const handle = 'example-part';
+  const href = '/products/example-part';
+  for (const source of [undefined, '/shop', '/shop/in-stock', '/shop/techart', '/shop/brands/porsche/911']) {
+    assert.deepEqual(productCardHrefs(handle, source), { href, destination: href });
+  }
+  const from = '/shop/novitec/ferrari/sf90/spider?category=Aerodynamics&sort=price-up';
+  assert.deepEqual(productCardHrefs(handle, from), { href, destination: productHref(handle, from) });
+  const exactFitment = '/shop/novitec/lamborghini/huracan/evo/rwd';
+  const destination = productHref(handle, exactFitment);
+  assert.deepEqual(productCardHrefs(handle, exactFitment), { href: destination, destination });
+});
+
 test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', () => {
   const spoiler = 'techart-rear-spoiler-iii-for-porsche-911-992-1-092-100-820-009';
   const base = { make: 'porsche', model: '911' };
@@ -288,7 +345,10 @@ test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', (
     assert.equal(href.pathname, `/products/${spoiler}`);
     assert.equal(href.searchParams.get('from'), from);
     assert.equal(href.searchParams.get('variant'), '50519182049333');
+    const destination = productHref(spoiler, from);
+    assert.deepEqual(productCardHrefs(spoiler, from), { href: destination, destination });
     assert.equal(new URL(productHref('another-part', from), 'https://example.com').searchParams.get('variant'), null);
+    assert.equal(productCardHrefs('another-part', from).href, '/products/another-part');
   }
   for (const from of [
     '/shop/techart/porsche/911/992-2/carrera-4s/coupe',
