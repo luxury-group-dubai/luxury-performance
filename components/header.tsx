@@ -89,7 +89,7 @@ export function Header() {
   const previewNavigation = true;
   const isShopRoute = pathname === '/shop' || pathname.startsWith('/shop/');
   const isShop = isShopRoute || pathname === '/studio/capristo';
-  const isNews = pathname === '/news';
+  const isNews = pathname === '/news' || pathname.startsWith('/news/');
   const keepHeaderVisible = isShopRoute || isNews || pathname.startsWith('/products/');
   const partnerSlug = /^\/upgrades\/([^/]+)$/.exec(pathname)?.[1];
   const overlaysHero = pathname === '/' || pathname === '/about' || pathname === '/novitec-12cilindri-n-largo' || Boolean(partnerSlug && hasPartnerHeroOverlay(partnerSlug));
