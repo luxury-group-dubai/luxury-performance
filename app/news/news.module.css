@@ -78,6 +78,24 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .introDescription {
+    animation: news-intro-enter .48s ease-out .08s backwards;
+  }
+
+  .mastheadMark {
+    animation: news-masthead-enter .72s cubic-bezier(.22, 1, .36, 1) .14s backwards;
+  }
+
+  @keyframes news-intro-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes news-masthead-enter {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   @supports (animation-timeline: scroll()) {
     .mastheadTitle {
       transform-origin: center var(--news-crest-tip);

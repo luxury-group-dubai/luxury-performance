@@ -353,7 +353,7 @@ export function Header() {
               requestAnimationFrame(() => dropdown.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
             }}>SHOP<ChevronDown size={12}/></button>}
           {shopMenu && <div inert={shopClosing} aria-hidden={shopClosing || undefined} className={`${styles.dropdown} ${shopClosing ? "shop-dropdown-closing" : ""} ${previewNavigation ? styles.previewDropdown : ''}`} id="shop-menu" ref={dropdown} onPointerEnter={cancelHoverClose} onPointerLeave={scheduleShopClose}>
-            {previewNavigation ? <PreviewShopMenu selected={shopMenu} select={setShopMenu} close={close} dismiss={() => { closeShop(); shopTrigger.current?.focus(); }} /> : <ShopContents selected={shopMenu === 'stock' ? 'brands' : shopMenu} select={setShopMenu} prefix="desktop-shop" close={close} dismiss={() => { closeShop(); shopTrigger.current?.focus(); }}/> }
+            {previewNavigation ? <PreviewShopMenu paper={isNews} selected={shopMenu} select={setShopMenu} close={close} dismiss={() => { closeShop(); shopTrigger.current?.focus(); }} /> : <ShopContents selected={shopMenu === 'stock' ? 'brands' : shopMenu} select={setShopMenu} prefix="desktop-shop" close={close} dismiss={() => { closeShop(); shopTrigger.current?.focus(); }}/> }
             <div className={styles.menuFooter}>
               <Link className="action-secondary" href="/upgrades" onClick={close}>Explore upgrade brands <ActionArrow size={15}/></Link>
               <Link className="action-secondary" href="/contact" onClick={close}>Need help with fitment? <ActionArrow size={15}/></Link>
@@ -384,7 +384,7 @@ export function Header() {
     {shopMenu && <div ref={shopGlass} className={`navigation-glass-surface navigation-shop-glass ${shopClosing ? "shop-glass-closing" : ""} ${styles.shopGlass}`} aria-hidden="true" />}
     {(open || menuClosing) && <div className={`navigation-glass-surface navigation-full-glass ${menuClosing ? "navigation-glass-closing" : ""}`} aria-hidden="true" />}
     {(open || menuClosing) && <div inert={menuClosing} aria-hidden={menuClosing || undefined} ref={panel} className={`mobile-menu ${menuClosing ? "navigation-menu-closing" : ""} ${styles.mobile} ${previewNavigation ? styles.previewMobile : ''}`} id="full-navigation"><nav aria-label="Full navigation"><div className={styles.fullShop}>
-      {previewNavigation ? <PreviewShopMenu selected={mobileSection} select={setMobileSection} close={close} fullNavigation /> : <ShopContents selected={mobileSection === 'stock' ? 'brands' : mobileSection} select={setMobileSection} prefix="full-shop" close={close} label="SHOP"/>}
+      {previewNavigation ? <PreviewShopMenu paper={isNews} selected={mobileSection} select={setMobileSection} close={close} fullNavigation /> : <ShopContents selected={mobileSection === 'stock' ? 'brands' : mobileSection} select={setMobileSection} prefix="full-shop" close={close} label="SHOP"/>}
       </div><div className={styles.mobileLinks}>{!previewNavigation && <span className={styles.sectionLabel}>Explore Luxury Performance</span>}{fullMenuLinks.map(link => <Link key={link.href} href={link.href} onClick={close} aria-current={pathname === link.href ? 'page' : undefined}>{link.name}<ArrowUpRight size={20}/></Link>)}
       </div>
     </nav><div className={styles.menuDetails}>

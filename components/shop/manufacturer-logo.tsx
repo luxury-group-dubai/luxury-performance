@@ -29,7 +29,7 @@ const emblems: Record<string, { src: string; width: number; height: number }> = 
 };
 
 /** Shared artwork for both shop entry paths and every brand's manufacturer selector. */
-export function ManufacturerLogo({ make, name, preferEmblem = false }: { make: string; name: string; preferEmblem?: boolean }) {
+export function ManufacturerLogo({ make, name, preferEmblem = false, paper = false }: { make: string; name: string; preferEmblem?: boolean; paper?: boolean }) {
   const emblem = preferEmblem ? emblems[make] : undefined;
   if (emblem) return <span className={styles.emblem}>
     <Image {...emblem} alt="" data-emblem={make} sizes="(max-width: 700px) 160px, 320px" />
@@ -37,7 +37,7 @@ export function ManufacturerLogo({ make, name, preferEmblem = false }: { make: s
   const menu = manufacturerLogos[make] ? undefined : vehicleMenu.find(item => item.href.endsWith(`make=${make}`));
   const artwork = manufacturerLogos[make] ?? valvetronicVehicles.find(item => item.make === make || item.mark.replaceAll('-', '_') === make);
   const mark = menu ? <MenuLogo reveal item={menu} /> : artwork
-    ? <SelectorLogo label={name}><Image className={`${styles.logo}${artwork.monochrome ? ` ${styles.monochrome}` : ''}`} data-make={make} src={artwork.logo} alt="" width={190} height={65} loading="eager" fetchPriority="high" /></SelectorLogo>
+    ? <SelectorLogo label={name}><Image className={`${styles.logo}${artwork.monochrome ? ` ${styles.monochrome}` : ''}`} data-make={make} src={paper && make === 'bmw' ? '/brand/navigation/wordmarks/bmw-dark.svg' : artwork.logo} alt="" width={190} height={65} loading="eager" fetchPriority="high" /></SelectorLogo>
     : <span className={styles.name}>{name}</span>;
   return preferEmblem ? <span className={styles.largeMark}>{mark}</span> : mark;
 }
