@@ -108,7 +108,7 @@
 :global(body:has([data-news-theme])) .menu :is(
   [data-brand-artwork]:not([data-brand-artwork="novitec"], [data-brand-artwork="fi-exhaust"], [data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"], [data-brand-artwork="liberty-walk"]),
   [data-brand-artwork="fi-exhaust"] img[src*="fi-exhaust-lettering"],
-  .vehicleGrid img:not([src$="/bmw.svg"], [src$="/mclaren.svg"], [src$="/wordmarks/audi.svg"])
+  .vehicleGrid img:not([data-make="bmw"], [src$="/mclaren.svg"], [src$="/wordmarks/audi.svg"])
 ) {
   filter: brightness(0);
 }
@@ -118,9 +118,6 @@
 [data-news-theme] .menu :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]),
 :global(body:has([data-news-theme])) .fullMenu :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]) {
   filter: url('#news-logo-on-paper');
-}
-:global(body:has([data-news-theme])) .menu .vehicleGrid img[src$="/bmw.svg"] {
-  content: url('/brand/navigation/wordmarks/bmw-dark.svg');
 }
 :global(body:has([data-news-theme])) .menu .vehicleGrid img[src$="/mclaren.svg"] {
   content: url('/brand/navigation/wordmarks/mclaren-dark.svg');
