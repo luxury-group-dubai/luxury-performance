@@ -97,3 +97,42 @@
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+:global(body:has([data-news-theme])) .menu { color: var(--news-paper-ink); }
+:global(body:has([data-news-theme])) .menu :is(.tabs button, .logoLink small, .stockLink small) {
+  color: var(--news-paper-muted);
+}
+:global(body:has([data-news-theme])) .menu .tabs button:is([aria-selected=true], :hover, :focus-visible) {
+  color: var(--news-paper-ink);
+}
+:global(body:has([data-news-theme])) .menu :is(
+  [data-brand-artwork]:not([data-brand-artwork="novitec"], [data-brand-artwork="fi-exhaust"], [data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]),
+  [data-brand-artwork="fi-exhaust"] img[src*="fi-exhaust-lettering"],
+  .vehicleGrid img:not([src$="/bmw.svg"], [src$="/mclaren.svg"], [src$="/wordmarks/audi.svg"])
+) {
+  filter: brightness(0);
+}
+:global(body:has([data-news-theme])) .menu .vehicleGrid img[src$="/wordmarks/audi.svg"] {
+  filter: none;
+}
+[data-news-theme] .menu :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]),
+:global(body:has([data-news-theme])) .fullMenu :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]) {
+  filter: url('#news-logo-on-paper');
+}
+:global(body:has([data-news-theme])) .menu .vehicleGrid img[src$="/bmw.svg"] {
+  content: url('/brand/navigation/wordmarks/bmw-dark.svg');
+}
+:global(body:has([data-news-theme])) .menu .vehicleGrid img[src$="/mclaren.svg"] {
+  content: url('/brand/navigation/wordmarks/mclaren-dark.svg');
+}
+:global(body:has([data-news-theme])) .menu .tabs button::after {
+  background: var(--accent);
+}
+:global(body:has([data-news-theme])) .menu a.browseAll {
+  border-color: var(--news-paper-ink);
+  color: var(--news-paper-ink);
+}
+:global(body:has([data-news-theme])) .menu a.browseAll:is(:hover, :focus-visible) {
+  background: var(--news-paper-hover);
+  color: var(--news-paper-ink);
+}

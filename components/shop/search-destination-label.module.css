@@ -6,3 +6,7 @@
 .copy { min-width:0; line-height:1.5; }
 .copy small { display:block; margin-top:4px; color:#aaa; font-size:10px; }
 @media(max-width:700px) { .identity { gap:12px; }.logo { flex-basis:72px; width:72px; } }
+
+:global(body:has([data-news-theme])) .logo :is([data-brand-artwork="valvetronic"], [data-brand-artwork="techart"]) {
+  filter: url('#news-logo-on-paper');
+}

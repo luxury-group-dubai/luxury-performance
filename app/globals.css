@@ -327,3 +327,27 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
     }
   }
 }
+
+/* The News route shares its paper surface with overlays, including portaled dialogs. */
+body:has([data-news-theme]) {
+  --news-paper-surface: var(--paper) url('/images/concrete-grain.svg') 0 0 / 320px repeat;
+  --news-paper-ink: #181818;
+  --news-paper-muted: #565650;
+  --news-paper-line: rgb(24 24 24 / 19%);
+  --news-paper-hover: rgb(24 24 24 / 8%);
+}
+
+body:has([data-news-theme]) .navigation-glass-surface {
+  background: var(--news-paper-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-news-theme].site-header.solid-header ~ :is(
+    .navigation-full-glass.navigation-glass-closing,
+    .navigation-glass-surface.navigation-shop-glass.shop-glass-closing
+  ) {
+    animation-name: shared-glass-close;
+  }
+}

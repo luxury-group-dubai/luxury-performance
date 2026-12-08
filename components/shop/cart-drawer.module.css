@@ -290,3 +290,19 @@
 @keyframes drawer-out { to { transform: translateX(100%); } }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+
+:global(body:has([data-news-theme])) .drawer {
+  --cart-line: var(--news-paper-line);
+  --cart-muted: var(--news-paper-muted);
+  --stock-status-in-stock: #24663b;
+  background: var(--news-paper-surface);
+  color: var(--news-paper-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:global(body:has([data-news-theme])) :is(.summary, .quantity, .quantity button:hover:not(:disabled)) {
+  background: var(--news-paper-hover);
+}
+:global(body:has([data-news-theme])) .itemDetails .installationStatus { color: #24663b; }
+:global(body:has([data-news-theme])) .textAction:hover:not(:disabled) { color: var(--news-paper-ink); }
+:global(body:has([data-news-theme])) .error { color: #9b1524; }

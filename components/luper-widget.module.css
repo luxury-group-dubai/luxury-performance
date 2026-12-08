@@ -168,3 +168,36 @@
 
 .input::placeholder { color:#b6b0a9; opacity:1; }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .panel::before,.chatHeader,.composerArea { background:#181818; }.chatHeader::before,.composerArea::before { background:#181818; } }
+
+:global(body:has([data-news-theme])) .panel {
+  color: var(--news-paper-ink);
+  color-scheme: light;
+  border-color: var(--news-paper-line);
+}
+:global(body:has([data-news-theme])) :is(.panel, .chatHeader, .composerArea)::before {
+  background: var(--news-paper-surface);
+  mask-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:global(body:has([data-news-theme])) .chatHeader::before { inset-block-end: 0; }
+:global(body:has([data-news-theme])) .composerArea::before { inset-block-start: 0; }
+:global(body:has([data-news-theme])) :is(.header, .iconButton, .input, .channel, .cardCopy strong, .cardCopy > span, .speaker, .selectedOptions button, .privacy summary:hover) {
+  color: var(--news-paper-ink);
+}
+:global(body:has([data-news-theme])) :is(.identity small, .avatarIdentity small, .aiBadge, .eyebrow, .home > p, .channelCopy small, .channel > svg, .homeFoot, .welcome p, .starters button, .browseLinks a, .cardCopy small, .cardCopy em, .cardNote, .addEnquiry, .selectedOptions, .speaker > span, .input::placeholder, .privacy, .teamHandoff > p) {
+  color: var(--news-paper-muted);
+}
+:global(body:has([data-news-theme])) :is(.header, .aiBadge, .channel, .starters button, .recommendation, .addEnquiry, .composer, .scrollBottom) {
+  border-color: var(--news-paper-line);
+}
+:global(body:has([data-news-theme])) :is(.user, .channel, .starters button, .recommendation, .composer, .send:disabled, .iconButton:hover) {
+  background: var(--news-paper-hover);
+}
+:global(body:has([data-news-theme])) :is(.channel:hover, .starters button:hover, .composer:focus-within) {
+  border-color: var(--news-paper-muted);
+}
+:global(body:has([data-news-theme])) :is(.channelBadge, .error, .retry) { color: #9b1524; }
+:global(body:has([data-news-theme])) :is(.teamLink, .teamHandoffButton, .teamHandoffButton > svg:first-child, .teamLink > svg:first-child, .addEnquiry[aria-pressed=true]) { color: #24663b; }
+:global(body:has([data-news-theme])) .scrollBottom { background: var(--paper); color: var(--news-paper-ink); }
+:global(body:has([data-news-theme])) .send:disabled { color: var(--news-paper-muted); }

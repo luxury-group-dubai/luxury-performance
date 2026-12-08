@@ -13,3 +13,23 @@
 .destinations small { display:block; margin-top:4px; font-size:10px; color:#aaa; }
 .destinations :global(.action-arrow) { flex:none; }
 @media(max-width:700px) { .destinations { grid-template-columns:1fr; gap:24px; } }
+
+:global(body:has([data-news-theme])) .dialog {
+  background: var(--news-paper-surface);
+  color: var(--news-paper-ink);
+  backdrop-filter: none;
+}
+:global(body:has([data-news-theme])) .top :global(.company-emblem) { filter: brightness(0); }
+:global(body:has([data-news-theme])) :is(.eyebrow, .status, .empty, .form > svg, .productCopy small, .productCopy > span, .product > svg, .destinations small, .form input::placeholder) {
+  color: var(--news-paper-muted);
+}
+:global(body:has([data-news-theme])) :is(.form input, .discover a:hover, .product:hover strong) {
+  color: var(--news-paper-ink);
+}
+:global(body:has([data-news-theme])) :is(.form, .discover a, .product) {
+  border-color: var(--news-paper-line);
+}
+:global(body:has([data-news-theme])) :is(.close, .form):focus-within {
+  outline-color: var(--news-paper-ink);
+  border-color: var(--news-paper-ink);
+}
