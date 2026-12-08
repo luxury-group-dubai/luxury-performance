@@ -31,4 +31,5 @@
 .fi { grid-template-columns: 1fr 1.83fr; }
 .liberty { grid-template-columns: 17% minmax(0, 1fr); filter: brightness(0) invert(1); }
 .fi img, .liberty img { width: 100%; min-width: 0; }
+:global(body:has([data-news-theme])) .liberty { filter: none; }
 @media (max-width: 700px) { .fi, .liberty { gap: 10px; } }
