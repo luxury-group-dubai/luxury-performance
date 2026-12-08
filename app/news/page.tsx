@@ -21,7 +21,7 @@ export default async function News({ searchParams }: Props) {
   const articles = active ? newsArticles.filter(article => article.brand === active) : newsArticles;
   return <div className={styles.page}>
     <header className={styles.intro}>
-      <p className={styles.introDescription}>Follow Luxury Performance in Dubai for the latest supercar upgrades, new parts and releases from our upgrade brands. Explore NOVITEC builds for Ferrari, Lamborghini, McLaren and Rolls-Royce, with a closer look at the exhaust systems, carbon fibre parts and forged wheels developed for each model.</p>
+      <p className={styles.introDescription}>Follow Luxury Performance in Dubai for the latest supercar upgrades, new parts and releases from our upgrade brands. Explore TECHART upgrades for Porsche, NOVITEC builds for Ferrari and Lamborghini, and Valvetronic exhausts, with a closer look at the parts developed for each model.</p>
       <div className={styles.mastheadMark}>
         <div className={styles.mastheadWings}>
           <div className={styles.mastheadTitle}>

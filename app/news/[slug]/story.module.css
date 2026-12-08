@@ -11,3 +11,26 @@
 .related { display:flex;flex-wrap:wrap;gap:12px 32px;padding:0 var(--gutter) 48px; }
 .related a { display:inline-flex;align-items:center;min-height:44px;font-size:13px;text-decoration:underline;text-underline-offset:4px; }
 .related a:focus-visible { outline:2px solid currentColor;outline-offset:4px; }
+
+.detailImages { display: grid; gap: 12px; margin-top: 28px; }
+.detailImage { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+.detailImage img { object-fit: cover; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero[data-parallax] {
+      view-timeline-name: --news-hero;
+    }
+
+    .hero[data-parallax] img {
+      animation: news-hero-parallax 1ms linear both;
+      animation-timeline: --news-hero;
+      animation-range: cover 0% cover 100%;
+    }
+
+    @keyframes news-hero-parallax {
+      from { transform: translateY(-7%) scale(1.16); }
+      to { transform: translateY(7%) scale(1.16); }
+    }
+  }
+}
