@@ -47,7 +47,7 @@ export function prepareBrandCatalogue(products: CatalogProduct[]) {
   });
 }
 
-const names: Record<string, string> = { '812': '812', '12cilindri': '12Cilindri', '575m': '575M', ff: 'FF', gtc4lusso: 'GTC4Lusso', huracan: 'Huracán', murcielago: 'Murciélago', granturismo: 'GranTurismo', rcf: 'RC F', gt_r: 'GT-R', gtr: 'GT-R', tt_rs: 'TT RS', ttrs: 'TT RS', rs_q3: 'RS Q3', rs_q8: 'RS Q8', rsq8: 'RS Q8', gr_supra: 'GR Supra', gti: 'Golf GTI', wrx: 'WRX', c8: 'Corvette C8', z06: 'Corvette Z06' };
+const names: Record<string, string> = { '812': '812', '12cilindri': '12Cilindri', '575m': '575M', ff: 'FF', gtc4lusso: 'GTC4Lusso', gtc4_lusso: 'GTC4Lusso', huracan: 'Huracán', murcielago: 'Murciélago', granturismo: 'GranTurismo', rcf: 'RC F', gt_r: 'GT-R', gtr: 'GT-R', tt_rs: 'TT RS', ttrs: 'TT RS', rs_q3: 'RS Q3', rs_q8: 'RS Q8', rsq8: 'RS Q8', gr_supra: 'GR Supra', gti: 'Golf GTI', wrx: 'WRX', c8: 'Corvette C8', z06: 'Corvette Z06' };
 export function brandVehicleName(key: string) {
   return names[key] ?? (/^(?:[a-z]{1,4}\d+[a-z\d]*|\d+[a-z]+)$/.test(key) ? key.toUpperCase() : label(key));
 }

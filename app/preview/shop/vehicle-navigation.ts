@@ -6,6 +6,15 @@ export type VehicleBrand = ShopMenuItem & { slug: string };
 export type VehicleChoice = { slug: string; name: string; body?: string; brands: VehicleBrand[]; variants?: VehicleChoice[] };
 export type VehicleChoices = Record<string, VehicleChoice[]>;
 
+const vehicleModelAliases: Record<string, Record<string, string>> = {
+  audi: { rsq8: 'rs_q8', ttrs: 'tt_rs' },
+  ferrari: { gtc4lusso: 'gtc4_lusso' },
+};
+
+export function vehicleModelKey(make: string, model: string) {
+  return vehicleModelAliases[make]?.[model] ?? model;
+}
+
 export function vehicleManufacturers(models: VehicleChoices) {
   return Object.entries(models)
     .filter(([, choices]) => choices.length)
