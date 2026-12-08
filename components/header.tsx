@@ -31,11 +31,11 @@ const primaryLinks = [
   { name: 'UPGRADES', href: '/upgrades' },
   { name: 'BRANDS', href: '/brands' },
   { name: 'ABOUT', href: '/about' },
+  { name: 'NEWS', href: '/news' },
 ];
 const fullMenuLinks = [
   { name: 'HOME', href: '/' },
   ...primaryLinks,
-  { name: 'NEWS', href: '/news' },
   { name: 'CONTACT', href: '/contact' },
 ];
 function BrandMenu({ close }: { close: () => void }) {

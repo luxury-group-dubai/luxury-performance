@@ -15,7 +15,7 @@
 .menu .brandGrid a.logoLink, .menu .vehicleGrid a.logoLink { position:relative; display:flex; align-items:center; justify-content:center; min-height:132px; padding:22px 20px; white-space:normal; animation:none; }
 .logoLink > [data-selector-logo] { width:100%; --selector-artwork-width:230px; }
 .logoLink [data-brand-artwork] { max-width:230px; height:72px; }
-.logoLink [data-brand-artwork="collectibles"] > img { width:192px; }
+.logoLink :is([data-brand-artwork="lxp-tuning"], [data-brand-artwork="collectibles"]) { --lxp-lockup-width:192px; }
 .logoLink [data-selector-logo-artwork] > img[data-make] { max-width:230px; height:78px; }
 .logoLink small { position:absolute; bottom:10px; color:#aaa; font-size:10px; }
 .menu .browseAll { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:20px; font-size:12px; font-weight:400; text-transform:uppercase; }
@@ -63,7 +63,6 @@
   }
   .fullMenu .brandGrid a.logoLink { min-height:72px; padding-block:8px; }
   .fullMenu .brandGrid .logoLink > [data-selector-logo] { --selector-artwork-width:clamp(110px,34vw,150px); }
-  .fullMenu .brandGrid [data-brand-artwork="lxp-tuning"] { --tuning-wordmark-width:calc(var(--selector-artwork-width) * .6 - 5px); }
 }
 
 .tabs button { border:0; }
