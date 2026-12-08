@@ -331,3 +331,57 @@
 }
 
 @media (prefers-reduced-motion:no-preference) { .mobile:not(:global(.navigation-menu-closing)) .fullShop { animation:none; } }
+
+.header.previewHeader.newsHeader:global(.site-header) {
+  background: var(--news-paper-surface);
+  color: var(--news-paper-ink);
+}
+.header.previewHeader.newsHeader:global(.site-header.is-scrolled):not(:global(.menu-is-open)) {
+  box-shadow: 0 14px 30px -18px rgb(24 24 24 / 32%);
+}
+.header.previewHeader.newsHeader:global(.site-header)::before {
+  content: none;
+}
+.newsHeader:not(:global(.menu-is-open)) :is(.burger, .trigger, .desktop a, .utilityActions button) {
+  color: #181818;
+}
+.newsHeader:not(:global(.menu-is-open)) .desktop a::after {
+  background: currentColor;
+}
+.newsHeader:not(:global(.menu-is-open)) :global(.company-emblem) {
+  filter: brightness(0);
+}
+.newsHeader:not(:global(.menu-is-open)) .actions :global(.header-contact:hover) {
+  background: #181818;
+  color: #fff;
+}
+
+.header.newsHeader,
+:global(body:has([data-news-theme])) .mobile {
+  color: var(--news-paper-ink);
+}
+.newsHeader :is(.burger, .trigger, .desktop a, .utilityActions button) {
+  color: var(--news-paper-ink);
+}
+.newsHeader :global(.company-emblem) { filter: brightness(0); }
+.newsHeader .desktop a::after { background: currentColor; }
+:global(body:has([data-news-theme])) .mobile :is(.sectionLabel, .menuMotto, .menuAddress) {
+  color: var(--news-paper-muted);
+}
+:global(body:has([data-news-theme])) .mobile nav :is(.mobileLinks > a, [data-full-menu-shop]):is(:hover, :focus-visible, [aria-current=page]),
+:global(body:has([data-news-theme])) .mobile .menuAddress:hover {
+  color: var(--news-paper-ink);
+}
+
+:global(body:has([data-news-theme])) .mobile nav:has(:is(.mobileLinks > a, [data-full-menu-shop]):is(:hover, :focus-visible)) :is(.mobileLinks > a, [data-full-menu-shop]):is(:hover, :focus-visible),
+:global(body:has([data-news-theme])) .shopTab:is(:hover, :focus-visible, [aria-selected=true]) {
+  color: var(--news-paper-ink);
+}
+
+:global(body:has([data-news-theme])) .menuDetails > :global([role="group"]) > a {
+  color: var(--news-paper-muted);
+}
+:global(body:has([data-news-theme])) .menuDetails > :global([role="group"]) > a:is(:hover, :focus-visible) {
+  color: var(--news-paper-ink);
+  background-color: var(--news-paper-hover);
+}

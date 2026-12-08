@@ -89,7 +89,8 @@ export function Header() {
   const previewNavigation = true;
   const isShopRoute = pathname === '/shop' || pathname.startsWith('/shop/');
   const isShop = isShopRoute || pathname === '/studio/capristo';
-  const keepHeaderVisible = isShopRoute || pathname.startsWith('/products/');
+  const isNews = pathname === '/news';
+  const keepHeaderVisible = isShopRoute || isNews || pathname.startsWith('/products/');
   const partnerSlug = /^\/upgrades\/([^/]+)$/.exec(pathname)?.[1];
   const overlaysHero = pathname === '/' || pathname === '/about' || pathname === '/novitec-12cilindri-n-largo' || Boolean(partnerSlug && hasPartnerHeroOverlay(partnerSlug));
   const isContact = pathname === '/contact';
@@ -316,7 +317,7 @@ export function Header() {
   }, [open]);
   return <>
     <a href="#main" className="skip-link">Skip to content</a>
-    <header ref={header} className={`site-header ${isShop ? 'shop-site-header' : ''} ${overlaysHero ? 'hero-header' : ''} ${isContact ? 'contact-header' : ''} ${styles.header} ${solidSurface ? `solid-header ${styles.previewHeader}` : ''} ${open || menuClosing || shopMenu ? 'menu-is-open' : ''} ${open || menuClosing ? 'full-menu-is-open' : shopMenu ? 'shop-menu-is-open' : ''} ${menuClosing ? 'full-menu-is-closing' : ''} ${glassHandoff ? 'glass-handoff' : ''}`}>
+    <header ref={header} data-news-theme={isNews ? '' : undefined} className={`site-header ${isShop ? 'shop-site-header' : ''} ${overlaysHero ? 'hero-header' : ''} ${isContact ? 'contact-header' : ''} ${isNews ? styles.newsHeader : ''} ${styles.header} ${solidSurface ? `solid-header ${styles.previewHeader}` : ''} ${open || menuClosing || shopMenu ? 'menu-is-open' : ''} ${open || menuClosing ? 'full-menu-is-open' : shopMenu ? 'shop-menu-is-open' : ''} ${menuClosing ? 'full-menu-is-closing' : ''} ${glassHandoff ? 'glass-handoff' : ''}`}>
       <button ref={toggle} className={`menu-toggle ${styles.burger}`} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="full-navigation" onClick={() => {
         if (open) dismissMenu();
         else {
@@ -362,7 +363,7 @@ export function Header() {
         {primaryLinks.map(link => <Link key={link.href} href={link.href} onClick={close} aria-current={pathname === link.href ? 'page' : undefined}>{link.name}</Link>)}
       </nav>
       <HomeLink inert={open} className="brand" onClick={close} aria-label="Luxury Performance home">
-        <BrandLogo loading="eager" wordmark={false} />
+        <BrandLogo loading="eager" wordmark={false} tone={isNews ? 'black' : 'white'} />
       </HomeLink>
       <div inert={open || menuClosing} className={`header-shop-actions ${styles.actions}`}>
         <div className={styles.utilityActions}>
@@ -371,6 +372,14 @@ export function Header() {
         </div>
         <Link className="header-contact" href="/contact" onClick={close}><ActionLabel>CONTACT</ActionLabel> <ActionArrow/></Link>
       </div>
+      {isNews && <svg width="0" height="0" aria-hidden="true" className="sr-only">
+        <filter id="news-logo-on-paper" colorInterpolationFilters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.063 3.576 0.361 0 -4" />
+          <feComposite in2="SourceAlpha" operator="in" />
+          <feComposite in2="SourceGraphic" operator="over" />
+        </filter>
+      </svg>}
     </header>
     {shopMenu && <div ref={shopGlass} className={`navigation-glass-surface navigation-shop-glass ${shopClosing ? "shop-glass-closing" : ""} ${styles.shopGlass}`} aria-hidden="true" />}
     {(open || menuClosing) && <div className={`navigation-glass-surface navigation-full-glass ${menuClosing ? "navigation-glass-closing" : ""}`} aria-hidden="true" />}
