@@ -6,18 +6,26 @@
 .artwork[data-brand-artwork="capristo"] > img { width: 90%; filter: brightness(0) invert(1); }
 .artwork[data-brand-artwork="gintani"] > img { width: 78%; }
 .artwork[data-brand-artwork="collectibles"] { height: auto; min-height: 60px; }
-.artwork[data-brand-artwork="collectibles"] > img { width: 160px; }
+.artwork[data-brand-artwork="collectibles"] { --lxp-lockup-ratio: 5; }
 .artwork[data-brand-artwork="voltrix"] > img, .artwork[data-brand-artwork="voltrix"] > svg { width: 91%; }
 .artwork[data-brand-artwork="urban"] > img, .artwork[data-brand-artwork="lxp"] > img { width: 100%; }
-.tuning {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  width: min(100%, var(--tuning-wordmark-width, 110px));
+.lxpLockup {
+  position: relative;
+  display: block;
+  width: min(100%, var(--lxp-lockup-width, 160px));
+  aspect-ratio: var(--lxp-lockup-ratio, 6);
   color: #fff;
 }
 
-.tuning img, .tuning svg { width: 100%; }
+.lxpLockup > img:first-child { width: 27%; }
+.lxpLockup > :last-child {
+  position: absolute;
+  left: 18.1%;
+  top: 0;
+  margin-top: 6.4%;
+  width: 76%;
+  overflow: visible;
+}
 
 .fi, .liberty { width: 100%; display: grid; align-items: center; gap: 12px; }
 .fi { grid-template-columns: 1fr 1.83fr; }
