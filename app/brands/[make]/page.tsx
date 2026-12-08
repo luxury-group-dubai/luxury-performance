@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CarFront, ChevronDown, ListChecks } from 'lucide-react';
 import { partnerForSupplier } from '@/lib/partners';
-import { novitecMake, novitecModelPickerCover } from '@/lib/shop/novitec-models';
+import { novitecMake } from '@/lib/shop/novitec-models';
 import { MenuLogo } from '@/components/shop-menu-cards';
 import { partnerCardImages } from '@/lib/brand-hero-images';
 import upgradeDirectory from '@/app/upgrades/directory.module.css';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
-import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
+import { VehicleModelCards } from '@/components/shop/vehicle-model-cards';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { ActionArrow } from '@/components/action-arrow';
 import { ActionLabel } from '@/components/action-label';
@@ -18,11 +18,8 @@ import styles from '../../preview/shop/shop-entry.module.css';
 import landing from './brand.module.css';
 import { carBrandPath, getCarBrand } from '../catalogue';
 import { brandCategoryArtwork } from '../upgrade-artwork';
-import modelProfiles from '../model-profiles.json';
 
 type Props = { params: Promise<{ make: string }> };
-
-const brandModelProfiles: Readonly<Record<string, string>> = modelProfiles;
 
 const ferrariCategoryContent: Record<string, { artwork: string[]; description: string }> = {
   'performance-and-exhausts': {
@@ -93,27 +90,6 @@ export default async function CarBrand({ params }: Props) {
   const contactHref = `/contact?${new URLSearchParams({ programme: `${brand.name} upgrades` })}`;
   const list = new Intl.ListFormat('en', { type: 'conjunction' });
   const examples = list.format(brand.models.slice(0, 4).map(model => model.name));
-  const novitecMarque = novitecMake(make);
-  const modelsWithCovers = brand.models.map(model => {
-    const profile = brandModelProfiles[`${make}/${model.slug.replaceAll('_', '-')}`];
-    const cover = profile
-      ? `/images/brand-models/${profile}.webp`
-      : novitecMarque ? novitecModelPickerCover(novitecMarque.tag, model.slug) : undefined;
-    return { model, cover };
-  });
-  const illustratedModels = modelsWithCovers.some(({ cover }) => cover);
-  const modelLinks = modelsWithCovers.map(({ model, cover }) => {
-    const flipProfile = brand.key === 'porsche' && (model.slug === '911' || model.slug === 'cayenne');
-    return <li key={model.slug}>
-      <Link href={vehicleChoiceHref(brand.key, model)} prefetch={false}>
-        {illustratedModels && <span className={landing.modelPicture} data-flipped={flipProfile || undefined} aria-hidden="true">
-          {cover ? <SelectorCarCutout src={cover} sizes="(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 24vw" /> : <ManufacturerLogo make={brand.key} name={brand.name} preferEmblem />}
-        </span>}
-        <span className={landing.modelName}>{model.name}</span>
-        <ArrowUpRight size={16} aria-hidden="true" />
-      </Link>
-    </li>;
-  });
   const suppliers = [...brand.suppliers];
   if (make === 'porsche') suppliers.sort((first, second) => Number(second === 'techart') - Number(first === 'techart'));
   const partners = suppliers.flatMap(supplier => {
@@ -213,9 +189,7 @@ export default async function CarBrand({ params }: Props) {
     </section> : <>
       <section id="models" className={`${styles.browse} ${landing.section}`}>
         <h2>Choose your {brand.name} model</h2>
-        <ul className={`${styles.modelGrid} ${landing.links} ${illustratedModels ? landing.illustratedModels : ''}`}>
-          {modelLinks}
-        </ul>
+        <VehicleModelCards make={brand.key} makeName={brand.name} models={brand.models} />
         <Link className="action-secondary" href={shopHref}>Shop {brand.name} parts <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </section>
       {partners.length > 0 && <section className={`${styles.browse} ${landing.section}`}>

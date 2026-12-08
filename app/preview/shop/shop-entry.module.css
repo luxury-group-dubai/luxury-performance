@@ -41,13 +41,13 @@
 .brandName { text-align:center; font-size:18px; font-weight:600; }
 .back { display:inline-flex; align-items:center; gap:9px; color:#aaa; padding:10px 0; font-size:11px; }
 .makeAll { padding-bottom:5px; color:#ccc; }
-.modelGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:28px; }
-.modelGrid a { padding:22px 0; display:flex; justify-content:space-between; align-items:center; gap:15px; font-size:13px; }
-.modelGrid a:hover { color:#fff; }
-.modelGrid svg { flex-shrink:0; }
+
+
+
+
 .note { color:#aaa; padding:15px 0; }.note a { text-decoration:underline; }
-@media(max-width:1050px) { .headline { column-gap:28px; }.searchWrap { width:380px; }.vehicleGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }.brandCard { padding-inline:24px; }.modelGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:700px) { .headline { display:block; margin-bottom:20px; }.headline h1 { font-size:40px; }.headline p { font-size:12px; margin-top:10px; }.searchWrap { width:100%; margin-top:22px; }.search input { font-size:12px; }.browseBar { flex-wrap:wrap; gap:0 20px; }.tabs { gap:24px; }.tabs button { font-size:11px; }.browse { padding-top:12px; padding-bottom:28px; }.brandGrid,.vehicleGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }.brandCard { min-height:108px; padding:20px 14px; }.brandCard > span { max-width:150px; }.cardArrow { display:none; }.modelHeading { display:block; }.modelHeading h2 { margin-top:10px; }.makeAll { margin-top:16px; }.modelGrid { grid-template-columns:1fr 1fr; gap:0 20px; }.modelGrid a { font-size:12px; padding-block:18px; } }
+@media(max-width:1050px) { .headline { column-gap:28px; }.searchWrap { width:380px; }.vehicleGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }.brandCard { padding-inline:24px; } }
+@media(max-width:700px) { .headline { display:block; margin-bottom:20px; }.headline h1 { font-size:40px; }.headline p { font-size:12px; margin-top:10px; }.searchWrap { width:100%; margin-top:22px; }.search input { font-size:12px; }.browseBar { flex-wrap:wrap; gap:0 20px; }.tabs { gap:24px; }.tabs button { font-size:11px; }.browse { padding-top:12px; padding-bottom:28px; }.brandGrid,.vehicleGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }.brandCard { min-height:108px; padding:20px 14px; }.brandCard > span { max-width:150px; }.cardArrow { display:none; }.modelHeading { display:block; }.modelHeading h2 { margin-top:10px; }.makeAll { margin-top:16px; } }
 @media(max-width:700px) { .brandCard > [data-selector-logo] { max-width:none; --selector-artwork-width:150px; } }
 
 .enquiryNote { position:absolute; bottom:8px; font-size:10px; color:#aaa; }

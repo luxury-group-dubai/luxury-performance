@@ -4,15 +4,16 @@ import { useShopParams as useSearchParams } from '@/components/shop/use-shop-par
 import { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { previewShopBrands as brandMenu, previewShopTabs as shopTabs } from './navigation';
 import { lxpCategoryBySlug } from '@/lib/shop/lxp-categories';
 import { vehicleBrowseHref, withShopUpgrade } from '@/lib/shop/routes';
 import { MenuLogo } from '@/components/shop-menu-cards';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
+import { VehicleModelCards } from '@/components/shop/vehicle-model-cards';
 import type { StockProduct } from './stock-data';
 import { StockPanel } from './stock-panel';
-import { vehicleChoiceHref, vehicleManufacturers, vehicleStepHref, type VehicleChoices } from './vehicle-navigation';
+import { vehicleManufacturers, vehicleStepHref, type VehicleChoices } from './vehicle-navigation';
 import { ShopSearchField } from './search-field';
 import logoSelection from '@/components/shop/logo-selection.module.css';
 import styles from './shop-entry.module.css';
@@ -51,7 +52,7 @@ export function ShopEntryPreview({ models, stockProducts, usedStockProducts, sto
     <section className={styles.browse} id="entry-panel-vehicles" role="tabpanel" aria-labelledby="entry-tab-vehicles" hidden={view !== 'vehicles'}>
       {!selected ? <div className={`${styles.vehicleGrid} ${logoSelection.grid}`}>{manufacturers.map(item => <Link href={vehicleStepHref(makeKey(item), undefined, undefined, upgrade?.slug)} scroll={false} key={item.name} className={`${styles.brandCard} ${logoSelection.item}`} aria-label={`Choose ${item.name} model`}><ManufacturerLogo make={item.key} name={item.name} /></Link>)}</div> : <>
         <div className={styles.modelHeading}><div><Link className={styles.back} href={model ? vehicleStepHref(makeKey(selected), car?.body ? model.slug : undefined, undefined, upgrade?.slug) : vehicleBrowseHref(undefined, undefined, undefined, upgrade?.slug)} scroll={false}><ArrowLeft size={14} />{car?.body ? 'Change version' : model ? 'Change car' : 'All vehicles'}</Link><h2>{car ? `${selected.name} ${car.name}.` : model ? `Choose your ${model.name}.` : `Choose your ${selected.name}.`}</h2>{car && <p className={styles.selectionPrompt}>Choose an upgrade brand for your car.</p>}{upgrade && <p className={styles.selectionPrompt}>{upgrade.name} · <Link href={vehicleStepHref(makeKey(selected), model?.slug, car?.body)}>Show all categories</Link></p>}</div></div>
-        {car ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{car.brands.map(brand => <Link key={brand.slug} href={withShopUpgrade(brand.href, upgrade?.slug)} className={`${styles.brandCard} ${logoSelection.item}`} aria-label={`Shop ${brand.name} for ${selected.name} ${car.name}`} prefetch={false}>{brand.artwork ? <MenuLogo reveal item={brand} /> : <span className={styles.brandName}>{brand.name}</span>}</Link>)}</div> : <div className={styles.modelGrid}>{(model?.variants ?? models[makeKey(selected)] ?? []).map(choice => <Link key={choice.body ?? choice.slug} href={vehicleChoiceHref(makeKey(selected), choice, upgrade?.slug)} scroll={false} prefetch={false}>{choice.name}<ArrowUpRight size={16} /></Link>)}</div>}
+        {car ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{car.brands.map(brand => <Link key={brand.slug} href={withShopUpgrade(brand.href, upgrade?.slug)} className={`${styles.brandCard} ${logoSelection.item}`} aria-label={`Shop ${brand.name} for ${selected.name} ${car.name}`} prefetch={false}>{brand.artwork ? <MenuLogo reveal item={brand} /> : <span className={styles.brandName}>{brand.name}</span>}</Link>)}</div> : <VehicleModelCards make={selected.key} makeName={selected.name} models={model?.variants ?? models[selected.key] ?? []} upgrade={upgrade?.slug} scroll={false} />}
         {!models[makeKey(selected)]?.length && <p className={styles.note}><Link href="/contact">Ask our team about your model</Link>.</p>}
       </>}
     </section>

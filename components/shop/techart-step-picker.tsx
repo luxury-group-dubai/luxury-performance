@@ -6,27 +6,31 @@ import { techartStep } from '@/lib/shop/techart-steps';
 import { shopBrandHref } from '@/lib/shop/routes';
 import placeholders from '@/lib/generated/porsche-selector-placeholders.json';
 import { SelectorCarImage } from './selector-car-image';
+import { VehicleModelPicture } from './vehicle-model-cards';
 import { techartGenerationIntroductions } from './techart-model-overview';
 import styles from './techart-step-picker.module.css';
 
 export type TechartOptions = Record<'911' | 'cayenne', VehicleGeneration[]>;
-type Props = { options: TechartOptions; model?: '911' | 'cayenne'; generation?: string; body?: string; fit?: string; headingLevel?: 2 | 3; liftOnHover?: boolean; upgrade?: string };
+type Props = { options: TechartOptions; model?: '911' | 'cayenne'; generation?: string; body?: string; fit?: string; headingLevel?: 2 | 3; liftOnHover?: boolean; upgrade?: string; modelProfiles?: Partial<Record<'911' | 'cayenne', string>> };
 
 export function techartStepHeading({ model, generation, fit }: Pick<Props, 'model' | 'generation' | 'body' | 'fit'>) {
   return !model ? 'Choose your Porsche.' : !generation ? `Choose your ${model === '911' ? '911' : 'Cayenne'} generation.`
     : !fit ? 'Choose your variant.' : 'Choose your body style.';
 }
 
-export function TechartStepPicker({ options, model, generation, body, fit, headingLevel = 2, upgrade, liftOnHover = false }: Props) {
+export function TechartStepPicker({ options, model, generation, body, fit, headingLevel = 2, upgrade, liftOnHover = false, modelProfiles }: Props) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const pickerClass = liftOnHover ? `${styles.picker} ${styles.liftOnHover}` : styles.picker;
   if (!model) return <section className={pickerClass} aria-label="Choose your Porsche.">
     <div className={styles.modelGrid}>
       {(['911', 'cayenne'] as const).filter(key => options[key].length).map(key => {
+        const profile = modelProfiles?.[key];
         const image = options[key].at(-1)?.bodies[0]?.choices[0]?.image;
         return <details key={key} className={styles.model} name="techart-model">
           <summary className={styles.card}>
-            <div className={styles.image}>{image && <SelectorCarImage {...image} placeholder={(placeholders as Record<string, string>)[image.src] || image.src} optimized={false} />}</div>
+            {profile
+              ? <div className={styles.shopModelPicture}><VehicleModelPicture make="porsche" makeName="Porsche" model={key} profile={profile} /></div>
+              : <div className={styles.image}>{image && <SelectorCarImage {...image} placeholder={(placeholders as Record<string, string>)[image.src] || image.src} optimized={false} />}</div>}
             <div className={styles.caption}><Heading>Porsche {key === '911' ? '911' : 'Cayenne'}</Heading><ChevronDown size={20} aria-hidden="true" /></div>
             <p>Choose generation</p>
           </summary>
