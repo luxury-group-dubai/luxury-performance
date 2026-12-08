@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CarFront, ChevronDown, ListChecks } from 'lucide-react';
 import { partnerForSupplier } from '@/lib/partners';
-import { novitecMake } from '@/lib/shop/novitec-models';
+import { novitecMake, novitecModelPickerCover } from '@/lib/shop/novitec-models';
 import { MenuLogo } from '@/components/shop-menu-cards';
-import logoSelection from '@/components/shop/logo-selection.module.css';
+import { partnerCardImages } from '@/lib/brand-hero-images';
+import upgradeDirectory from '@/app/upgrades/directory.module.css';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
+import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { ActionArrow } from '@/components/action-arrow';
 import { ActionLabel } from '@/components/action-label';
@@ -16,8 +18,11 @@ import styles from '../../preview/shop/shop-entry.module.css';
 import landing from './brand.module.css';
 import { carBrandPath, getCarBrand } from '../catalogue';
 import { brandCategoryArtwork } from '../upgrade-artwork';
+import modelProfiles from '../model-profiles.json';
 
 type Props = { params: Promise<{ make: string }> };
+
+const brandModelProfiles: Readonly<Record<string, string>> = modelProfiles;
 
 const ferrariCategoryContent: Record<string, { artwork: string[]; description: string }> = {
   'performance-and-exhausts': {
@@ -88,7 +93,27 @@ export default async function CarBrand({ params }: Props) {
   const contactHref = `/contact?${new URLSearchParams({ programme: `${brand.name} upgrades` })}`;
   const list = new Intl.ListFormat('en', { type: 'conjunction' });
   const examples = list.format(brand.models.slice(0, 4).map(model => model.name));
-  const modelLinks = brand.models.map(model => <li key={model.slug}><Link href={vehicleChoiceHref(brand.key, model)} prefetch={false}>{model.name} <ArrowUpRight size={16} aria-hidden="true" /></Link></li>);
+  const novitecMarque = novitecMake(make);
+  const modelsWithCovers = brand.models.map(model => {
+    const profile = brandModelProfiles[`${make}/${model.slug.replaceAll('_', '-')}`];
+    const cover = profile
+      ? `/images/brand-models/${profile}.webp`
+      : novitecMarque ? novitecModelPickerCover(novitecMarque.tag, model.slug) : undefined;
+    return { model, cover };
+  });
+  const illustratedModels = modelsWithCovers.some(({ cover }) => cover);
+  const modelLinks = modelsWithCovers.map(({ model, cover }) => {
+    const flipProfile = brand.key === 'porsche' && (model.slug === '911' || model.slug === 'cayenne');
+    return <li key={model.slug}>
+      <Link href={vehicleChoiceHref(brand.key, model)} prefetch={false}>
+        {illustratedModels && <span className={landing.modelPicture} data-flipped={flipProfile || undefined} aria-hidden="true">
+          {cover ? <SelectorCarCutout src={cover} sizes="(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 24vw" /> : <ManufacturerLogo make={brand.key} name={brand.name} preferEmblem />}
+        </span>}
+        <span className={landing.modelName}>{model.name}</span>
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+    </li>;
+  });
   const suppliers = [...brand.suppliers];
   if (make === 'porsche') suppliers.sort((first, second) => Number(second === 'techart') - Number(first === 'techart'));
   const partners = suppliers.flatMap(supplier => {
@@ -106,9 +131,11 @@ export default async function CarBrand({ params }: Props) {
     const description = supplier === 'novitec' && make === 'ferrari'
       ? 'NOVITEC develops carbon fibre aero, forged wheels, exhaust systems and suspension upgrades for Ferrari. Explore model-specific parts for the 12Cilindri, 296 and Purosangue.'
       : `${parts.charAt(0).toUpperCase()}${parts.slice(1)} for ${vehicles}.`;
-    return [{ name: partner.name, artwork: partner.slug, href: `/upgrades/${partner.slug}${marque ? `/${make}` : ''}`, description }];
+    const photo = partnerCardImages[partner.slug];
+    return [{ name: partner.name, artwork: partner.slug, image: photo?.image ?? partner.image, href: `/upgrades/${partner.slug}${marque ? `/${make}` : ''}`, description }];
   });
   const [firstModel] = brand.models;
+  const singleCategory = brand.upgrades.length === 1;
   const singlePartner = brand.models.length === 1 && brand.suppliers.size === 1 ? partners[0] : undefined;
 
   return <article className={styles.page}>
@@ -131,8 +158,8 @@ export default async function CarBrand({ params }: Props) {
       </div>
     </header>
     {brand.upgrades.length > 0 && <section className={`${styles.browse} ${landing.section}`}>
-      <h2>Explore {brand.name} upgrades</h2>
-      <div className={`${landing.accordion} ${landing.upgradeAccordion}`}>
+      {!singleCategory && <h2>Explore {brand.name} upgrades</h2>}
+      <div className={singleCategory ? undefined : `${landing.accordion} ${landing.upgradeAccordion}`}>
         {brand.upgrades.map(({ name, slug, cover, compatibleModels }, index) => {
           const custom = make === 'ferrari' ? ferrariCategoryContent[slug] : undefined;
           const artworkAlt = brandCategoryArtwork[make]?.[slug];
@@ -140,25 +167,29 @@ export default async function CarBrand({ params }: Props) {
             ?? (artworkAlt ? [{ src: `/images/brand-upgrade-categories/${make}/${slug}.webp`, alt: artworkAlt }] : []);
           const models = list.format(compatibleModels.slice(0, 3).map(model => model.name));
           const description = custom?.description ?? `Browse ${name.toLowerCase()} for the ${brand.name} ${models}${compatibleModels.length > 3 ? ' and other models' : ''}. ${categoryFitmentNotes[slug] ?? 'Check fitment for your exact version.'}`;
-          return <details name="brand-upgrade-categories" key={slug} open={index === 0}>
-            <summary>{name} <ChevronDown size={20} aria-hidden="true" /></summary>
-            <div className={landing.accordionReveal}>
-              <div className={landing.accordionContent}>
-                <div className={landing.accordionCopy}>
-                  <p>{description}</p>
-                  <Link className={`action-secondary ${landing.browseUpgrade}`} href={vehicleStepHref(brand.key, undefined, undefined, slug)} prefetch={false}>
-                    <ActionLabel>CHOOSE YOUR MODEL</ActionLabel><ActionArrow size={15} />
-                  </Link>
-                </div>
-                <div className={landing.accordionMedia}>
-                  {artwork.length ? artwork.map(({ src, alt }) => <div className={`${landing.productMedia} ${landing.cutout}`} key={src}>
-                    <Image src={src} alt={alt} fill sizes={artwork.length > 1 ? '(max-width: 700px) 48vw, 340px' : '(max-width: 700px) 88vw, 400px'} />
-                  </div>) : <div className={landing.productMedia}>
-                    {cover.featuredImage ? <Image src={cover.featuredImage.url} alt="" fill sizes="(max-width: 700px) 88vw, 400px" /> : <ProductImagePlaceholder vendor={cover.vendor} />}
-                  </div>}
-                </div>
+          const shopModel = singleCategory && brand.models.length === 1 ? firstModel : undefined;
+          const content = (
+            <div className={landing.accordionContent} key={slug}>
+              <div className={landing.accordionCopy}>
+                {singleCategory && <h2>{brand.name} {name}</h2>}
+                <p>{description}</p>
+                <Link className={`action-secondary ${landing.browseUpgrade}`} href={shopModel ? vehicleChoiceHref(brand.key, shopModel, slug) : vehicleStepHref(brand.key, undefined, undefined, slug)} prefetch={false}>
+                  <ActionLabel>{shopModel ? `SHOP ${shopModel.name.toUpperCase()} PARTS` : 'CHOOSE YOUR MODEL'}</ActionLabel><ActionArrow size={15} />
+                </Link>
+              </div>
+              <div className={landing.accordionMedia}>
+                {artwork.length ? artwork.map(({ src, alt }) => <div className={`${landing.productMedia} ${landing.cutout}`} key={src}>
+                  <Image src={src} alt={alt} fill sizes={artwork.length > 1 ? '(max-width: 700px) 48vw, 340px' : '(max-width: 700px) 88vw, 400px'} />
+                </div>) : <div className={landing.productMedia}>
+                  {cover.featuredImage ? <Image src={cover.featuredImage.url} alt="" fill sizes="(max-width: 700px) 88vw, 400px" /> : <ProductImagePlaceholder vendor={cover.vendor} />}
+                </div>}
               </div>
             </div>
+          );
+          if (singleCategory) return content;
+          return <details name="brand-upgrade-categories" key={slug} open={index === 0}>
+            <summary><span className={landing.categoryLabel}>{name}</span><ChevronDown size={20} aria-hidden="true" /></summary>
+            <div className={landing.accordionReveal}>{content}</div>
           </details>;
         })}
       </div>
@@ -172,25 +203,32 @@ export default async function CarBrand({ params }: Props) {
         <div className={landing.singleProgrammeActions}>
           <Link className={landing.singleProgrammeLogo} href={singlePartner.href} aria-label={`Explore ${singlePartner.name}`} prefetch={false}>
             <MenuLogo item={singlePartner} reveal />
+            <ActionArrow size={14} strokeWidth={2.75} />
           </Link>
-          <Link className={`action-secondary ${landing.browseUpgrade}`} href={vehicleChoiceHref(brand.key, firstModel)} prefetch={false}>
+          {!singleCategory && <Link className={`action-secondary ${landing.browseUpgrade}`} href={vehicleChoiceHref(brand.key, firstModel)} prefetch={false}>
             <ActionLabel>{`SHOP ${firstModel.name.toUpperCase()} PARTS`}</ActionLabel><ActionArrow size={15} />
-          </Link>
+          </Link>}
         </div>
       </div>
     </section> : <>
       <section id="models" className={`${styles.browse} ${landing.section}`}>
         <h2>Choose your {brand.name} model</h2>
-        <ul className={`${styles.modelGrid} ${landing.links}`}>
+        <ul className={`${styles.modelGrid} ${landing.links} ${illustratedModels ? landing.illustratedModels : ''}`}>
           {modelLinks}
         </ul>
         <Link className="action-secondary" href={shopHref}>Shop {brand.name} parts <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </section>
       {partners.length > 0 && <section className={`${styles.browse} ${landing.section}`}>
         <h2 id="upgrade-brands">{brand.name} Upgrade Brands</h2>
-        <nav className={`${styles.brandGrid} ${landing.upgradeBrandGrid} ${logoSelection.grid}`} aria-labelledby="upgrade-brands">
-          {partners.map(partner => <Link key={partner.href} href={partner.href} className={`${styles.brandCard} ${landing.upgradeBrandCard} ${logoSelection.item}`} aria-label={`${partner.name}. ${partner.description}`} prefetch={false}>
-            <MenuLogo item={partner} reveal />
+        <nav className={landing.upgradeBrandGrid} aria-labelledby="upgrade-brands">
+          {partners.map(partner => <Link key={partner.href} href={partner.href} className={landing.upgradeBrandCard} aria-label={`${partner.name}. ${partner.description}`} prefetch={false}>
+            <span className={`${upgradeDirectory.card} ${landing.upgradeBrandPhoto}`} data-brand={partner.artwork}>
+              <Image className={upgradeDirectory.photo} src={partner.image} alt="" fill sizes="(max-width: 999px) 50vw, 25vw" loading="lazy" />
+              <span className={landing.upgradeBrandMark}>
+                <MenuLogo item={partner} reveal />
+                <ActionArrow size={14} strokeWidth={2.75} />
+              </span>
+            </span>
             <span className={landing.upgradeBrandDescription}>{partner.description}</span>
           </Link>)}
         </nav>

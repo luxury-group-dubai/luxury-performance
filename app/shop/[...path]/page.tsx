@@ -18,6 +18,7 @@ import { NovitecShopPreview } from '../../preview/novitec-shop/shop-preview';
 import { BrandShopPreview } from '../../preview/brand-shop/shop-preview';
 import { prepareBrandCatalogue, previewBrands } from '../../preview/shop/brand-catalogue';
 import { buildVehicleChoices } from '../../preview/shop/vehicle-data';
+import { vehicleModelKey, vehicleStepHref } from '../../preview/shop/vehicle-navigation';
 import { Catalog } from '@/components/shop/catalog';
 import { ShopEntryPage } from '../entry-page';
 import { vehicleOptions } from '@/lib/shop/techart-fitment';
@@ -57,6 +58,10 @@ export default async function Page({ params, searchParams }: Props) {
   if (scope.view === 'stock') {
     if (path.length !== 1) notFound();
     return <ShopEntryPage inStock />;
+  }
+  if (scope.view === 'vehicles' && scope.make && scope.model) {
+    const model = vehicleModelKey(scope.make, scope.model);
+    if (model !== scope.model) permanentRedirect(vehicleStepHref(scope.make, model, scope.body, query.upgrade));
   }
   const catalogProducts = await getCatalog();
   const jaguarFType = scope.make === 'jaguar' && scope.model === 'f_type';

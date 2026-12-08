@@ -48,3 +48,25 @@ test('Corvette remains under Chevrolet after shared catalogue preparation', () =
   assert.deepEqual(Object.keys(choices), ['chevrolet']);
   assert.equal(choices.chevrolet[0].name, 'Corvette C8');
 });
+
+test('model aliases share a vehicle card while preserving supplier-specific fitment links', () => {
+  const choices = buildVehicleChoices([
+    part('Capristo', 'audi', 'rs_q8'),
+    part('Valvetronic Designs', 'audi', 'rsq8'),
+    part('Capristo', 'audi', 'tt_rs'),
+    part('Valvetronic Designs', 'audi', 'ttrs'),
+    part('Novitec', 'ferrari', 'gtc4_lusso'),
+    part('Valvetronic Designs', 'ferrari', 'gtc4lusso'),
+  ]);
+  for (const [make, slug, name, links] of [
+    ['audi', 'rs_q8', 'RS Q8', ['/shop/capristo/audi/rs-q8', '/shop/valvetronic/audi/rsq8']],
+    ['audi', 'tt_rs', 'TT RS', ['/shop/capristo/audi/tt-rs', '/shop/valvetronic/audi/ttrs']],
+    ['ferrari', 'gtc4_lusso', 'GTC4Lusso', ['/shop/novitec/ferrari/gtc4-lusso', '/shop/valvetronic/ferrari/gtc4lusso']],
+  ]) {
+    const matching = choices[make].filter(choice => choice.name === name);
+    assert.equal(matching.length, 1);
+    assert.equal(matching[0].slug, slug);
+    assert.equal(vehicleChoiceHref(make, matching[0]), `/shop/brands/${make}/${slug.replaceAll('_', '-')}`);
+    assert.deepEqual(matching[0].brands.map(brand => new URL(brand.href, 'https://example.com').pathname).sort(), links);
+  }
+});

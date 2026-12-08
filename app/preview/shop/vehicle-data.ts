@@ -4,7 +4,7 @@ import { filterProducts, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxon
 import { novitecModelFamily, novitecModelName } from '@/lib/shop/novitec-models';
 import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import type { CatalogProduct } from '@/lib/shop/types';
-import type { VehicleBrand, VehicleChoice, VehicleChoices } from './vehicle-navigation';
+import { vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
 import { brandMakes, brandVehicleName } from './brand-catalogue';
 
 export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices {
@@ -12,7 +12,14 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
   const parts = products.filter(product => supplierOf(product) !== 'collectibles');
   return Object.fromEntries(brandMakes(parts).map(({ key: make }) => {
     const inventory = parts.filter(product => tagsFor(product, 'make').includes(make));
-    const keys = [...new Set(inventory.flatMap(product => tagsFor(product, 'model')).map(model => novitecModelFamily(make, model) ?? model))];
+    const modelTags = new Map<string, Set<string>>();
+    for (const tag of new Set(inventory.flatMap(product => tagsFor(product, 'model')))) {
+      const family = novitecModelFamily(make, tag) ?? tag;
+      const model = vehicleModelKey(make, family);
+      const aliases = modelTags.get(model) ?? new Set<string>();
+      if (model !== family) aliases.add(family);
+      modelTags.set(model, aliases);
+    }
     function brandsFor(model: string, body?: string, tag = model): VehicleBrand[] {
       return suppliers.filter(supplier => supplier.slug !== 'collectibles').flatMap(supplier => {
         const brandModel = supplier.slug === 'novitec' || model === '812' ? model : tag;
@@ -21,12 +28,17 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
         if (supplier.slug !== 'novitec' && originalLamborghini && !filterProducts(inventory, filters).length) {
           filters = { brand: supplier.slug, make, model };
         }
-        if (!filterProducts(inventory, filters).length) return [];
+        if (!filterProducts(inventory, filters).length) {
+          const alias = !body && [...(modelTags.get(model) ?? [])].find(model =>
+            filterProducts(inventory, { ...filters, model }).length);
+          if (!alias) return [];
+          filters = { ...filters, model: alias };
+        }
         const artwork = brandMenu.find(brand => brand.artwork === supplier.slug);
         return [{ ...artwork, slug: supplier.slug, name: supplier.name, href: shopBrandHref(supplier.slug, filters), ...(supplier.slug === 'urban' ? { artwork: 'urban' } : {}) }];
       });
     }
-    const models: VehicleChoice[] = keys.map(slug => {
+    const models: VehicleChoice[] = [...modelTags.keys()].map(slug => {
       const family = novitecListedVariants(make, slug);
       const variants = family.map(variant => ({ slug, body: variant.key, name: variant.name, brands: brandsFor(slug, variant.key, variant.tag) })).filter(variant => variant.brands.length);
       return { slug, name: family.length ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS'), brands: variants.length ? [] : brandsFor(slug), ...(variants.length ? { variants } : {}) };
