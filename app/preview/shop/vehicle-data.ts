@@ -6,6 +6,7 @@ import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import type { CatalogProduct } from '@/lib/shop/types';
 import { vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
 import { brandMakes, brandVehicleName } from './brand-catalogue';
+import { vehicleModelProfile } from './model-profile';
 
 export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices {
   // Collectibles describe the model they depict, not a compatible vehicle.
@@ -40,8 +41,9 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
     }
     const models: VehicleChoice[] = [...modelTags.keys()].map(slug => {
       const family = novitecListedVariants(make, slug);
-      const variants = family.map(variant => ({ slug, body: variant.key, name: variant.name, brands: brandsFor(slug, variant.key, variant.tag) })).filter(variant => variant.brands.length);
-      return { slug, name: family.length ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS'), brands: variants.length ? [] : brandsFor(slug), ...(variants.length ? { variants } : {}) };
+      const profile = vehicleModelProfile(make, slug);
+      const variants = family.map(variant => ({ slug, body: variant.key, name: variant.name, profile: vehicleModelProfile(make, slug, variant.key), brands: brandsFor(slug, variant.key, variant.tag) })).filter(variant => variant.brands.length);
+      return { slug, profile, name: family.length ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS'), brands: variants.length ? [] : brandsFor(slug), ...(variants.length ? { variants } : {}) };
     }).filter(model => model.variants?.length || model.brands.length).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
     return [make, models];
   }));

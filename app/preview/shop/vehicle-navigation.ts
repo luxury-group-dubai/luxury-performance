@@ -3,7 +3,7 @@ import type { ShopMenuItem } from '@/lib/shop-navigation';
 import { label } from '@/lib/shop/taxonomy';
 
 export type VehicleBrand = ShopMenuItem & { slug: string };
-export type VehicleChoice = { slug: string; name: string; body?: string; brands: VehicleBrand[]; variants?: VehicleChoice[] };
+export type VehicleChoice = { slug: string; name: string; body?: string; profile?: string; brands: VehicleBrand[]; variants?: VehicleChoice[] };
 export type VehicleChoices = Record<string, VehicleChoice[]>;
 
 const vehicleModelAliases: Record<string, Record<string, string>> = {

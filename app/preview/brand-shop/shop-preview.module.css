@@ -10,9 +10,9 @@
 .makeCard > [data-selector-logo] { max-width:none; --selector-artwork-width:190px; }
 .modelWordmark { width:200px; max-width:100%; height:36px; object-fit:contain; filter:brightness(0) invert(1); }
 .modelWordmark[data-model="911"] { width:132px; }
-.modelGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:24px 32px; }
-.modelCard { border:0; padding:20px 0; }
-.modelCard > div { margin-top:0; }
+
+
+
 .changeOnly { align-self:flex-end; position:relative; min-width:120px; height:44px; }
 .fitmentReview { margin-top:36px; font-size:12px; }
 .fitmentReview summary { cursor:pointer; padding:14px 0; }
@@ -20,8 +20,8 @@
 .fitmentReview ul { list-style:none; padding:0; }
 .fitmentReview a { display:flex; justify-content:space-between; gap:20px; padding:12px 0; }
 .fitmentReview svg { flex-shrink:0; }
-@media(max-width:1100px) { .makeGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }.modelGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:700px) { .wordmark { width:145px; }.makeGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }.makeCard { min-height:100px; padding:20px; }.makeCard > span { font-size:14px; }.modelGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }.modelCard h2 { font-size:21px; }.changeOnly { margin-top:8px; } }
+@media(max-width:1100px) { .makeGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:700px) { .wordmark { width:145px; }.makeGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }.makeCard { min-height:100px; padding:20px; }.makeCard > span { font-size:14px; }.changeOnly { margin-top:8px; } }
 
 .fitmentSection { padding: 28px var(--gutter) 32px; }
 .fitmentPicker { display: grid; gap: 24px; }
