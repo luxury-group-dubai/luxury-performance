@@ -14,6 +14,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { newsArticles } from '@/lib/news';
 import { nlargoAvailable } from '@/lib/nlargo-allocation';
 import styles from './story.module.css';
+import newsStyles from '../news.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() { return newsArticles.map(story => ({ slug: story.slug })); }
@@ -42,8 +43,8 @@ export default async function NewsArticlePage({ params }: Props) {
       <p className={styles.subtitle}>{story.summary}</p>
       <NewsStoryMeta article={story} />
     </header>
-    <div className={styles.hero} data-parallax={story.heroParallax ? '' : undefined}>
-      <Image src={story.image} alt={story.imageAlt} fill priority sizes="100vw" quality={90} />
+    <div className={`${styles.hero} ${newsStyles.heroArtwork}`} data-thumbnail-logo={story.thumbnailLogo} data-parallax={story.heroParallax ? '' : undefined}>
+      <Image src={story.image} alt={story.imageAlt} style={story.heroPosition ? { objectPosition: story.heroPosition } : undefined} fill priority sizes="100vw" quality={90} />
     </div>
     {story.allocation && nlargoAvailable && <AllocationBanner />}
     <div className={styles.articleLayout}>
@@ -89,7 +90,7 @@ export default async function NewsArticlePage({ params }: Props) {
           </div>
         </div>
       </div>
-      <NewsRail articles={newsArticles.filter(article => article.slug !== story.slug)} />
+      <NewsRail articles={newsArticles.filter(article => article.slug !== story.slug).slice(0, 6)} />
     </div>
     {gallery.length > 0 && <section className={styles.gallery} aria-labelledby="gallery-title">
       <span className={styles.eyebrow}>{story.brand}</span>
@@ -111,7 +112,7 @@ export default async function NewsArticlePage({ params }: Props) {
             {direction === 'prev' ? <><ArrowLeft size={16} aria-hidden /> Previous story</> : <>Next story <ArrowRight size={16} aria-hidden /></>}
           </span>
           <div className={styles.paginationCard}>
-            <div className={styles.paginationImage}>
+            <div className={newsStyles.railThumb} data-thumbnail-logo={article.thumbnailLogo} data-fit={article.thumbnailFit}>
               <Image src={article.cardImage} alt="" fill sizes="(max-width: 700px) 24vw, 16vw" />
             </div>
             <div>

@@ -19,12 +19,13 @@ const { newsArticles, legacyNovitecNewsSlug } = load(resolve(root, 'lib/news.ts'
 const { novitecStories } = load(resolve(root, 'lib/novitec-stories.ts'));
 
 test('every legacy story maps to a unique shared article without losing content', () => {
-  assert.equal(newsArticles.filter(article => article.brand === 'NOVITEC').length, novitecStories.length);
   assert.equal(new Set(newsArticles.map(article => article.slug)).size, newsArticles.length);
   for (const story of novitecStories) {
     const slug = legacyNovitecNewsSlug(story.slug);
     const article = newsArticles.find(item => item.slug === slug);
     assert.ok(article, story.slug);
+    assert.equal(article.brand, "NOVITEC");
+
     assert.equal(article.detail, story.detail);
     assert.deepEqual(article.sections, story.sections);
     assert.equal(article.link, story.link);

@@ -27,12 +27,12 @@
   z-index: 1;
   background: inherit;
   box-shadow: 0 -14px 30px -18px rgb(24 24 24 / 32%);
-  padding: clamp(36px, 5vw, 76px) var(--gutter) 90px;
+  padding: clamp(36px, 5vw, 76px) var(--gutter) 0;
 }
 .card a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.topGrid>.card:first-child{grid-column:1/-1;max-width:none}.topGrid>.card:first-child .image{aspect-ratio:1.6}.card{min-width:0}.card a{display:block;color:inherit}.image{position:relative;aspect-ratio:1.6;overflow:hidden;background:#202020}.image img{object-fit:cover;transition:transform .5s ease}.brand{margin:20px 0 12px}.card :is(h2,h3){font-size:clamp(21px,2.3vw,34px);font-weight:700;line-height:1.2;margin:0;letter-spacing:-.025em}.summary{max-width:60ch;font-size:14px;line-height:1.7;color:#62625d;margin:14px 0 0}
 @media(hover:hover){.card a:hover .image img{transform:scale(1.025)}.card a:hover h3{text-decoration:underline;text-underline-offset:5px}}
-@media(max-width:700px){.feed{padding-bottom:60px}.introDescription{font-size:15px}.grid{grid-template-columns:1fr;gap:22px}.topGrid>.card:first-child .image{aspect-ratio:4/3}.card :is(h2,h3){font-size:23px}}
+@media(max-width:700px){.introDescription{font-size:15px}.grid{grid-template-columns:1fr;gap:22px}.topGrid>.card:first-child .image{aspect-ratio:4/3}.card :is(h2,h3){font-size:23px}}
 @media(prefers-reduced-motion:reduce){.intro{position:relative;top:auto}.image img{transition:none}}
 
 .mastheadMark {
@@ -119,6 +119,14 @@
   gap: var(--story-gap);
 }
 .feed .topGrid { gap: var(--story-gap); }
+.topGrid > .card:not(.featuredCard) h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: clamp(19px, 1.8vw, 24px);
+  line-height: 1.25;
+}
 .sectionHeading {
   margin-bottom: 22px;
   font-size: clamp(23px, 3vw, 40px);
@@ -156,12 +164,10 @@
 }
 .railThumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .railThumb img { object-fit: cover; }
+.railThumb[data-fit="contain"] { background: linear-gradient(#101010 15%, #1c1c1c 85%); }
+.railThumb[data-fit="contain"] img { object-fit: contain; }
 .railList a:hover { color: var(--accent); }
-.moreStories {
-  margin-top: clamp(30px, 4vw, 60px);
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 640px;
-}
+
 
 @media (max-width: 900px) {
   .feedLayout { grid-template-columns: 1fr; }
@@ -205,3 +211,113 @@
 .featuredCard .brandLabel { background: rgb(255 255 255 / 18%); color: #fff; }
 
 .newsletter { margin-top: clamp(40px, 6vw, 90px); }
+
+:is(.image, .railThumb, .heroArtwork)[data-thumbnail-logo] img {
+  filter: blur(7px) brightness(var(--story-artwork-brightness, .75));
+  scale: 1.08;
+}
+:is(.image, .railThumb, .heroArtwork)[data-thumbnail-logo]::after {
+  position: absolute;
+  inset: 0;
+  background: var(--story-brand-logo) center / 72% auto no-repeat;
+  pointer-events: none;
+  content: '';
+}
+
+.heroArtwork[data-thumbnail-logo]::after { background-size: min(72%, 560px) auto; }
+
+[data-thumbnail-logo="valvetronic"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/valvetronic-wordmark.svg'); }
+[data-thumbnail-logo="capristo"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/capristo.svg'); }
+[data-thumbnail-logo="techart"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/techart.svg'); }
+[data-thumbnail-logo="novitec"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/novitec.svg'); --story-artwork-brightness: 1; }
+:is(.image, .railThumb, .heroArtwork)[data-thumbnail-logo="capristo"]::after { filter: brightness(0) invert(1); }
+
+[data-thumbnail-logo="gintani"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/gintani.png'); }
+
+.railMore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.partnerNews { margin-top: clamp(42px, 7vw, 104px); }
+.partnerNewsGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.partnerNewsGrid .card h3 { font-size: clamp(16px, 1.45vw, 21px); }
+.partnerNewsGrid .summary { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+
+.archive { padding: clamp(40px, 7vw, 104px) var(--gutter) clamp(64px, 8vw, 120px); }
+.archiveBack { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; }
+.archiveIntro h1 { font-size: clamp(30px, 4.5vw, 62px); line-height: 1.05; margin: 12px 0 36px; }
+.archiveLayout {
+  display: grid;
+  grid-template-columns: clamp(165px, 15vw, 235px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 3vw, 48px);
+}
+.archiveFilters { display: grid; gap: 14px; }
+.archiveFilters label { display: grid; min-width: 0; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.archiveFilters select { min-height: 44px; padding-inline-start: 12px; font: inherit; font-weight: 600; }
+.archiveSelect { position: relative; display: block; min-width: 0; }
+.archiveSelect select {
+  appearance: none;
+  width: 100%;
+  padding-inline-end: 40px;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: var(--news-paper-hover);
+}
+.archiveSelect svg {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.archiveFilters button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.archiveCount { margin: 0 0 16px; color: var(--news-paper-muted); font-size: 13px; }
+.archiveGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.archiveGrid .cardCopy { padding-top: 12px; }
+.archiveGrid .card h2 { font-size: clamp(14px, 1.15vw, 16px); }
+.archiveGrid .summary { margin-top: 8px; font-size: 12px; line-height: 1.5; }
+
+@media (max-width: 1050px) {
+  .archiveGrid, .partnerNewsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .archiveLayout { grid-template-columns: minmax(0, 1fr); }
+  .archiveFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .archiveGrid, .partnerNewsGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.archiveSearch { grid-column: 1 / -1; }
+.archiveSearch span { position: relative; display: block; }
+.archiveSearch svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.archiveSearch input {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 36px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--news-paper-hover);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+}

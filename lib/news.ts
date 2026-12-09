@@ -9,8 +9,11 @@ export type NewsArticle = {
   description: string;
   image: string;
   cardImage: string;
+  thumbnailFit?: 'contain';
+  thumbnailLogo?: 'valvetronic' | 'capristo' | 'techart' | 'novitec' | 'gintani';
   imageAlt: string;
   heroParallax?: boolean;
+  heroPosition?: string;
   detail: string;
   detailHeading?: string;
   detailImages?: readonly { src: string; alt: string }[];
@@ -126,6 +129,221 @@ const valvetronicHuracan: NewsArticle = {
   source: 'https://valvetronic.com/products/lamborghini-huracan-performante-evo-sto-tecnica-true-f1-valved-exhaust-system',
 };
 
+const capristo12Cilindri: NewsArticle = {
+  slug: 'capristo-ferrari-12cilindri-exhaust',
+  brand: 'CAPRISTO',
+  marque: 'Ferrari',
+  title: 'A Different Voice for the Ferrari 12Cilindri',
+  summary: 'CAPRISTO keeps Ferrari’s factory valve actuators. The bigger choice is how much of the exhaust you want to change.',
+  description: 'Explore CAPRISTO’s valved Ferrari 12Cilindri exhaust, factory valve control, carbon trim and midpipe options with Luxury Performance in Dubai.',
+  image: '/images/capristo-stories/12cilindri-muffler.webp',
+  cardImage: '/images/capristo-stories/12cilindri-muffler.webp',
+  thumbnailFit: 'contain',
+  imageAlt: 'CAPRISTO valved rear exhaust assembly for the Ferrari 12Cilindri',
+  heroPosition: 'center 67%',
+  detailHeading: 'Start with the rear silencer',
+  detail: 'On a 12Cilindri, it is worth deciding when you want to hear more of the V12 before deciding how much exhaust hardware to replace. CAPRISTO’s rear silencer uses the Ferrari’s original electronic valve actuators, so there is a way to change the character at the back of the car while retaining the factory valve hardware. That makes the rear silencer a sensible starting point for an owner who wants to keep the rest of the system as it is.',
+  sections: [
+    {
+      heading: 'Listen to the parts of a drive you know',
+      text: 'A full-throttle clip tells you very little about what you will hear on the way out of a garage or at a steady speed. Listen for those moments first. If you find two recordings with a different tone, check what was fitted upstream. An exhaust with a different centre section can sound unlike the same rear silencer on an otherwise standard car. It is also worth finding out whether a recording was made from inside the cabin or behind the tailpipes.',
+    },
+    {
+      heading: 'Choose the centre section separately',
+      text: 'CAPRISTO lists a heat-shielded X-pipe and a heat-shielded straight midpipe as separate options. The X-pipe joins the flow from the two banks at a crossover. The straight layout keeps the paths separate through that section. The routing is what distinguishes the two. If a video has convinced you of a particular sound, identify which centre section was fitted before using the clip as a reference.',
+    },
+    {
+      heading: 'What stays factory',
+      text: 'The actuators are the motors that move the valves. CAPRISTO supplies the valved rear silencer and specifies that the original Ferrari actuators are reused. If you are comparing quotes, ask which pieces move over from the factory exhaust and which come with the new one. This matters especially if you bought the car used and the previous owner has already changed the rear assembly. Share any fitting invoices you have so the installer can check what is on the car before the order goes through. If you intend to keep the original exhaust for a later sale, ask about storing it and which hardware you will need to refit it.',
+    },
+    {
+      heading: 'Give the rear silencer a fair comparison',
+      text: 'If the car still has its original centre section, that gives you a useful baseline. Drive a route you know before changing anything and recall the moments you care about most. That could be a short stretch of motorway where a persistent note would wear on you, or the run up through second gear where you would like to hear the engine more clearly. After fitting, take the same route in the same drive mode. It is an easier way to judge the change than trying to remember how the car sounded in a workshop. If the rear silencer gives you what you wanted, you can leave the centre section alone. If you still want a change, you have a better brief for the next part.',
+    },
+    {
+      heading: 'Look at the tailpipes in daylight',
+      text: 'The version pictured pairs CAPRISTO’s tips with a carbon-fibre frame. The tips sit within the rear trim, so look at them with the whole bumper in view. A bright finish draws attention to the outlet shape. A darker finish keeps more of the focus on the bodywork. If your Ferrari already has visible carbon, compare the weave and gloss in daylight before settling on the frame.',
+    },
+    {
+      heading: 'Check the fit around the rear trim',
+      text: 'Look at where the tips sit before the car goes on the lift. A straight-on photo shows whether the openings read evenly from side to side. A low three-quarter view shows how far the tips sit in or out relative to the trim. Both views are useful to repeat at collection. Ask the installer to check valve operation and listen for rattles once the system has warmed up. If you notice a noise later, note whether it happens on a cold start, after a long drive or at a particular engine speed. That gives the workshop a better chance of reproducing it when the car comes back.',
+    },
+    {
+      heading: 'Specifying your 12Cilindri in Dubai',
+      text: 'Tell our Dubai team which version you own, what is currently fitted and where you want the biggest difference in sound. A photograph of the rear and a list of any existing exhaust parts are enough to start. We can check the configuration and discuss installation before you order.',
+      link: { href: '/contact', label: 'Ask about your 12Cilindri' },
+    },
+  ],
+  detailImages: [
+    { src: '/images/capristo-stories/12cilindri-detail.jpg', alt: 'CAPRISTO exhaust detail for the Ferrari 12Cilindri' },
+    { src: '/images/capristo-stories/12cilindri-tip.jpg', alt: 'CAPRISTO exhaust tip for the Ferrari 12Cilindri' },
+  ],
+  gallery: [],
+  link: '/upgrades/capristo',
+  linkLabel: 'Explore CAPRISTO in Dubai',
+  source: 'https://capristoexhaust.com/products/ferrari-12cilindri-valved-exhaust-carbon-frame-wicrom-tips-oe-actuators',
+};
+
+const valvetronicIntroduction: NewsArticle = {
+  slug: 'valvetronic-at-luxury-performance',
+  brand: 'Valvetronic Designs',
+  title: 'Valvetronic Designs at Luxury Performance in Dubai, UAE',
+  summary: 'Explore Valvetronic exhausts through our Dubai team, from choosing a sound to checking exactly what fits your car.',
+  description: 'Meet Valvetronic Designs at Luxury Performance in Dubai. Explore vehicle-specific exhaust systems, valve control and fitment support from our team.',
+  image: '/images/valvetronic-stories/exhaust.jpg',
+  cardImage: '/images/valvetronic-stories/exhaust.jpg',
+  thumbnailLogo: 'valvetronic',
+  imageAlt: 'Valvetronic Designs exhaust system photographed by the manufacturer',
+  detailHeading: 'A different sound for different drives',
+  detail: 'The exhaust you want pulling onto an empty road is often different from the one you want leaving home early. Valvetronic Designs builds exhaust systems around that choice. Through Luxury Performance in Dubai, you can explore the range by car and work through the options with someone who can check what actually fits. The conversation starts with how you drive and what you want to hear from inside the car.',
+  sections: [
+    {
+      heading: 'What the valves do',
+      text: 'On a valved system, opening and closing the valves changes how the exhaust flows through the system, which changes what you hear. How the valves are controlled depends on the car and the kit. Some systems work with the car’s existing valve control, while other configurations use separate controls. When you compare systems, ask exactly what comes with the kit and how you will switch settings from the driver’s seat. That is the part you will use every time you drive it.',
+    },
+    {
+      heading: 'Start with the car you have',
+      text: 'A model name alone can cover several generations, engines and versions. Tell us the year, engine and exact version, and mention anything already fitted to the exhaust. If you bought the car used and are unsure, photographs and previous fitting invoices can help. That is especially useful when you want to keep some factory pieces or build on an existing setup. Once we know what is on the car, we can narrow the catalogue to the systems that match it.',
+      link: { href: '/shop/valvetronic', label: 'Browse Valvetronic by vehicle' },
+    },
+    {
+      heading: 'Listen at the speeds you actually use',
+      text: 'A full-throttle pass is a good way to hear the engine at the top of the rev range. For a daily car, listen to a cold start, light acceleration and a steady cruise too. Those moments tell you more about how an exhaust will feel over a week of driving. Where possible, compare recordings made on the same model with the same supporting parts. A microphone at the tailpipe picks up a different mix of sounds from one set inside the cabin.',
+    },
+    {
+      heading: 'Decide how much of the system to change',
+      text: 'When a vehicle has several options, start by deciding whether you want to change the rear system or build a wider package. Ask which original sections the proposed kit keeps and what else was fitted to the car in any clip you like. If your priority is a stronger note without changing the rest of the car, tell us that early. It helps us discuss a clear starting point and gives you a way to assess the result before adding more parts.',
+    },
+    {
+      heading: 'See the idea on a Huracán',
+      text: 'We looked at Valvetronic’s Huracán STO demonstration separately because it gives you a concrete example of how different valve settings can sound on the same car. Use it to hear the idea in practice. The exact sound, hardware and controls will depend on the application you choose.',
+      link: { href: '/news/valvetronic-huracan-valved-exhaust', label: 'Read the Huracán STO sound comparison' },
+    },
+    {
+      heading: 'Talk through the setup in Dubai',
+      text: 'Send our team your car details, the sound you are aiming for and a link to any recording that captures it. We can walk through the available Valvetronic configurations, check what they replace and discuss installation. If you have one clear priority, like hearing more of the engine under load while keeping a quieter setting for early starts, tell us that first. It makes the shortlist easier to work through.',
+    },
+  ],
+  gallery: [],
+  link: '/upgrades/valvetronic',
+  linkLabel: 'Explore Valvetronic at Luxury Performance',
+  source: 'https://valvetronic.com/',
+};
+
+const capristoIntroduction: NewsArticle = {
+  slug: 'capristo-at-luxury-performance',
+  brand: 'CAPRISTO',
+  title: 'CAPRISTO at Luxury Performance in Dubai, UAE',
+  summary: 'A guide to choosing a CAPRISTO exhaust through Luxury Performance in Dubai, from valve control to fitment.',
+  description: 'Explore CAPRISTO exhaust systems through Luxury Performance in Dubai. Find out how to compare configurations, check fitment and plan installation.',
+  image: '/images/capristo-stories/12cilindri-muffler.webp',
+  cardImage: '/images/capristo-stories/12cilindri-muffler.webp',
+  thumbnailLogo: 'capristo',
+  imageAlt: 'CAPRISTO valved exhaust photographed against a dark backdrop',
+  detailHeading: 'Begin with the sound you want',
+  detail: 'For some owners, a little more engine note on a winding road is enough. Others want a different character every time they take the car out. That is the useful starting point for a CAPRISTO enquiry in Dubai. Tell us where you want to hear the change and what you like about the car as it is. We can then narrow down the options for your model.',
+  sections: [
+    { heading: 'Choose how much to change', text: 'A rear silencer, a centre section and a complete exhaust are different jobs. When you have several choices, ask what each quote replaces and which factory hardware stays. On a valved configuration, ask how the valves are operated and which controls are included. Those details matter when comparing prices or listening to an example with different parts fitted.' },
+    { heading: 'Compare the same part of the drive', text: 'Ask to hear a setup in situations that resemble the ones you care about. The first seconds of a cold start can tell you about leaving home. A recording at steady speed gives you a better idea of a motorway drive. An acceleration clip is useful for the note as the engine climbs. If there are outside and cabin recordings, listen to both. The microphone at the rear of the car will make the change seem much more immediate than it might from the seat.' },
+    { heading: 'Understand the valve control before you buy', text: 'If the listing says the exhaust is valved, find out what that means on your particular car. A system that keeps the factory actuators has a different installation brief from one supplied with separate controls. Ask what is included, which pieces transfer from the old exhaust and how you will operate the valves after fitting. The answer matters if you want to keep the controls familiar, or if an earlier owner has already changed the hardware on the car.' },
+    { heading: 'Leave room to judge the first change', text: 'Think about whether you want to make one change now or install a complete system in a single visit. Starting with the rear section can give you a clear comparison when the rest of the car is still standard. If you are already planning several changes, discuss them together so the installer knows what the finished configuration needs to do. Keep the original hardware together if you want the option to return the car to its previous specification. A labelled set is much easier to identify later.' },
+    { heading: 'Check the car before ordering', text: 'Start with the exact model, generation and year. If the exhaust has already been changed, send photos or a list of the fitted components. Our Dubai team can use that information to check the configuration and talk through installation. For a closer look at how the choices come together on one car, we have a separate Ferrari 12Cilindri feature.', link: { href: '/news/capristo-ferrari-12cilindri-exhaust', label: 'Read the Ferrari 12Cilindri feature' } },
+  ],
+  gallery: [],
+  link: '/upgrades/capristo',
+  linkLabel: 'Explore CAPRISTO in Dubai',
+};
+
+const techartBrandIntroduction: NewsArticle = {
+  slug: 'techart-porsche-upgrades-at-luxury-performance',
+  brand: 'TECHART',
+  marque: 'Porsche',
+  title: 'TECHART at Luxury Performance in Dubai, UAE',
+  summary: 'How to plan a TECHART Porsche build in Dubai, from the first carbon detail to a complete specification.',
+  description: 'Explore TECHART Porsche upgrades through Luxury Performance in Dubai, with guidance on styling, wheel fitment and planning a complete build.',
+  image: '/images/partners/techart-gtstreet-r-rear-detail.webp',
+  cardImage: '/images/partners/techart-gtstreet-r-rear-detail.webp',
+  thumbnailLogo: 'techart',
+  imageAlt: 'Rear bodywork detail of a TECHART GTstreet R',
+  detailHeading: 'Start with the Porsche you want to build',
+  detail: 'A TECHART build can start with a single change. It might be a set of wheels you want to see in profile or a carbon detail that ties the front and rear together. Through Luxury Performance in Dubai, you can work through the available parts for your Porsche and decide how far to take the build.',
+  sections: [
+    { heading: 'Look at the car as a whole', text: 'Start by taking a front three-quarter, a side and a rear three-quarter photo of your car. They give you a reference when comparing how a lip, sill or spoiler will change the silhouette. If you are considering wheels, look at the finish next to the paint and any existing carbon. If you are planning the work in stages, decide which part you want to see first.' },
+    { heading: 'Pick a view that guides the build', text: 'If the goal is to make the front of a 911 look lower, start by comparing the nose and side profile together. If the rear feels visually busy already, look at how a new spoiler relates to the lights, bumper and exhaust surrounds. On a Cayenne, walk a few steps back to judge the whole shape. A small close-up makes every carbon weave look important. At the distance you usually see the car, the line the part creates can matter more than its surface.' },
+    { heading: 'Treat the wheel choice as its own decision', text: 'Look at the wheels from the side and from a three-quarter angle. The finish can change how clearly you see the spokes against the tyre and brake hardware. The sizing and fitment are a separate conversation, so bring the current wheel and tyre details if you have them. If you are also considering a ride-height change, mention how you use the car, including the ramps or car parks you visit regularly. That gives the team something concrete to account for when discussing both changes.' },
+    { heading: 'Plan paint and installation early', text: 'Ask which pieces arrive in their final finish and which need preparation or painting. If the car already has exposed carbon, compare samples or close-ups in daylight so you can see how the weave and gloss will look together. Decide whether you want to install everything at once or divide the build into stages. When several pieces meet around a bumper or sill, bringing them into the same discussion makes it easier to check the fit and finish before work starts.' },
+    { heading: 'Build the shortlist around fitment', text: 'The generation, body style and trim set the starting point. Tell us what is already fitted and whether you want one part, several changes at once, or a complete package. We can help sort out which parts belong on the same build. Our separate 911 and Cayenne guide is a good place to compare the two model ranges.', link: { href: '/news/techart-at-luxury-performance', label: 'Read the TECHART 911 and Cayenne guide' } },
+  ],
+  gallery: [],
+  link: '/upgrades/techart',
+  linkLabel: 'Explore TECHART in Dubai',
+};
+
+const novitecIntroduction: NewsArticle = {
+  slug: 'novitec-at-luxury-performance',
+  brand: 'NOVITEC',
+  title: 'NOVITEC at Luxury Performance in Dubai, UAE',
+  summary: 'From individual carbon parts to complete widebody projects, explore NOVITEC through Luxury Performance in Dubai.',
+  description: 'Discover NOVITEC at Luxury Performance in Dubai, covering carbon-fibre upgrades, wheels, exhausts and model-specific build planning.',
+  image: '/images/novitec-stories/cullinan-overdose-s-intro.jpg',
+  cardImage: '/images/novitec-stories/cullinan-overdose-s-intro.jpg',
+  thumbnailLogo: 'novitec',
+  imageAlt: 'Rolls-Royce Cullinan Overdose S by SPOFEC',
+  detailHeading: 'Start with the change you want to see',
+  detail: 'A NOVITEC project might begin with a carbon lip, a different wheel finish or a change in exhaust character. The catalogue spans Ferrari, Lamborghini, McLaren and Rolls-Royce, with options that depend on the exact car. Through Luxury Performance in Dubai, you can look at the available parts by model and work out which changes belong together.',
+  sections: [
+    { heading: 'Individual parts and complete builds', text: 'If you want a more defined nose or rear profile, compare the individual carbon pieces first. Wheels and suspension bring their own fitment questions. A widebody conversion ties those decisions together, since the bodywork changes the proportions you are working with. The 12Cilindri N-LARGO feature shows how that looks when the arches, sills and wheels are considered as a package.', link: { href: '/news/novitec-ferrari-12cilindri-n-largo', label: 'Read the Ferrari 12Cilindri N-LARGO feature' } },
+    { heading: 'Compare carbon in daylight', text: 'The weave and clear finish tell you one thing when you are standing close. The edge of a carbon lip or sill tells you more about the effect from across the road. Take a side photo of your car in daylight before choosing where to start. A bright paint colour can make a dark edge stand out, while a darker car may give the same piece a quieter effect. If carbon is already on the car, look at how the new part and existing finish will meet.' },
+    { heading: 'Look at wheel fitment in context', text: 'The wheel finish can be a visual decision, but fitment starts with the car and the bodywork it will sit under. A wheel chosen for a standard body is a different brief from one being considered alongside widened arches. Tell us if you are changing springs or bodywork as part of the same project. A side view of the car on level ground gives us a baseline for how the tyre sits in the opening and what you want the finished stance to look like.' },
+    { heading: 'Keep a reference for the exhaust note', text: 'If a particular clip is what brought you to NOVITEC, save it before you start comparing catalogue options. Find out which model was filmed, what parts were on it and whether you are hearing a microphone at the tailpipe or a recording from the cabin. Then describe what you like about it. A stronger note while accelerating is a different brief from wanting an audible change at low engine speeds. The more specific that reference is, the easier it is to discuss a configuration you will enjoy on the road.' },
+    { heading: 'Plan around how you use the car', text: 'Tell our Dubai team what you drive, what is already fitted and whether you want to do the work in stages. If you are considering springs, mention steep ramps you use regularly. If sound is the priority, tell us when you want to hear more of the engine. Those details help us check fitment and discuss a shortlist that suits the car and the way you drive it.' },
+  ],
+  gallery: [],
+  link: '/upgrades/novitec',
+  linkLabel: 'Explore NOVITEC in Dubai',
+};
+
+const gintaniIntroduction: NewsArticle = {
+  slug: 'gintani-at-luxury-performance',
+  brand: 'Gintani',
+  title: 'Gintani at Luxury Performance in Dubai, UAE',
+  summary: 'Explore Gintani exhausts through our Dubai team, with advice on sound, configuration and fitment for your car.',
+  description: 'Discover Gintani at Luxury Performance in Dubai. Explore vehicle-specific exhaust systems and get help choosing the right configuration.',
+  image: '/images/partners/gintani-svj-flames-cinematic.webp',
+  cardImage: '/images/partners/gintani-svj-flames-cinematic.webp',
+  thumbnailLogo: 'gintani',
+  imageAlt: 'Red Lamborghini Aventador SVJ with a Gintani exhaust at night',
+  detailHeading: 'The sound is only part of the decision',
+  detail: 'A Gintani clip rarely leaves much doubt about why someone clicked. The useful question comes after the first listen. What was fitted to the car, and how much of what you heard would you want on your own? Gintani develops vehicle-specific exhaust systems and ECU calibrations in Simi Valley, California. Through Luxury Performance in Dubai, you can browse our Gintani exhaust range and work through the details for your car before ordering.',
+  sections: [
+    {
+      heading: 'Find out what the recording is telling you',
+      text: 'If you have a favourite clip, save it and tell us where in the recording the sound gets interesting. A brief full-throttle pass tells you something about the note under load. A cold start or a low-speed pull tells you more about how the exhaust will feel on a regular drive. If you can hear a steady cruise from inside the cabin, listen to that as well. Compare clips at a similar playback volume, and check whether the car in the video had other exhaust parts fitted.',
+    },
+    {
+      heading: 'Work from the exact version of your car',
+      text: 'Start with the model, model year and trim, then list any changes already made to the exhaust. Two cars that look similar can have different hardware, and a modified car can bring different fitment questions from one that is still standard. If you do not know what is fitted, a photo of the rear and any invoices you received with the car are useful. We can use those details to narrow down the options and check the listing before you place an order.',
+    },
+    {
+      heading: 'Know what the package includes',
+      text: 'Ask which sections are supplied, what carries over from the factory system and which parts are purchased separately. If the listing offers more than one configuration, have the exact version confirmed before trying to compare prices. The same applies if you are planning work in stages. A clear list of what the first install changes gives you a useful baseline if you want to revisit it later. If you want to retain the original hardware, tell the installer before the work begins so it can be set aside together.',
+    },
+    {
+      heading: 'Plan the first drive after fitting',
+      text: 'Take a familiar route after installation and give yourself time to hear the car as it warms up. Pay attention to the stretches you usually drive at a steady speed and the moments when you naturally let the engine rev. If anything sounds unexpected, note the engine speed and whether the car was warm. That gives the installer something specific to check, and it helps you understand the new sound in the places where you will actually hear it.',
+    },
+    {
+      heading: 'Bring your brief to our Dubai team',
+      text: 'Share the car details and describe when you want to hear more of the engine. It might be under acceleration, during a weekend drive, or simply when you start the car. If you have a recording in mind, send it along with any details you have about the setup. Our team can help compare the Gintani exhaust options we list, confirm fitment and discuss local installation support before you commit.',
+      link: { href: '/shop/gintani', label: 'Browse Gintani exhausts by vehicle' },
+    },
+  ],
+  gallery: [],
+  link: '/upgrades/gintani',
+  linkLabel: 'Explore Gintani in Dubai',
+  source: 'https://www.gintani.com/',
+};
+
 // Keep the original NOVITEC stories in their existing editorial order.
 const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
   slug: `novitec-${story.marque.toLowerCase()}-${story.slug}`,
@@ -148,7 +366,17 @@ const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
   allocation: story.slug === '12cilindri' || story.slug === '12cilindri-n-largo',
 }));
 
-export const newsArticles: readonly NewsArticle[] = [valvetronicHuracan, techartIntroduction, ...novitecNews];
+export const newsArticles: readonly NewsArticle[] = [
+  capristo12Cilindri,
+  valvetronicHuracan,
+  techartIntroduction,
+  ...novitecNews,
+  gintaniIntroduction,
+  novitecIntroduction,
+  techartBrandIntroduction,
+  capristoIntroduction,
+  valvetronicIntroduction,
+];
 
 export function legacyNovitecNewsSlug(slug: string) {
   const story = novitecStories.find(item => item.slug === slug);

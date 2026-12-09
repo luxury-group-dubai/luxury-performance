@@ -17,8 +17,16 @@ export const metadata: Metadata = {
 const editorPickSlugs = [
   'novitec-ferrari-12cilindri-n-largo',
   'techart-at-luxury-performance',
-  'novitec-lamborghini-revuelto',
+  'valvetronic-huracan-valved-exhaust',
 ];
+
+const partnerStorySlugs = new Set([
+  'gintani-at-luxury-performance',
+  'novitec-at-luxury-performance',
+  'techart-porsche-upgrades-at-luxury-performance',
+  'capristo-at-luxury-performance',
+  'valvetronic-at-luxury-performance',
+]);
 
 export default async function News({ searchParams }: Props) {
   const { brand } = await searchParams;
@@ -27,10 +35,10 @@ export default async function News({ searchParams }: Props) {
   const active = brands.find(name => name.toLowerCase() === selected);
   const articles = active ? newsArticles.filter(article => article.brand === active) : newsArticles;
   const picks = editorPickSlugs.flatMap(slug => articles.filter(article => article.slug === slug));
+  const latestStories = articles.slice(0, 8);
   const leadStories = articles.slice(0, 3);
   const featured = picks.length ? picks : leadStories;
-  const displayed = new Set([...featured, ...leadStories].map(article => article.slug));
-  const moreStories = articles.filter(article => !displayed.has(article.slug));
+  const partnerStories = articles.filter(article => partnerStorySlugs.has(article.slug));
 
   return <div className={styles.page}>
     <header className={styles.intro}>
@@ -53,11 +61,14 @@ export default async function News({ searchParams }: Props) {
               sizes={index === 0 ? '(max-width: 900px) 100vw, 70vw' : '(max-width: 700px) 100vw, (max-width: 900px) 50vw, 35vw'} />)}
           </div>
         </section>
-        <NewsRail articles={articles} />
+        <NewsRail articles={latestStories} moreHref="/news/archive" />
       </div>
-      {moreStories.length > 0 && <section className={styles.moreStories} aria-labelledby="more-stories">
-        <h2 id="more-stories" className={styles.sectionHeading}>More Stories</h2>
-        <div className={styles.grid}>{moreStories.map(article => <NewsCard key={article.slug} article={article} showReadingTime />)}</div>
+      {partnerStories.length > 0 && <section className={styles.partnerNews} aria-labelledby="partner-news">
+        <h2 id="partner-news" className={styles.sectionHeading}>Meet Our Partners</h2>
+        <div className={`${styles.grid} ${styles.partnerNewsGrid}`}>
+          {partnerStories.map(article => <NewsCard key={article.slug} article={article} showReadingTime
+            sizes="(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 20vw" />)}
+        </div>
       </section>}
       <NewsletterCard className={styles.newsletter} />
     </div>

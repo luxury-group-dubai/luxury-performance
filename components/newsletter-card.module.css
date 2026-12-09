@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 16px;
-  padding: clamp(28px, 5vw, 76px);
+  border-radius: 16px 16px 0 0;
+  padding: clamp(44px, 7vw, 108px) clamp(28px, 5vw, 76px);
   background: #e2dfd7 url('/images/news-paper-grain.webp') 0 0 / 320px repeat;
 }
 .newsletterMark {
@@ -12,7 +12,7 @@
   width: clamp(340px, 64vw, 1050px);
   aspect-ratio: 934 / 364;
   right: -13%;
-  bottom: -30%;
+  bottom: clamp(-78px, calc(-4vw - 16px), -34px);
   opacity: .18;
   container-type: inline-size;
 }
@@ -63,7 +63,7 @@
 .newsletterButton:disabled { opacity: .7; cursor: default; }
 
 @media (max-width: 700px) {
-  .newsletterMark { right: -20%; bottom: -6%; opacity: .13; }
+  .newsletterMark { right: -20%; bottom: -20px; opacity: .13; }
 }
 
 .newsletterSignup {
