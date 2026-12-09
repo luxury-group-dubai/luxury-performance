@@ -220,11 +220,11 @@
 
 .newsletter { margin-top: clamp(40px, 6vw, 90px); }
 
-:is(.image, .railThumb, .heroArtwork)[data-thumbnail-logo] img {
+.heroArtwork[data-hero-logo] img {
   filter: blur(7px) brightness(var(--story-artwork-brightness, .75));
   scale: 1.08;
 }
-:is(.image, .railThumb, .heroArtwork)[data-thumbnail-logo]::after {
+.heroArtwork[data-hero-logo]::after {
   position: absolute;
   inset: 0;
   background: var(--story-brand-logo) center / 72% auto no-repeat;
@@ -232,15 +232,15 @@
   content: '';
 }
 
-.heroArtwork[data-thumbnail-logo]::after { background-size: min(72%, 560px) auto; }
+.heroArtwork[data-hero-logo]::after { background-size: min(72%, 560px) auto; }
 
-[data-thumbnail-logo="valvetronic"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/valvetronic-wordmark.svg'); }
-[data-thumbnail-logo="capristo"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/capristo.svg'); }
-[data-thumbnail-logo="techart"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/techart.svg'); }
-[data-thumbnail-logo="novitec"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/novitec.svg'); --story-artwork-brightness: 1; }
-:is(.image, .railThumb, .heroArtwork)[data-thumbnail-logo="capristo"]::after { filter: brightness(0) invert(1); }
+[data-hero-logo="valvetronic"].heroArtwork { --story-brand-logo: url('/brand/valvetronic-wordmark.svg'); }
+[data-hero-logo="capristo"].heroArtwork { --story-brand-logo: url('/brand/capristo.svg'); }
+[data-hero-logo="techart"].heroArtwork { --story-brand-logo: url('/brand/techart.svg'); }
+[data-hero-logo="novitec"].heroArtwork { --story-brand-logo: url('/brand/novitec.svg'); --story-artwork-brightness: 1; }
+.heroArtwork[data-hero-logo="capristo"]::after { filter: brightness(0) invert(1); }
 
-[data-thumbnail-logo="gintani"]:is(.image, .railThumb, .heroArtwork) { --story-brand-logo: url('/brand/gintani.png'); }
+[data-hero-logo="gintani"].heroArtwork { --story-brand-logo: url('/brand/gintani.png'); }
 
 .railMore {
   display: inline-flex;
