@@ -16,7 +16,7 @@ const description = nlargoAvailable
   ? 'Discover Luxury Performance’s private NOVITEC Ferrari 12Cilindri N-LARGO allocation. First reveal vehicle secured for Dubai. Enquire privately.'
   : 'Luxury Performance’s NOVITEC Ferrari 12Cilindri N-LARGO conversion allocation is fully allocated. Discover the project and enquire about future opportunities.';
 export const metadata: Metadata = {
-  title: 'Ferrari 12Cilindri N-LARGO | Private Allocation', description,
+  title: nlargoAvailable ? 'Ferrari 12Cilindri N-LARGO | Private Allocation' : 'Ferrari 12Cilindri N-LARGO | Fully Allocated', description,
   alternates: { canonical: nlargoPath },
   openGraph: { title: 'Ferrari 12Cilindri N-LARGO — Luxury Performance', description, url: nlargoPath,
     images: [defaultSocialImage] },
@@ -47,8 +47,8 @@ export default function NlargoAllocationPage() {
       <div className={styles.commitments}>
         <article><div><h3>The reveal vehicle</h3><p>Luxury Performance has secured the very first N-LARGO reveal vehicle. Its arrival marks the beginning of this project’s next chapter in Dubai.</p><span className={styles.detailLine}>{nlargoAllocation.arrival}</span></div></article>
         <article><div><h3>{nlargoAvailable ? 'Your private allocation' : 'The private allocation'}</h3><p>{nlargoAvailable ? 'One additional N-LARGO Coupé conversion allocation is available through Luxury Performance. Whether you wish to transform your own Ferrari 12Cilindri Coupé or purchase a complete N-LARGO vehicle, contact our team to discuss your preferred specification.' : 'The additional NOVITEC N-LARGO conversion allocation is now fully allocated. Our team remains available to discuss future NOVITEC projects.'}</p><span className={styles.detailLine}>{nlargoStatus}</span></div></article>
-        <dl className={styles.delivery}><div><dt>Project options</dt><dd>Conversion allocation or complete vehicle</dd></div><div><dt>Expected conversion-package delivery</dt><dd>{nlargoAllocation.deliveryWindow ?? 'Timing confirmed privately'}</dd></div><div><dt>Complete-vehicle availability</dt><dd>Enquire privately</dd></div></dl>
-        <p className={styles.caption}>Conversion-package delivery is separate from complete-vehicle availability and conversion completion. Final specification and timing are confirmed with our team.</p>
+        {nlargoAvailable && <><dl className={styles.delivery}><div><dt>Project options</dt><dd>Conversion allocation or complete vehicle</dd></div><div><dt>Expected conversion-package delivery</dt><dd>{nlargoAllocation.deliveryWindow ?? 'Timing confirmed privately'}</dd></div><div><dt>Complete-vehicle availability</dt><dd>Enquire privately</dd></div></dl>
+        <p className={styles.caption}>Conversion-package delivery is separate from complete-vehicle availability and conversion completion. Final specification and timing are confirmed with our team.</p></>}
       </div>
     </section>
 

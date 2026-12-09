@@ -1,4 +1,4 @@
-import { nlargoPath, nlargoStatus } from './nlargo-allocation';
+import { nlargoAvailable, nlargoPath, nlargoStatus } from './nlargo-allocation';
 import { emptyLuperProfile, type LuperProfile, type LuperShopping } from './luper-shopping';
 import { vehicleQuery } from './luper-vehicle-index';
 import type { LuperMessage } from './luper';
@@ -11,7 +11,9 @@ export function luperProgrammeReply(messages: LuperMessage[], previous: LuperPro
     && !latest.replace(/\b(n largo|nlargo|novitec|from|for|the|what|about|and|please|show|me)\b/g, '').trim();
   if (!/\b12cilindri\b/.test(latest) && !isFollowUp) return;
   return {
-    reply: 'The NOVITEC Ferrari 12Cilindri N-LARGO has a dedicated private enquiry page. Open it below to discuss the allocation, specification and next steps with our team.',
+    reply: nlargoAvailable
+      ? 'The NOVITEC Ferrari 12Cilindri N-LARGO has a dedicated private enquiry page. Open it below to discuss the allocation, specification and next steps with our team.'
+      : 'Our Ferrari 12Cilindri N-LARGO conversion allocation has sold. You can explore the project below and contact our team about future NOVITEC opportunities.',
     shopping: { profile: { ...emptyLuperProfile(), make: 'Ferrari', model: '12Cilindri', interest: 'NOVITEC N-LARGO' },
       enquirySummary: 'I’d like to enquire about the NOVITEC Ferrari 12Cilindri N-LARGO programme.', contactTeam: false,
       recommendations: [{ id: 'programme:novitec-12cilindri-n-largo', kind: 'programme',
