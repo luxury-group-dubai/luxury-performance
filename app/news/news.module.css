@@ -187,6 +187,14 @@
 }
 .featuredCard .summary { margin-top: 8px; color: #f5f5f2; }
 
+@media (max-width: 700px) {
+  .topGrid .featuredCard :is(.image, .cardCopy) { grid-area: auto; }
+  .topGrid .featuredCard .cardCopy {
+    padding: 18px 16px 20px;
+    background: #181818;
+  }
+}
+
 .feed .card:not(.featuredCard) .cardCopy { padding-top: 14px; }
 .storyMeta {
   display: flex;
