@@ -7,7 +7,7 @@ export const nlargoAllocation: {
   arrival: string;
   mediaStage: 'teaser' | 'release';
 } = {
-  status: 'available',
+  status: 'fully-allocated',
   deliveryWindow: null,
   arrival: 'Expected in Dubai in November 2026',
   mediaStage: 'release',
