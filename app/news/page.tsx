@@ -1,7 +1,7 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { NewsCard } from '@/components/news-card';
+import { NewsletterCard } from '@/components/newsletter-card';
 import { NewsRail } from '@/components/news-rail';
 import { newsArticles } from '@/lib/news';
 import styles from './news.module.css';
@@ -46,10 +46,6 @@ export default async function News({ searchParams }: Props) {
       </div>
     </header>
     <div className={styles.feed}>
-      <nav className={styles.filters} aria-label="Filter news by brand">
-        <Link href="/news" scroll={false} aria-current={!active ? 'page' : undefined}>ALL</Link>
-        {brands.map(name => <Link key={name} href={`/news?brand=${encodeURIComponent(name.toLowerCase())}`} scroll={false} aria-current={active === name ? 'page' : undefined}>{name.toUpperCase()}</Link>)}
-      </nav>
       <div className={styles.feedLayout}>
         <section aria-label={picks.length ? 'Editor’s Picks' : `${active} Stories`}>
           <div className={`${styles.grid} ${styles.topGrid}`}>
@@ -63,6 +59,7 @@ export default async function News({ searchParams }: Props) {
         <h2 id="more-stories" className={styles.sectionHeading}>More Stories</h2>
         <div className={styles.grid}>{moreStories.map(article => <NewsCard key={article.slug} article={article} showReadingTime />)}</div>
       </section>}
+      <NewsletterCard className={styles.newsletter} />
     </div>
   </div>;
 }

@@ -1,0 +1,85 @@
+.newsletter {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: clamp(28px, 5vw, 76px);
+  background: #e2dfd7 url('/images/news-paper-grain.webp') 0 0 / 320px repeat;
+}
+.newsletterMark {
+  position: absolute;
+  z-index: -1;
+  width: clamp(340px, 64vw, 1050px);
+  aspect-ratio: 934 / 364;
+  right: -13%;
+  bottom: -30%;
+  opacity: .18;
+  container-type: inline-size;
+}
+.newsletterMark::before {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: url('/brand/lxp-news-wings.svg?v=4') center / contain no-repeat;
+  content: '';
+}
+.newsletterMasthead {
+  position: absolute;
+  top: 60.16%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: .7cqi;
+  transform: translate(-50%, -50%);
+  font-size: 1.75cqi;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.newsletterLettering {
+  width: 12cqi;
+  aspect-ratio: 1088 / 280;
+  background: currentColor;
+  mask: url('/brand/lxp.svg') center / contain no-repeat;
+}
+.newsletter h2 {
+  max-width: 17ch;
+  font-size: clamp(29px, 4vw, 56px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+}
+.newsletter p { margin-block: 14px 24px; max-width: 44ch; line-height: 1.55; }
+.newsletterButton {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.newsletterButton:disabled { opacity: .7; cursor: default; }
+
+@media (max-width: 700px) {
+  .newsletterMark { right: -20%; bottom: -6%; opacity: .13; }
+}
+
+.newsletterSignup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 460px;
+}
+.newsletterSignup input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid #17181940;
+  border-radius: 4px;
+  background: #ffffffa0;
+  color: inherit;
+  font: inherit;
+}
