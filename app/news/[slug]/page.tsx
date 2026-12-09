@@ -2,6 +2,7 @@ import { defaultSocialImage } from '@/lib/social-images';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import { ActionArrow } from '@/components/action-arrow';
 import { NewsStoryMeta } from '@/components/news-card';
+import { NewsletterCard } from '@/components/newsletter-card';
 import { NewsRail } from '@/components/news-rail';
 import { SocialIcon } from '@/components/social-links';
 import { socialLinks } from '@/lib/content';
@@ -122,21 +123,6 @@ export default async function NewsArticlePage({ params }: Props) {
         </Link>
       ))}
     </nav>}
-    <section className={styles.newsletter} aria-labelledby="newsletter-title">
-      <div className={styles.newsletterMark} aria-hidden="true">
-        <div className={styles.newsletterMasthead}>
-          <span className={styles.newsletterLettering} />
-          <span>NEWS &amp; UPDATES</span>
-        </div>
-      </div>
-      <div>
-        <h2 id="newsletter-title">Subscribe to our newsletter</h2>
-        <p>Get the latest builds, parts launches and LXP updates in your inbox.</p>
-        <div className={styles.newsletterSignup}>
-          <input type="email" autoComplete="email" placeholder="Your email address" aria-label="Email address" />
-          <button type="button" className={styles.newsletterButton} disabled>SUBSCRIBE</button>
-        </div>
-      </div>
-    </section>
+    <NewsletterCard className={styles.newsletter} />
   </article>;
 }
