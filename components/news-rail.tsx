@@ -4,14 +4,14 @@ import type { NewsArticle } from '@/lib/news';
 import { NewsStoryMeta } from './news-card';
 import styles from '@/app/news/news.module.css';
 
-export function NewsRail({ articles }: { articles: readonly NewsArticle[] }) {
+export function NewsRail({ articles, moreHref }: { articles: readonly NewsArticle[]; moreHref?: string }) {
   return (
     <aside className={styles.storyRail} aria-labelledby="latest-news">
       <h2 id="latest-news" className={styles.sectionHeading}>Latest News</h2>
       <ul className={styles.railList}>
         {articles.map(article => <li key={article.slug}>
           <Link href={`/news/${article.slug}`}>
-            <div className={styles.railThumb}>
+            <div className={styles.railThumb} data-thumbnail-logo={article.thumbnailLogo} data-fit={article.thumbnailFit}>
               <Image src={article.cardImage} alt="" fill sizes="(max-width: 700px) 88px, 128px" />
             </div>
             <div className={styles.railCopy}>
@@ -22,6 +22,7 @@ export function NewsRail({ articles }: { articles: readonly NewsArticle[] }) {
           </Link>
         </li>)}
       </ul>
+      {moreHref && <a className={styles.railMore} href={moreHref}>See all news</a>}
     </aside>
   );
 }

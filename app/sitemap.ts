@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.push(...ferrariModels.filter(model => Object.hasOwn(addedFerrariFamilies, model)).map(model => novitecModelPath('ferrari', model)));
     const lamborghiniModels = novitecModelKeys(novitecProductsForMake(products, 'lamborghini'), 'lamborghini');
     routes.push(...lamborghiniModels.filter(model => Object.hasOwn(lamborghiniVariantFamilies, model)).map(model => novitecModelPath('lamborghini', model)));
-    routes.push('/upgrades', ...partners.map(p => `/upgrades/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/upgrades/novitec/${make}`), ...['f8', '812', 'sf90', '12cilindri'].map(model => `/upgrades/novitec/ferrari/${model}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));
+    routes.push('/news/archive', '/upgrades', ...partners.map(p => `/upgrades/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/upgrades/novitec/${make}`), ...['f8', '812', 'sf90', '12cilindri'].map(model => `/upgrades/novitec/ferrari/${model}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));
   }
 
   return [...new Set(routes)].map(path => ({ url: new URL(path, origin).toString() }));

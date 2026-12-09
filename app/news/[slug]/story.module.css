@@ -45,10 +45,6 @@
   top: var(--sidebar-top);
   align-self: start;
 }
-.articleLayout aside[aria-labelledby="latest-news"] {
-  max-height: calc(100dvh - var(--sidebar-top) - 24px);
-  overflow-y: auto;
-}
 .contents h2,
 .articleLayout [id="latest-news"] {
   margin: 0 0 12px;
@@ -95,8 +91,6 @@
   .articleLayout { grid-template-columns: minmax(0, 1fr); }
   .articleLayout aside[aria-labelledby="latest-news"] {
     position: static;
-    max-height: none;
-    overflow: visible;
   }
 }
 
@@ -145,8 +139,6 @@
   gap: clamp(12px, 2vw, 24px);
   text-align: left;
 }
-.paginationImage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-.paginationImage img { object-fit: cover; }
 .paginationCard h2 { font-size: clamp(16px, 1.5vw, 22px); line-height: 1.25; }
 .paginationCard p { margin-top: 6px; font-size: 13px; font-weight: 400; line-height: 1.45; color: #565650; }
 
@@ -155,6 +147,5 @@
   .storyPagination a[rel="next"] { grid-column: auto; }
 }
 
-.page { padding-bottom: clamp(48px, 7vw, 96px); }
 
 .newsletter { margin-inline: var(--gutter); }
