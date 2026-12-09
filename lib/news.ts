@@ -10,7 +10,7 @@ export type NewsArticle = {
   image: string;
   cardImage: string;
   thumbnailFit?: 'contain';
-  thumbnailLogo?: 'valvetronic' | 'capristo' | 'techart' | 'novitec' | 'gintani';
+  heroLogo?: 'valvetronic' | 'capristo' | 'techart' | 'novitec' | 'gintani';
   imageAlt: string;
   heroParallax?: boolean;
   heroPosition?: string;
@@ -191,8 +191,8 @@ const valvetronicIntroduction: NewsArticle = {
   summary: 'Explore Valvetronic exhausts through our Dubai team, from choosing a sound to checking exactly what fits your car.',
   description: 'Meet Valvetronic Designs at Luxury Performance in Dubai. Explore vehicle-specific exhaust systems, valve control and fitment support from our team.',
   image: '/images/valvetronic-stories/exhaust.jpg',
-  cardImage: '/images/valvetronic-stories/exhaust.jpg',
-  thumbnailLogo: 'valvetronic',
+  cardImage: '/images/news-partners/valvetronic.webp',
+  heroLogo: 'valvetronic',
   imageAlt: 'Valvetronic Designs exhaust system photographed by the manufacturer',
   detailHeading: 'A different sound for different drives',
   detail: 'The exhaust you want pulling onto an empty road is often different from the one you want leaving home early. Valvetronic Designs builds exhaust systems around that choice. Through Luxury Performance in Dubai, you can explore the range by car and work through the options with someone who can check what actually fits. The conversation starts with how you drive and what you want to hear from inside the car.',
@@ -237,8 +237,8 @@ const capristoIntroduction: NewsArticle = {
   summary: 'A guide to choosing a CAPRISTO exhaust through Luxury Performance in Dubai, from valve control to fitment.',
   description: 'Explore CAPRISTO exhaust systems through Luxury Performance in Dubai. Find out how to compare configurations, check fitment and plan installation.',
   image: '/images/capristo-stories/12cilindri-muffler.webp',
-  cardImage: '/images/capristo-stories/12cilindri-muffler.webp',
-  thumbnailLogo: 'capristo',
+  cardImage: '/images/news-partners/capristo.webp',
+  heroLogo: 'capristo',
   imageAlt: 'CAPRISTO valved exhaust photographed against a dark backdrop',
   detailHeading: 'Begin with the sound you want',
   detail: 'For some owners, a little more engine note on a winding road is enough. Others want a different character every time they take the car out. That is the useful starting point for a CAPRISTO enquiry in Dubai. Tell us where you want to hear the change and what you like about the car as it is. We can then narrow down the options for your model.',
@@ -262,8 +262,8 @@ const techartBrandIntroduction: NewsArticle = {
   summary: 'How to plan a TECHART Porsche build in Dubai, from the first carbon detail to a complete specification.',
   description: 'Explore TECHART Porsche upgrades through Luxury Performance in Dubai, with guidance on styling, wheel fitment and planning a complete build.',
   image: '/images/partners/techart-gtstreet-r-rear-detail.webp',
-  cardImage: '/images/partners/techart-gtstreet-r-rear-detail.webp',
-  thumbnailLogo: 'techart',
+  cardImage: '/images/news-partners/techart.webp',
+  heroLogo: 'techart',
   imageAlt: 'Rear bodywork detail of a TECHART GTstreet R',
   detailHeading: 'Start with the Porsche you want to build',
   detail: 'A TECHART build can start with a single change. It might be a set of wheels you want to see in profile or a carbon detail that ties the front and rear together. Through Luxury Performance in Dubai, you can work through the available parts for your Porsche and decide how far to take the build.',
@@ -286,8 +286,8 @@ const novitecIntroduction: NewsArticle = {
   summary: 'From individual carbon parts to complete widebody projects, explore NOVITEC through Luxury Performance in Dubai.',
   description: 'Discover NOVITEC at Luxury Performance in Dubai, covering carbon-fibre upgrades, wheels, exhausts and model-specific build planning.',
   image: '/images/novitec-stories/cullinan-overdose-s-intro.jpg',
-  cardImage: '/images/novitec-stories/cullinan-overdose-s-intro.jpg',
-  thumbnailLogo: 'novitec',
+  cardImage: '/images/news-partners/novitec.webp',
+  heroLogo: 'novitec',
   imageAlt: 'Rolls-Royce Cullinan Overdose S by SPOFEC',
   detailHeading: 'Start with the change you want to see',
   detail: 'A NOVITEC project might begin with a carbon lip, a different wheel finish or a change in exhaust character. The catalogue spans Ferrari, Lamborghini, McLaren and Rolls-Royce, with options that depend on the exact car. Through Luxury Performance in Dubai, you can look at the available parts by model and work out which changes belong together.',
@@ -310,8 +310,8 @@ const gintaniIntroduction: NewsArticle = {
   summary: 'Explore Gintani exhausts through our Dubai team, with advice on sound, configuration and fitment for your car.',
   description: 'Discover Gintani at Luxury Performance in Dubai. Explore vehicle-specific exhaust systems and get help choosing the right configuration.',
   image: '/images/partners/gintani-svj-flames-cinematic.webp',
-  cardImage: '/images/partners/gintani-svj-flames-cinematic.webp',
-  thumbnailLogo: 'gintani',
+  cardImage: '/images/news-partners/gintani.webp',
+  heroLogo: 'gintani',
   imageAlt: 'Red Lamborghini Aventador SVJ with a Gintani exhaust at night',
   detailHeading: 'The sound is only part of the decision',
   detail: 'A Gintani clip rarely leaves much doubt about why someone clicked. The useful question comes after the first listen. What was fitted to the car, and how much of what you heard would you want on your own? Gintani develops vehicle-specific exhaust systems and ECU calibrations in Simi Valley, California. Through Luxury Performance in Dubai, you can browse our Gintani exhaust range and work through the details for your car before ordering.',

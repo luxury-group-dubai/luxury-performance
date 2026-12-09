@@ -43,7 +43,7 @@ export default async function NewsArticlePage({ params }: Props) {
       <p className={styles.subtitle}>{story.summary}</p>
       <NewsStoryMeta article={story} />
     </header>
-    <div className={`${styles.hero} ${newsStyles.heroArtwork}`} data-thumbnail-logo={story.thumbnailLogo} data-parallax={story.heroParallax ? '' : undefined}>
+    <div className={`${styles.hero} ${newsStyles.heroArtwork}`} data-hero-logo={story.heroLogo} data-parallax={story.heroParallax ? '' : undefined}>
       <Image src={story.image} alt={story.imageAlt} style={story.heroPosition ? { objectPosition: story.heroPosition } : undefined} fill priority sizes="100vw" quality={90} />
     </div>
     {story.allocation && nlargoAvailable && <AllocationBanner />}
@@ -112,7 +112,7 @@ export default async function NewsArticlePage({ params }: Props) {
             {direction === 'prev' ? <><ArrowLeft size={16} aria-hidden /> Previous story</> : <>Next story <ArrowRight size={16} aria-hidden /></>}
           </span>
           <div className={styles.paginationCard}>
-            <div className={newsStyles.railThumb} data-thumbnail-logo={article.thumbnailLogo} data-fit={article.thumbnailFit}>
+            <div className={newsStyles.railThumb} data-fit={article.thumbnailFit}>
               <Image src={article.cardImage} alt="" fill sizes="(max-width: 700px) 24vw, 16vw" />
             </div>
             <div>
