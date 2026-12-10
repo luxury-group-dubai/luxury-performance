@@ -61,10 +61,10 @@ export function productBackLink(product: CatalogProduct, from?: string): Product
     const url = new URL(from, 'https://www.luxuryperformance.com');
     const scope = shopPathFilters(url.pathname);
     const upgrade = lxpCategoryBySlug(url.searchParams.get('upgrade'));
-    if (scope.make && !scope.model && url.searchParams.get('choose') === '1' &&
+    if (scope.make && !scope.model &&
         filterProducts([product], { brand: 'capristo', make: scope.make }).length &&
         (!url.searchParams.has('upgrade') || upgrade?.slug === lxpCategoryOf(product).slug)) {
-      return { label: `Back to ${label(scope.make)} models`, href: shopBrandHref('capristo', { make: scope.make, choose: '1', upgrade: upgrade?.slug }) };
+      return { label: `Back to ${label(scope.make)} models`, href: url.pathname + url.search };
     }
   }
   const context = matchingContext(product, from);
