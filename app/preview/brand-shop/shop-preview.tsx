@@ -1,4 +1,5 @@
 'use client';
+import { rememberProductReturn } from '@/components/shop/product-navigation';
 import { useShopParams as useSearchParams } from '@/components/shop/use-shop-params';
 
 import { useMemo, useState } from 'react';
@@ -118,7 +119,9 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
       const [product] = filterProducts(products, { brand, ...scope });
       if (product) {
         const source = fromModelPicker ? { make: car.make, choose: '1' } : scope;
-        router.push(productHref(product.handle, shopBrandHref(brand, { ...source, upgrade })));
+        const from = shopBrandHref(brand, { ...source, upgrade });
+        rememberProductReturn(product.handle, from);
+        router.push(productHref(product.handle, from));
         return;
       }
     }

@@ -17,7 +17,7 @@ import { getProductVideos } from '@/lib/shop/videos-server';
 import { ProductDetail } from '@/components/shop/product-detail';
 import { getProductDetailsContent, getVariantConfigurations, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
 const configurableCapristoHandles = [...jaguarExhaustHandles, audiC8ExhaustHandle, ...r8DraftHandles, ...capristoProductGroups.map(group => group.handle)];
-type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;from?:string;fit?:string}>};
+type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;from?:string;fit?:string;fitment?:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const live=await getProduct(handle);const p=live ?? (configurableCapristoHandles.includes(handle) ? (await getCapristoDraftExhausts(handle)).find(item=>item.handle===handle) : undefined);return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:[defaultSocialImage]}:undefined,robots:{index:!!live&&process.env.SHOP_SEO_LIVE==='true',follow:true}};}
 export default async function ProductPage({ params, searchParams }: Props) {
   const { handle } = await params;
@@ -28,8 +28,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!listing) notFound();
   const p = process.env.NODE_ENV === 'development' && handle === r8ReplacementPipesHandle
     ? { ...listing, title: r8ReplacementPipesTitle } : listing;
-  const { variant, from, fit } = await searchParams;
-  const context = matchingContext(p, from);
+  const { variant, from, fit, fitment } = await searchParams;
+  const context = matchingContext(p, fitment ?? from);
   const selectedHuracan = context && huracanVersion(context);
   const allowedSkus = selectedHuracan && huracanProductSkus(context, handle);
   const scopedVariants = allowedSkus ? p.variants.nodes.filter(item => matchesHuracanSku(allowedSkus, item.sku)) : p.variants.nodes;

@@ -4,7 +4,8 @@ import type { ProductCrumb } from '@/lib/shop/product-breadcrumbs';
 import { ActionArrow } from '@/components/action-arrow';
 import '@/app/shop-product.css';
 import { galleryImageSources } from '@/lib/shop/gallery-images';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { productReturnForEntry } from './product-navigation';
 import Link from 'next/link';
 import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Wrench } from 'lucide-react';
 import type { Product, InstallationService, ProductDetailsContent, VariantConfiguration } from '@/lib/shop/types';
@@ -39,6 +40,10 @@ const galleryImageSizes = [
 ].join(', ');
 
 export function ProductDetail({product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
+ const [returnHref, setReturnHref] = useState<string>();
+ useEffect(() => {
+  setReturnHref(productReturnForEntry(product.handle));
+ }, [product.handle]);
  const previewHome = previewPath ?? '/shop/in-stock';
  const productVariants = product.variants.nodes;
  const requiresVehicleSelection = !!configurations && jaguarExhaustHandles.includes(product.handle);
@@ -106,7 +111,7 @@ export function ProductDetail({product,backLink,initialVariant,installations,vid
  return <div className="shop-page shop-product-page">
   <div className="shop-product-layout">
    <div className="shop-topline shop-product-navigation">
-    {(!preview || configurations) && backLink ? (backLink.href && <Link className="shop-product-back" href={backLink.href}><ArrowLeft size={14} aria-hidden="true" />{backLink.label}</Link>) : <>
+    {(!preview || configurations) && backLink ? (backLink.href && <Link className="shop-product-back" href={returnHref ?? backLink.href}><ArrowLeft size={14} aria-hidden="true" />{backLink.label}</Link>) : <>
      <Link href={preview ? previewHome : '/shop'}>{preview ? previewLabel : 'The collection'}</Link><span>/</span>
      <Link href={preview ? previewHome : partnerForSupplier(supplierOf(product)) ? `/upgrades/${supplierOf(product)}` : `/shop?brand=${supplierOf(product)}`}>{product.vendor}</Link><span>/</span><span>{category}</span>
     </>}

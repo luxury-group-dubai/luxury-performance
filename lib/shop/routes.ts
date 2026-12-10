@@ -2,7 +2,6 @@ import type { Filters } from './taxonomy';
 import { normalizeNovitecFilters } from './novitec-variants';
 import { valvetronicModelKey } from './valvetronic-models';
 import { normalizeTechartRoute, parseTechartPath, techartPath } from './techart-routes';
-import { lxpCategoryScope } from './lxp-categories';
 
 export type ShopRouteFilters = Filters & { choose?: string; view?: string; stock_group?: string; show?: string };
 const slug = (value: string) => encodeURIComponent(value.replaceAll('_', '-'));
@@ -61,7 +60,7 @@ export function legacyShopHref(values: ShopRouteFilters) {
 export function productHref(handle: string, from?: string) {
   const path = `/products/${handle}`;
   if (!from?.startsWith('/shop/')) return path;
-  const query = new URLSearchParams({ from });
+  const query = new URLSearchParams();
   // TECHART 092.100.822.009 uses the Cabrio/Targa base frame, not the Coupé frame.
   const cataloguePath = from.split('?')[0];
   if (
@@ -70,18 +69,17 @@ export function productHref(handle: string, from?: string) {
   ) {
     query.set('variant', '50519182049333');
   }
-  return `${path}?${query}`;
-}
-
-export function productCardHrefs(handle: string, from?: string) {
-  const canonical = productHref(handle);
-  if (from && lxpCategoryScope(from.split('?')[0])) return { href: canonical, destination: productHref(handle, from) };
-  const source = shopPathFilters(from?.split('?')[0] ?? '');
-  if (!source.make || !source.model || !source.brand) return { href: canonical, destination: canonical };
-  const destination = productHref(handle, from);
-
-  // Exact Huracán fitment scopes the available SKUs on the server. The Targa
-  // spoiler needs its preselected variant even when opened in a new tab.
-  const needsFitment = Boolean(source.submodel) || new URLSearchParams(destination.split('?')[1]).has('variant');
-  return { href: needsFitment ? destination : canonical, destination };
+  const scope = shopPathFilters(cataloguePath);
+  const source = new URL(from, 'https://www.luxuryperformance.com');
+  if (scope.submodel || (scope.brand === 'capristo' && scope.model)) {
+    const fitment = new URLSearchParams();
+    for (const key of ['fit', 'generation']) {
+      const value = source.searchParams.get(key);
+      if (value) fitment.set(key, value);
+    }
+    if (scope.submodel || fitment.size) {
+      query.set('fitment', cataloguePath + (fitment.size ? `?${fitment}` : ''));
+    }
+  }
+  return path + (query.size ? `?${query}` : '');
 }
