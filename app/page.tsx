@@ -37,6 +37,7 @@ const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Luxury Performance',
+  alternateName: ['Luxury Performance Auto Parts', 'LXP'],
   url: 'https://www.luxuryperformance.com/',
   publisher: { '@id': 'https://www.luxuryperformance.com/#business' },
 };
