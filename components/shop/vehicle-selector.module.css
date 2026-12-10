@@ -75,7 +75,7 @@
 .catalogIntro .catalogVehicle { width: 100%; max-width: none; justify-self: stretch; padding: 0; }
 .catalogIntro + :global(.supplier-tabs) { margin-top: 8px; }
 .selected { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 520px; margin-inline: auto; }
-.selected img { display: block; width: 100%; max-width: 500px; height: auto; object-fit: contain; }
+.selected img { transform:scaleX(-1); display: block; width: 100%; max-width: 500px; height: auto; object-fit: contain; }
 .selectedDetails { display: grid; justify-items: center; gap: 10px; }
 .catalogVehicle .selectedDetails > p { margin: 0; color: #34342f; font-size: 14px; text-align: center; line-height: 1.5; }
 .selectedProfile { position: relative; height: 104px; }
@@ -153,3 +153,5 @@
   .selected img { width: calc(100% + 2 * var(--gutter)); max-width: 480px; }
   .catalogVehicle .selectedDetails > p { max-width: 100%; font-size: 13px; }
 }
+
+.trimCard .image { scale:-1 1; }

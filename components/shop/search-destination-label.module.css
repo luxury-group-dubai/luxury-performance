@@ -10,3 +10,12 @@
 :global(body:has([data-news-theme])) .logo :is([data-brand-artwork="valvetronic"], [data-brand-artwork="techart"]) {
   filter: url('#news-logo-on-paper');
 }
+
+.photo { overflow:hidden; border-radius:6px; background:#ffffff0a; }
+.photo[data-product] { flex:0 0 44px; width:44px; height:44px; background:#fff; }
+.photo img { display:block; width:100%; height:100%; object-fit:contain; }
+.photo[data-product] img { object-fit:cover; }
+
+.logo[data-emblem] { --brand-mark-height:27px; flex-basis:44px; width:44px; height:34px; }
+.logo[data-emblem] > span { width:100%; height:100%; min-height:0; }
+.logo[data-emblem] img { width:auto; height:auto; max-width:44px; max-height:27px; object-fit:contain; }

@@ -3,11 +3,11 @@ import { shopifyAdmin } from '@/lib/shop/admin';
 import { approvedWheelOffers } from '@/lib/shop/used-wheel-offers';
 import type { CatalogProduct } from '@/lib/shop/types';
 
-export type StockProduct = CatalogProduct & { stockedVariantId: string };
+export type StockProduct = CatalogProduct & { stockedVariantId: string; createdAt: string };
 
 const STOCK_QUERY = `query PreviewStock($after: String) {
   productVariants(first: 100, after: $after, query: "inventory_quantity:>0") {
-    nodes { id inventoryQuantity inventoryItem { tracked } product { id } price requiresComponents }
+    nodes { id inventoryQuantity inventoryItem { tracked } product { id createdAt } price requiresComponents }
     pageInfo { hasNextPage endCursor }
   }
 }`;
@@ -17,7 +17,7 @@ const WHEEL_BUNDLE_STOCK_QUERY = `query ApprovedWheelBundleStock($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on ProductVariant {
       id inventoryQuantity sellableOnlineQuantity inventoryItem { tracked }
-      product { id } price requiresComponents
+      product { id createdAt } price requiresComponents
     }
   }
 }`;
@@ -25,7 +25,7 @@ type StockVariant = {
   id: string;
   inventoryQuantity: number | null;
   inventoryItem: { tracked: boolean };
-  product: { id: string };
+  product: { id: string; createdAt: string };
   price: string;
   requiresComponents: boolean;
 };
@@ -37,7 +37,7 @@ type BundleStock = { nodes: ((StockVariant & { sellableOnlineQuantity: number })
 const STOCK_CACHE = { next: { revalidate: 30 } };
 
 async function getIndexedStock() {
-  const stockedVariants = new Map<string, { id: string; price: number }>();
+  const stockedVariants = new Map<string, { id: string; price: number; createdAt: string }>();
   let after: string | null = null;
   do {
     const { productVariants }: StockPage = await shopifyAdmin(STOCK_QUERY, { after }, STOCK_CACHE);
@@ -47,7 +47,7 @@ async function getIndexedStock() {
       if (offer && (offer.variantId !== variant.id || variant.requiresComponents)) continue;
       const price = Number(variant.price);
       const current = stockedVariants.get(variant.product.id);
-      if (!current || price < current.price) stockedVariants.set(variant.product.id, { id: variant.id, price });
+      if (!current || price < current.price) stockedVariants.set(variant.product.id, { id: variant.id, price, createdAt: variant.product.createdAt });
     }
     after = productVariants.pageInfo.hasNextPage ? productVariants.pageInfo.endCursor : null;
   } while (after);
@@ -77,7 +77,7 @@ export async function getPreviewStock(products: CatalogProduct[]): Promise<Stock
   ]);
   for (const bundle of bundles) {
     if (!bundle) continue;
-    stockedVariants.set(bundle.product.id, { id: bundle.id, price: Number(bundle.price) });
+    stockedVariants.set(bundle.product.id, { id: bundle.id, price: Number(bundle.price), createdAt: bundle.product.createdAt });
   }
   // Intersect with the published catalogue, including its approved set/lot offers.
   return products.flatMap(product => {
@@ -85,6 +85,7 @@ export async function getPreviewStock(products: CatalogProduct[]): Promise<Stock
     if (!product.availableForSale || !variant) return [];
     return [{
       ...product,
+      createdAt: variant.createdAt,
       stockedVariantId: variant.id.slice(variant.id.lastIndexOf('/') + 1),
       priceRange: { minVariantPrice: { ...product.priceRange.minVariantPrice, amount: String(variant.price) } },
     }];

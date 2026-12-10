@@ -1,4 +1,4 @@
-export const PRODUCT_CARD = `id title handle vendor productType tags availableForSale featuredImage { url altText } priceRange { minVariantPrice { amount currencyCode } }`;
+export const PRODUCT_CARD = `id title handle vendor productType tags availableForSale createdAt featuredImage { url altText } priceRange { minVariantPrice { amount currencyCode } }`;
 export const VARIANT = `id title sku availableForSale currentlyNotInStock requiresShipping price { amount currencyCode } image { url altText } selectedOptions { name value }`;
 export const CATALOG_QUERY = `query Catalog($after: String) { products(first: 100, after: $after) { nodes { ${PRODUCT_CARD} } pageInfo { hasNextPage endCursor } } }`;
 export const PRODUCT_QUERY = `query Product($handle: String!) { product(handle: $handle) { ${PRODUCT_CARD} description descriptionHtml seo { title description } images(first: 250) { nodes { url altText } } variants(first: 100) { nodes { ${VARIANT} } pageInfo { hasNextPage } } } }`;

@@ -2,9 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useOptimistic, useRef, useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDownWideNarrow, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { filterUrl, fitLabel, techartFitmentLabel, label, updateFilters, type Filters } from '@/lib/shop/taxonomy';
-import { CatalogChoice } from './catalog-choice';
+import { ShopSortMenu } from './shop-sort-menu';
 import { CatalogFilters, type CatalogFilterProps } from './catalog-filters';
 
 const MobileNavigation = createContext<ReturnType<typeof useTransition> | null>(null);
@@ -21,8 +21,9 @@ function useMobileNavigation() {
 }
 
 type ScopeProps = { filters: Filters; basePath: string };
+type PriceBounds = { floor: number; ceiling: number };
 
-export function CatalogProductToolbar({ filters, basePath, resultLabel }: ScopeProps & { resultLabel: string }) {
+export function CatalogProductToolbar({ filters, basePath, resultLabel, priceBounds }: ScopeProps & { resultLabel: string; priceBounds: PriceBounds }) {
   const router = useRouter();
   const [pending, startTransition] = useMobileNavigation();
   const input = useRef<HTMLInputElement>(null);
@@ -57,35 +58,32 @@ export function CatalogProductToolbar({ filters, basePath, resultLabel }: ScopeP
       <button type="submit" aria-label="Search parts" disabled={pending}><Search size={17} aria-hidden="true" /></button>
     </div>
     <p className="shop-toolbar-count" role="status">{resultLabel}</p>
-    <CatalogSort filters={filters} basePath={basePath} />
+    <CatalogSort filters={filters} basePath={basePath} priceBounds={priceBounds} query={query} />
     <span className="sr-only" role="status">{pending ? 'Updating parts…' : ''}</span>
   </form>;
 }
 
-function CatalogSort({ filters, basePath }: ScopeProps) {
+function CatalogSort({ filters, basePath, priceBounds, query }: ScopeProps & { priceBounds: PriceBounds; query?: string }) {
   const router = useRouter();
-  const [pending, startTransition] = useMobileNavigation();
+  const [, startTransition] = useMobileNavigation();
   const [sort, setSort] = useOptimistic(filters.sort || '');
-  const current = sortNames[sort] || 'Featured';
 
-  function apply(nextSort: string, form: HTMLFormElement | null) {
-    const query = form ? String(new FormData(form).get('q') || '').trim() : filters.q;
+  function apply(next: Partial<Filters>) {
     startTransition(() => {
-      setSort(nextSort);
-      router.push(filterUrl(basePath, updateFilters(filters, { q: query, sort: nextSort })), { scroll: false });
+      if ('sort' in next) setSort(next.sort || '');
+      router.push(filterUrl(basePath, updateFilters(filters, { q: query?.trim() ?? filters.q, ...next })), { scroll: false });
     });
   }
 
-  return <CatalogChoice variant="sort" label={`Sort parts · ${current}`} value={sort} disabled={pending}
-    options={sortOptions} onChange={apply}>
-    <ArrowDownWideNarrow size={18} aria-hidden="true" />
-    <span>{current}</span>
-  </CatalogChoice>;
+  return <div className="shop-catalog-sort">
+    <ShopSortMenu {...priceBounds} sort={sort} minPrice={filters.min_price} maxPrice={filters.max_price}
+      onSort={value => apply({ sort: value })} onPrice={(min, max) => apply({ min_price: min, max_price: max })} />
+  </div>;
 }
 
-type PanelProps = Omit<CatalogFilterProps, 'compact' | 'onDone' | 'resultCount' | 'navigation'> & { resultCount: number; children?: ReactNode };
+type PanelProps = Omit<CatalogFilterProps, 'compact' | 'onDone' | 'resultCount' | 'navigation'> & { resultCount: number; priceBounds: PriceBounds; children?: ReactNode };
 
-export function CatalogFilterPanel({ children, resultCount, ...props }: PanelProps) {
+export function CatalogFilterPanel({ children, resultCount, priceBounds, ...props }: PanelProps) {
   const navigation = useMobileNavigation();
   const [pending] = navigation;
   const modal = useRef<HTMLDialogElement>(null);
@@ -121,7 +119,7 @@ export function CatalogFilterPanel({ children, resultCount, ...props }: PanelPro
       <p role="status">{resultCount} {resultCount === 1 ? 'part' : 'parts'}</p>
       <div className="shop-mobile-actions">
         <button type="button" onClick={show} disabled={pending} aria-haspopup="dialog" aria-expanded={open} aria-controls={id}><SlidersHorizontal size={16} aria-hidden="true" />Filters</button>
-        <CatalogSort filters={props.filters} basePath={props.basePath} />
+        <CatalogSort filters={props.filters} basePath={props.basePath} priceBounds={priceBounds} />
       </div>
     </div>
     <dialog ref={modal} id={id} className="shop-filter-sheet" aria-labelledby={id + '-title'} onClose={() => { setOpen(false); unlock(); }} onClick={event => {
@@ -136,9 +134,8 @@ export function CatalogFilterPanel({ children, resultCount, ...props }: PanelPro
 }
 
 const chipNames: Partial<Record<keyof Filters, string>> = { q: 'search', make: 'vehicle make', model: 'vehicle model', generation: 'generation', fit: 'fitment', body: 'body style', category: 'category', sort: 'sort order' };
-const sortNames: Record<string, string> = { 'price-up': 'Price: low to high', 'price-down': 'Price: high to low', name: 'Name: A–Z' };
+const sortNames: Record<string, string> = { 'price-up': 'Price: low to high', 'price-down': 'Price: high to low', name: 'A–Z', newest: 'Newest', oldest: 'Oldest' };
 
-const sortOptions = [['', 'Featured'] as const, ...Object.entries(sortNames)];
 
 export function CatalogAppliedFilters({ filters, basePath }: ScopeProps) {
   const router = useRouter();

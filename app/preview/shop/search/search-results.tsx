@@ -30,7 +30,7 @@ export function SearchResults({ query, products, models }: { query: string; prod
     <header className={`${headerStyles.intro} ${styles.header}`}>
       <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/shop">SHOP</Link><span aria-hidden="true">/</span><span aria-current="page">SEARCH</span></nav>
       <div className={headerStyles.headline}><h1>Search.</h1><p>{query ? `${products.length} ${products.length === 1 ? 'part' : 'parts'} matching “${query}”` : 'Search a brand, car or part.'}</p><ShopSearchField models={models} initialQuery={query}/></div>
-      {!!groups.length && <div className={styles.destinations}>{groups.map(group => <section key={group.title}><h2>{group.title}</h2>{group.items.map(item => <Link href={item.href} key={item.href} className="action-secondary"><SearchDestinationLabel item={item}/><ActionArrow size={16}/></Link>)}</section>)}</div>}
+      {!!groups.length && <div className={styles.destinations}>{groups.map(group => <section key={group.title}><h2>{group.title}</h2>{group.items.map(item => <Link href={item.href} key={item.href} className="action-secondary"><SearchDestinationLabel item={item} preferEmblem /><ActionArrow size={16}/></Link>)}</section>)}</div>}
       {!!products.length && <div className={styles.toolbar}><span>ALL MATCHING PARTS</span><CatalogChoice variant="sort" label="Sort search results" value={sort} options={[["", "Relevance"], ["price-up", "Price: low to high"], ["price-down", "Price: high to low"], ["name", "Name: A–Z"]]} onChange={value => { setSort(value); setVisible(24); }}><ArrowDownWideNarrow size={17}/><span>Sort</span></CatalogChoice></div>}
     </header>
     <section className={styles.catalogue} aria-label="Matching parts">

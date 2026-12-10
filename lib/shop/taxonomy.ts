@@ -69,7 +69,7 @@ export function categoryOf(p: CatalogProduct) {
   return /accessor/.test(type) ? 'Accessories' : 'Other parts';
 }
 export const inStockShopPath = '/shop/in-stock';
-export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; submodel?: string; upgrade?: string; category?: string; q?: string; sort?: string; page?: string };
+export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; submodel?: string; upgrade?: string; category?: string; q?: string; sort?: string; page?: string; min_price?: string; max_price?: string };
 export function techartFitKeys(fit: string, body?: string) {
   // Both distinct 992.1 cars have parts in this shared manufacturer column.
   // Model-specific approval is applied separately by bodyMatch.
@@ -110,11 +110,25 @@ export function filterProducts(products: CatalogProduct[], f: Filters) {
     const skus = huracanProductSkus(f, product.handle);
     return skus === undefined || skus.length > 0;
   };
-  const result = products.filter(p => matchesHuracan(p) && (!f.brand || supplierOf(p) === f.brand) && (!f.make || tagsFor(p, 'make').includes(f.make)) && (!f.model || tagsFor(p, 'model').some(model => modelKeys.includes(model)))
+  const minPrice = Number(f.min_price ?? -Infinity);
+  const maxPrice = Number(f.max_price ?? Infinity);
+  const matchesPrice = (product: CatalogProduct) => {
+    if (!Number.isFinite(minPrice) && !Number.isFinite(maxPrice)) return true;
+    const price = Number(product.priceRange?.minVariantPrice.amount);
+    return Number.isFinite(price) && !(price < minPrice || price > maxPrice);
+  };
+  const result = products.filter(p => matchesPrice(p) && matchesHuracan(p) && (!f.brand || supplierOf(p) === f.brand) && (!f.make || tagsFor(p, 'make').includes(f.make)) && (!f.model || tagsFor(p, 'model').some(model => modelKeys.includes(model)))
     && (!mclarenFit || tagsFor(p, 'fit').includes(mclarenFit))
     && matchesVehicleFitment(p) && (!spider12Cilindri || is12CilindriSpiderProduct(p)) && (!generation || tagsFor(p, 'fit').some(fit => techartGeneration(fit) === generation)) && (!fits.length || tagsFor(p, 'fit').some(fit => fits.includes(fit))) && (!f8Body || f8BodyMatch(p, f8Body) === 'allowed') && (!sf90Body || ferrariVersionMatch(p, sf90Body) === 'allowed') && (!version812 || ferrariVersionMatch(p, version812) === 'allowed') && matchesCategory(p) && (!f.q || matchesSearch(p, f.q)));
   if (f.sort === 'price-up') result.sort((a,b) => Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount));
   if (f.sort === 'price-down') result.sort((a,b) => Number(b.priceRange.minVariantPrice.amount) - Number(a.priceRange.minVariantPrice.amount));
+  if (f.sort === 'newest' || f.sort === 'oldest') {
+    const direction = f.sort === 'newest' ? -1 : 1;
+    result.sort((a, b) => {
+      if (!a.createdAt || !b.createdAt) return Number(!a.createdAt) - Number(!b.createdAt);
+      return direction * (Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    });
+  }
   if (f.sort === 'name') result.sort((a,b) => a.title.localeCompare(b.title));
   return result;
 }
@@ -138,7 +152,7 @@ export function updateFilters(current: Filters, changes: Partial<Filters>): Filt
 }
 export function filterUrl(basePath: string, filters: Filters) {
   const params = new URLSearchParams();
-  for (const key of ['stock', 'brand', 'make', 'model', 'generation', 'fit', 'body', 'upgrade', 'category', 'q', 'sort', 'page'] as const) {
+  for (const key of ['stock', 'brand', 'make', 'model', 'generation', 'fit', 'body', 'upgrade', 'category', 'q', 'sort', 'page', 'min_price', 'max_price'] as const) {
     const value = filters[key]?.trim();
     if (value) params.set(key, value);
   }
