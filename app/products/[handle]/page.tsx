@@ -1,4 +1,6 @@
 import { defaultSocialImage } from '@/lib/social-images';
+import { ProductRelated } from '@/components/shop/product-related';
+import { productFitmentManufacturers } from '@/app/preview/shop/vehicle-data';
 import { huracanProductSkus, huracanVersion, matchesHuracanSku } from '@/lib/shop/novitec-huracan-fitment';
 import { matchingContext, productBackLink, sameSiteShopReferrer } from '@/lib/shop/product-breadcrumbs';
 import { headers } from 'next/headers';
@@ -64,6 +66,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
     <ProductDetail key={selectedHuracan ? `${p.id}-${selectedHuracan.name}` : p.id} product={product}
       vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}
-      configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath} />
+      configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}>
+      {live && <ProductRelated product={p} makes={productFitmentManufacturers(p, detailsContent?.fitment?.primaryHtml)} />}
+    </ProductDetail>
   </>;
 }

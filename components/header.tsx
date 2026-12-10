@@ -1,4 +1,5 @@
 "use client";
+import { LogoOnPaperFilter } from './logo-on-paper-filter';
 import { ActionLabel } from '@/components/action-label';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ActionArrow } from '@/components/action-arrow';
@@ -372,14 +373,7 @@ export function Header() {
         </div>
         <Link className="header-contact" href="/contact" onClick={close}><ActionLabel>CONTACT</ActionLabel> <ActionArrow/></Link>
       </div>
-      {isNews && <svg width="0" height="0" aria-hidden="true" className="sr-only">
-        <filter id="news-logo-on-paper" colorInterpolationFilters="sRGB">
-          <feColorMatrix in="SourceGraphic" type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.063 3.576 0.361 0 -4" />
-          <feComposite in2="SourceAlpha" operator="in" />
-          <feComposite in2="SourceGraphic" operator="over" />
-        </filter>
-      </svg>}
+      {isNews && <LogoOnPaperFilter id="news-logo-on-paper" />}
     </header>
     {shopMenu && <div ref={shopGlass} className={`navigation-glass-surface navigation-shop-glass ${shopClosing ? "shop-glass-closing" : ""} ${styles.shopGlass}`} aria-hidden="true" />}
     {(open || menuClosing) && <div className={`navigation-glass-surface navigation-full-glass ${menuClosing ? "navigation-glass-closing" : ""}`} aria-hidden="true" />}

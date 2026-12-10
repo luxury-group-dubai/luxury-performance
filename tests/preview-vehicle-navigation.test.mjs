@@ -16,10 +16,85 @@ function load(path) {
   new Function('require', 'module', 'exports', outputText)(specifier => load(specifier.startsWith('@/') ? resolve(root, specifier.slice(2)) : resolve(dirname(path), specifier)), compiled, compiled.exports);
   return compiled.exports;
 }
-const { buildVehicleChoices } = load(resolve(root, 'app/preview/shop/vehicle-data.ts'));
+const { buildVehicleChoices, productFitmentManufacturers } = load(resolve(root, 'app/preview/shop/vehicle-data.ts'));
 const { prepareBrandCatalogue } = load(resolve(root, 'app/preview/shop/brand-catalogue.ts'));
 const { vehicleChoiceHref } = load(resolve(root, 'app/preview/shop/vehicle-navigation.ts'));
+const { selectRelatedProducts } = load(resolve(root, 'lib/shop/related-products.ts'));
 const part = (vendor, make, model, title = `${vendor} exhaust`) => ({ id: `${vendor}-${make}-${model}`, title, vendor, tags: [`make_${make}`, `model_${model}`] });
+
+const listing = (handle, vendor, make, model, tags = [], productType = 'Exhaust') => ({
+  ...part(vendor, make, model, handle), handle, id: handle, productType, availableForSale: true,
+  tags: [`make_${make}`, `model_${model}`, ...tags],
+});
+
+test('related products rank verified trim matches first, keep other makes and conflicting trims out', () => {
+  const current = listing('current', 'TECHART', 'porsche', '911', ['fit_992_2', 'fit_992_2_turbo']);
+  const best = listing('same-trim', 'CAPRISTO', 'porsche', '911', ['fit_992_2_turbo']);
+  const broad = listing('other-part-for-the-same-model', 'CAPRISTO', 'porsche', '911', [], 'Suspension');
+  const inputs = [
+    current, broad, best, { ...best, id: 'duplicate-handle' }, { ...best, handle: 'duplicate-id' },
+    listing('wrong-trim', 'TECHART', 'porsche', '911', ['fit_992_2', 'fit_992_2_gt3_rs']),
+    listing('other-gen', 'TECHART', 'porsche', '911', ['fit_991_2', 'fit_991_2_turbo']),
+    listing('cayenne', 'CAPRISTO', 'porsche', 'cayenne'),
+    listing('wrong-make', 'CAPRISTO', 'audi', '911'),
+    listing('mixed-unpaired', 'CAPRISTO', 'porsche', '718', ['make_audi', 'model_911']),
+    listing('pending', 'CAPRISTO', 'porsche', '911', ['fitment_pending']),
+    listing('universal', 'CAPRISTO', 'porsche', '911'),
+    listing('scale-model', 'Collectibles', 'porsche', '911'),
+    { ...broad, handle: 'out-of-stock', id: 'out-of-stock', availableForSale: false },
+  ];
+  assert.deepEqual(selectRelatedProducts(current, inputs, ['porsche']), { products: [best, broad], sameModel: true });
+  assert.deepEqual(selectRelatedProducts(current, inputs, []), { products: [], sameModel: false });
+  assert.deepEqual(selectRelatedProducts(current, inputs, ['porsche'], 1).products, [best]);
+});
+
+test('M550i browsing fallback is separate, uses confirmed make and category and favours the same supplier', () => {
+  const current = listing('bmw-g30-m550i-valved-sport-exhaust-system', 'Valvetronic Designs', 'audi', 'm3');
+  const m5 = listing('bmw-f90-m5-valved-exhaust', 'Valvetronic Designs', 'bmw', 'm5');
+  const capristo = listing('other-bmw-exhaust', 'CAPRISTO', 'bmw', 'm4');
+  const wheel = listing('wheel', 'CAPRISTO', 'bmw', 'm3', [], 'Wheels');
+  const unknown = listing('unconfirmed', 'CAPRISTO', 'bmw', 'm3', ['review_fitment']);
+  const inputs = [wheel, capristo, unknown, m5, current];
+  assert.deepEqual(selectRelatedProducts(current, inputs, ['bmw']), { products: [m5, capristo], sameModel: false, makeKey: 'bmw' });
+  const sameModel = listing('m550i-kit', 'CAPRISTO', 'bmw', 'm550i');
+  assert.deepEqual(selectRelatedProducts(current, [...inputs, sameModel], ['bmw']), { products: [sameModel], sameModel: true });
+  assert.deepEqual(selectRelatedProducts(unknown, inputs, ['bmw']), { products: [], sameModel: false });
+});
+
+test('CAPRISTO source products remain eligible until their configured replacement is published', () => {
+  const current = listing('kit', 'NOVITEC', 'ferrari', 'purosangue');
+  const source = listing('capristo-02fe14403006', 'CAPRISTO', 'ferrari', 'purosangue');
+  const grouped = listing('capristo-ferrari-purosangue-valved-exhaust', 'CAPRISTO', 'ferrari', 'purosangue');
+  assert.deepEqual(selectRelatedProducts(current, [source], ['ferrari']).products, [source]);
+  assert.deepEqual(selectRelatedProducts(current, [source, grouped], ['ferrari']).products, [grouped]);
+});
+
+test('NOVITEC variant titles resolve conflicting Ferrari tags before matching products', () => {
+  const current = listing('f8-spider-diffuser', 'NOVITEC', 'ferrari', 'f8');
+  const matching = listing('f8-spider-spoiler', 'NOVITEC', 'ferrari', 'f8_spider');
+  const conflicting = listing('f8-tributo-diffuser', 'NOVITEC', 'ferrari', 'f8', ['model_f8_spider']);
+  const unconfirmed = listing('f8-diffuser', 'NOVITEC', 'ferrari', 'f8');
+  assert.deepEqual(selectRelatedProducts(current, [conflicting, unconfirmed, matching], ['ferrari']).products, [matching]);
+});
+
+test('product make links respect verified applications, multi-make parts and exclusions', () => {
+  const bmw = { ...part('Valvetronic Designs', 'bmw', 'm550i'), handle: 'bmw-g30-m550i-valved-sport-exhaust-system' };
+  bmw.tags.push('make_audi');
+  const makes = (product, html) => productFitmentManufacturers(product, html).map(item => item.key);
+  assert.deepEqual(makes(bmw), ['bmw']);
+  const shared = part('Capristo', 'alpina', 'b3');
+  shared.tags.push('make_bmw', 'model_m3');
+  assert.deepEqual(makes(shared), ['alpina', 'bmw']);
+  for (const flag of ['fitment_pending', 'review_fitment', 'fit_universal']) {
+    assert.deepEqual(makes({ ...shared, tags: [...shared.tags, flag] }), []);
+  }
+  assert.deepEqual(makes(part('Collectibles', 'ferrari', 'sf90')), []);
+  assert.deepEqual(makes({ ...shared, tags: ['make_bmw'] }), []);
+  const lotus = { ...part('Valvetronic Designs', 'lotus', 'evora', 'Lotus Evora exhaust'), tags: ['car_model_evora'] };
+  assert.deepEqual(makes(lotus), []);
+  assert.deepEqual(makes(lotus, '<p>Does not fit the Lotus Evora</p>'), []);
+  assert.deepEqual(makes(lotus, '<p>Lotus Evora V6</p>'), ['lotus']);
+});
 
 test('vehicle entry includes manufacturers beyond the old navigation list', () => {
   const choices = buildVehicleChoices([

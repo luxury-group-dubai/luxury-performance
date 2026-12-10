@@ -4,7 +4,7 @@ import type { ProductCrumb } from '@/lib/shop/product-breadcrumbs';
 import { ActionArrow } from '@/components/action-arrow';
 import '@/app/shop-product.css';
 import { galleryImageSources } from '@/lib/shop/gallery-images';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { productReturnForEntry } from './product-navigation';
 import Link from 'next/link';
 import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Wrench } from 'lucide-react';
@@ -39,7 +39,7 @@ const galleryImageSizes = [
   'calc(50vw - 118px)',
 ].join(', ');
 
-export function ProductDetail({product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
+export function ProductDetail({children,product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{children?:ReactNode;product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
  const [returnHref, setReturnHref] = useState<string>();
  useEffect(() => {
   setReturnHref(productReturnForEntry(product.handle));
@@ -198,5 +198,6 @@ export function ProductDetail({product,backLink,initialVariant,installations,vid
   </div>
   {visibleDetails && <ProductDetails content={visibleDetails} />}
   <ProductVideos ids={videos} title={product.title}/>
+  {children}
  </div>;
 }
