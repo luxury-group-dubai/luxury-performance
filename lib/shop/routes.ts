@@ -7,6 +7,10 @@ export type ShopRouteFilters = Filters & { choose?: string; view?: string; stock
 const slug = (value: string) => encodeURIComponent(value.replaceAll('_', '-'));
 const key = (value?: string) => value?.replaceAll('-', '_');
 const extraKeys = ['upgrade', 'category', 'sort', 'q', 'fit', 'generation', 'choose', 'view', 'stock_group', 'show', 'page', 'min_price', 'max_price'] as const;
+export function carBrandPath(make: string) {
+  return `/brands/${slug(make)}`;
+}
+
 function extras(path: string, filters: ShopRouteFilters, omit: string[] = []) {
   const query = new URLSearchParams();
   for (const name of extraKeys) if (filters[name] && !omit.includes(name)) query.set(name, filters[name]!);

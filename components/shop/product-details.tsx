@@ -1,20 +1,21 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ActionArrow } from '@/components/action-arrow';
 import type { ProductDetailsContent, ProductDetailsPanel } from '@/lib/shop/types';
 import { ProductDetailsTabs, type DetailTab } from './product-details-tabs';
 import styles from './product-details.module.css';
 
-function PanelContent({ panel }: { panel: ProductDetailsPanel }) {
+function PanelContent({ panel, afterPrimary }: { panel: ProductDetailsPanel; afterPrimary?: ReactNode }) {
   return <>
-    <div className={styles.richCopy} dangerouslySetInnerHTML={{ __html: panel.primaryHtml }} />
+    <div><div className={styles.richCopy} dangerouslySetInnerHTML={{ __html: panel.primaryHtml }} />{afterPrimary}</div>
     {panel.secondaryHtml && <div className={styles.richCopy} dangerouslySetInnerHTML={{ __html: panel.secondaryHtml }} />}
   </>;
 }
 
-export function ProductDetails({ content }: { content: ProductDetailsContent }) {
+export function ProductDetails({ content, fitmentLinks }: { content: ProductDetailsContent; fitmentLinks?: ReactNode }) {
   const panelTabs = [
-    { key: 'fitment', label: 'Fitment', panel: content.fitment },
+    { key: 'fitment', label: 'Fitment', panel: content.fitment ?? (fitmentLinks ? { primaryHtml: '<h3>Vehicle fitment</h3><p>Check your exact model and year before ordering.</p>', secondaryHtml: '' } : undefined) },
     { key: 'included', label: 'What’s included', panel: content.included },
   ];
   const tabs: [DetailTab, ...DetailTab[]] = [{
@@ -23,7 +24,7 @@ export function ProductDetails({ content }: { content: ProductDetailsContent }) 
     content: <div className={styles.panelLayout}><PanelContent panel={content.description} /></div>,
   }];
   for (const { key, label, panel } of panelTabs) {
-    if (panel) tabs.push({ key, label, content: <div className={styles.panelLayout}><PanelContent panel={panel} /></div> });
+    if (panel) tabs.push({ key, label, content: <div className={styles.panelLayout}><PanelContent panel={panel} afterPrimary={key === 'fitment' ? fitmentLinks : undefined} /></div> });
   }
 
   const hasFaq = content.faq.length > 0;

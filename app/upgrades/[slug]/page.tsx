@@ -12,7 +12,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { partners, type Partner } from '@/lib/partners';
 import { getCatalog } from '@/lib/shop/storefront';
-import { shopBrandHref } from '@/lib/shop/routes';
+import { carBrandPath, shopBrandHref } from '@/lib/shop/routes';
 import { categoryOf, filterProducts, label, supplierOf, tagsFor, suppliers } from '@/lib/shop/taxonomy';
 import { money, type CatalogProduct } from '@/lib/shop/types';
 import { ArrowLink, Eyebrow } from '@/components/ui';
@@ -205,8 +205,8 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
     <h2 id={`${p.slug}-intro-title`}>{p.name}.<br />In Dubai.</h2>
     <div>
       <p>{p.slug === 'novitec'
-        ? 'Carbon fibre body kits, exhaust systems, forged wheels and suspension for Ferrari, Lamborghini, McLaren and Rolls-Royce. Our Dubai team helps you choose compatible NOVITEC parts and discuss installation options.'
-        : 'Body kits, carbon fibre parts, wheels, exhausts, suspension and interior upgrades for your Porsche 911 or Cayenne. Our Dubai team helps you choose compatible TECHART parts and discuss installation options.'}</p>
+        ? <>Carbon fibre body kits, exhaust systems, forged wheels and suspension for <Link href={carBrandPath('ferrari')}>Ferrari</Link>, <Link href={carBrandPath('lamborghini')}>Lamborghini</Link>, <Link href={carBrandPath('mclaren')}>McLaren</Link> and <Link href={carBrandPath('rolls_royce')}>Rolls-Royce</Link>. Our Dubai team helps you choose compatible NOVITEC parts and discuss installation options.</>
+        : <>Body kits, carbon fibre parts, wheels, exhausts, suspension and interior upgrades for your Porsche 911 or Cayenne. Our Dubai team helps you choose compatible TECHART parts and discuss installation options. <Link href={carBrandPath('porsche')}>Explore all Porsche upgrades</Link>.</>}</p>
       <ArrowLink href={shop}>Shop {p.name} parts</ArrowLink>
     </div>
   </section> : p.slug === 'capristo' ? <section id="discover" className={styles.capristoIntroduction} aria-labelledby="capristo-intro-title">

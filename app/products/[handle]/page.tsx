@@ -1,6 +1,8 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import { ProductRelated } from '@/components/shop/product-related';
-import { productFitmentManufacturers } from '@/app/preview/shop/vehicle-data';
+import { Suspense } from 'react';
+import { ProductModelLinks } from '@/components/shop/product-model-links';
+import { productFitmentNavigation } from '@/app/preview/shop/vehicle-data';
 import { huracanProductSkus, huracanVersion, matchesHuracanSku } from '@/lib/shop/novitec-huracan-fitment';
 import { matchingContext, productBackLink, sameSiteShopReferrer } from '@/lib/shop/product-breadcrumbs';
 import { headers } from 'next/headers';
@@ -61,13 +63,15 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const previewPath = draft ? newGroup ? shopBrandHref('capristo', newGroup)
     : groupedR8 ? '/shop/capristo/audi/r8'
     : handle === audiC8ExhaustHandle ? '/shop/capristo/audi/rs6' : '/shop/capristo/jaguar/f-type' : undefined;
+  const { makes, models } = live ? productFitmentNavigation(p, detailsContent?.fitment?.primaryHtml) : { makes: [], models: [] };
   return <>
     {!draft && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />}
     <ProductDetail key={selectedHuracan ? `${p.id}-${selectedHuracan.name}` : p.id} product={product}
+      fitmentLinks={models.length ? <Suspense fallback={null}><ProductModelLinks product={p} models={models} /></Suspense> : undefined}
       vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}
       configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}>
-      {live && <ProductRelated product={p} makes={productFitmentManufacturers(p, detailsContent?.fitment?.primaryHtml)} />}
+      {live && <ProductRelated product={p} makes={makes} />}
     </ProductDetail>
   </>;
 }

@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Search, X, RotateCcw } from 'lucide-react';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
+import { MoreFromBrands } from '@/components/shop/more-from-brands';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { VehicleModelCardContent } from '@/components/shop/vehicle-model-cards';
@@ -108,9 +109,13 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
   const shown = filterProducts(scoped, accessories ? { category, sort, min_price, max_price } : filters);
   const browsing = !!active || accessories;
   const generationTabs = hasVehicleFitments && !!active && !accessories && generations.length > 0;
+  function clearSearch() {
+    setSearch('');
+    setSearchOpen(false);
+  }
   function go(values: Filters & { choose?: string; view?: string }) {
     const query = shopBrandHref(brand, { ...values, upgrade });
-    setSearch(''); setSearchOpen(false);
+    clearSearch();
     router.push(query, { scroll: ['make', 'model', 'generation', 'fit', 'body', 'choose', 'view'].some(key => (params.get(key) || undefined) !== values[key as keyof typeof values]) });
   }
   function carDestination(car: Car, category?: string, fromModelPicker = false) {
@@ -126,8 +131,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
     return { href: shopBrandHref(brand, { ...scope, upgrade }) };
   }
   function preparePickerNavigation(destination: ReturnType<typeof carDestination>) {
-    setSearch('');
-    setSearchOpen(false);
+    clearSearch();
     if (destination.product) rememberProductReturn(destination.product.handle, destination.product.from);
   }
   function navigatePicker(event: { preventDefault(): void }, destination: ReturnType<typeof carDestination>) {
@@ -185,8 +189,15 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         {porscheGeneration && <><span aria-hidden="true">/</span>{!fit ? <span aria-current="page">{porscheGeneration.replaceAll('_', '.').toUpperCase()}</span> : <Link href={shopBrandHref(brand, { make: 'porsche', model: porscheModel, generation: porscheGeneration, upgrade })}>{porscheGeneration.replaceAll('_', '.').toUpperCase()}</Link>}</>}
         {fit && <><span aria-hidden="true">/</span>{!body || body === 'targa' ? <span aria-current="page">{porscheTrim || activeName}</span> : <Link href={shopBrandHref(brand, { make: 'porsche', model: porscheModel, generation: porscheGeneration, fit, upgrade })}>{porscheTrim || activeName}</Link>}</>}
         {body && body !== 'targa' && <><span aria-hidden="true">/</span><span aria-current="page">{body === 'coupe' ? 'Coupé' : body === 'suv' ? 'SUV' : 'Cabriolet'}</span></>}
-      </nav> : <nav className={styles.breadcrumbs} aria-label="Vehicle selection"><Link href="/shop">SHOP</Link><span aria-hidden="true">/</span><button onClick={() => go({})}>{supplier.name}</button>{!accessories && make && <><span aria-hidden="true">/</span><button onClick={() => go({ make: make.key, choose: '1' })}>{make.name}</button></>}{porscheModel && !accessories && <><span aria-hidden="true">/</span><Link href={shopBrandHref(brand, { make: 'porsche', model: porscheModel, upgrade })}>{selected?.name}</Link></>}{active && !accessories && <><span aria-hidden="true">/</span><span aria-current="page">{activeName}</span></>}{accessories && <><span aria-hidden="true">/</span><span aria-current="page">Accessories & controls</span></>}</nav>}
-      <div className={styles.heroContent}><div><h1>{accessories ? 'Accessories & controls.' : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{activeName}</span></> : modelLanding ? <><span className={styles.vehicleMarque}>Porsche</span><span>{porscheModel === '911' ? '911' : 'Cayenne'}</span></> : techart ? techartStepHeading({ model: porscheModel, generation: porscheGeneration, body, fit }) : make ? `Choose your ${make.name}.` : 'Start with your car.'}</h1>{!browsing && <p>{modelLanding ? `TECHART carbon fibre parts, body kits, wheels and exhausts for your Porsche ${porscheModel === '911' ? '911' : 'Cayenne'}. Choose your generation to find parts for your exact variant.` : techart ? porscheModel ? 'Select the next step to find parts for your exact Porsche.' : 'Start with your Porsche model.' : 'Find the parts and possibilities for your model.'}</p>}{upgradeCategory && <p className={styles.upgradeScope}>{upgradeCategory.name} · <Link href={shopBrandHref(brand, { ...Object.fromEntries(params), category: undefined, upgrade: undefined })}>Show all categories</Link></p>}{modelLanding && porscheModel && porscheOptions && <TechartGenerationLinks model={porscheModel} options={porscheOptions[porscheModel]} upgrade={upgrade} />}</div>
+      </nav> : <nav className={styles.breadcrumbs} aria-label="Vehicle selection">
+        <Link href="/shop">SHOP</Link><span aria-hidden="true">/</span>
+        <Link href={shopBrandHref(brand, { upgrade })} prefetch={false} onNavigate={clearSearch}>{supplier.name}</Link>
+        {!accessories && make && <><span aria-hidden="true">/</span><Link href={shopBrandHref(brand, { make: make.key, choose: models.length === 1 ? '1' : undefined, upgrade })} prefetch={false} onNavigate={clearSearch}>{make.name}</Link></>}
+        {active && !accessories && <><span aria-hidden="true">/</span><span aria-current="page">{activeName}</span></>}
+        {accessories && <><span aria-hidden="true">/</span><span aria-current="page">Accessories &amp; controls</span></>}
+      </nav>}
+      <div className={styles.heroContent}><div><h1>{accessories ? 'Accessories & controls.' : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{activeName}</span></> : modelLanding ? <><span className={styles.vehicleMarque}>Porsche</span><span>{porscheModel === '911' ? '911' : 'Cayenne'}</span></> : techart ? techartStepHeading({ model: porscheModel, generation: porscheGeneration, body, fit }) : make ? `Choose your ${make.name}.` : 'Start with your car.'}</h1>{!browsing && <p>{modelLanding ? `TECHART carbon fibre parts, body kits, wheels and exhausts for your Porsche ${porscheModel === '911' ? '911' : 'Cayenne'}. Choose your generation to find parts for your exact variant.` : techart ? porscheModel ? 'Select the next step to find parts for your exact Porsche.' : 'Start with your Porsche model.' : 'Find the parts and possibilities for your model.'}</p>}{upgradeCategory && <p className={styles.upgradeScope}>{upgradeCategory.name} · <Link href={shopBrandHref(brand, { ...Object.fromEntries(params), category: undefined, upgrade: undefined })}>Show all categories</Link></p>}{modelLanding && porscheModel && porscheOptions && <TechartGenerationLinks model={porscheModel} options={porscheOptions[porscheModel]} upgrade={upgrade} />}
+      </div>
         {landingProfile && <div className={`${styles.selectedCar} ${own.modelLandingCar}`}>
           <div className={styles.selectedArtwork} data-tall={porscheModel === 'cayenne' ? 'true' : undefined}><Image className={styles.selectedImage} data-facing="left" src={landingProfile.src} alt={`Porsche ${porscheModel === '911' ? '911 Coupé' : 'Cayenne SUV'} model illustration`} width={landingProfile.width} height={landingProfile.height} sizes="(max-width:700px) 85vw, (max-width:1100px) 40vw, 495px" loading="eager" /></div>
         </div>}
@@ -228,7 +239,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
       <VehicleVersionPicker versions={fitmentOptions} brand={supplier.name} generation={vehicleGeneration} fit={fit}
         onChange={(generation, fit) => go({ make: active.make, model: active.model, generation, fit, sort })} />
     </section>}
-    {modelLanding && porscheModel ? <TechartModelRange model={porscheModel} products={products} upgrade={upgrade} /> : !browsing ? <section className={`${styles.picker}${!porscheModel && !techart ? ` ${own.manufacturerPicker}` : ''}`} aria-label="Choose your car"><div className={styles.pickerTitle}><span>{modelLanding ? 'Choose your generation' : techart ? 'Select an option' : make ? 'Select a model' : 'Select a manufacturer'}</span>{!!unassigned.length && <button onClick={() => go({ view: 'accessories' })}>Accessories & controls</button>}</div>
+    {modelLanding && porscheModel ? <TechartModelRange model={porscheModel} products={products} upgrade={upgrade} /> : !browsing ? <section className={`${styles.picker}${!porscheModel && !techart ? ` ${own.manufacturerPicker}` : ''}`} aria-label="Choose your car"><div className={styles.pickerTitle}><span>{modelLanding ? 'Choose your generation' : techart ? 'Select an option' : make ? 'Select a model' : 'Select a manufacturer'}</span>{!!unassigned.length && <Link href={shopBrandHref(brand, { view: 'accessories', upgrade })} prefetch={false} onNavigate={clearSearch}>Accessories &amp; controls</Link>}</div>
       {techart && porscheOptions ? <TechartStepPicker options={porscheOptions} model={porscheModel} generation={porscheGeneration} body={body} fit={fit} upgrade={upgrade} liftOnHover modelProfiles={{
         '911': vehicleModelProfile('porsche', '911'),
         cayenne: vehicleModelProfile('porsche', 'cayenne'),
@@ -269,5 +280,6 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
       {!!review.length && <details className={own.fitmentReview}><summary>Fitment confirmation needed ({review.length})</summary><p>These parts need a compatibility check for your selected Porsche. Contact our team before ordering.</p><ul>{review.map(product => <li key={product.id}><ShopProductLink handle={product.handle} from={shopBrandHref(brand, filters)}>{product.title.replace(/^TECHART\s*[-–]\s*/i, '')}<ArrowUpRight size={15} aria-hidden="true" /></ShopProductLink></li>)}</ul></details>}
       <Link className={styles.help} href={`/contact?programme=${encodeURIComponent(supplier.name)}`}>Need help choosing parts for your car? Speak to our team <ArrowUpRight size={16} /></Link>
     </section>}
+    {make && models.length > 0 && !accessories && <MoreFromBrands className={styles.moreFrom} supplier={brand} makes={[make]} />}
   </div>;
 }

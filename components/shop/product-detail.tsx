@@ -39,7 +39,7 @@ const galleryImageSizes = [
   'calc(50vw - 118px)',
 ].join(', ');
 
-export function ProductDetail({children,product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{children?:ReactNode;product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
+export function ProductDetail({children,fitmentLinks,product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{children?:ReactNode;fitmentLinks?:ReactNode;product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
  const [returnHref, setReturnHref] = useState<string>();
  useEffect(() => {
   setReturnHref(productReturnForEntry(product.handle));
@@ -191,12 +191,12 @@ export function ProductDetail({children,product,backLink,initialVariant,installa
   {!!videos.length&&<a className="shop-video-jump action-secondary" href="#product-videos">Hear it in action <ActionArrow direction="right" size={16} /></a>}
   {!visibleDetails && <>
    <details open className="shop-detail"><summary>The details <Plus size={16}/></summary><div className="shop-description shop-description-rich" dangerouslySetInnerHTML={{__html:product.descriptionHtml}}/>{variant.sku&&<p className="shop-sku">Part number: {variant.sku}</p>}</details>
-   {!!fits.length&&<details className="shop-detail"><summary>Vehicle fitment <Plus size={16}/></summary><div className="shop-fit-tags">{fits.map(f=><span key={f}>{fitLabel(f)}</span>)}</div><p>Check your exact model and year before ordering.</p></details>}
+   {(fits.length > 0 || fitmentLinks) && <details className="shop-detail"><summary>Vehicle fitment <Plus size={16}/></summary><div className="shop-fit-tags">{fits.map(f=><span key={f}>{fitLabel(f)}</span>)}</div><p>Check your exact model and year before ordering.</p>{fitmentLinks}</details>}
    <div className="shop-product-help"><p>Every specification starts with a conversation.</p><Link className="action-secondary" href="/contact">Ask our team about this part <ActionArrow size={16} /></Link></div>
   </>}
   </section>
   </div>
-  {visibleDetails && <ProductDetails content={visibleDetails} />}
+  {visibleDetails && <ProductDetails content={visibleDetails} fitmentLinks={fitmentLinks} />}
   <ProductVideos ids={videos} title={product.title}/>
   {children}
  </div>;

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { SearchDestinationLabel, SearchResultPhoto, VehicleSearchResultLabel } from '@/components/shop/search-destination-label';
 import Link from 'next/link';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
+import { MoreFromBrands } from '@/components/shop/more-from-brands';
 import { NewVehicleBadge } from '@/components/shop/new-vehicle-badge';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Search, X, RotateCcw } from 'lucide-react';
@@ -103,10 +104,13 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
   const prepared = active ? prepareNovitecShop(priced, scope(active)) : [];
   const categories = [...new Set(prepared.map(categoryOf))].sort(compareProgrammeCategories);
   const shown = filterProducts(prepared, filters);
-  const go = (values: Filters & { choose?: string }) => {
-    const url = shopBrandHref('novitec', { ...values, upgrade });
+  function clearSearch() {
     setSearchOpen(false);
     setSearch('');
+  }
+  const go = (values: Filters & { choose?: string }) => {
+    const url = shopBrandHref('novitec', { ...values, upgrade });
+    clearSearch();
     const changingCar = ['make', 'model', 'body', 'submodel', 'choose'].some(key => (params.get(key) || undefined) !== values[key as keyof typeof values]);
     router.push(url, { scroll: changingCar });
   };
@@ -139,9 +143,9 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
       </div>
       <nav className={styles.breadcrumbs} aria-label="Vehicle selection">
         <Link href="/shop">SHOP</Link><span aria-hidden="true">/</span>
-        <button onClick={() => go({})}>NOVITEC</button>
-        {make && <><span aria-hidden="true">/</span><button onClick={() => go({ make: make.tag })}>{make.name}</button></>}
-        {model && <><span aria-hidden="true">/</span><button onClick={() => go({ make: make!.tag, model, choose: '1' })}>{novitecModelName(model)}</button></>}
+        <Link href={shopBrandHref('novitec', { upgrade })} prefetch={false} onNavigate={clearSearch}>NOVITEC</Link>
+        {make && <><span aria-hidden="true">/</span><Link href={shopBrandHref('novitec', { make: make.tag, upgrade })} prefetch={false} onNavigate={clearSearch}>{make.name}</Link></>}
+        {make && model && <><span aria-hidden="true">/</span><Link href={shopBrandHref('novitec', { make: make.tag, model, choose: selected && !selected.body ? '1' : undefined, upgrade })} prefetch={false} onNavigate={clearSearch}>{novitecModelName(model)}</Link></>}
         {selected?.body && !choosing && <><span aria-hidden="true">/</span>{selectedSubmodel
           ? <Link href={shopBrandHref('novitec', { ...scope(selected), upgrade })}>{selected.name}</Link>
           : <span aria-current="page">{selected.name}</span>}</>}
@@ -174,9 +178,9 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
       <div className={make ? styles.carGrid : `${selectorStyles.makeGrid} ${styles.manufacturerGrid} ${cardSelection.grid}`}>
         {!make ? makes.map(item => {
           const logo = vehicleMenu.find(vehicle => vehicle.href.endsWith(`make=${item.tag}`));
-          return <button className={`${selectorStyles.makeCard} ${cardSelection.item}`} key={item.tag} aria-label={`Choose ${item.name}`} onClick={() => go({ make: item.tag })}>
+          return <Link className={`${selectorStyles.makeCard} ${cardSelection.item}`} key={item.tag} aria-label={`Choose ${item.name}`} href={shopBrandHref('novitec', { make: item.tag, upgrade })} prefetch={false} onNavigate={clearSearch}>
             {logo ? <MenuLogo reveal item={logo} /> : <span>{item.name}</span>}
-          </button>;
+          </Link>;
         }) : !model ? models.map(key => {
           const versions = listedCars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
@@ -219,5 +223,6 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
           <nav aria-label={`More about NOVITEC ${modelCopy.marque} parts`}><Link href={`/upgrades/novitec/${modelCopy.make.replaceAll('_','-')}`}>Explore NOVITEC for {modelCopy.marque}</Link><Link href="/upgrades/novitec">About the NOVITEC range</Link><Link href={`/contact?${new URLSearchParams({programme:`NOVITEC ${modelCopy.marque} ${modelCopy.name}`})}`}>Discuss your {modelCopy.name} specification</Link></nav>
         </div>
       </section>}
+    {make && <MoreFromBrands className={styles.moreFrom} supplier="novitec" makes={[{ key: make.tag, name: make.name }]} />}
   </div>;
 }

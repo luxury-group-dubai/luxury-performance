@@ -8,7 +8,7 @@ const retryDelay = 15_000;
 let catalog: Promise<CatalogProduct[]> | undefined;
 let refreshAt = 0;
 
-function getRelatedCatalog() {
+export function getRelatedCatalog() {
   if (catalog && Date.now() < refreshAt) return catalog;
 
   // Share the in-flight load and its result within this server instance. Shopify

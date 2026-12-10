@@ -112,3 +112,13 @@
 @media (max-width: 740px) {
   .panelLayout { grid-template-columns: 1fr; }
 }
+
+.modelLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-block-start: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.modelLinks a { text-decoration: underline; text-underline-offset: .2em; }

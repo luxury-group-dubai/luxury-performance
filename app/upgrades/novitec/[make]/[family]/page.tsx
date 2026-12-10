@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NovitecFamilyVersions({ params }: Props) {
   const { make, family } = await params;
   const versions = familyVariants(make, family);
-  const marque = novitecMake(make)?.name;
+  const marque = novitecMake(make);
   if (!versions || !marque) notFound();
   const products = novitecProductsForMake(await getCatalog(), make);
   const models = new Set(products.flatMap(product => tagsFor(product, 'model')));

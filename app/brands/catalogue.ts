@@ -6,10 +6,9 @@ import type { CatalogProduct } from '@/lib/shop/types';
 import { prepareBrandCatalogue } from '../preview/shop/brand-catalogue';
 import { buildVehicleChoices } from '../preview/shop/vehicle-data';
 import { vehicleManufacturers } from '../preview/shop/vehicle-navigation';
+import { carBrandPath } from '@/lib/shop/routes';
 
-export function carBrandPath(make: string) {
-  return `/brands/${encodeURIComponent(make.replaceAll('_', '-'))}`;
-}
+export { carBrandPath };
 
 const getBrandCatalogue = cache(async () => {
   const products = prepareBrandCatalogue(await getCatalog());
