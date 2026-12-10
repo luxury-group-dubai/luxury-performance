@@ -155,6 +155,7 @@ const capristo12Cilindri: NewsArticle = {
     {
       heading: 'Choose the centre section separately',
       text: 'CAPRISTO lists a heat-shielded X-pipe and a heat-shielded straight midpipe as separate options. The X-pipe joins the flow from the two banks at a crossover. The straight layout keeps the paths separate through that section. The routing is what distinguishes the two. If a video has convinced you of a particular sound, identify which centre section was fitted before using the clip as a reference.',
+      link: { href: '/shop/capristo/ferrari/12cilindri', label: 'Compare CAPRISTO 12Cilindri midpipes' },
     },
     {
       heading: 'What stays factory',
@@ -183,8 +184,8 @@ const capristo12Cilindri: NewsArticle = {
     { src: '/images/capristo-stories/12cilindri-tip.jpg', alt: 'CAPRISTO exhaust tip for the Ferrari 12Cilindri' },
   ],
   gallery: [],
-  link: '/upgrades/capristo',
-  linkLabel: 'Explore CAPRISTO in Dubai',
+  link: '/products/capristo-02fe14903010',
+  linkLabel: 'View the 12Cilindri valved exhaust',
   source: 'https://capristoexhaust.com/products/ferrari-12cilindri-valved-exhaust-carbon-frame-wicrom-tips-oe-actuators',
 };
 
@@ -400,8 +401,8 @@ const gintaniAventadorSvj: NewsArticle = {
   gallery: [],
   galleryTheme: 'dark',
   detailImages: gintaniSvjPhotos,
-  link: '/shop/gintani',
-  linkLabel: 'Browse Gintani exhausts',
+  link: '/products/gintani-aventador-svj-ultimae',
+  linkLabel: 'View the SVJ / Ultimae exhaust',
   source: 'https://www.gintani.com/exhaust/lamborghini-aventador-svj-exhaust',
 };
 
