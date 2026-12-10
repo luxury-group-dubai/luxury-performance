@@ -1,14 +1,14 @@
 .menu { color:#f5f5f2; --menu-logo-scale:1.2; }
 .toolbar { display:flex; justify-content:space-between; align-items:center; gap:24px; margin-bottom:18px; }
 .tabs { display:flex; gap:30px; }
-.tabs button { position:relative; background:none; color:#aaa; font-size:12px; font-weight:400; padding:14px 0; border-bottom:2px solid transparent; }
+.tabs button { position:relative; background:none; color:#aaa; font-size:12px; font-weight:700; padding:14px 0; border-bottom:2px solid transparent; }
 .tabs button::after { content:''; position:absolute; bottom:-2px; left:0; right:0; height:2px; background:#fff; transform:scaleX(0); transform-origin:left; transition:transform .25s; }
 .tabs button[aria-selected=true] { color:#fff; }
 .tabs button[aria-selected=true]::after, .tabs button:focus-visible::after { transform:scaleX(1); }
 @media (hover:hover) { .tabs button:hover::after { transform:scaleX(1); } }
 @media (prefers-reduced-motion:reduce) { .tabs button::after { transition:none; } }
 .actions { display:flex; align-items:center; gap:24px; }
-.menu .actions a { display:flex; align-items:center; gap:12px; font-size:12px; font-weight:400; text-transform:uppercase; }
+.menu .actions a { display:flex; align-items:center; gap:12px; font-size:12px; font-weight:700; text-transform:uppercase; }
 .actions button { display:grid; place-items:center; width:40px; height:40px; background:none; color:inherit; }
 .brandGrid, .vehicleGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; }
 .vehicleGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -18,9 +18,9 @@
 .logoLink :is([data-brand-artwork="lxp-tuning"], [data-brand-artwork="collectibles"]) { --lxp-lockup-width:192px; }
 .logoLink [data-selector-logo-artwork] > img[data-make] { max-width:230px; height:78px; }
 .logoLink small { position:absolute; bottom:10px; color:#aaa; font-size:10px; }
-.menu .browseAll { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:20px; font-size:12px; font-weight:400; text-transform:uppercase; }
 .stockGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:40px; }
 .menu .stockLink { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:150px; font-size:22px; white-space:normal; }
+.stockLink strong { font-weight:700; text-transform:uppercase; }
 .stockLink small { display:block; margin-top:10px; font-size:12px; color:#aaa; line-height:1.6; }
 .stockLink > svg { flex:none; }
 .fullMenu .shopHeading { display:flex; align-items:center; justify-content:space-between; }
@@ -73,8 +73,24 @@
 .fullMenu .stockGrid a.stockLink,
 .fullMenu a.shopHome { border-bottom:0; }
 
-.menu a.browseAll { display:flex; width:fit-content; min-height:54px; align-items:center; justify-content:space-between; gap:16px; padding:16px 18px; border:1px solid #fff; background:transparent; color:#fff; font-weight:700; transition:background-color .2s,color .2s; }
-.menu a.browseAll:is(:hover,:focus-visible) { background:#fff; color:#111; }
+.menu [role="tabpanel"] a.browseAll:any-link {
+  display:flex;
+  width:min(100%, 260px);
+  min-height:44px;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin:20px auto 0;
+  padding:0;
+  border:0;
+  background:#fff;
+  color:#171819;
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  transition:background-color .2s,color .2s;
+}
+.menu [role="tabpanel"] a.browseAll:is(:hover,:focus-visible) { background:#e1e3e2; }
 @media (prefers-reduced-motion:reduce) { .menu a.browseAll { transition:none; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -102,6 +118,7 @@
 :global(body:has([data-news-theme])) .menu :is(.tabs button, .logoLink small, .stockLink small) {
   color: var(--news-paper-muted);
 }
+:global(body:has([data-news-theme])) .menu a.stockLink { color: var(--news-paper-ink); }
 :global(body:has([data-news-theme])) .menu .tabs button:is([aria-selected=true], :hover, :focus-visible) {
   color: var(--news-paper-ink);
 }
@@ -125,11 +142,10 @@
 :global(body:has([data-news-theme])) .menu .tabs button::after {
   background: var(--accent);
 }
-:global(body:has([data-news-theme])) .menu a.browseAll {
-  border-color: var(--news-paper-ink);
-  color: var(--news-paper-ink);
+:global(body:has([data-news-theme])) .menu [role="tabpanel"] a.browseAll:any-link {
+  background: var(--news-paper-ink);
+  color: #fff;
 }
-:global(body:has([data-news-theme])) .menu a.browseAll:is(:hover, :focus-visible) {
-  background: var(--news-paper-hover);
-  color: var(--news-paper-ink);
+:global(body:has([data-news-theme])) .menu [role="tabpanel"] a.browseAll:is(:hover, :focus-visible) {
+  background: #353636;
 }

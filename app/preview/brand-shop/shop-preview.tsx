@@ -3,9 +3,10 @@ import { useShopParams as useSearchParams } from '@/components/shop/use-shop-par
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import { SearchDestinationLabel, SearchResultPhoto, VehicleSearchResultLabel } from '@/components/shop/search-destination-label';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, ArrowDownWideNarrow, Search, X, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Search, X, RotateCcw } from 'lucide-react';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
@@ -15,6 +16,9 @@ import modelCards from '@/components/shop/vehicle-model-cards.module.css';
 import { vehicleModelProfile } from '../shop/model-profile';
 import cardSelection from '@/components/shop/logo-selection.module.css';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
+import { catalogPriceBounds } from '@/lib/shop/types';
+import { PillFilter } from '@/components/filter-accordion';
+import { ShopSortMenu } from '@/components/shop/shop-sort-menu';
 import { TechartGenerationLinks, TechartModelRange } from '@/components/shop/techart-model-overview';
 import { TechartStepPicker, techartStepHeading } from '@/components/shop/techart-step-picker';
 import { filterBodyProducts, techartSelection, vehicleBodyMatch, vehicleImage, vehicleName, vehicleOptions } from '@/lib/shop/techart-fitment';
@@ -90,15 +94,17 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
   const unassigned = products.filter(product => !tagsFor(product, 'make').length);
   const category = singleCapristoProduct && !accessories ? undefined : params.get('category') || undefined;
   const sort = params.get('sort') || undefined;
-  const filters: Filters = { brand, ...(active ? { make: active.make, model: active.model, body, ...(techart ? { fit, generation: techartGeneration(fit) } : hasVehicleFitments ? { fit, generation: vehicleGeneration } : {}) } : {}), category, sort, upgrade };
-  const candidates = accessories ? unassigned : active ? filterProducts(products, { ...filters, category: undefined, sort: undefined }) : [];
+  const min_price = params.get('min_price') || undefined;
+  const max_price = params.get('max_price') || undefined;
+  const filters: Filters = { brand, ...(active ? { make: active.make, model: active.model, body, ...(techart ? { fit, generation: techartGeneration(fit) } : hasVehicleFitments ? { fit, generation: vehicleGeneration } : {}) } : {}), category, sort, upgrade, min_price, max_price };
+  const candidates = accessories ? unassigned : active ? filterProducts(products, { ...filters, category: undefined, sort: undefined, min_price: undefined, max_price: undefined }) : [];
   const scoped = filterBodyProducts(candidates, techart ? selection : undefined);
   const review = techart && selection?.body ? candidates.filter(product => vehicleBodyMatch(product, selection) === 'review') : [];
   const categories = [...new Set(scoped.map(categoryOf))].sort((a, b) => {
     const rank = (name: string) => { const index = supplier.categories.indexOf(name); return index < 0 ? 99 : index; };
     return rank(a) - rank(b) || a.localeCompare(b);
   });
-  const shown = filterProducts(scoped, accessories ? { category, sort } : filters);
+  const shown = filterProducts(scoped, accessories ? { category, sort, min_price, max_price } : filters);
   const browsing = !!active || accessories;
   const generationTabs = hasVehicleFitments && !!active && !accessories && generations.length > 0;
   function go(values: Filters & { choose?: string; view?: string }) {
@@ -143,10 +149,12 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         <div className={styles.searchWrap} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }}>
           <div className={styles.searchField}><Search size={18} aria-hidden="true" /><input aria-label={`Search ${supplier.name} cars, collections and parts`} placeholder="Search a car, collection or part…" value={search} onChange={event => { setSearch(event.target.value); setSearchOpen(true); }} onFocus={() => setSearchOpen(true)} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false); }} aria-controls="brand-preview-search" />{search && <button aria-label="Clear search" onClick={() => setSearch('')}><X size={17} /></button>}</div>
           {searchOpen && search.trim() && <div className={styles.suggestions} id="brand-preview-search">
-            {!!carResults.length && <section><h2>Cars</h2>{carResults.map(car => <button key={`${car.make}-${car.model}-${car.fit}-${car.body}`} onClick={() => chooseCar(car)}><span>{car.marque} {car.name}<small>{car.count} parts</small></span><ArrowUpRight size={15} /></button>)}</section>}
-            {!!collectionResults.length && <section><h2>Collections</h2>{collectionResults.map(({ car, name }) => <button key={`${car.make}-${car.model}-${car.fit}-${car.body}-${name}`} onClick={() => chooseCar(car, name)}><span>{car.marque} {car.name}<small>{name}</small></span><ArrowUpRight size={15} /></button>)}</section>}
-            {!!partResults.length && <section><h2>Parts</h2>{partResults.map(product => <ShopProductLink key={product.id} handle={product.handle} from={shopBrandHref(brand, filters)}>{product.title}<ArrowUpRight size={15} /></ShopProductLink>)}</section>}
-            {!carResults.length && !collectionResults.length && !partResults.length && <p>No matches. Try a model or article number.</p>}
+            <div className={styles.suggestionScroll}>
+              {!!carResults.length && <section><h2>Cars</h2>{carResults.map(car => <button key={`${car.make}-${car.model}-${car.fit}-${car.body}`} onClick={() => chooseCar(car)}><VehicleSearchResultLabel make={car.make} name={car.marque}>{car.marque} {car.name}<small>{car.count} parts</small></VehicleSearchResultLabel><ArrowUpRight size={15} /></button>)}</section>}
+              {!!collectionResults.length && <section><h2>Collections</h2>{collectionResults.map(({ car, name }) => <button key={`${car.make}-${car.model}-${car.fit}-${car.body}-${name}`} onClick={() => chooseCar(car, name)}><SearchDestinationLabel item={{ name: `${car.marque} ${car.name}`, note: name, artwork: brand, logoName: supplier.name, href: shopBrandHref(brand) }} /><ArrowUpRight size={15} /></button>)}</section>}
+              {!!partResults.length && <section><h2>Parts</h2>{partResults.map(product => <ShopProductLink key={product.id} handle={product.handle} from={shopBrandHref(brand, filters)}><SearchResultPhoto src={product.featuredImage?.url} product>{product.title}<small>{product.vendor.toUpperCase()}</small></SearchResultPhoto><ArrowUpRight size={15} /></ShopProductLink>)}</section>}
+              {!carResults.length && !collectionResults.length && !partResults.length && <p>No matches. Try a model or article number.</p>}
+            </div>
           </div>}
         </div>
       </div>
@@ -159,12 +167,12 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
       </nav> : <nav className={styles.breadcrumbs} aria-label="Vehicle selection"><Link href="/shop">SHOP</Link><span aria-hidden="true">/</span><button onClick={() => go({})}>{supplier.name}</button>{!accessories && make && <><span aria-hidden="true">/</span><button onClick={() => go({ make: make.key, choose: '1' })}>{make.name}</button></>}{porscheModel && !accessories && <><span aria-hidden="true">/</span><Link href={shopBrandHref(brand, { make: 'porsche', model: porscheModel, upgrade })}>{selected?.name}</Link></>}{active && !accessories && <><span aria-hidden="true">/</span><span aria-current="page">{activeName}</span></>}{accessories && <><span aria-hidden="true">/</span><span aria-current="page">Accessories & controls</span></>}</nav>}
       <div className={styles.heroContent}><div><h1>{accessories ? 'Accessories & controls.' : active ? <><span className={styles.vehicleMarque}>{active.marque}</span><span>{activeName}</span></> : modelLanding ? <><span className={styles.vehicleMarque}>Porsche</span><span>{porscheModel === '911' ? '911' : 'Cayenne'}</span></> : techart ? techartStepHeading({ model: porscheModel, generation: porscheGeneration, body, fit }) : make ? `Choose your ${make.name}.` : 'Start with your car.'}</h1>{!browsing && <p>{modelLanding ? `TECHART carbon fibre parts, body kits, wheels and exhausts for your Porsche ${porscheModel === '911' ? '911' : 'Cayenne'}. Choose your generation to find parts for your exact variant.` : techart ? porscheModel ? 'Select the next step to find parts for your exact Porsche.' : 'Start with your Porsche model.' : 'Find the parts and possibilities for your model.'}</p>}{upgradeCategory && <p className={styles.upgradeScope}>{upgradeCategory.name} · <Link href={shopBrandHref(brand, { ...Object.fromEntries(params), category: undefined, upgrade: undefined })}>Show all categories</Link></p>}{modelLanding && porscheModel && porscheOptions && <TechartGenerationLinks model={porscheModel} options={porscheOptions[porscheModel]} upgrade={upgrade} />}</div>
         {landingProfile && <div className={`${styles.selectedCar} ${own.modelLandingCar}`}>
-          <div className={styles.selectedArtwork} data-tall={porscheModel === 'cayenne' ? 'true' : undefined}><Image className={styles.selectedImage} src={landingProfile.src} alt={`Porsche ${porscheModel === '911' ? '911 Coupé' : 'Cayenne SUV'} model illustration`} width={landingProfile.width} height={landingProfile.height} sizes="(max-width:700px) 85vw, (max-width:1100px) 40vw, 495px" loading="eager" /></div>
+          <div className={styles.selectedArtwork} data-tall={porscheModel === 'cayenne' ? 'true' : undefined}><Image className={styles.selectedImage} data-facing="left" src={landingProfile.src} alt={`Porsche ${porscheModel === '911' ? '911 Coupé' : 'Cayenne SUV'} model illustration`} width={landingProfile.width} height={landingProfile.height} sizes="(max-width:700px) 85vw, (max-width:1100px) 40vw, 495px" loading="eager" /></div>
         </div>}
         {active && !accessories && <div className={profile ? styles.selectedCar : own.changeOnly}>
           {profile && <div className={styles.selectedArtwork} data-tall={['urus', 'cullinan', 'purosangue', 'cayenne'].includes(active.model) ? 'true' : undefined}>
             {cover && <ModelGroundShadow cover={cover} />}
-            <Image className={styles.selectedImage} src={profile.src} alt={`${active.marque} ${activeName}`} width={porscheProfile?.width ?? 1116} height={porscheProfile?.height ?? 598} sizes="(max-width:700px) 85vw, 40vw" />
+            <Image className={styles.selectedImage} data-facing={porscheProfile ? "left" : undefined} src={profile.src} alt={`${active.marque} ${activeName}`} width={porscheProfile?.width ?? 1116} height={porscheProfile?.height ?? 598} sizes="(max-width:700px) 85vw, 40vw" />
           </div>}
           <button className={styles.change} onClick={() => go(techart ? { make: active.make, model: active.model } : { make: active.make, choose: '1' })}><RotateCcw size={15} />Change car</button>
         </div>}
@@ -176,15 +184,23 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
           {generations.map(([key, name]) => <button key={key} aria-pressed={vehicleGeneration === key}
             onClick={() => go({ make: active.make, model: active.model, generation: key, sort })}>{name}</button>)}
         </nav> : categories.length > 1 ? <nav className={styles.categories} aria-label="Product categories">
-          <button aria-pressed={!category} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>All parts</button>
+          <button aria-pressed={!category} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>ALL</button>
           {categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: name })}>{name}</button>)}
         </nav> : null}
         <div className={`${styles.sortControl} ${own.toolbarChoices}`}>
           {generationTabs && categories.length > 1 && <CatalogChoice variant="filter" label="Product category" value={category || ''}
-            options={[['', 'All parts'], ...categories.map(name => [name, name] as const)]}
-            onChange={value => go({ ...filters, category: value || undefined })}><span>{category || 'All parts'}</span></CatalogChoice>}
-          <CatalogChoice variant="sort" label="Sort parts" value={sort || ''} options={[["", "Default"], ["price-up", "Price: low to high"], ["price-down", "Price: high to low"], ["name", "Name: A–Z"]]}
-            onChange={value => go({ ...filters, view: accessories ? 'accessories' : undefined, sort: value || undefined })}><ArrowDownWideNarrow size={18} /><span>Sort</span></CatalogChoice>
+            options={[['', 'All'], ...categories.map(name => [name, name] as const)]}
+            onChange={value => go({ ...filters, category: value || undefined })}><span>{category || 'All'}</span></CatalogChoice>}
+          <ShopSortMenu {...catalogPriceBounds(scoped)} sort={sort || ''} minPrice={min_price} maxPrice={max_price}
+            activeCategory={category}
+            mobileFilters={generationTabs || categories.length > 1 ? <>
+              {generationTabs && active && <PillFilter collapsible={false} title="GENERATION" value={vehicleGeneration || ''} options={[["", "All"], ...generations]}
+                onChange={value => go({ make: active.make, model: active.model, generation: value || undefined, sort })} />}
+              {categories.length > 1 && <PillFilter collapsible={false} title="CATEGORY" value={category || ''} options={[["", "All"], ...categories.map(name => [name, name] as const)]}
+                onChange={value => go({ ...filters, view: accessories ? 'accessories' : undefined, category: value || undefined })} />}
+            </> : undefined}
+            onSort={value => go({ ...filters, view: accessories ? 'accessories' : undefined, sort: value || undefined })}
+            onPrice={(min, max) => go({ ...filters, view: accessories ? 'accessories' : undefined, min_price: min, max_price: max })} />
         </div>
     </div>}
     {!capristoR8 && hasVehicleFitments && active && !accessories && fitmentOptions.some(option => option.generation === vehicleGeneration) && <section className={own.fitmentSection} aria-label={`${supplier.name} generation and version`}>

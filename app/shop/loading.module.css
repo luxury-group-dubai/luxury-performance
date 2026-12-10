@@ -2,8 +2,8 @@
 .placeholder { display:block; background:#ffffff0b; }
 .wordmark { grid-area:title; width:185px; height:44px; }
 .tabs { display:flex; gap:30px; }
-.tabs a { position:relative; padding:17px 0; border-bottom:2px solid transparent; color:#aaa; font-size:12px; font-weight:400; text-transform:uppercase; }
-.tabs a[aria-current=page] { border-bottom-color:#fff; color:#fff; }
+.tabs a { padding:14px 0; color:#aaa; font-size:12px; font-weight:700; text-transform:uppercase; }
+.tabs a[aria-current=page] { color:#fff; }
 .content { padding:24px var(--gutter) 40px; }
 .logo { width:150px; height:32px; }
 .selectorHeader { padding:20px 0 35px; }

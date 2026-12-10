@@ -25,7 +25,7 @@ export default function Loading() {
       <div className={entry.headline}>
         {overview || search ? <h1 className={overview ? entry.overviewTitle : undefined}>{search ? 'Search.' : 'Shop'}</h1> : <div className={`${styles.placeholder} ${styles.wordmark}`} aria-hidden="true" />}
         {overview && <p>Browse upgrades, car brands, or what’s in stock.</p>}
-        <div className={entry.searchWrap} aria-hidden="true"><div className={entry.search}><Search size={18} /><span className={styles.searchText}>Search a car, collection or part…</span></div></div>
+        <div className={entry.searchWrap} aria-hidden="true"><div className={entry.search}><Search size={18} /><span className={styles.searchText}>{stock ? 'Search in-stock parts…' : 'Search a car, collection or part…'}</span></div></div>
       </div>
       {overview ? <nav className={styles.tabs} aria-label="Browse shop">{previewShopTabs.map(tab => <Link key={tab.href} href={tab.href} scroll={false} aria-current={active === tab.href ? 'page' : undefined}>{tab.label}</Link>)}</nav> : <div className={parts ? styles.vehicleHeader : styles.selectorHeader} aria-hidden="true"><div className={`${styles.placeholder} ${styles.title}`} />{parts && <div className={`${styles.placeholder} ${styles.car}`} />}</div>}
     </header>

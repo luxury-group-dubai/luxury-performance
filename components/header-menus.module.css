@@ -41,7 +41,7 @@
 /* One shop entry, with shared browsing tabs and a direct route to the full catalogue. */
 .shopToolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:25px;padding-bottom:18px;border-bottom:1px solid #ffffff24}
 .shopTabs{display:flex;gap:8px}
-.shopTab{background:transparent;color:#b7bbb2;border:1px solid transparent;border-radius:3px;padding:12px 18px;font-size:12px;white-space:nowrap}
+.shopTab{background:transparent;color:#b7bbb2;border:1px solid transparent;border-radius:3px;padding:12px 18px;font-size:12px;font-weight:700;white-space:nowrap}
 .shopTab:hover{color:#fff;background:#ffffff0a}
 .shopTab[aria-selected=true]{background:#ffffff14;border-color:var(--accent);color:#fff}
 .header .desktop .dropdown .shopAll,.mobile nav .shopAll{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;font-size:11px;padding:10px 0;border:0;animation:none}
@@ -219,7 +219,7 @@
 .header .previewDropdown, .mobile.previewMobile:global(.mobile-menu) { background:transparent; border:0; box-shadow:none; }
 .header.previewHeader:is(:global(.full-menu-is-open), :global(.shop-menu-is-open)) { background:transparent; }
 .previewDropdown .menuFooter { border:0; }
-.previewDropdown .menuFooter a { font-size:12px!important; font-weight:400; text-transform:uppercase; }
+.previewDropdown .menuFooter a { font-size:12px!important; font-weight:700; text-transform:uppercase; }
 .previewMobile .mobileLinks { border:0; }
 .previewMobile nav a { border:0; }
 .header .previewDropdown [data-selector-logo-artwork] .logoFrame { background:transparent; border-radius:0; }
@@ -364,6 +364,9 @@
   color: var(--news-paper-ink);
 }
 .newsHeader :global(.company-emblem) { filter: brightness(0); }
+.header.newsHeader .desktop .dropdown a {
+  color: var(--news-paper-ink);
+}
 .newsHeader .desktop a::after { background: currentColor; }
 :global(body:has([data-news-theme])) .mobile :is(.sectionLabel, .menuMotto, .menuAddress) {
   color: var(--news-paper-muted);

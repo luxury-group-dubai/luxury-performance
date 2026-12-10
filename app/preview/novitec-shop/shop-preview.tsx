@@ -3,11 +3,12 @@ import { useShopParams as useSearchParams } from '@/components/shop/use-shop-par
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import { SearchDestinationLabel, SearchResultPhoto, VehicleSearchResultLabel } from '@/components/shop/search-destination-label';
 import Link from 'next/link';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
 import { NewVehicleBadge } from '@/components/shop/new-vehicle-badge';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, ArrowDownWideNarrow, Search, X, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Search, X, RotateCcw } from 'lucide-react';
 import type { CatalogProduct, Money } from '@/lib/shop/types';
 import { money } from '@/lib/shop/types';
 import { categoryOf, filterProducts, type Filters } from '@/lib/shop/taxonomy';
@@ -17,7 +18,9 @@ import { huracanVersions, huracanVersion } from '@/lib/shop/novitec-huracan-fitm
 import { compareProgrammeCategories, prepareNovitecShop } from '@/lib/shop/novitec-programme';
 import { novitecModelShopCopy } from '@/lib/shop/novitec-model-seo';
 import { nlargoPath, nlargoSelectorProfile } from '@/lib/nlargo-allocation';
-import { CatalogChoice } from '@/components/shop/catalog-choice';
+import { catalogPriceBounds } from '@/lib/shop/types';
+import { PillFilter } from '@/components/filter-accordion';
+import { ShopSortMenu } from '@/components/shop/shop-sort-menu';
 import { MenuLogo } from '@/components/shop-menu-cards';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
@@ -88,7 +91,9 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
     : undefined;
   const category = params.get('category') || undefined;
   const sort = params.get('sort') || undefined;
-  const filters: Filters = active ? { ...scope(active), category, sort, upgrade } : { brand: 'novitec', upgrade };
+  const min_price = params.get('min_price') || undefined;
+  const max_price = params.get('max_price') || undefined;
+  const filters: Filters = active ? { ...scope(active), category, sort, upgrade, min_price, max_price } : { brand: 'novitec', upgrade };
   const modelCopy = make && model ? novitecModelShopCopy({ brand:'novitec',make:make.tag,model,body:params.get('body') || undefined,submodel:params.get('submodel') || undefined }) : undefined;
   const activeProducts = active ? filterProducts(products, scope(active)) : [];
   const priced = active?.submodel ? activeProducts.flatMap(product => {
@@ -123,10 +128,12 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
       <div className={styles.searchWrap} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }}>
         <div className={styles.searchField}><Search size={18} /><input aria-label="Search NOVITEC cars, collections and parts" placeholder="Search a car, collection or part…" value={search} onFocus={() => setSearchOpen(true)} onChange={event => { setSearch(event.target.value); setSearchOpen(true); }} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false); }} aria-controls="novitec-preview-search" />{search && <button aria-label="Clear search" onClick={() => setSearch('')}><X size={17} /></button>}</div>
         {searchOpen && !!search.trim() && <div id="novitec-preview-search" className={styles.suggestions}>
-          {!!vehicleResults.length && <section><h2>Cars</h2>{vehicleResults.map(car => <button key={`${car.make}-${car.model}-${car.body}`} onClick={() => chooseCar(car)}><span>{car.marque} {car.name}<small>{huracanVersions(scope(car)).length ? 'Choose your version' : car.count ? `${car.count} parts` : 'View parts'}</small></span><ArrowUpRight size={15} /></button>)}</section>}
-          {!!collectionResults.length && <section><h2>Collections</h2>{collectionResults.map(({ car, name }) => <button key={`${car.make}-${car.model}-${car.body}-${name}`} onClick={() => chooseCar(car, name)}><span>{car.name} — {name}<small>{car.marque} · NOVITEC collection</small></span><ArrowUpRight size={15} /></button>)}</section>}
-          {!!partResults.length && <section><h2>Parts</h2>{partResults.map(product => <ShopProductLink key={product.id} handle={product.handle} from={shopBrandHref('novitec', filters)}><span>{product.title}</span><ArrowUpRight size={15} /></ShopProductLink>)}</section>}
-          {!vehicleResults.length && !collectionResults.length && !partResults.length && <p>No matches. Try a model such as “12Cilindri” or “F8 exhaust”.</p>}
+          <div className={styles.suggestionScroll}>
+            {!!vehicleResults.length && <section><h2>Cars</h2>{vehicleResults.map(car => <button key={`${car.make}-${car.model}-${car.body}`} onClick={() => chooseCar(car)}><VehicleSearchResultLabel make={car.make} name={car.marque}>{car.marque} {car.name}<small>{huracanVersions(scope(car)).length ? 'Choose your version' : car.count ? `${car.count} parts` : 'View parts'}</small></VehicleSearchResultLabel><ArrowUpRight size={15} /></button>)}</section>}
+            {!!collectionResults.length && <section><h2>Collections</h2>{collectionResults.map(({ car, name }) => <button key={`${car.make}-${car.model}-${car.body}-${name}`} onClick={() => chooseCar(car, name)}><SearchDestinationLabel item={{ name: `${car.name} — ${name}`, note: `${car.marque} · NOVITEC collection`, artwork: 'novitec', logoName: 'NOVITEC', href: shopBrandHref('novitec') }} /><ArrowUpRight size={15} /></button>)}</section>}
+            {!!partResults.length && <section><h2>Parts</h2>{partResults.map(product => <ShopProductLink key={product.id} handle={product.handle} from={shopBrandHref('novitec', filters)}><SearchResultPhoto src={product.featuredImage?.url} product>{product.title}<small>{product.vendor.toUpperCase()}</small></SearchResultPhoto><ArrowUpRight size={15} /></ShopProductLink>)}</section>}
+            {!vehicleResults.length && !collectionResults.length && !partResults.length && <p>No matches. Try a model such as “12Cilindri” or “F8 exhaust”.</p>}
+          </div>
         </div>}
       </div>
       </div>
@@ -154,12 +161,13 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
       </div>}</div>
     </header>
     {active && categories.length > 0 && <div className={styles.toolbar}>
-        <nav className={styles.categories} aria-label="Product categories"><button aria-pressed={!category} onClick={() => go({ ...filters, category: undefined })}>All parts</button>{categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, category: name })}>{name}</button>)}</nav>
-        <div className={styles.sortControl}><CatalogChoice variant="sort" label="Sort parts" value={sort || ''}
-          options={[["", "Default"], ["price-up", "Price: low to high"], ["price-down", "Price: high to low"], ["name", "Name: A–Z"]]}
-          onChange={value => go({ ...filters, sort: value || undefined })}>
-          <ArrowDownWideNarrow size={18} aria-hidden="true" /><span>Sort</span>
-        </CatalogChoice></div>
+        <nav className={styles.categories} aria-label="Product categories"><button aria-pressed={!category} onClick={() => go({ ...filters, category: undefined })}>ALL</button>{categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, category: name })}>{name}</button>)}</nav>
+        <div className={styles.sortControl}><ShopSortMenu {...catalogPriceBounds(prepared)} sort={sort || ''} minPrice={min_price} maxPrice={max_price}
+            activeCategory={category}
+            mobileFilters={<PillFilter collapsible={false} title="CATEGORY" value={category || ''} options={[["", "All"], ...categories.map(name => [name, name] as const)]}
+              onChange={value => go({ ...filters, category: value || undefined })} />}
+            onSort={value => go({ ...filters, sort: value || undefined })}
+            onPrice={(min, max) => go({ ...filters, min_price: min, max_price: max })} /></div>
     </div>}
     {!active ? <section className={`${styles.picker}${!make ? ` ${selectorStyles.manufacturerPicker}` : ''}`} aria-label="Choose your car">
       <div className={styles.pickerTitle}><span>{!make ? 'Select a manufacturer' : !model ? 'Select a model' : submodels.length && !choosing ? 'Select your exact version' : 'Select a version'}</span>{choosing && selected && <button onClick={() => chooseCar(selected)}>Return to {selected.name}</button>}</div>

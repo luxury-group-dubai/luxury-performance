@@ -1,3 +1,4 @@
+import { catalogPriceBounds } from '@/lib/shop/types';
 import { legacyShopHref } from '@/lib/shop/routes';
 import { ShopProductLink } from './shop-product-link';
 import { ActionArrow } from '@/components/action-arrow';
@@ -84,6 +85,7 @@ export function Catalog({ products, filters: queryFilters, title, description, b
     : vehicle?.model === '911' ? bodyStyles.filter(body => supportsBody(vehicle.fit, body.key))
     : vehicle?.model === 'cayenne' ? cayenneBodies.filter(body => !vehicle.fit.endsWith('_turbo_gt') || body.key === 'coupe')
     : f8Selection ? [...f8Bodies] : [];
+  const priceBounds = catalogPriceBounds(filterBodyProducts(filterProducts(scope, { ...filters, min_price: undefined, max_price: undefined }), vehicle));
   const departmentScope = filterBodyProducts(filterProducts(scope, { ...filters, category: undefined }), vehicle);
   const categories = [...new Set(scope.map(categoryOf))].sort().map(name => ({ name, count: departmentScope.filter(p => categoryOf(p) === name).length }));
   const quickCategories = categories.filter(({ name, count }) => count > 0 || name === filters.category);
@@ -143,7 +145,7 @@ export function Catalog({ products, filters: queryFilters, title, description, b
     {!preview && !vehicleCollection && <div className={`shop-supplier-bar${usesShopIntro ? ' shop-supplier-bar-dark' : ''}`}>
       <CatalogTabs activeTab={`${inStock ? 'stock' : 'all'}:${filters.brand ?? ''}`}>
         <Link className="shop-scope-tab" href={basePath} scroll={!usesShopIntro} aria-current={!inStock && !filters.brand ? 'page' : undefined}>
-          All parts {allTotal !== undefined && <sup>{allTotal}</sup>}
+          ALL {allTotal !== undefined && <sup>{allTotal}</sup>}
         </Link>
         <Link className="shop-scope-tab" href={inStockShopPath} scroll={!usesShopIntro} aria-current={inStock && !filters.brand ? 'page' : undefined}>
           All in stock {stockTotal !== undefined && <sup>{stockTotal}</sup>}
@@ -161,9 +163,9 @@ export function Catalog({ products, filters: queryFilters, title, description, b
       </CatalogTabs>
     </div>}
     <div className="shop-catalogue" id="catalogue">
-      <CatalogFilterPanel filters={queryFilters} basePath={basePath} makes={vehicleCollection ? [] : makes} models={vehicleCollection ? [] : models} fits={vehicleCollection ? [] : fits} bodies={vehicleCollection ? [] : bodies} categories={categories} total={departmentScope.length} resultCount={matches.length}><div className="shop-fitment-help"><Link className="action-secondary" href="/contact">Need help with fitment? <ActionArrow size={14} /></Link></div></CatalogFilterPanel>
+      <CatalogFilterPanel priceBounds={priceBounds} filters={queryFilters} basePath={basePath} makes={vehicleCollection ? [] : makes} models={vehicleCollection ? [] : models} fits={vehicleCollection ? [] : fits} bodies={vehicleCollection ? [] : bodies} categories={categories} total={departmentScope.length} resultCount={matches.length}><div className="shop-fitment-help"><Link className="action-secondary" href="/contact">Need help with fitment? <ActionArrow size={14} /></Link></div></CatalogFilterPanel>
       <section className="shop-results" aria-label="Products">
-        <CatalogProductToolbar filters={queryFilters} basePath={basePath} resultLabel={`${matches.length} ${matches.length === 1 ? 'part' : 'parts'}${selected ? ` from ${selected.name}` : ''}`} />
+        <CatalogProductToolbar priceBounds={priceBounds} filters={queryFilters} basePath={basePath} resultLabel={`${matches.length} ${matches.length === 1 ? 'part' : 'parts'}${selected ? ` from ${selected.name}` : ''}`} />
         <CatalogAppliedFilters filters={queryFilters} basePath={basePath} />
         {filters.brand !== 'collectibles' && (quickCategories.length > 1 || filters.category) && (
           <nav className="shop-category-pills" aria-label={filters.brand === 'valvetronic' ? 'Filter by exhaust type' : 'Filter by category'}>
