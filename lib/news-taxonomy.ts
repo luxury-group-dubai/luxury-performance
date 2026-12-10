@@ -21,6 +21,7 @@ type StoryTags = { categories: readonly Category[]; types: readonly StoryType[];
 const performance = 'performance-exhaust';
 const fullBuild = [performance, 'aerodynamics', 'wheels', 'suspension'] as const;
 const tags: Partial<Record<string, StoryTags>> = {
+  'gintani-lamborghini-aventador-svj-exhaust': { categories: [performance], types: ['products', 'guides'] },
   'capristo-ferrari-12cilindri-exhaust': { categories: [performance], types: ['products', 'guides'] },
   'valvetronic-huracan-valved-exhaust': { categories: [performance], types: ['products', 'guides'] },
   'techart-at-luxury-performance': { categories: fullBuild, types: ['guides'] },

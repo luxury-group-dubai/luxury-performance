@@ -2,7 +2,8 @@
 
 import { useOptimistic, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { PillFilter } from '@/components/filter-accordion';
 import styles from '../news.module.css';
 
 type ArchiveFilter = {
@@ -33,21 +34,14 @@ export function ArchiveFilters({ filters, query }: { filters: readonly ArchiveFi
       <span>
         <Search size={16} aria-hidden />
         <input type="search" name="q" value={values.q ?? ''} maxLength={120} placeholder="Search articles"
-          onChange={event => navigate({ ...values, q: event.target.value }, true)} />
+          aria-label="Search news" onChange={event => navigate({ ...values, q: event.target.value }, true)} />
       </span>
     </label>
     {filters.map(({ key, label, options }) => (
-      <label key={key}>
-        {label}
-        <span className={styles.archiveSelect}>
-          <select name={key} value={values[key] ?? ''} onChange={event => navigate({ ...values, [key]: event.target.value })}>
-            <option value="">ALL</option>
-            {options.map(({ id, label: optionLabel }) => <option key={id} value={id}>{optionLabel.toUpperCase()}</option>)}
-          </select>
-          <ChevronDown size={16} aria-hidden />
-        </span>
-      </label>
+      <PillFilter key={key} title={label.toUpperCase()} value={values[key] ?? ''}
+        options={[["", "All"], ...options.map(option => [option.id, option.label] as const)]}
+        onChange={value => navigate({ ...values, [key]: value })} />
     ))}
-    {Object.values(values).some(Boolean) && <button type="button" onClick={() => navigate({})}>Clear filters</button>}
+    {Object.values(values).some(Boolean) && <button className={styles.archiveClear} type="button" onClick={() => navigate({})}>Clear filters</button>}
   </aside>;
 }

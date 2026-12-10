@@ -1,5 +1,7 @@
 import { novitecStories } from './novitec-stories';
 
+type NewsPhoto = { src: string; alt: string; framing?: 'close-up' };
+
 export type NewsArticle = {
   slug: string;
   brand: string;
@@ -16,9 +18,10 @@ export type NewsArticle = {
   heroPosition?: string;
   detail: string;
   detailHeading?: string;
-  detailImages?: readonly { src: string; alt: string }[];
-  sections: readonly { heading: string; text: string; link?: { href: string; label: string } }[];
+  detailImages?: readonly NewsPhoto[];
+  sections: readonly { heading: string; text: string; image?: NewsPhoto; link?: { href: string; label: string } }[];
   gallery: readonly string[];
+  galleryTheme?: 'dark';
   galleryFrames?: readonly { alt: string; caption: string; wide?: boolean }[];
   link: string;
   linkLabel: string;
@@ -344,6 +347,63 @@ const gintaniIntroduction: NewsArticle = {
   source: 'https://www.gintani.com/',
 };
 
+const gintaniSvjPhotos = [
+  { src: 'https://cdn.shopify.com/s/files/1/0245/4333/0400/products/SVJValveless.png?v=1678652592&width=1200', alt: 'Gintani non-valved exhaust system for the Aventador SVJ and Ultimae' },
+  { src: 'https://cdn.shopify.com/s/files/1/0245/4333/0400/products/F1.png?v=1678652592&width=1200', alt: 'Gintani Aventador SVJ and Ultimae full exhaust assembly' },
+  { src: '/images/gintani-stories/svj-heat-shielded-pipes.webp', alt: 'Pair of heat-shielded Gintani Aventador SVJ exhaust pipes' },
+  { src: '/images/gintani-stories/svj-logo-detail.webp', alt: 'Gintani exhaust welds and logo plate on the Aventador SVJ system', framing: 'close-up' },
+] as const;
+
+const gintaniAventadorSvj: NewsArticle = {
+  slug: 'gintani-lamborghini-aventador-svj-exhaust',
+  brand: 'GINTANI',
+  marque: 'Lamborghini',
+  title: 'Gintani’s V12 Exhaust for the Aventador SVJ',
+  summary: 'What comes with Gintani’s SVJ and Ultimae system, and how to choose between valved and non-valved configurations.',
+  description: 'Explore the Gintani exhaust for the Lamborghini Aventador SVJ and Ultimae, including valved and non-valved options and fitment support in Dubai.',
+  image: '/images/partners/gintani-svj-flames-cinematic.webp',
+  cardImage: '/images/partners/gintani-svj-flames-cinematic.webp',
+  imageAlt: 'Rear view of a red Lamborghini Aventador SVJ at night',
+  heroParallax: true,
+  detailHeading: 'What you hear as the revs climb',
+  detail: 'The Aventador SVJ’s V12 sounds very different in a garage from how it does at the top of a gear. The low notes that fill the cabin at idle give way to a much sharper sound under load. If a Gintani clip caught your attention, listen to the stretch between those two moments. That is where you can hear how quickly the tone changes and decide whether it is the sound you want from your own car.',
+  sections: [
+    {
+      heading: 'What comes with the system',
+      image: gintaniSvjPhotos[1],
+      text: 'Gintani lists a rear section and header pipes for the SVJ and Ultimae. The system is built to order from 304 stainless steel with TIG-welded joints. Ask what is already fitted before comparing quotations. Two cars can wear the same tailpipes and have different hardware farther upstream, which changes how useful the comparison is. Gintani lists ECU calibration separately, so discuss it separately when planning the build.',
+    },
+    {
+      heading: 'Valved or non-valved?',
+      image: gintaniSvjPhotos[0],
+      text: 'Gintani offers both configurations for this exhaust. If you want a choice in how the car sounds, ask how the valves are controlled on your specification and what you can expect with them closed. If you are considering the non-valved version, listen to a steady-speed recording as well as a pull through the gears. A clip recorded behind the car captures a different sound from the one you will hear in the seat.',
+    },
+    {
+      heading: 'Compare recordings that tell you something',
+      text: 'Start with the stock car if you can. A warm idle, a steady run and a pull through a gear give you three useful references. On the modified car, look for the same three moments. A recording filmed in a garage can make idle feel bigger because the walls reflect the sound. An outside microphone near the tips puts the exhaust front and centre, while an in-car recording also picks up tyre noise and the way the cabin filters the sound. Those recordings answer different questions. If the clip has a list of modifications, read it before drawing conclusions about the exhaust itself. Another set of headers, a different calibration or even a different valve setting can make two seemingly similar SVJs sound quite different.',
+    },
+    {
+      heading: 'What to check for an Ultimae',
+      text: 'Gintani lists the Ultimae alongside the SVJ for this full system. When you ask for a quote, give the full model name and tell us whether it is a coupé or Roadster. A photo of the rear bumper and close-ups of the current exhaust and outlets are helpful if the car has already been modified. Those details give us something concrete to compare with the proposed setup. The aim is to agree which parts are being supplied, what must be checked at installation and how the chosen valve configuration will work on your particular car.',
+    },
+    {
+      heading: 'Plan the installation as part of the quote',
+      text: 'Ask the installer to look at the work as a full system change. The quotation should identify the hardware included and any separate labour or calibration you are discussing. It is also worth asking which of the original parts can be kept for future use. If the car has a track booking, include that date early in the enquiry. Gintani builds these systems to order, so confirm the lead time against the exact specification and allow time for delivery and installation. For a track with a sound limit, check its testing procedure before choosing a configuration. The venue may measure a stationary car and a car under load differently.',
+    },
+    {
+      heading: 'Confirm the car before ordering',
+      text: 'Send our Dubai team the model year, the exact Aventador version and any exhaust work already carried out. Photos of the current hardware help us check the specification and discuss the installation before you order. Gintani lists this system for closed-circuit use. If your car is used on the road, tell us up front so we can discuss suitable options. If you are still comparing setups, tell us what you want to change about the sound you have today. A specific example from a recording gives us a better starting point for the conversation.',
+      link: { href: '/contact', label: 'Ask about Aventador fitment' },
+    },
+  ],
+  gallery: [],
+  galleryTheme: 'dark',
+  detailImages: gintaniSvjPhotos,
+  link: '/shop/gintani',
+  linkLabel: 'Browse Gintani exhausts',
+  source: 'https://www.gintani.com/exhaust/lamborghini-aventador-svj-exhaust',
+};
+
 // Keep the original NOVITEC stories in their existing editorial order.
 const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
   slug: `novitec-${story.marque.toLowerCase()}-${story.slug}`,
@@ -367,6 +427,7 @@ const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
 }));
 
 export const newsArticles: readonly NewsArticle[] = [
+  gintaniAventadorSvj,
   capristo12Cilindri,
   valvetronicHuracan,
   techartIntroduction,

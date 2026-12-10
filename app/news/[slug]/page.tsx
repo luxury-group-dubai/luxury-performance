@@ -29,7 +29,7 @@ export default async function NewsArticlePage({ params }: Props) {
   const storyIndex = newsArticles.indexOf(story);
   const previous = newsArticles[storyIndex - 1];
   const next = newsArticles[storyIndex + 1];
-  const gallery = story.detailImages ?? story.gallery.map((src, index) => ({
+  const gallery: NonNullable<typeof story.detailImages> = story.detailImages ?? story.gallery.map((src, index) => ({
     src,
     alt: story.galleryFrames?.[index]?.alt ?? `${story.imageAlt}, view ${index + 1}`,
   }));
@@ -78,6 +78,9 @@ export default async function NewsArticlePage({ params }: Props) {
               {novitecMarque && index === 0 && <> Explore <Link href={`/upgrades/novitec/${novitecMarque.toLowerCase()}`}>NOVITEC {novitecMarque} upgrades</Link> for other models in the range.</>}
               {novitecMarque && index === story.sections.length - 1 && <> Browse <Link href="/upgrades/novitec">NOVITEC parts in Dubai</Link> for more upgrade options.</>}
             </p>
+            {section.image && <figure className={styles.inlinePhoto}>
+              <Image src={section.image.src} alt={section.image.alt} fill sizes="(max-width: 700px) 92vw, 620px" />
+            </figure>}
             {section.link && <Link href={section.link.href} className={`${styles.link} action-secondary`}>
               {section.link.label} <ActionArrow size={16} />
             </Link>}
@@ -96,9 +99,9 @@ export default async function NewsArticlePage({ params }: Props) {
       <span className={styles.eyebrow}>{story.brand}</span>
       <h2 id="gallery-title">Gallery</h2>
       <div className={styles.galleryGrid} data-count={gallery.length} tabIndex={0} aria-label="Gallery photos">
-        {gallery.map(({ src, alt }) => (
+        {gallery.map(({ src, alt, framing }) => (
           <figure className={styles.galleryFrame} key={src}>
-            <div className={styles.galleryImage}>
+            <div className={styles.galleryImage} data-theme={story.galleryTheme} data-framing={framing}>
               <Image src={src} alt={alt} fill sizes="(max-width: 700px) 66vw, 40vw" quality={90} />
             </div>
           </figure>
