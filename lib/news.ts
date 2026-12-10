@@ -127,8 +127,8 @@ const valvetronicHuracan: NewsArticle = {
     { heading: "A sound you can live with", text: "Before committing, think of two real drives you make. One might be a slow trip through town and the other a longer run where you have room to enjoy the engine. Which part of the sound would you change on each drive? If your answers differ, a valved system is worth discussing. Ask about the car at idle, through the rev range and at a steady speed, and take a moment to hear the car from inside if you have the chance. Our team in Al Quoz can help turn those preferences into a shortlist and confirm which system fits before you order." },
   ],
   gallery: [],
-  link: '/products/lamborghini-huracan-performante-evo-sto-tecnica-true-f1-valved-exhaust-system',
-  linkLabel: 'View the Valvetronic Huracán exhaust',
+  link: '/products/lamborghini-huracan-performante-evo-sto-tecnica-true-f1-valved-exhaust-system?variant=45993027600437',
+  linkLabel: 'View the titanium valved catback',
   source: 'https://valvetronic.com/products/lamborghini-huracan-performante-evo-sto-tecnica-true-f1-valved-exhaust-system',
 };
 
