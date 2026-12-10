@@ -10,6 +10,7 @@ import { lxpCategoryBySlug } from '@/lib/shop/lxp-categories';
 import { vehicleBrowseHref, withShopUpgrade } from '@/lib/shop/routes';
 import { MenuLogo } from '@/components/shop-menu-cards';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
+import { MoreFromBrands } from '@/components/shop/more-from-brands';
 import { VehicleModelCards } from '@/components/shop/vehicle-model-cards';
 import type { StockProduct } from './stock-data';
 import { StockPanel } from './stock-panel';
@@ -59,9 +60,11 @@ export function ShopEntryPreview({ models, stockProducts, usedStockProducts, sto
     </section>
     <section className={styles.browse} id="entry-panel-vehicles" role="tabpanel" aria-labelledby="entry-tab-vehicles" hidden={view !== 'vehicles'}>
       {!selected ? <div className={`${styles.vehicleGrid} ${logoSelection.grid}`}>{manufacturers.map(item => <Link href={vehicleStepHref(makeKey(item), undefined, undefined, upgrade?.slug)} scroll={false} key={item.name} className={`${styles.brandCard} ${logoSelection.item}`} aria-label={`Choose ${item.name} model`}><ManufacturerLogo make={item.key} name={item.name} /></Link>)}</div> : <>
-        <div className={styles.modelHeading}><div><Link className={styles.back} href={model ? vehicleStepHref(makeKey(selected), car?.body ? model.slug : undefined, undefined, upgrade?.slug) : vehicleBrowseHref(undefined, undefined, undefined, upgrade?.slug)} scroll={false}><ArrowLeft size={14} />{car?.body ? 'Change version' : model ? 'Change car' : 'All vehicles'}</Link><h2>{car ? `${selected.name} ${car.name}.` : model ? `Choose your ${model.name}.` : `Choose your ${selected.name}.`}</h2>{car && <p className={styles.selectionPrompt}>Choose an upgrade brand for your car.</p>}{upgrade && <p className={styles.selectionPrompt}>{upgrade.name} · <Link href={vehicleStepHref(makeKey(selected), model?.slug, car?.body)}>Show all categories</Link></p>}</div></div>
+        <div className={styles.modelHeading}><div><Link className={styles.back} href={model ? vehicleStepHref(makeKey(selected), car?.body ? model.slug : undefined, undefined, upgrade?.slug) : vehicleBrowseHref(undefined, undefined, undefined, upgrade?.slug)} scroll={false}><ArrowLeft size={14} />{car?.body ? 'Change version' : model ? 'Change car' : 'All vehicles'}</Link><h2>{car ? `${selected.name} ${car.name}.` : model ? `Choose your ${model.name}.` : `Choose your ${selected.name}.`}</h2>{car && <p className={styles.selectionPrompt}>Choose an upgrade brand for your car.</p>}{upgrade && <p className={styles.selectionPrompt}>{upgrade.name} · <Link href={vehicleStepHref(makeKey(selected), model?.slug, car?.body)}>Show all categories</Link></p>}
+        </div></div>
         {car ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{car.brands.map(brand => <Link key={brand.slug} href={withShopUpgrade(brand.href, upgrade?.slug)} className={`${styles.brandCard} ${logoSelection.item}`} aria-label={`Shop ${brand.name} for ${selected.name} ${car.name}`} prefetch={false}>{brand.artwork ? <MenuLogo reveal item={brand} /> : <span className={styles.brandName}>{brand.name}</span>}</Link>)}</div> : <VehicleModelCards make={selected.key} makeName={selected.name} models={model?.variants ?? models[selected.key] ?? []} upgrade={upgrade?.slug} scroll={false} />}
         {!models[makeKey(selected)]?.length && <p className={styles.note}><Link href="/contact">Ask our team about your model</Link>.</p>}
+        <MoreFromBrands className={styles.moreFrom} makes={[selected]} />
       </>}
     </section>
     <section id="entry-panel-stock" role="tabpanel" aria-labelledby="entry-tab-stock" hidden={view !== 'stock'}>

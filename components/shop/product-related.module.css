@@ -38,6 +38,8 @@
   gap: inherit;
 }
 
+.brands > :only-child { grid-column: 1 / -1; }
+
 .brandTile {
   display: grid;
   justify-items: center;
@@ -46,7 +48,7 @@
   min-width: 0;
   padding: clamp(20px, 3vw, 38px) 12px;
   color: var(--ink);
-  background: var(--shop-card-background);
+  background: var(--shop-card-background, #fff);
   text-align: center;
 }
 

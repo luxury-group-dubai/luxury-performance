@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
+import { carBrandPath } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
 
 const questions = {
@@ -28,7 +29,7 @@ const questions = {
   gintani: [
     {
       question: 'Which cars does Gintani make exhausts for?',
-      answer: 'The range above covers selected Lamborghini Aventador, Huracán and Revuelto models, Ferrari 812, F12, 488, Pista, F8 and Purosangue models, the McLaren 765LT and the Porsche 992 GT3 and GT3 RS.',
+      answer: <>The range above covers selected <Link href={carBrandPath('lamborghini')}>Lamborghini</Link> Aventador, Huracán and Revuelto models, <Link href={carBrandPath('ferrari')}>Ferrari</Link> 812, F12, 488, Pista, F8 and Purosangue models, the <Link href={carBrandPath('mclaren')}>McLaren</Link> 765LT and the <Link href={carBrandPath('porsche')}>Porsche</Link> 992 GT3 and GT3 RS.</>,
     },
     {
       question: 'How do I confirm fitment?',
@@ -50,7 +51,7 @@ const questions = {
   capristo: [
     {
       question: 'Where can I buy CAPRISTO exhausts in Dubai?',
-      answer: <>Browse our <Link href="/shop/capristo">CAPRISTO catalogue</Link> to see exhaust systems, carbon fibre components and the other parts listed for your vehicle. Our Dubai team can help confirm compatibility, price and availability before you order.</>,
+      answer: <>Browse our <Link href="/shop/capristo">CAPRISTO catalogue</Link> to see exhaust systems and carbon fibre parts for your model. To compare brands, explore our <Link href={carBrandPath('audi')}>Audi upgrades</Link> or <Link href={carBrandPath('ferrari')}>Ferrari upgrades</Link>. Our Dubai team can confirm fitment, pricing and availability.</>,
     },
     {
       question: 'How do I find the right CAPRISTO system for my car?',
@@ -124,7 +125,7 @@ const questions = {
   valvetronic: [
     {
       question: 'Which Valvetronic exhaust fits my car?',
-      answer: <>Start with the <Link href="/shop/valvetronic">Valvetronic Designs catalogue</Link> and select your vehicle make and model. Fitment depends on your exact year, engine and existing exhaust setup. Send our Dubai team those details and any modifications so we can confirm the right system.</>,
+      answer: <>Start with the <Link href="/shop/valvetronic">Valvetronic Designs catalogue</Link> and select your vehicle make and model. Fitment depends on your exact year, engine and existing exhaust setup. Browse all <Link href={carBrandPath('bmw')}>BMW upgrades</Link> or <Link href={carBrandPath('lamborghini')}>Lamborghini upgrades</Link> to compare exhaust brands for those makes.</>,
     },
     {
       question: 'How do I control the exhaust valves?',

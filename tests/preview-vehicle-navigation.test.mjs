@@ -16,7 +16,7 @@ function load(path) {
   new Function('require', 'module', 'exports', outputText)(specifier => load(specifier.startsWith('@/') ? resolve(root, specifier.slice(2)) : resolve(dirname(path), specifier)), compiled, compiled.exports);
   return compiled.exports;
 }
-const { buildVehicleChoices, productFitmentManufacturers } = load(resolve(root, 'app/preview/shop/vehicle-data.ts'));
+const { buildVehicleChoices, productFitmentNavigation } = load(resolve(root, 'app/preview/shop/vehicle-data.ts'));
 const { prepareBrandCatalogue } = load(resolve(root, 'app/preview/shop/brand-catalogue.ts'));
 const { vehicleChoiceHref } = load(resolve(root, 'app/preview/shop/vehicle-navigation.ts'));
 const { selectRelatedProducts } = load(resolve(root, 'lib/shop/related-products.ts'));
@@ -80,7 +80,7 @@ test('NOVITEC variant titles resolve conflicting Ferrari tags before matching pr
 test('product make links respect verified applications, multi-make parts and exclusions', () => {
   const bmw = { ...part('Valvetronic Designs', 'bmw', 'm550i'), handle: 'bmw-g30-m550i-valved-sport-exhaust-system' };
   bmw.tags.push('make_audi');
-  const makes = (product, html) => productFitmentManufacturers(product, html).map(item => item.key);
+  const makes = (product, html) => productFitmentNavigation(product, html).makes.map(item => item.key);
   assert.deepEqual(makes(bmw), ['bmw']);
   const shared = part('Capristo', 'alpina', 'b3');
   shared.tags.push('make_bmw', 'model_m3');
@@ -144,4 +144,34 @@ test('model aliases share a vehicle card while preserving supplier-specific fitm
     assert.equal(vehicleChoiceHref(make, matching[0]), `/shop/brands/${make}/${slug.replaceAll('_', '-')}`);
     assert.deepEqual(matching[0].brands.map(brand => new URL(brand.href, 'https://example.com').pathname).sort(), links);
   }
+});
+
+test('fitment shelves resolve the verified Valvetronic application and the directory’s supplier alias', () => {
+  const m550i = listing('bmw-g30-m550i-valved-sport-exhaust-system', 'Valvetronic Designs', 'bmw', 'g30');
+  assert.deepEqual(productFitmentNavigation(m550i).models, [
+    { href: '/shop/valvetronic/bmw/m550i', name: 'BMW M550i' },
+  ]);
+  const capristo = listing('capristo-tt-rs', 'CAPRISTO', 'audi', 'tt_rs');
+  assert.equal(productFitmentNavigation(capristo).models[0].href, '/shop/capristo/audi/tt-rs');
+});
+
+test('a multi-model TECHART product links each supported application once; unmatched and ambiguous tags do not create shelves', () => {
+  const doorProjectors = listing('projectors', 'TECHART', 'porsche', '911',
+    ['model_cayenne', 'fit_992_2', 'fit_992_2_carrera', 'fit_e3_1', 'fit_e3_2']);
+  assert.deepEqual(productFitmentNavigation(doorProjectors).models, [
+    { name: 'Porsche 911', href: '/shop/techart/porsche/911' },
+    { name: 'Porsche Cayenne', href: '/shop/techart/porsche/cayenne' },
+  ]);
+  const wrongModel = listing('kit', 'TECHART', 'porsche', '911', ['model_cayenne', 'fit_992_2']);
+  assert.deepEqual(productFitmentNavigation(wrongModel).models.map(item => item.name), ['Porsche 911']);
+  for (const tags of [['make_ferrari'], ['fitment_pending'], ['fit_universal']]) {
+    assert.deepEqual(productFitmentNavigation({ ...doorProjectors, tags: [...doorProjectors.tags, ...tags] }).models, []);
+  }
+});
+
+test('NOVITEC versions link to their shared model shelf once', () => {
+  const product = listing('artura-part', 'NOVITEC', 'mclaren', 'artura', ['fit_artura_spider', 'fit_artura_coupe']);
+  assert.deepEqual(productFitmentNavigation(product).models, [
+    { href: '/shop/novitec/mclaren/artura', name: 'McLaren Artura' },
+  ]);
 });

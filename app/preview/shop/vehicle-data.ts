@@ -1,4 +1,5 @@
-import { shopBrandHref } from '@/lib/shop/routes';
+import { verifiedProductApplications } from '@/lib/shop/product-applications';
+import { shopBrandHref, shopPathFilters } from '@/lib/shop/routes';
 import { brandMenu } from '@/lib/shop-navigation';
 import { filterProducts, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
 import { novitecModelFamily, novitecModelName } from '@/lib/shop/novitec-models';
@@ -9,25 +10,43 @@ import { brandMakes, brandVehicleName, prepareBrandCatalogue } from './brand-cat
 import { valvetronicVehicles } from '@/lib/shop/valvetronic-fitment';
 import { vehicleModelProfile } from './model-profile';
 
-export function productFitmentManufacturers(product: CatalogProduct, fitmentHtml = '') {
+export function productFitmentNavigation(product: CatalogProduct, fitmentHtml = '') {
   if (product.tags.some(tag => ['review_fitment', 'fitment_pending', 'universal', 'fit_universal'].includes(tag)) ||
-      /\buniversal\b/i.test(product.title)) return [];
+      /\buniversal\b/i.test(product.title)) return { makes: [], models: [] };
 
   const [prepared] = prepareBrandCatalogue([product]);
-  const directoryMakes = vehicleManufacturers(buildVehicleChoices([prepared]));
+  const choices = buildVehicleChoices([prepared]);
+  const directoryMakes = vehicleManufacturers(choices);
   const isValvetronic = supplierOf(product) === 'valvetronic';
   const sourceVehicles = isValvetronic ? valvetronicVehicles(product) : undefined;
   const explicitMakes = tagsFor(product, 'make');
   const hasModel = tagsFor(product, 'model').length > 0;
-  const applications = Array.from(fitmentHtml.matchAll(/<(?:p|li)>([\s\S]*?)<\/(?:p|li)>/g), ([, html]) =>
+  const writtenApplications = Array.from(fitmentHtml.matchAll(/<(?:p|li)>([\s\S]*?)<\/(?:p|li)>/g), ([, html]) =>
     html.replace(/<[^>]+>/g, '').trim().toLowerCase().replace(/^(?:fits\s+|vehicle:\s*)/, ''));
-  return directoryMakes.filter(({ key, name }) => {
+  const makes = directoryMakes.filter(({ key, name }) => {
     if (sourceVehicles) return sourceVehicles.some(vehicle => vehicle.make === key);
     if (hasModel && explicitMakes.includes(key)) return true;
     // Some older imports have incomplete tags. Require the written application
     // to corroborate a make or model supplied by the directory's title repairs.
-    return isValvetronic && applications.some(application => application.startsWith(name.toLowerCase() + ' '));
+    return isValvetronic && writtenApplications.some(application => application.startsWith(name.toLowerCase() + ' '));
   });
+
+  const supplier = supplierOf(product);
+  const applications = verifiedProductApplications(product, new Set(makes.map(make => make.key)));
+  const models = makes.flatMap(make => {
+    const confirmed = new Set(applications.filter(app => app.make === make.key).map(app =>
+      supplier === 'novitec' ? novitecModelFamily(make.key, app.model) ?? app.model : app.model));
+    return choices[make.key].filter(model => confirmed.has(model.slug)).flatMap(model => {
+      if (supplier === 'techart' && (make.key !== 'porsche' || !['911', 'cayenne'].includes(model.slug))) return [];
+      const choice = (model.variants ?? [model]).flatMap(option => option.brands).find(brand => brand.slug === supplier);
+      if (!choice) return [];
+      const scope = shopPathFilters(choice.href);
+      if (!scope.make || !scope.model) return [];
+      const href = shopBrandHref(supplier, { make: scope.make, model: scope.model });
+      return [{ href, name: `${make.name} ${(make.key === 'bmw' ? model.name.replace(/(\d)I$/, '$1i') : model.name)}` }];
+    });
+  });
+  return { makes, models };
 }
 
 export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices {

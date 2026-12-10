@@ -33,6 +33,7 @@
 .relatedLinks { display: flex; flex-direction: column; align-items: flex-start; margin-top: 24px; }
 .relatedLinks a, .news a { text-decoration: underline; text-underline-offset: 4px; }
 .relatedLinks a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+.moreFrom { margin-top: clamp(40px, 6vw, 80px); }
 .news { padding-top: 64px; }
 .news > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 28px; }
 .news h3 { font-size: 21px; line-height: 1.4; margin: 0 0 12px; }
