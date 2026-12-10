@@ -16,7 +16,7 @@ function load(path) {
   new Function('require', 'module', 'exports', outputText)(specifier => load(specifier.startsWith('@/') ? resolve(root, specifier.slice(2)) : resolve(dirname(path), specifier)), compiled, compiled.exports);
   return compiled.exports;
 }
-const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref, productCardHrefs } = load(resolve(root, 'lib/shop/routes.ts'));
+const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref } = load(resolve(root, 'lib/shop/routes.ts'));
 test('brand paths round-trip manufacturer, model and variant without losing filters', () => {
   const target = shopBrandHref('novitec', { make: 'rolls_royce', model: 'cullinan', body: 'series_ii', category: 'Performance & Exhaust', sort: 'price-up' });
   const url = new URL(target, 'https://example.com');
@@ -207,7 +207,7 @@ test('upgrade browsing keeps the category across the model and supplier steps', 
 test('the product back link retains a verified upgrade category', () => {
   const product = { handle: 'lexus-exhaust', vendor: 'Valvetronic Designs', title: 'Lexus valved exhaust system', productType: 'Exhaust', tags: ['make_lexus', 'model_lc_500'] };
   const from = '/shop/valvetronic/lexus/lc-500?upgrade=performance-and-exhausts&page=2';
-  assert.deepEqual(productCardHrefs(product.handle, from), { href: '/products/lexus-exhaust', destination: productHref(product.handle, from) });
+  assert.equal(productHref(product.handle, from), '/products/lexus-exhaust');
   assert.equal(productBackLink(product, from).href, from);
   assert.equal(productBackLink(product, '/shop/brands/lexus/upgrades/exhausts').href, '/shop/brands/lexus?upgrade=performance-and-exhausts');
   assert.equal(productBackLink(product, from.replace('performance-and-exhausts', 'wheels')).href, '/shop/valvetronic/lexus/lc-500');
@@ -323,17 +323,16 @@ test('NOVITEC model and version pages have distinct metadata and the expected ca
 });
 
 
-test('product cards expose clean links and retain model context for same-tab navigation', () => {
+test('product cards omit return paths and retain only product selection parameters', () => {
   const handle = 'example-part';
   const href = '/products/example-part';
-  for (const source of [undefined, '/shop', '/shop/in-stock', '/shop/techart', '/shop/brands/porsche/911']) {
-    assert.deepEqual(productCardHrefs(handle, source), { href, destination: href });
+  for (const source of [undefined, '/shop', '/shop/in-stock', '/shop/techart', '/shop/brands/porsche/911', '/shop/novitec/ferrari/sf90/spider?category=Aerodynamics&sort=price-up']) {
+    assert.equal(productHref(handle, source), href);
   }
-  const from = '/shop/novitec/ferrari/sf90/spider?category=Aerodynamics&sort=price-up';
-  assert.deepEqual(productCardHrefs(handle, from), { href, destination: productHref(handle, from) });
   const exactFitment = '/shop/novitec/lamborghini/huracan/evo/rwd';
-  const destination = productHref(handle, exactFitment);
-  assert.deepEqual(productCardHrefs(handle, exactFitment), { href: destination, destination });
+  const capristo = '/shop/capristo/audi/r8?fit=example&category=Exhaust';
+  assert.equal(new URL(productHref(handle, exactFitment), 'https://example.com').searchParams.get('fitment'), exactFitment);
+  assert.equal(new URL(productHref(handle, capristo), 'https://example.com').searchParams.get('fitment'), '/shop/capristo/audi/r8?fit=example');
 });
 
 test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', () => {
@@ -343,12 +342,9 @@ test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', (
     const from = shopBrandHref('techart', { ...base, fit, body: 'targa', category: 'Aerodynamics' });
     const href = new URL(productHref(spoiler, from), 'https://example.com');
     assert.equal(href.pathname, `/products/${spoiler}`);
-    assert.equal(href.searchParams.get('from'), from);
+    assert.equal(href.searchParams.has('from'), false);
     assert.equal(href.searchParams.get('variant'), '50519182049333');
-    const destination = productHref(spoiler, from);
-    assert.deepEqual(productCardHrefs(spoiler, from), { href: destination, destination });
     assert.equal(new URL(productHref('another-part', from), 'https://example.com').searchParams.get('variant'), null);
-    assert.equal(productCardHrefs('another-part', from).href, '/products/another-part');
   }
   for (const from of [
     '/shop/techart/porsche/911/992-2/carrera-4s/coupe',
@@ -357,7 +353,7 @@ test('only the two 992.2 Targa spoiler cards preselect the Cabrio/Targa part', (
     '/shop/techart/porsche/911/992-1/targa-4s',
   ]) {
     const href = new URL(productHref(spoiler, from), 'https://example.com');
-    assert.equal(href.searchParams.get('from'), from);
+    assert.equal(href.searchParams.has('from'), false);
     assert.equal(href.searchParams.get('variant'), null);
   }
   assert.equal(productHref(spoiler), `/products/${spoiler}`);
