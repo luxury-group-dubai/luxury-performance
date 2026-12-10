@@ -2,7 +2,9 @@
 .page:has(.manufacturerPicker) { background:#141516; }
 .wordmark { width:180px; flex-shrink:0; }
 .manufacturerPicker { background:#141516; color:#f6f5f2; }
-.manufacturerPicker button { color:inherit; }
+.manufacturerPicker :is(a, button) { color:inherit; }
+.modelGrid li { border-color:#d4d3d0; }
+.modelGrid li > a { width:100%; text-align:start; }
 .makeGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; }
 .makeGrid.twoColumnMakes { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .makeCard { display:flex; justify-content:center; align-items:center; background:transparent; border:0; color:#fff; min-height:130px; padding:30px; }

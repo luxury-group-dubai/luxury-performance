@@ -113,24 +113,42 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
     setSearch(''); setSearchOpen(false);
     router.push(query, { scroll: ['make', 'model', 'generation', 'fit', 'body', 'choose', 'view'].some(key => (params.get(key) || undefined) !== values[key as keyof typeof values]) });
   }
-  function chooseCar(car: Car, category?: string, fromModelPicker = false) {
+  function carDestination(car: Car, category?: string, fromModelPicker = false) {
     const scope = { make: car.make, model: car.model, fit: car.fit, body: car.body, category };
     if (brand === 'capristo' && car.count === 1) {
       const [product] = filterProducts(products, { brand, ...scope });
       if (product) {
         const source = fromModelPicker ? { make: car.make, choose: '1' } : scope;
         const from = shopBrandHref(brand, { ...source, upgrade });
-        rememberProductReturn(product.handle, from);
-        router.push(productHref(product.handle, from));
-        return;
+        return { href: productHref(product.handle, from), product: { handle: product.handle, from } };
       }
     }
-    go(scope);
+    return { href: shopBrandHref(brand, { ...scope, upgrade }) };
   }
-  function chooseMake(key: string) {
+  function preparePickerNavigation(destination: ReturnType<typeof carDestination>) {
+    setSearch('');
+    setSearchOpen(false);
+    if (destination.product) rememberProductReturn(destination.product.handle, destination.product.from);
+  }
+  function navigatePicker(event: { preventDefault(): void }, destination: ReturnType<typeof carDestination>) {
+    preparePickerNavigation(destination);
+    if (destination.product) {
+      event.preventDefault();
+      router.push(destination.href);
+    }
+  }
+  function chooseCar(car: Car, category?: string) {
+    const destination = carDestination(car, category);
+    if (destination.product) {
+      preparePickerNavigation(destination);
+      router.push(destination.href);
+    } else {
+      go({ make: car.make, model: car.model, fit: car.fit, body: car.body, category });
+    }
+  }
+  function makeDestination(key: string) {
     const options = cars.filter(car => car.make === key);
-    if (options.length === 1) chooseCar(options[0]);
-    else go({ make: key });
+    return options.length === 1 ? carDestination(options[0]) : { href: shopBrandHref(brand, { make: key, upgrade }) };
   }
   const searchCars: Car[] = useMemo(() => porscheOptions ? Object.entries(porscheOptions).flatMap(([model, generations]) => generations.flatMap(generation => generation.bodies.flatMap(style => style.choices.map(choice => ({ make: 'porsche', marque: 'Porsche', model, name: model === '911' ? vehicleName(choice.fit, style.key === 'suv' ? undefined : style.key) : cayenneName(choice.fit, style.key === 'coupe' ? 'coupe' : 'suv'), count: choice.count, fit: choice.fit, body: style.key }))))) : cars, [porscheOptions, cars]);
   const collections = useMemo(() => searchCars.flatMap(car => {
@@ -215,14 +233,18 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         '911': vehicleModelProfile('porsche', '911'),
         cayenne: vehicleModelProfile('porsche', 'cayenne'),
       }} /> : !make ? <div className={`${own.makeGrid} ${cardSelection.grid}${brand === 'gintani' ? ` ${own.twoColumnMakes}` : ''}`}>{makes.map(item => {
-        return <button key={item.key} className={`${own.makeCard} ${cardSelection.item}`} data-make={item.key} aria-label={`Choose ${item.name}`} onClick={() => chooseMake(item.key)}>
+        const destination = makeDestination(item.key);
+        return <Link key={item.key} href={destination.href} prefetch={false} className={`${own.makeCard} ${cardSelection.item}`} data-make={item.key} aria-label={`Choose ${item.name}`} onNavigate={event => navigatePicker(event, destination)}>
           <ManufacturerLogo make={item.key} name={item.name} />
-        </button>;
-      })}</div> : <ul className={modelCards.grid} data-illustrated="true">{models.map(car => <li key={car.model}>
-        <button type="button" onClick={() => chooseCar(car, undefined, true)}>
-          <VehicleModelCardContent make={car.make} makeName={car.marque} model={car.model} name={car.name} profile={vehicleModelProfile(car.make, car.model)} illustrated />
-        </button>
-      </li>)}</ul>}
+        </Link>;
+      })}</div> : <ul className={`${modelCards.grid} ${own.modelGrid}`} data-illustrated="true">{models.map(car => {
+        const destination = carDestination(car, undefined, true);
+        return <li key={car.model}>
+          <Link href={destination.href} prefetch={false} onNavigate={event => navigatePicker(event, destination)}>
+            <VehicleModelCardContent make={car.make} makeName={car.marque} model={car.model} name={car.name} profile={vehicleModelProfile(car.make, car.model)} illustrated />
+          </Link>
+        </li>;
+      })}</ul>}
       {make && !models.length && <p>Contact our team for parts for this model.</p>}
     </section> : <section className={styles.catalogue} aria-label="Products for your car">
       {categories.filter(name => !category || name === category).map(name => {
