@@ -156,7 +156,7 @@ export function DivisionsTimeline() {
                 <div className={styles.mediaColumn}>
                   <div className={styles.gallery}>
                     {photos.map((photo, index) => (
-                      <div key={`${photo.src}-${photo.objectPosition ?? 'center'}`} className={photo.paired ? `${styles.photo} ${styles.paired}` : styles.photo} style={{ aspectRatio: photo.aspectRatio }}
+                      <div key={`photo-${index}`} className={photo.paired ? `${styles.photo} ${styles.paired}` : styles.photo} style={{ aspectRatio: photo.aspectRatio }}
                         data-division={index === 0 ? mark : undefined}>
                         <Image className={styles.photoImage} src={photo.src} alt={photo.alt} fill style={{ filter: photo.filter, objectPosition: photo.objectPosition }}
                           sizes={photo.paired
