@@ -44,8 +44,9 @@ export const novitecStories = [
     image: '/images/novitec-stories/12cilindri-spider-hero.jpg',
     cardImage: '/images/novitec-stories/12cilindri-spider-card.jpg',
     source: 'https://www.novitecgroup.com/en/news/novitec-ferrari-12cilindri-spider/',
-    link: '/contact?programme=NOVITEC+12Cilindri+Spider&vehicle=Ferrari+12Cilindri+Spider',
-    linkLabel: 'Enquire about Spider upgrades',
+    link: '/shop/novitec/ferrari/12cilindri/spider',
+    linkLabel: 'Shop 12Cilindri Spider parts',
+    fitmentHref: '/contact?programme=NOVITEC+12Cilindri+Spider&vehicle=Ferrari+12Cilindri+Spider',
     detailHeading: 'An open-top V12, refined',
     detail: 'NOVITEC brings its refinement programme to Ferrari’s open-top 12Cilindri. Carbon-fibre details, forged wheels and a choice of exhaust systems complement the Spider’s retractable hardtop and naturally aspirated V12.',
     sections: [
@@ -66,7 +67,8 @@ export const novitecStories = [
     description: 'Discover NOVITEC refinement and parts for the Ferrari 12Cilindri.',
     image: '/images/novitec-stories/12cilindri-hero-original.jpg',
     source: 'https://www.novitecgroup.com/en/news/novitec-ferrari-12cilindri/',
-    link: '/shop?brand=novitec&make=ferrari&model=12cilindri',
+    link: '/shop/novitec/ferrari/12cilindri/coupe',
+    linkLabel: 'Shop 12Cilindri Coupé parts',
     detailHeading: 'New details for Ferrari’s V12 grand tourer',
     detail: 'The Ferrari 12Cilindri combines a front-mounted V12 with a sculpted grand touring silhouette. NOVITEC adds considered carbon details, forged wheel options and exhaust systems to its distinctive character.',
     sections: [
@@ -86,7 +88,8 @@ export const novitecStories = [
     description: 'Explore the NOVITEC Lamborghini Revuelto and its exposed-carbon refinement.',
     image: '/images/novitec-stories/revuelto-hero-original.jpg',
     source: 'https://www.novitecgroup.com/en/news/novitec-lamborghini-revuelto/',
-    link: '/shop?brand=novitec&make=lamborghini&model=revuelto',
+    link: '/shop/novitec/lamborghini/revuelto',
+    linkLabel: 'Shop Revuelto parts',
     detailHeading: 'Exposed carbon for the hybrid V12',
     detail: 'The Revuelto combines Lamborghini’s V12 with hybrid power. NOVITEC’s refinement adds exposed-carbon details and a distinctive finishing touch to an already dramatic silhouette.',
     sections: [
@@ -106,7 +109,9 @@ export const novitecStories = [
     description: 'Discover NOVITEC ESTESO for the Lamborghini Urus SE.',
     image: '/images/novitec-stories/urus-se-hero-original.jpg',
     source: 'https://www.novitecgroup.com/en/news/n/',
-    link: '/contact?programme=NOVITEC',
+    link: '/shop/novitec/lamborghini/urus/se',
+    linkLabel: 'Shop Urus SE parts',
+    fitmentHref: '/contact?programme=NOVITEC&vehicle=Lamborghini+Urus+SE',
     detailHeading: 'The Urus SE in ESTESO form',
     detail: 'NOVITEC’s ESTESO interpretation gives the Urus SE a distinctive presence, pairing widebody styling and exposed-carbon details with Lamborghini’s hybrid SUV.',
     sections: [

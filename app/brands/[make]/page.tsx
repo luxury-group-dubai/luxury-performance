@@ -228,7 +228,7 @@ export default async function CarBrand({ params }: Props) {
           },
           {
             question: `Can I plan a complete upgrade package for my ${brand.name}?`,
-            answer: 'Yes. Tell us whether you’re looking for a change in sound, stance or bodywork, and what’s already fitted. We can help you choose parts together and check which supporting components you’ll need.',
+            answer: <>Yes. Tell us whether you’re looking for a change in sound, stance or bodywork, and what’s already fitted. We can help you choose parts together and check which supporting components you’ll need.{make === 'porsche' && <> For an example of matching wheels and bodywork, read our <Link href="/news/techart-at-luxury-performance">TECHART guide to the 911 and Cayenne</Link>.</>}</>,
           },
           {
             question: 'How do I know if a part is in stock?',

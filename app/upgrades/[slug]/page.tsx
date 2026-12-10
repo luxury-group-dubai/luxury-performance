@@ -206,7 +206,7 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
     <div>
       <p>{p.slug === 'novitec'
         ? <>Carbon fibre body kits, exhaust systems, forged wheels and suspension for <Link href={carBrandPath('ferrari')}>Ferrari</Link>, <Link href={carBrandPath('lamborghini')}>Lamborghini</Link>, <Link href={carBrandPath('mclaren')}>McLaren</Link> and <Link href={carBrandPath('rolls_royce')}>Rolls-Royce</Link>. Our Dubai team helps you choose compatible NOVITEC parts and discuss installation options.</>
-        : <>Body kits, carbon fibre parts, wheels, exhausts, suspension and interior upgrades for your Porsche 911 or Cayenne. Our Dubai team helps you choose compatible TECHART parts and discuss installation options. <Link href={carBrandPath('porsche')}>Explore all Porsche upgrades</Link>.</>}</p>
+        : <>Explore body kits, carbon fibre parts, wheels, exhausts, suspension and interior upgrades for your Porsche. Our <Link href="/news/techart-at-luxury-performance">TECHART guide to the 911 and Cayenne</Link> shows how the options differ between the two models. Our Dubai team can help with fitment and installation. <Link href={carBrandPath('porsche')}>Explore all Porsche upgrades</Link>.</>}</p>
       <ArrowLink href={shop}>Shop {p.name} parts</ArrowLink>
     </div>
   </section> : p.slug === 'capristo' ? <section id="discover" className={styles.capristoIntroduction} aria-labelledby="capristo-intro-title">

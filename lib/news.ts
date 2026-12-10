@@ -25,6 +25,7 @@ export type NewsArticle = {
   galleryFrames?: readonly { alt: string; caption: string; wide?: boolean }[];
   link: string;
   linkLabel: string;
+  fitmentHref?: string;
   source?: string;
   allocation?: boolean;
 };
@@ -421,7 +422,8 @@ const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
   gallery: 'gallery' in story ? story.gallery : Array.from({ length: 8 }, (_, i) => `/images/novitec-stories/${story.slug}-original-${i + 1}.jpg`),
   galleryFrames: 'galleryFrames' in story ? story.galleryFrames : undefined,
   link: story.link,
-  linkLabel: 'linkLabel' in story ? story.linkLabel : story.slug === 'urus-se' ? 'Enquire about the Urus SE' : `Explore ${story.model} parts`,
+  linkLabel: story.linkLabel,
+  fitmentHref: 'fitmentHref' in story ? story.fitmentHref : undefined,
   source: story.source,
   allocation: story.slug === '12cilindri' || story.slug === '12cilindri-n-largo',
 }));

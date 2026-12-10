@@ -87,6 +87,7 @@ export default async function NewsArticlePage({ params }: Props) {
           </section>)}
           <div className={styles.storyLinks}>
             <Link href={story.link} className={`${styles.link} action-secondary`}>{story.linkLabel} <ActionArrow size={18} /></Link>
+            {story.fitmentHref && <Link href={story.fitmentHref} className={styles.source}>Ask about fitment</Link>}
             {story.source && <a href={story.source} className={styles.source} target="_blank" rel="noopener noreferrer">
               Source: {story.brand} <ActionArrow size={14} />
             </a>}
