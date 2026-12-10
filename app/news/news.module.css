@@ -263,31 +263,12 @@
 .archiveIntro h1 { font-size: clamp(30px, 4.5vw, 62px); line-height: 1.05; margin: 12px 0 36px; }
 .archiveLayout {
   display: grid;
-  grid-template-columns: clamp(165px, 15vw, 235px) minmax(0, 1fr);
+  grid-template-columns: clamp(180px, 20vw, 260px) minmax(0, 1fr);
   align-items: start;
   gap: clamp(20px, 3vw, 48px);
 }
-.archiveFilters { display: grid; gap: 14px; }
-.archiveFilters label { display: grid; min-width: 0; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.archiveFilters select { min-height: 44px; padding-inline-start: 12px; font: inherit; font-weight: 600; }
-.archiveSelect { position: relative; display: block; min-width: 0; }
-.archiveSelect select {
-  appearance: none;
-  width: 100%;
-  padding-inline-end: 40px;
-  border: 0;
-  border-radius: 0;
-  color: inherit;
-  background: var(--news-paper-hover);
-}
-.archiveSelect svg {
-  position: absolute;
-  inset-inline-end: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.archiveFilters button {
+.archiveFilters { display:grid; min-width:0; }
+.archiveClear {
   justify-self: start;
   min-height: 44px;
   padding: 0;
@@ -311,21 +292,23 @@
 }
 @media (max-width: 700px) {
   .archiveLayout { grid-template-columns: minmax(0, 1fr); }
-  .archiveFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .archiveGrid, .partnerNewsGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
-.archiveSearch { grid-column: 1 / -1; }
+.archiveSearch { display:grid; gap:8px; margin-bottom:12px; font-size:12px; font-weight:700; text-transform:uppercase; }
 .archiveSearch span { position: relative; display: block; }
 .archiveSearch svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .archiveSearch input {
   width: 100%;
   min-height: 44px;
   padding-inline: 36px 10px;
-  border: 0;
-  border-radius: 0;
-  background: var(--news-paper-hover);
+  border: 1px solid #aaa9a2;
+  border-radius: 999px;
+  background: transparent;
   color: inherit;
   font: inherit;
   font-weight: 500;
 }
+
+.archiveSearch input:focus-visible { outline:none !important; box-shadow:none !important; }
+.archiveSearch input:focus { background:#fff; }

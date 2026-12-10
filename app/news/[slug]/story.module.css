@@ -149,3 +149,9 @@
 
 
 .newsletter { margin-inline: var(--gutter); }
+
+.inlinePhoto { position: relative; aspect-ratio: 16 / 10; margin: 22px 0 0; }
+.galleryImage[data-theme="dark"] { background: radial-gradient(ellipse at center, #242424 0%, #0a0a0a 80%); }
+.galleryImage[data-theme="dark"] img { object-fit: contain; }
+.galleryImage[data-framing="close-up"] img { object-fit: cover; object-position: center 80%; transform: scale(1.52); transform-origin: center 70%; }
+.inlinePhoto img { object-fit: contain; }

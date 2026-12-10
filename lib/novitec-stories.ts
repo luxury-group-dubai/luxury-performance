@@ -58,7 +58,7 @@ export const novitecStories = [
       { heading: "An open cabin changes the sound brief", text: "Decide where you want to hear the difference in the exhaust. With the roof down you have a different listening environment, and the sound you hear after a brief burst of acceleration may be nothing like the soundtrack at a steady speed. Listen to recordings with the roof in the same position where possible. Wind noise, microphone location and volume settings can change the character of a clip. Valved options give you a choice of sound character, and the right material or finish is a separate decision. Tell us whether your priority is a different note, valve control, or the specification of the exhaust itself." },
       { heading: "Specify the Spider as a Spider", text: "The model name is important when sending an enquiry. Give us the year, confirm the open-top version and tell us if the car has any body or exhaust changes already. When choosing individual carbon parts, include the areas you want to change first. A few photographs of the bumpers, sills and rear of your car can give our team a useful reference. We can then look at which components are listed for the Spider and which choices depend on other parts. If you are planning wheels, springs and exhaust together, bring the whole list so the conversation can cover how you actually intend to use the car." },
     ],
-    gallery: [],
+    gallery: [3, 1, 2, 5, 4, 6, 7, 11].map(photo => `/images/novitec-stories/12cilindri-spider-gallery-${photo}.jpg`),
   },
   {
     slug: '12cilindri', marque: 'Ferrari', model: '12Cilindri',

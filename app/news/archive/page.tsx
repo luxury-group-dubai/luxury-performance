@@ -9,7 +9,7 @@ import { ArchiveFilters } from './filters';
 
 export const metadata: Metadata = {
   title: 'News Archive | LXP Builds, Products & Guides',
-  description: 'Browse Luxury Performance news by upgrade category, car brand, partner or story type.',
+  description: 'Browse Luxury Performance news by upgrade category, car brand, upgrade brand or story type.',
   alternates: { canonical: '/news/archive' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
 };
@@ -21,9 +21,9 @@ const options = (values: readonly string[]) =>
 const normalizeSearch = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 const groups = [
-  { key: 'category', label: 'Upgrade category', options: newsCategories },
   { key: 'car', label: 'Car brand', options: options(stories.flatMap(story => story.tags.car)) },
-  { key: 'partner', label: 'Partner', options: options(stories.flatMap(story => story.tags.partner)) },
+  { key: 'partner', label: 'Upgrade Brand', options: options(stories.flatMap(story => story.tags.partner)) },
+  { key: 'category', label: 'Upgrade category', options: newsCategories },
   { key: 'type', label: 'Story type', options: storyTypes },
 ] as const;
 
