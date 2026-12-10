@@ -1,0 +1,89 @@
+.related {
+  margin-block-start: clamp(44px, 6vw, 88px);
+}
+
+.section h2 {
+  scroll-margin-block-start: calc(var(--site-header-height) + 20px);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.1vw, 44px);
+  font-weight: 700;
+  letter-spacing: var(--display-letter-spacing);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.context {
+  margin-block-start: 8px;
+  color: var(--product-muted);
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 24px);
+  margin-block: 22px 30px;
+}
+
+.brands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(12px, 1.5vw, 24px);
+  scroll-margin-block-start: calc(var(--site-header-height) + 20px);
+}
+
+.carBrands {
+  display: grid;
+  gap: inherit;
+}
+
+.brandTile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 38px) 12px;
+  color: var(--ink);
+  background: var(--shop-card-background);
+  text-align: center;
+}
+
+.mark {
+  --brand-mark-height: clamp(46px, 5vw, 68px);
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(100%, 220px);
+  height: var(--brand-mark-height);
+  overflow: hidden;
+}
+
+.mark [data-brand-artwork] { height: 100%; max-width: 100%; }
+.mark [data-selector-logo-artwork] { min-height: 0; }
+.mark :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]) {
+  filter: url('#product-logo-on-paper');
+}
+.mark :is([data-brand-artwork="techart"], [data-brand-artwork="capristo"]),
+.mark [data-brand-artwork="fi-exhaust"] img:last-child { filter: brightness(0); }
+
+.caption {
+  min-width: 0;
+  text-transform: uppercase;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.caption svg { display: inline-block; width: 1em; height: 1em; vertical-align: -.1em; }
+.brandTile:is(:hover, :focus-visible) .caption { text-decoration: underline; text-underline-offset: .22em; }
+.brandTile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  .brands { align-items: stretch; }
+  .brandTile { align-content: start; padding-inline: 6px; }
+  .mark { width: min(100%, 150px); }
+  .caption > span:first-child { display: block; }
+}

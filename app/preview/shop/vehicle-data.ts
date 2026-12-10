@@ -4,9 +4,31 @@ import { filterProducts, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxon
 import { novitecModelFamily, novitecModelName } from '@/lib/shop/novitec-models';
 import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import type { CatalogProduct } from '@/lib/shop/types';
-import { vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
-import { brandMakes, brandVehicleName } from './brand-catalogue';
+import { vehicleManufacturers, vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
+import { brandMakes, brandVehicleName, prepareBrandCatalogue } from './brand-catalogue';
+import { valvetronicVehicles } from '@/lib/shop/valvetronic-fitment';
 import { vehicleModelProfile } from './model-profile';
+
+export function productFitmentManufacturers(product: CatalogProduct, fitmentHtml = '') {
+  if (product.tags.some(tag => ['review_fitment', 'fitment_pending', 'universal', 'fit_universal'].includes(tag)) ||
+      /\buniversal\b/i.test(product.title)) return [];
+
+  const [prepared] = prepareBrandCatalogue([product]);
+  const directoryMakes = vehicleManufacturers(buildVehicleChoices([prepared]));
+  const isValvetronic = supplierOf(product) === 'valvetronic';
+  const sourceVehicles = isValvetronic ? valvetronicVehicles(product) : undefined;
+  const explicitMakes = tagsFor(product, 'make');
+  const hasModel = tagsFor(product, 'model').length > 0;
+  const applications = Array.from(fitmentHtml.matchAll(/<(?:p|li)>([\s\S]*?)<\/(?:p|li)>/g), ([, html]) =>
+    html.replace(/<[^>]+>/g, '').trim().toLowerCase().replace(/^(?:fits\s+|vehicle:\s*)/, ''));
+  return directoryMakes.filter(({ key, name }) => {
+    if (sourceVehicles) return sourceVehicles.some(vehicle => vehicle.make === key);
+    if (hasModel && explicitMakes.includes(key)) return true;
+    // Some older imports have incomplete tags. Require the written application
+    // to corroborate a make or model supplied by the directory's title repairs.
+    return isValvetronic && applications.some(application => application.startsWith(name.toLowerCase() + ' '));
+  });
+}
 
 export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices {
   // Collectibles describe the model they depict, not a compatible vehicle.
