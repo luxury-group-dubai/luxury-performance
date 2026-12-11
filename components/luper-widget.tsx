@@ -39,7 +39,7 @@ function TeamLink({ compact = false }: { compact?: boolean }) {
   const origin = process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://luper.invalid');
   const href = shopping || selected.length || hasEnquiry ? shoppingWhatsAppHref(contact.whatsapp, shopping?.profile || emptyLuperProfile(), selected, origin, shopping?.enquirySummary)
     : contact.whatsapp;
-  return <a className={compact ? styles.teamLink : styles.channel} data-channel="whatsapp" data-enquiry-source="luper_footer"
+  return <a className={compact ? styles.teamLink : `button-squircle ${styles.channel}`} data-channel="whatsapp" data-enquiry-source="luper_footer"
     href={href} target="_blank" rel="noopener noreferrer"
     title="Open WhatsApp to speak with our team">
     {compact ? <><WhatsAppIcon size={16}/><span>{selected.length ? 'Discuss options on WhatsApp' : 'WhatsApp our team'}</span><ArrowUpRight size={12}/></> : <>
@@ -85,7 +85,7 @@ function LuperThread({ mobile }: { mobile: boolean }) {
           <span className={styles.eyebrow}>Your Luxury Performance guide</span>
           <h3>Hi, I’m Luper.</h3>
           <p>Let’s explore what’s possible for your car.<br/>Tell me the make, model and year to get started.</p>
-          <div className={styles.starters}>{starters.map(item => <ThreadPrimitive.Suggestion key={item.label} prompt={item.prompt} send>
+          <div className={styles.starters}>{starters.map(item => <ThreadPrimitive.Suggestion key={item.label} className="button-squircle" prompt={item.prompt} send>
             {item.label}<ArrowUpRight size={14}/>
           </ThreadPrimitive.Suggestion>)}</div>
           <div className={styles.browseLinks}><Link href="/shop" onClick={navigate}>Browse the shop <ArrowUpRight size={12}/></Link><Link href="/upgrades" onClick={navigate}>Explore upgrade brands <ArrowUpRight size={12}/></Link></div>

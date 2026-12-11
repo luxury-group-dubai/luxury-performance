@@ -1,3 +1,14 @@
+.button-squircle,
+.header-contact,
+.intro-story,
+.form-submit,
+.shop-button,
+.shop-filter-reset,
+.skip-link {
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+
 .action-secondary:is(:hover, :focus-visible):not(:disabled) {
   color: var(--accent);
 }

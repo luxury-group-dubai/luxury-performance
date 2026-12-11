@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, CarFront, ChevronDown, ListChecks } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { FaqSection } from '@/components/partners/partner-faq';
+import { CarBrandQuoteCard } from '@/components/partners/upgrade-quote-card';
+import upgradeTheme from '@/app/upgrades/theme.module.css';
 import { partnerForSupplier } from '@/lib/partners';
 import { novitecMake } from '@/lib/shop/novitec-models';
 import { MenuLogo } from '@/components/shop-menu-cards';
@@ -114,6 +117,33 @@ export default async function CarBrand({ params }: Props) {
   const singleCategory = brand.upgrades.length === 1;
   const singlePartner = brand.models.length === 1 && brand.suppliers.size === 1 ? partners[0] : undefined;
 
+  const questions = [
+    {
+      question: `How do I find upgrades for my ${brand.name}?`,
+      answer: <>Start by <Link href={shopHref}>choosing your model in the shop</Link>. The upgrade categories above also link to the models or parts available for your car.</>,
+    },
+    {
+      question: `What do you need to check fitment for my ${brand.name}?`,
+      answer: <>Send the model, year, exact version and any modifications, along with the product link or part number. {fitmentNotes[make] ?? 'Mention any factory options that affect the parts you’re considering.'}</>,
+    },
+    {
+      question: 'Can I combine parts from different upgrade brands?',
+      answer: 'It depends on the parts and your existing setup. For example, a rear diffuser and exhaust tips need to clear each other. We can review the part numbers together before you order.',
+    },
+    {
+      question: `Can I plan a complete upgrade package for my ${brand.name}?`,
+      answer: <>Yes. Tell us whether you’re looking for a change in sound, stance or bodywork, and what’s already fitted. We can help you choose parts together and check which supporting components you’ll need.{make === 'porsche' && <> For an example of matching wheels and bodywork, read our <Link href="/news/techart-at-luxury-performance">TECHART guide to the 911 and Cayenne</Link>.</>}</>,
+    },
+    {
+      question: 'How do I know if a part is in stock?',
+      answer: <>Check the availability on the product page for the configuration you want. <Link href="/shop/in-stock">Browse in-stock parts</Link> for available listings, or ask us for an estimated lead time on special orders.</>,
+    },
+    {
+      question: 'Can you help with installation in the UAE?',
+      answer: 'Yes. We can help with installation through trusted UAE partners. Tell us what you’re fitting and where you’re based so we can discuss the options.',
+    },
+  ];
+
   return <article className={styles.page}>
     <header className={`${styles.intro} ${landing.intro}`}>
       <div>
@@ -208,73 +238,9 @@ export default async function CarBrand({ params }: Props) {
         </nav>
       </section>}
     </>}
-    <section className={`${styles.browse} ${landing.section} ${landing.faq}`} aria-labelledby="brand-faq">
-      <div className={landing.faqIntro}>
-        <h2 id="brand-faq">Frequently <span>Asked Questions</span></h2>
-        <p>
-          Find answers about choosing parts, checking fitment and ordering upgrades for your {brand.name}. Can’t find your answer?{' '}
-          <Link href={contactHref}>Speak to a specialist <span aria-hidden="true">→</span></Link>
-        </p>
-      </div>
-      <div className={landing.accordion}>
-        {[
-          {
-            question: `How do I find upgrades for my ${brand.name}?`,
-            answer: <>Start by <Link href={shopHref}>choosing your model in the shop</Link>. You can also open a category above and use Choose Your Model to see which models have matching parts.</>,
-          },
-          {
-            question: 'Can I combine parts from different upgrade brands?',
-            answer: 'It depends on the parts and your existing setup. For example, a rear diffuser and exhaust tips need to clear each other. We can review the part numbers together before you order.',
-          },
-          {
-            question: `Can I plan a complete upgrade package for my ${brand.name}?`,
-            answer: <>Yes. Tell us whether you’re looking for a change in sound, stance or bodywork, and what’s already fitted. We can help you choose parts together and check which supporting components you’ll need.{make === 'porsche' && <> For an example of matching wheels and bodywork, read our <Link href="/news/techart-at-luxury-performance">TECHART guide to the 911 and Cayenne</Link>.</>}</>,
-          },
-          {
-            question: 'How do I know if a part is in stock?',
-            answer: <>Check the availability on the product page for the configuration you want. <Link href="/shop/in-stock">Browse in-stock parts</Link> for available listings, or ask us for an estimated lead time on special orders.</>,
-          },
-          {
-            question: 'Can you help with installation in the UAE?',
-            answer: 'Yes. We can help with installation through trusted UAE partners. Tell us what you’re fitting and where you’re based so we can discuss the options.',
-          },
-        ].map(({ question, answer }) => <details key={question} name="brand-faq">
-          <summary>{question} <span className={landing.faqToggle} aria-hidden="true" /></summary>
-          <div className={landing.accordionReveal}><p className={landing.faqAnswer}>{answer}</p></div>
-        </details>)}
-      </div>
-    </section>
-    <section className={landing.section} aria-labelledby="fitment-title">
-      <div className={landing.fitmentPanel}>
-        <div className={landing.fitmentBackdrop} aria-hidden="true">
-          <Image src="/images/techart-range/carbon.webp" alt="" fill sizes="100vw" />
-        </div>
-        <div className={landing.fitmentIntro}>
-          <h2 id="fitment-title">Will it fit your {brand.name}?</h2>
-          <p>Send us your vehicle details and the parts you’re considering. Our Dubai team will help confirm compatibility before you order.</p>
-          <div className={landing.actions}>
-            <Link className={`shop-button ${landing.shopAction}`} href={contactHref}>
-              <ActionLabel>ASK ABOUT FITMENT</ActionLabel><ActionArrow size={16} />
-            </Link>
-          </div>
-        </div>
-        <ul className={landing.fitmentList}>
-          <li>
-            <CarFront size={21} aria-hidden="true" />
-            <div>
-              <h3>Your vehicle</h3>
-              <p>Include the model, year and exact version. {fitmentNotes[make] ?? 'Mention any factory options that affect the parts you’re considering.'}</p>
-            </div>
-          </li>
-          <li>
-            <ListChecks size={21} aria-hidden="true" />
-            <div>
-              <h3>The parts you’re considering</h3>
-              <p>Share the product links or part numbers, along with any related modifications already fitted to your car.</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
+    <div className={upgradeTheme.panels}>
+      <FaqSection entries={questions} group="brand-faq" headingId="brand-faq" enquirySubject={`${brand.name} upgrades`} />
+      <CarBrandQuoteCard makeName={brand.name} shopHref={shopHref} />
+    </div>
   </article>;
 }

@@ -1,5 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { FaqEnquiryForm } from './faq-enquiry-form';
 import { carBrandPath } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
 
@@ -150,24 +152,62 @@ const questions = {
   ],
 };
 
-export function PartnerFaq({ brand, enquiry }: { brand: keyof typeof questions; enquiry: string }) {
+const homeQuestions = [
+  {
+    question: 'How do I find parts for my car?',
+    answer: <>Start with <Link href="/brands">your car brand</Link>, then choose your model. Where a model has several versions, select your generation and body style to narrow down the parts.</>,
+  },
+  {
+    question: 'How can I check that a part will fit?',
+    answer: 'Check the fitment notes on the product page. If you’re unsure, send us the part number or product link along with your model year, trim and any modifications. We can check compatibility before you order.',
+  },
+  {
+    question: 'Which parts are in stock, and what can I special order?',
+    answer: <>Browse <Link href="/shop/in-stock">in-stock parts</Link> for current availability. For a special order, tell us the part and finish you want so we can confirm the supplier’s price and estimated lead time.</>,
+  },
+  {
+    question: 'Can you help with installation in Dubai?',
+    answer: <>Yes. Share the part you’re considering and what’s already fitted to your car. Our <Link href="/contact">Al Quoz team</Link> can check whether it needs extra hardware or finishing and discuss fitting options and timing.</>,
+  },
+  {
+    question: 'Can you deliver within the UAE or to another GCC country?',
+    answer: 'Send us the part number or product link and your delivery city and country. We’ll check shipping options for that item and confirm the cost and estimated delivery time for your address.',
+  },
+];
+
+type FaqSectionProps = {
+  entries: readonly { question: string; answer: ReactNode }[];
+  group: string;
+  headingId: string;
+  enquirySubject?: string;
+};
+
+export function FaqSection({ entries, group, headingId, enquirySubject }: FaqSectionProps) {
   return (
-    <section id="faq" className={styles.section} aria-labelledby="partner-faq-title">
+    <section id="faq" className={styles.section} aria-labelledby={headingId}>
       <div className={styles.intro}>
-        <h2 id="partner-faq-title">Frequently asked questions</h2>
-        <p>Have a question about your car? <Link href={enquiry}>Ask our team</Link>.</p>
+        <h2 id={headingId}>Frequently asked questions</h2>
+        <div className={styles.questions}>
+          {entries.map(({ question, answer }) => (
+            <details key={question} name={group} className={styles.item}>
+              <summary>
+                <span>{question}</span>
+                <span className={styles.toggle} aria-hidden="true"><Plus size={16} strokeWidth={2} /></span>
+              </summary>
+              <div className={styles.answer}><p>{answer}</p></div>
+            </details>
+          ))}
+        </div>
       </div>
-      <div className={styles.questions}>
-        {questions[brand].map(({ question, answer }) => (
-          <details key={question} name={`${brand}-faq`} className={styles.item}>
-            <summary>
-              <span>{question}</span>
-              <ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" />
-            </summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-      </div>
+      <FaqEnquiryForm subject={enquirySubject} />
     </section>
   );
+}
+
+export function PartnerFaq({ brand, brandName }: { brand: keyof typeof questions; brandName: string }) {
+  return <FaqSection entries={questions[brand]} group={`${brand}-faq`} headingId="partner-faq-title" enquirySubject={brandName} />;
+}
+
+export function HomeFaq() {
+  return <FaqSection entries={homeQuestions} group="home-faq" headingId="home-faq-title" />;
 }

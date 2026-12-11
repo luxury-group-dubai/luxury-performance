@@ -1,47 +1,142 @@
 .section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 3vw, 40px) clamp(32px, 7vw, 120px);
   padding: clamp(48px, 6vw, 88px) var(--gutter);
-  border-top: 1px solid var(--line);
-}
-
-.intro,
-.questions {
-  max-width: 850px;
-  margin-inline: auto;
+  background: radial-gradient(ellipse closest-side at 62% 52%, #ffffff0b, transparent);
 }
 
 .intro {
-  margin-bottom: clamp(24px, 4vw, 40px);
+  container-type: inline-size;
 }
 
 .intro h2 {
-  font-size: clamp(28px, 4vw, 52px);
+  --display-letter-spacing: -.035em;
+  margin: 0;
+  font-size: var(--upgrade-heading-size);
+  line-height: 1.04;
   text-wrap: balance;
 }
 
-.intro p,
-.item p {
-  color: #626260;
-  font-size: 13px;
+.contactCard {
+  composes: surface from './upgrade-glass.module.css';
+  display: grid;
+  align-self: stretch;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 22px;
+  min-width: 0;
+  padding: clamp(22px, 2.5vw, 36px);
+  color: var(--upgrade-text);
 }
 
-.intro p {
-  margin-top: 12px;
+.fieldPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 18px 14px;
 }
 
-.intro a,
+.contactCard h3 {
+  margin: 0;
+  font-size: clamp(21px, 1.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+}
+
+.contactCard label {
+  display: grid;
+  gap: 8px;
+}
+
+.contactCard > label { grid-template-rows: auto 1fr; }
+
+.contactCard label > span {
+  color: var(--upgrade-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.contactCard :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  corner-shape: squircle;
+  background: #0004;
+  color: var(--upgrade-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.contactCard textarea { resize: vertical; }
+.contactCard input::placeholder { color: var(--upgrade-muted); }
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.formActions::after {
+  content: "";
+  flex: 1 1 54px;
+  max-width: 146px;
+  aspect-ratio: 934 / 364;
+  margin-inline-start: auto;
+  background: url("/brand/lxp-winged-white.svg") center / contain no-repeat;
+  opacity: .14;
+  pointer-events: none;
+}
+
+.contactCard button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.contactCard button:is(:hover, :focus-visible) {
+  background: #fff;
+  color: #111;
+}
+
 .item a {
-  color: var(--ink);
+  color: var(--upgrade-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .questions {
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  margin-top: clamp(24px, 3vw, 40px);
 }
 
 .item {
-  border-bottom: 1px solid var(--line);
+  composes: surface from './upgrade-glass.module.css';
+  --glass-tint: #ffffff09;
+  --row-inset: clamp(16px, 1.5vw, 24px);
+  --panel-corner: 23px;
 }
+
+.item[open] { --glass-tint: #ffffff14; }
 
 .item summary {
   display: flex;
@@ -49,31 +144,80 @@
   justify-content: space-between;
   gap: 18px;
   min-height: 58px;
-  padding-block: 16px;
+  padding: 14px var(--row-inset);
+  border-radius: inherit;
+  corner-shape: inherit;
   list-style: none;
   cursor: pointer;
-  font-size: clamp(14px, 1.35vw, 17px);
-  line-height: 1.5;
+  font-size: clamp(14px, 1.05vw, 15px);
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .item summary::-webkit-details-marker {
   display: none;
 }
 
-.item summary:focus-visible {
-  outline: 2px solid var(--ink);
+.item summary:focus-visible,
+.contactCard :is(input, textarea, button):focus-visible {
+  outline: 2px solid var(--upgrade-text);
   outline-offset: 3px;
 }
 
-.item summary svg {
-  flex: none;
+.toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff0d;
 }
 
-.item[open] summary svg {
-  transform: rotate(180deg);
+.item[open] .toggle {
+  color: #fff;
+  background: var(--accent);
+}
+
+.item[open] .toggle svg { transform: rotate(45deg); }
+
+@media (hover: hover) {
+  .item:not([open]):hover { --glass-tint: #ffffff10; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item { --reveal: 280ms cubic-bezier(.22, .68, .28, 1); }
+  .item::before, .toggle { transition: background-color 180ms ease; }
+  .toggle svg { transition: transform var(--reveal); }
+
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .item::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      content-visibility: hidden;
+      transition: grid-template-rows var(--reveal), opacity var(--reveal), content-visibility 280ms allow-discrete;
+    }
+    .item[open]::details-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      content-visibility: visible;
+    }
+    .answer {
+      min-block-size: 0;
+      overflow: clip;
+    }
+  }
 }
 
 .item p {
   max-width: 68ch;
-  padding-bottom: 20px;
+  padding: 0 var(--row-inset) 22px;
+  color: var(--upgrade-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+@media (max-width: 700px) {
+  .section { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .contactCard :is(input, textarea) { font-size: 16px; }
 }

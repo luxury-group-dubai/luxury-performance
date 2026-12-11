@@ -1,9 +1,8 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { categoryOf, filterProducts } from '@/lib/shop/taxonomy';
 import { shopBrandHref } from '@/lib/shop/routes';
-import { ShopProductLink } from './shop-product-link';
+import { ShopProductCard } from './shop-product-card';
 import type { CatalogProduct } from '@/lib/shop/types';
 import type { VehicleGeneration } from '@/lib/shop/techart-fitment';
 import styles from './techart-model-overview.module.css';
@@ -35,10 +34,10 @@ export function TechartModelRange({ model, products, upgrade }: {upgrade?:string
   if(!examples.length) return null;
   return <section className={styles.range} aria-labelledby="techart-model-range-title">
     <div className={styles.heading}><h2 id="techart-model-range-title">Make it your {model==='911'?'911':model==='cayenne'?'Cayenne':'Porsche'}.</h2><p>A few examples from the TECHART range. Choose your {model ? 'generation and variant' : 'model, generation and variant'} above to confirm the right fit for your car.</p></div>
-    <div className={styles.products}>{examples.map(({category,product})=><ShopProductLink key={product.id} handle={product.handle} from={shopBrandHref('techart',{make:'porsche',model,upgrade})}>
-      <div className={styles.image}><Image src={product.featuredImage!.url} alt={product.featuredImage!.altText||product.title} fill sizes="(max-width:700px) 85vw, 29vw" loading="lazy"/></div>
-      <div className={styles.caption}><span>{category==='Aerodynamics'?'Carbon & aerodynamics':category}</span><ArrowUpRight size={17} aria-hidden="true"/></div>
-      <h3>{product.title.replace(/^TECHART\s*[-–]?\s*/i,'')}</h3>
-    </ShopProductLink>)}</div>
+    <div className={styles.products}>{examples.map(({ category, product }) => <div key={product.id} className={styles.example}>
+      <h3>{category === 'Aerodynamics' ? 'Carbon & aerodynamics' : category}</h3>
+      <ShopProductCard product={product} heading="h4" title={product.title.replace(/^TECHART\s*[-–]?\s*/i, '')}
+        from={shopBrandHref('techart', { make: 'porsche', model, upgrade })} sizes="(max-width: 700px) 90vw, 31vw" />
+    </div>)}</div>
   </section>;
 }

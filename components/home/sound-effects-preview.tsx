@@ -28,7 +28,7 @@ export function SoundEffectsPreview() {
           <Image className={hero.logo} src="/brand/valvetronic.png" alt="Valvetronic Designs" width={1200} height={304} />
           <h1 className={styles.headline}><ValvetronicSoundHeadline effect={effect} /></h1>
           <p>Tap the speaker to hear the exhaust. You can switch styles while the sound plays.</p>
-          <Link className={hero.cta} href="/">Back to the homepage <span aria-hidden="true">↗</span></Link>
+          <Link className={`${hero.cta} button-squircle`} href="/">Back to the homepage <span aria-hidden="true">↗</span></Link>
         </div>
       </article>
     </div>

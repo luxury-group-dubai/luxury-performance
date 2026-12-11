@@ -1,28 +1,36 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { NewsArticle } from '@/lib/news';
-import { NewsStoryMeta } from './news-card';
+import { NewsStoryMeta, NewsThumbnail } from './news-card';
 import styles from '@/app/news/news.module.css';
 
-export function NewsRail({ articles, moreHref }: { articles: readonly NewsArticle[]; moreHref?: string }) {
+export function NewsRail({ articles, moreHref, moreLabel = 'See all news', title = 'Latest News', nested = false }: {
+  articles: readonly NewsArticle[];
+  moreHref?: string;
+  moreLabel?: ReactNode;
+  title?: string;
+  nested?: boolean;
+}) {
+  const Heading = nested ? 'h3' : 'h2';
+  const StoryHeading = nested ? 'h4' : 'h2';
+  const archiveLink = moreHref && <Link className={styles.railMore} href={moreHref}>{moreLabel}</Link>;
+  if (!articles.length) return archiveLink || null;
   return (
     <aside className={styles.storyRail} aria-labelledby="latest-news">
-      <h2 id="latest-news" className={styles.sectionHeading}>Latest News</h2>
+      <Heading id="latest-news" className={styles.sectionHeading}>{title}</Heading>
       <ul className={styles.railList}>
         {articles.map(article => <li key={article.slug}>
           <Link href={`/news/${article.slug}`}>
-            <div className={styles.railThumb} data-fit={article.thumbnailFit}>
-              <Image src={article.cardImage} alt="" fill sizes="(max-width: 700px) 88px, 128px" />
-            </div>
+            <NewsThumbnail article={article} compact sizes="(max-width: 700px) 88px, 128px" />
             <div className={styles.railCopy}>
-              <h2>{article.title}</h2>
+              <StoryHeading>{article.title}</StoryHeading>
               <p className={styles.railSummary}>{article.summary}</p>
               <NewsStoryMeta article={article} />
             </div>
           </Link>
         </li>)}
       </ul>
-      {moreHref && <a className={styles.railMore} href={moreHref}>See all news</a>}
+      {archiveLink}
     </aside>
   );
 }

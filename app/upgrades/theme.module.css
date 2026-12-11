@@ -1,0 +1,25 @@
+:global(body):has(.theme) {
+  --upgrade-bg: #101010;
+  background-color: var(--upgrade-bg);
+}
+
+:global(#main):has(.theme) {
+  background-color: var(--upgrade-bg);
+}
+
+.theme,
+.panels {
+  --upgrade-bg: #101010;
+  --upgrade-heading-size: min(10cqi, 84px);
+  --upgrade-surface: #191919;
+  --upgrade-text: #f5f4f2;
+  --upgrade-muted: #bcbab7;
+  --upgrade-line: #414140;
+  color: var(--upgrade-text);
+  background-color: var(--upgrade-bg);
+  color-scheme: dark;
+}
+
+.panels {
+  display: flow-root;
+}

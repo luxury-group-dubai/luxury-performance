@@ -53,7 +53,7 @@ export function Homepage() {
         <div className={styles.featureCopy}>
           <h2 id="techart-title">TECHART.<br />For your Porsche.</h2>
           <p>Choose your model, generation and body style. Then explore the exterior, wheel, interior and performance options that fit.</p>
-          <Link className={styles.button} href="/upgrades/techart#vehicles">Choose your Porsche</Link>
+          <Link className={`${styles.button} button-squircle`} href="/upgrades/techart#vehicles">Choose your Porsche</Link>
           <Link className={styles.textLink} href="/upgrades/techart">Explore TECHART</Link>
         </div>
       </div>
@@ -71,7 +71,7 @@ export function Homepage() {
         <div className={styles.featureCopy}>
           <h2 id="valvetronic-title">Valvetronic Designs.</h2>
           <p>Explore valved sport exhaust systems, downpipes and supporting components. Watch sound videos on selected product pages.</p>
-          <Link className={styles.button} href="/upgrades/valvetronic">Shop Valvetronic</Link>
+          <Link className={`${styles.button} button-squircle`} href="/upgrades/valvetronic">Shop Valvetronic</Link>
           <div className={styles.featureLinks}><Link href="/shop?brand=valvetronic&make=porsche">Porsche</Link><Link href="/shop?brand=valvetronic&make=bmw">BMW</Link><Link href="/shop?brand=valvetronic&make=mercedes">Mercedes-Benz</Link></div>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function Homepage() {
         <div>
           <h2 id="support-title">Good parts.<br />The right advice.</h2>
           <p className={styles.serviceIntro}>Luxury Performance is based in Al Quoz, Dubai, and part of The Luxury Group. We bring genuine partner-brand components, fitment advice and installation support together.</p>
-          <div className={styles.serviceLinks}><a className={styles.button} href={contact.whatsapp} target="_blank" rel="noopener noreferrer">Ask us about your car</a><Link className={styles.textLink} href="/about">Our story</Link></div>
+          <div className={styles.serviceLinks}><a className={`${styles.button} button-squircle`} href={contact.whatsapp} target="_blank" rel="noopener noreferrer">Ask us about your car</a><Link className={styles.textLink} href="/about">Our story</Link></div>
         </div>
         <ul className={styles.serviceList}>
           <li><h3>Carbon, wheels and performance</h3><p>One component or a complete specification, selected around your car.</p></li>

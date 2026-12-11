@@ -1,0 +1,88 @@
+.brands {
+  --brand-mark-height: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: clamp(10px, 1vw, 14px) 10px 0 var(--card-inset);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: calc(var(--brand-mark-height) + 8px);
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: #f1f1f1;
+  color: #303030;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.name { overflow: hidden; text-overflow: ellipsis; }
+
+.brands[data-glass] .pill {
+  color: var(--upgrade-text);
+  background: linear-gradient(130deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 5%));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 13%);
+}
+
+.brands[data-glass] :is([data-ink], [data-supplier='capristo'], [data-supplier='lxp-tuning'], [data-supplier='collectibles']) {
+  filter: brightness(0) invert(1);
+}
+
+.symbol,
+.wordmark {
+  width: var(--brand-mark-height);
+  height: var(--brand-mark-height);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.symbol[data-supplier='valvetronic'] {
+  /* The shield occupies the left square of the original artwork. */
+  object-fit: cover;
+  object-position: left center;
+}
+
+.symbol[data-supplier='gintani'] { width: calc(1.5 * var(--brand-mark-height)); }
+.symbol[data-supplier='fi-exhaust'] { width: calc(2 * var(--brand-mark-height)); }
+.wordmark { width: 52px; }
+.pill [data-ink] { filter: brightness(0); }
+
+.carLogo {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 19px;
+  height: var(--brand-mark-height);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.carLogo [data-selector-logo-artwork] { min-height: 0; }
+
+.screenReaderName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container range-card (max-width: 250px) {
+  .brands { flex-direction: column; align-items: flex-start; }
+}
+
+@container range-card (max-width: 150px) {
+  .brands { --brand-mark-height: 14px; padding-inline: 9px; }
+  .pill { gap: 3px; padding-inline: 5px; font-size: 10px; }
+  .carLogo { max-width: 15px; }
+}

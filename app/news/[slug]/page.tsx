@@ -1,7 +1,7 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import { ActionArrow } from '@/components/action-arrow';
-import { NewsStoryMeta } from '@/components/news-card';
+import { NewsStoryMeta, NewsThumbnail } from '@/components/news-card';
 import { NewsletterCard } from '@/components/newsletter-card';
 import { NewsRail } from '@/components/news-rail';
 import { SocialIcon } from '@/components/social-links';
@@ -43,7 +43,7 @@ export default async function NewsArticlePage({ params }: Props) {
       <p className={styles.subtitle}>{story.summary}</p>
       <NewsStoryMeta article={story} />
     </header>
-    <div className={`${styles.hero} ${newsStyles.heroArtwork}`} data-hero-logo={story.heroLogo} data-parallax={story.heroParallax ? '' : undefined}>
+    <div className={`${styles.hero} ${newsStyles.heroArtwork} ${newsStyles.brandArtwork}`} data-news-logo={story.heroLogo} data-parallax={story.heroParallax ? '' : undefined}>
       <Image src={story.image} alt={story.imageAlt} style={story.heroPosition ? { objectPosition: story.heroPosition } : undefined} fill priority sizes="100vw" quality={90} />
     </div>
     {story.allocation && nlargoAvailable && <AllocationBanner />}
@@ -79,7 +79,10 @@ export default async function NewsArticlePage({ params }: Props) {
               {novitecMarque && index === story.sections.length - 1 && <> Browse <Link href="/upgrades/novitec">NOVITEC parts in Dubai</Link> for more upgrade options.</>}
             </p>
             {section.image && <figure className={styles.inlinePhoto}>
-              <Image src={section.image.src} alt={section.image.alt} fill sizes="(max-width: 700px) 92vw, 620px" />
+              <div className={styles.inlinePhotoFrame}>
+                <Image src={section.image.src} alt={section.image.alt} fill sizes="(max-width: 700px) 92vw, 620px" />
+              </div>
+              <figcaption>{section.image.caption}</figcaption>
             </figure>}
             {section.link && <Link href={section.link.href} className={`${styles.link} action-secondary`}>
               {section.link.label} <ActionArrow size={16} />
@@ -116,9 +119,7 @@ export default async function NewsArticlePage({ params }: Props) {
             {direction === 'prev' ? <><ArrowLeft size={16} aria-hidden /> Previous story</> : <>Next story <ArrowRight size={16} aria-hidden /></>}
           </span>
           <div className={styles.paginationCard}>
-            <div className={newsStyles.railThumb} data-fit={article.thumbnailFit}>
-              <Image src={article.cardImage} alt="" fill sizes="(max-width: 700px) 24vw, 16vw" />
-            </div>
+            <NewsThumbnail article={article} compact sizes="(max-width: 700px) 24vw, 16vw" />
             <div>
               <h2>{article.title}</h2>
               <p>{article.summary}</p>

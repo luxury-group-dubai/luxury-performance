@@ -18,11 +18,10 @@
   height: 100%;
   object-fit: contain;
 }
-/* Crop the padding baked into the original navigation assets. */
 .emblem > [data-emblem="rolls_royce"] {
-  clip-path: inset(25.4% 36% 25.4% 35.8% round 3%);
-  transform: scale(1.95);
+  border-radius: 8% / 5%;
 }
+/* Crop the padding baked into the original navigation assets. */
 .emblem > [data-emblem="porsche"] {
   clip-path: inset(0 0 10%);
   transform: translateY(5.5%);

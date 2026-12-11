@@ -40,6 +40,11 @@
 
 .brands > :only-child { grid-column: 1 / -1; }
 
+.brands[data-surface="dark"] {
+  --brand-tile-color: var(--upgrade-text);
+  --brand-tile-background: var(--upgrade-surface);
+}
+
 .brandTile {
   display: grid;
   justify-items: center;
@@ -47,8 +52,10 @@
   gap: 14px;
   min-width: 0;
   padding: clamp(20px, 3vw, 38px) 12px;
-  color: var(--ink);
-  background: var(--shop-card-background, #fff);
+  border-radius: clamp(20px, 2vw, 32px);
+  corner-shape: squircle;
+  color: var(--brand-tile-color, var(--ink));
+  background: var(--brand-tile-background, var(--shop-card-background, #fff));
   text-align: center;
 }
 
@@ -64,11 +71,11 @@
 
 .mark [data-brand-artwork] { height: 100%; max-width: 100%; }
 .mark [data-selector-logo-artwork] { min-height: 0; }
-.mark :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]) {
+.brands[data-surface="paper"] .mark :is([data-brand-artwork="valvetronic"], [data-brand-artwork="gintani"]) {
   filter: url('#product-logo-on-paper');
 }
-.mark :is([data-brand-artwork="techart"], [data-brand-artwork="capristo"]),
-.mark [data-brand-artwork="fi-exhaust"] img:last-child { filter: brightness(0); }
+.brands[data-surface="paper"] .mark :is([data-brand-artwork="techart"], [data-brand-artwork="capristo"]),
+.brands[data-surface="paper"] .mark [data-brand-artwork="fi-exhaust"] img:last-child { filter: brightness(0); }
 
 .caption {
   min-width: 0;

@@ -31,7 +31,7 @@
 .home h2 { margin:13px 0 10px; font-size:29px; line-height:1.2; letter-spacing:-.055em; }
 .home > p { font-size:12px; line-height:1.85; color:#c2beb8; }
 .channels { display:grid; gap:10px; margin-top:25px; }
-.channel { display:flex; align-items:center; gap:13px; width:100%; min-height:82px; padding:16px 14px; text-align:left; border:1px solid rgb(255 255 255 / 8%); border-radius:12px; background:#ffffff08; color:#f3f2ee; transition:border-color .15s,background .15s; }
+.channel { display:flex; align-items:center; gap:13px; width:100%; min-height:82px; padding:16px 14px; text-align:left; border:1px solid rgb(255 255 255 / 8%); background:#ffffff08; color:#f3f2ee; transition:border-color .15s,background .15s; }
 .channel:hover { border-color:rgb(255 255 255 / 16%); background:#ffffff12; }
 .channel > svg { margin-left:auto; color:#c2beb8; flex-shrink:0; }
 .whatsappIcon { display:grid; place-items:center; width:42px; height:42px; flex-shrink:0; color:#25d366; }
@@ -46,7 +46,7 @@
 .teamLink > svg:first-child { flex-shrink:0; color:#80e5a6; }
 .teamLink:hover { text-decoration:underline; text-underline-offset:3px; }
 .teamHandoff { margin-top:16px; }
-.teamHandoffButton { display:inline-flex; align-items:center; justify-content:center; gap:8px; max-width:100%; min-height:44px; padding:11px 13px; border:1px solid rgb(128 229 166 / 20%); border-radius:10px; background:#80e5a610; color:#d5f3df; font-size:11px; font-weight:500; line-height:1.5; }
+.teamHandoffButton { display:inline-flex; align-items:center; justify-content:center; gap:8px; max-width:100%; min-height:44px; padding:11px 13px; border:1px solid rgb(128 229 166 / 20%); background:#80e5a610; color:#d5f3df; font-size:11px; font-weight:500; line-height:1.5; }
 .teamHandoffButton > svg { flex-shrink:0; }
 .teamHandoffButton > svg:first-child { color:#80e5a6; }
 .teamHandoffButton:hover { background:#80e5a61c; border-color:rgb(128 229 166 / 35%); }
@@ -68,7 +68,7 @@
 .welcome h3 { margin:12px 0 12px; font-size:30px; line-height:1.1; letter-spacing:-.055em; }
 .welcome p { font-size:12px; color:#c2beb8; line-height:1.85; }
 .starters { display:flex; flex-wrap:wrap; gap:7px; margin-top:24px; }
-.starters button { display:flex; align-items:center; gap:8px; padding:10px 11px; border:1px solid rgb(255 255 255 / 8%); border-radius:8px; background:#ffffff08; color:#d6d2cb; font-size:10px; }
+.starters button { display:flex; align-items:center; gap:8px; padding:10px 11px; border:1px solid rgb(255 255 255 / 8%); background:#ffffff08; color:#d6d2cb; font-size:10px; }
 .starters button:hover { border-color:rgb(255 255 255 / 16%); background:#ffffff12; color:#fff; }
 .messages { display:flex; flex-direction:column; gap:24px; }
 .browseLinks { display:flex; flex-wrap:wrap; gap:16px; margin-top:18px; }

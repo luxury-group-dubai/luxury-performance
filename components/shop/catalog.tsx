@@ -1,30 +1,26 @@
 import { catalogPriceBounds } from '@/lib/shop/types';
 import { legacyShopHref } from '@/lib/shop/routes';
-import { ShopProductLink } from './shop-product-link';
+import { ShopProductCard } from './shop-product-card';
 import { ActionArrow } from '@/components/action-arrow';
 import '@/app/shop.css';
 import type { ReactNode } from 'react';
 import { ferrariVersionMatch, is812Selection, isSF90Body, isSF90Selection, sf90Bodies } from '@/lib/shop/novitec-ferrari-fitment';
 import Image from 'next/image';
-import { CatalogThumbnail } from './catalog-thumbnail';
 import Link from 'next/link';
 import { partnerForSupplier } from '@/lib/partners';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { CatalogProductToolbar, CatalogFilterPanel, CatalogAppliedFilters, CatalogMobileProvider } from './catalog-mobile-controls';
 import { CatalogTabs } from './catalog-tabs';
 import type { CatalogProduct } from '@/lib/shop/types';
-import { money } from '@/lib/shop/types';
-import { isUsedPart, wheelGroupSize, wheelGroupUnit } from '@/lib/shop/used-parts';
 import { suppliers, supplierOf, categoryOf, tagsFor, filterProducts, filterUrl, fitOptions, inStockShopPath, updateFilters, type Filters } from '@/lib/shop/taxonomy';
 import { cayenneBodies, isCayenneLineupFit } from '@/lib/shop/techart-cayenne';
 import { bodyStyles, filterBodyProducts, is911LineupFit, supportsBody, techartSelection, vehicleBodyMatch } from '@/lib/shop/techart-fitment';
 import { SelectedVehicle } from './vehicle-selector';
 import { novitecShopProfile } from '@/lib/shop/novitec-models';
 import { f8Bodies, f8BodyMatch, isF8Body, isF8Selection } from '@/lib/shop/novitec-f8-fitment';
-import { ProductImagePlaceholder } from './product-image-placeholder';
 import vehicleStyles from './vehicle-selector.module.css';
-// Match the 90% image inset, catalogue gutters, sidebar and 2/3/4-column grids.
-const catalogImageSizes = '(max-width: 700px) calc((100vw - 2 * clamp(24px, 5vw, 88px) - 12px) * 0.45), (max-width: 1150px) calc((90vw - 230px) * 0.45), (max-width: 1599px) calc((100vw - 2 * clamp(24px, 5vw, 88px) - 302px) * 0.3), calc((100vw - 2 * clamp(24px, 5vw, 88px) - 322px) * 0.225)';
+// Account for the catalogue gutters, sidebar and 2/3/4-column grids.
+const catalogImageSizes = '(max-width: 700px) calc((100vw - 2 * clamp(24px, 5vw, 88px) - 12px) / 2), (max-width: 1150px) calc((90vw - 230px) / 2), (max-width: 1599px) calc((100vw - 2 * clamp(24px, 5vw, 88px) - 302px) / 3), calc((100vw - 2 * clamp(24px, 5vw, 88px) - 322px) / 4)';
 type VehicleCollection = {
   scope: Filters;
   makeHref: string;
@@ -166,7 +162,20 @@ export function Catalog({ products, filters: queryFilters, title, description, b
             ))}
           </nav>
         )}
-        {shown.length ? <div className="shop-product-grid">{shown.map(p=><ShopProductLink className="shop-product-card" key={p.id} handle={p.handle} from={productSource} productBasePath={productBasePath}><div className="shop-product-image">{p.featuredImage?<CatalogThumbnail sizes={catalogImageSizes} src={p.featuredImage.url} alt={p.featuredImage.altText || p.title} preview={preview} />:<ProductImagePlaceholder vendor={p.vendor} />}<span className="shop-product-arrow"><ArrowUpRight size={18}/></span>{isUsedPart(p) && <span className="shop-used">Used</span>}</div><div className="shop-card-meta"><span>{p.vendor}</span><span>{categoryOf(p)}</span></div><h2>{p.title.replace(/^TECHART\s*[-–]\s*/i,'')}</h2><p className="shop-price">{preview && Number(p.priceRange.minVariantPrice.amount) === 0 ? 'Price pending' : wheelGroupSize(p) ? `${money(p.priceRange.minVariantPrice)} / ${wheelGroupUnit(wheelGroupSize(p)!)}` : `From ${money(p.priceRange.minVariantPrice)}`}</p></ShopProductLink>)}</div>:<div className="shop-empty"><h2>No matching parts.</h2><p>Try another vehicle or department, or ask our team about your car.</p><Link href={filterUrl(basePath, { brand: queryFilters.brand, stock: queryFilters.stock })} scroll={false}>Clear filters →</Link></div>}
+        {shown.length ? <div className="shop-product-grid">{shown.map(p => {
+          const price = p.priceRange.minVariantPrice;
+          return <ShopProductCard
+            key={p.id}
+            product={p}
+            heading="h2"
+            from={productSource}
+            productBasePath={productBasePath}
+            title={p.title.replace(/^TECHART\s*[-–]\s*/i, '')}
+            sizes={catalogImageSizes}
+            preview={preview}
+            priceLabel={preview && Number(price.amount) === 0 ? 'Price pending' : undefined}
+          />;
+        })}</div>:<div className="shop-empty"><h2>No matching parts.</h2><p>Try another vehicle or department, or ask our team about your car.</p><Link href={filterUrl(basePath, { brand: queryFilters.brand, stock: queryFilters.stock })} scroll={false}>Clear filters →</Link></div>}
         {pages>1 && <nav className="shop-pagination" aria-label="Pagination">{page>1?<Link href={href({page:String(page-1)})}>← Previous</Link>:<span/>}<span>Page {page} of {pages}</span>{page<pages?<Link href={href({page:String(page+1)})}>Next →</Link>:<span/>}</nav>}
         {!!review.length && <details className={vehicleStyles.review}><summary>{review.length} more {review.length === 1 ? 'part needs' : 'parts need'} fitment confirmation</summary><p>{f8Body || sf90Body || version812 ? 'These listings do not clearly specify your version, or are for a special programme. Confirm compatibility with our team before ordering.' : 'Confirm fitment with our team before ordering these parts.'}</p><ul>{review.map(product => <li key={product.id}><Link href={`/products/${product.handle}`}>{product.title}</Link></li>)}</ul></details>}
       </section>

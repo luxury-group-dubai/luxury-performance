@@ -9,7 +9,8 @@ import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
 import { BrandLogo } from './brand-logo';
 import { HomeLink } from './home-link';
 import { inStockShopPath } from '@/lib/shop/taxonomy';
-import { money, type Money, type Photo } from '@/lib/shop/types';
+import { MoneyAmount } from '@/components/shop/money-amount';
+import type { Money, Photo } from '@/lib/shop/types';
 import { previewShopBrands } from '@/app/preview/shop/navigation';
 import type { ShopSearchDestinations } from '@/app/preview/shop/search';
 import { SearchDestinationLabel } from './shop/search-destination-label';
@@ -98,7 +99,7 @@ export function HeaderSearchDialog({ trigger, onClose, preview = true }: { trigg
           {!!reply?.products.length && preview && <h3 className={styles.eyebrow}>Parts</h3>}
           {!!reply?.products.length && <div className={styles.grid}>{reply.products.map(product => <Link className={styles.product} key={product.id} href={`/products/${product.handle}`} onClick={close}>
             <span className={styles.image}>{product.image ? <img src={`${product.image.url}${product.image.url.includes('?') ? '&' : '?'}width=240`} alt=""/> : <Search size={22} strokeWidth={1}/>}</span>
-            <span className={styles.productCopy}><small>{product.vendor}</small><strong>{product.title}</strong><span>From {money(product.price)}</span></span><ArrowUpRight size={16} strokeWidth={1.2}/>
+            <span className={styles.productCopy}><small>{product.vendor}</small><strong>{product.title}</strong><span>From <MoneyAmount price={product.price} /></span></span><ArrowUpRight size={16} strokeWidth={1.2}/>
           </Link>)}</div>}
           {reply?.total === 0 && !destinationGroups.length && <p className={styles.empty}>Try another part name, brand or vehicle.</p>}
           {!!reply?.total && <Link className={`${styles.allResults} action-secondary`} href={resultsUrl} onClick={close}>View all {reply.total} parts <ActionArrow direction="right" size={18} strokeWidth={1.3} /></Link>}

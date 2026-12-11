@@ -1,3 +1,9 @@
 FI Exhaust M-Performance image: https://www.fi-exhaust.com/uploads/image_block/en/m3-p-banner.jpg
 Source: official FI Exhaust homepage, https://www.fi-exhaust.com/home.jsp?lang=en
 Original 5334 x 3000 JPEG resized to 2560 x 1440 WebP. Framing is handled in CSS.
+
+Valvetronic Designs intro (valvetronic-exhaust-trio.webp)
+Manufacturer product photographs composited over a generated edge and shadow layer.
+BMW G8X M3 / M4: https://valvetronic.com/cdn/shop/files/DSC04054_Shopify_Custom_Size.jpg?v=1770247056
+Porsche 992 GT3 / GT3 RS: https://cdn.shopify.com/s/files/1/0086/6998/6875/files/DSC00202_Shopify_Custom_Size.jpg?v=1787840262
+Lamborghini Huracán: https://cdn.shopify.com/s/files/1/0086/6998/6875/files/A7409150.jpg?v=1743210329

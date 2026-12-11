@@ -1,29 +1,14 @@
 .section {
-  max-width: 1360px;
-  margin-inline: auto;
-  padding: clamp(44px, 6vw, 84px) var(--gutter) clamp(52px, 7vw, 96px);
+  padding-block: clamp(44px, 6vw, 84px) clamp(52px, 7vw, 96px);
+  padding-inline: var(--gutter);
 }
 
 :global(#selected) + .section {
   padding-top: clamp(12px, 2vw, 24px);
 }
 
-.intro {
+.heading {
   margin-bottom: 28px;
-}
-
-.intro h2 {
-  font-size: clamp(30px, 3.6vw, 52px);
-}
-
-.intro p,
-.note {
-  color: #666660;
-}
-
-.intro p {
-  margin-top: 12px;
-  font-size: 13px;
 }
 
 .gallery {
@@ -45,6 +30,7 @@
 }
 
 .poster,
+.poster picture,
 .media video {
   position: absolute;
   inset: 0;
@@ -109,23 +95,25 @@
   flex: none;
 }
 
-.card h3 {
-  margin-top: 14px;
+.caption {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: clamp(14px, 1.4vw, 24px);
+  padding-bottom: clamp(32px, 4vw, 64px);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 70%), transparent);
+  pointer-events: none;
+}
+
+.caption h3 {
   font-size: clamp(14px, 1.35vw, 18px);
   line-height: 1.35;
 }
 
-.card > p {
+.caption p {
   margin-top: 4px;
-  color: #666660;
   font-size: 10px;
   letter-spacing: .08em;
   text-transform: uppercase;
-}
-
-.note {
-  margin-top: 24px;
-  font-size: 11px;
 }
 
 .swipe {
@@ -141,16 +129,13 @@
     overscroll-behavior-inline: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    scroll-padding-inline: var(--gutter);
   }
 
   .card {
     scroll-snap-align: start;
   }
 
-  .card h3 {
+  .caption h3 {
     font-size: 16px;
   }
 
@@ -159,7 +144,7 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 12px;
-    color: #666660;
+    color: var(--upgrade-muted);
     font-size: 11px;
   }
 }

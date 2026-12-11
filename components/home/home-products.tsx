@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { getCatalog } from '@/lib/shop/storefront';
-import { money } from '@/lib/shop/types';
+import { MoneyAmount } from '@/components/shop/money-amount';
 import styles from './homepage.module.css';
 
 const featuredHandles = [
@@ -22,7 +22,7 @@ export async function HomeProducts() {
     {featured.map(product => <Link className={styles.productCard} key={product.id} href={`/products/${product.handle}`} title={product.title}>
       <div className={styles.productImage}><img src={`${product.featuredImage!.url}${product.featuredImage!.url.includes('?') ? '&' : '?'}width=700`} alt={product.featuredImage!.altText || product.title} loading="lazy" width="700" height="700" /></div>
       <h3>{product.title.split(/\s+for\s+/i)[0]}</h3>
-      <p>From {money(product.priceRange.minVariantPrice)}</p>
+      <p>From <MoneyAmount price={product.priceRange.minVariantPrice} /></p>
     </Link>)}
   </div>;
 }

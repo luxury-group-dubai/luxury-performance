@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { NovitecModelCardLabel } from '../../model-card-label';
 import { MoreFromBrands } from '@/components/shop/more-from-brands';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { shopBrandHref } from '@/lib/shop/routes';
@@ -23,15 +24,15 @@ const versions = [
 export default function NovitecSF90() {
   return <div className={styles.page}><div className={styles.inner}>
     <PartnerBreadcrumbs partner={{ slug: 'novitec', name: 'NOVITEC' }} marque="Ferrari" model="SF90" />
-    <header className={styles.heading}><div><h1>Choose your SF90.</h1><p>Select your version to explore NOVITEC parts listed for your car.</p></div>
+    <header className={styles.heading}><div><h1>Choose your SF90</h1><p>Select your version to explore NOVITEC parts listed for your car.</p></div>
       <Link href={shopBrandHref('novitec', { make: 'ferrari', model: 'sf90' })} className={styles.all}>Shop all SF90 parts <ArrowUpRight size={17} aria-hidden="true" /></Link>
     </header>
     <ul className={styles.grid} aria-label="Ferrari SF90 versions">{versions.map(version => <li key={version.key}>
       <Link className={styles.card} href={shopBrandHref('novitec', { make: 'ferrari', model: 'sf90', body: version.key })}>
         <span className={styles.picture}>{version.image && <SelectorCarCutout src={version.image} sizes="(max-width: 1100px) 45vw, 30vw" />}</span>
-        <span className={styles.cardLabel}><span><small>Ferrari</small><strong>{version.name}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
+        <NovitecModelCardLabel make="ferrari" brand="Ferrari" name={version.name} />
       </Link>
     </li>)}</ul>
-    <MoreFromBrands supplier="novitec" makes={[{ key: 'ferrari', name: 'Ferrari' }]} className={styles.moreFrom} />
+    <MoreFromBrands dark supplier="novitec" makes={[{ key: 'ferrari', name: 'Ferrari' }]} className={styles.moreFrom} />
   </div></div>;
 }

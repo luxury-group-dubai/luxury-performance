@@ -3,9 +3,17 @@ import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 /* eslint-disable @next/next/no-img-element */
 import { ActionArrow } from '@/components/action-arrow';
+import { ActionLabel } from '@/components/action-label';
+import { WhatsAppIcon } from '@/components/whatsapp-icon';
+import { contact } from '@/lib/content';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import Image, { getImageProps } from 'next/image';
+import novitecLineup from '@/public/images/partners/novitec-296-speciale-revuelto-ghost-ii.webp';
+import techartLineup from '@/public/images/partners/techart-911-cayenne-lineup.webp';
+import valvetronicLineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
+import valvetronicMobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
+import capristoLineup from '@/public/images/partners/capristo-exhaust-trio.webp';
 import { hasPartnerHeroOverlay, partnerHeroImages } from '@/lib/brand-hero-images';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -14,22 +22,28 @@ import { partners, type Partner } from '@/lib/partners';
 import { getCatalog } from '@/lib/shop/storefront';
 import { carBrandPath, shopBrandHref } from '@/lib/shop/routes';
 import { categoryOf, filterProducts, label, supplierOf, tagsFor, suppliers } from '@/lib/shop/taxonomy';
-import { money, type CatalogProduct } from '@/lib/shop/types';
+import type { CatalogProduct } from '@/lib/shop/types';
 import { ArrowLink, Eyebrow } from '@/components/ui';
 import { HeroNewsprintFilter } from '@/components/hero-newsprint-filter';
 import newsprint from '@/components/hero-newsprint.module.css';
 import { BrandArtwork } from '@/components/brand-artwork';
+import { ShopProductCard } from '@/components/shop/shop-product-card';
 import { TechartStepPicker } from '@/components/shop/techart-step-picker';
+import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
+import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
+import { novitecModelPickerCover } from '@/lib/shop/novitec-models';
 import { vehicleOptions } from '@/lib/shop/techart-fitment';
 import { cayenneOptions } from '@/lib/shop/techart-cayenne';
-import { NovitecStories } from '@/components/novitec-stories/novitec-stories';
+import { UpgradeNews } from '@/components/partners/upgrade-news';
 import { NovitecFeed } from '@/components/novitec-feed/novitec-feed';
 import { novitecFeedAlbums } from '@/lib/novitec-feed-albums';
 import { PartnerFaq } from '@/components/partners/partner-faq';
+import { UpgradeQuoteCard } from '@/components/partners/upgrade-quote-card';
+import cta from '@/components/partners/upgrade-quote-card.module.css';
 import { ValvetronicExhaustComparison } from '@/components/partners/valvetronic-exhaust-comparison';
-import { ValvetronicIntroExhaust } from '@/components/partners/valvetronic-intro-exhaust';
 import { ValvetronicSoundGallery } from '@/components/partners/valvetronic-sound-gallery';
 import { ValvetronicVehicleLogos } from '@/components/partners/valvetronic-vehicle-logos';
+import logoSelection from '@/components/shop/logo-selection.module.css';
 import { CapristoChapterNav } from '@/components/partners/capristo-chapter-nav';
 import { GintaniRange } from '@/components/partners/gintani-range';
 import { valvetronicVehicles } from '@/lib/valvetronic-vehicles';
@@ -61,13 +75,13 @@ const capristoLogos: Partial<Record<string, { logo: string; monochrome?: boolean
 };
 
 function CapristoVehicleLogos({ vehicles }: { vehicles: string[] }) {
-  return <ul className={styles.capristoVehicleLogos} aria-label="Shop Capristo by vehicle brand">
+  return <ul className={`${styles.capristoVehicleLogos} ${logoSelection.grid}`} aria-label="Shop Capristo by vehicle brand">
     {vehicles.map(make => {
       const artwork = capristoLogos[make] ?? valvetronicVehicles.find(vehicle => (vehicle.make ?? vehicle.mark.replaceAll('-', '_')) === make);
       const name = label(make);
 
       return <li key={make} data-make={make}>
-        <Link href={shopBrandHref('capristo', { make })} prefetch={false} aria-label={`Shop Capristo for ${name}`}>
+        <Link href={shopBrandHref('capristo', { make })} prefetch={false} className={logoSelection.item} aria-label={`Shop Capristo for ${name}`}>
           {artwork ? <Image
             src={artwork.logo}
             alt=""
@@ -81,12 +95,36 @@ function CapristoVehicleLogos({ vehicles }: { vehicles: string[] }) {
     })}
   </ul>;
 }
-const novitecWordmarks: Record<string, string> = {
-  ferrari: '/brand/navigation/wordmarks/ferrari.svg',
-  lamborghini: '/brand/navigation/wordmarks/lamborghini.svg',
-  mclaren: '/brand/navigation/wordmarks/mclaren-dark.svg',
-  rolls_royce: '/brand/navigation/wordmarks/rolls-royce.svg',
+const novitecBrandModels: Partial<Record<string, { model: string; body?: string }>> = {
+  ferrari: { model: '12cilindri' },
+  lamborghini: { model: 'revuelto' },
+  mclaren: { model: '570s', body: 'coupe' },
+  rolls_royce: { model: 'dawn' },
 };
+
+function NovitecBrandPicker({ vehicles }: { vehicles: string[] }) {
+  return <ul className={styles.novitecBrandGrid} aria-label="Explore NOVITEC by vehicle brand">
+    {vehicles.map(make => {
+      const model = novitecBrandModels[make];
+      const slug = make.replaceAll('_', '-');
+      const cover = model && novitecModelPickerCover(make, model.model, model.body);
+      const href = model ? `/upgrades/novitec/${slug}` : shopBrandHref('novitec', { make });
+      return <li key={make}>
+        <Link href={href} aria-label={`Explore NOVITEC for ${label(make)}`}>
+          {cover && <span className={styles.novitecBrandCar}>
+            <SelectorCarCutout src={cover} sizes="(max-width: 700px) 45vw, (max-width: 1100px) 47vw, 500px" />
+          </span>}
+          <span className={styles.novitecBrandName}>
+            {model && <span className={styles.novitecBrandEmblem} aria-hidden="true">
+              <ManufacturerLogo make={make} name={label(make)} preferEmblem emblemSizes="48px" />
+            </span>}
+            {label(make)}
+          </span>
+        </Link>
+      </li>;
+    })}
+  </ul>;
+}
 const feedLooks: { name: string; model: string; codes: string[]; fallback: string }[] = [
   { name: 'Ferrari Purosangue', model: 'purosangue', codes: ['F4 666 22', 'F1 666 17', 'F6 666 28', 'F6 666 52'], fallback: '/shop/novitec/ferrari/purosangue' },
   { name: 'Lamborghini Revuelto', model: 'revuelto', codes: ['L1 444 10', 'L1 444 13', 'L1 444 40', 'L1 444 80'], fallback: '/shop/novitec/lamborghini/revuelto' },
@@ -99,12 +137,13 @@ const feedLooks: { name: string; model: string; codes: string[]; fallback: strin
   { name: 'Rolls-Royce Cullinan', model: 'cullinan', codes: [], fallback: '/shop/novitec/rolls-royce/cullinan' },
   { name: 'Rolls-Royce Spectre', model: 'spectre', codes: [], fallback: '/shop/novitec/rolls-royce/spectre' },
 ];
-function productImageUrl(source: string, width: number) {
-  const image = new URL(source);
-  image.searchParams.set('width', String(width));
-  image.searchParams.set('format', 'webp');
-  return image.toString();
-}
+const valvetronicRangeHandles = [
+  'mercedes-amg-gt-valved-sport-exhaust-system',
+  'mclaren-720s-valved-exhaust',
+  'ferrari-458-valved-exhaust',
+  'lamborghini-huracan-performante-evo-sto-tecnica-true-f1-valved-exhaust-system',
+  'porsche-992-gt3-valved-sport-exhaust-system',
+];
 
 const novitecNlargoHero = {
   image: '/images/nlargo/hero-front-quarter-light.webp',
@@ -159,16 +198,113 @@ export default async function PartnerPage({ params, searchParams }: Props) {
       <div className={styles.heroContent}>
         <div className={styles.heroBody}><h1 id="partner-title" className={styles.brandHeading}><span className="sr-only">{p.seo?.heading || (p.slug === 'novitec' ? 'NOVITEC performance parts in Dubai' : p.name)}</span><BrandArtwork brand={p.slug} labelled={false} className={styles.heroBrand} sizes="(max-width: 700px) 250px, 480px" variant="hero" /></h1></div>
         <div className={styles.heroFoot}>
-          <ArrowLink href={shop} light>{p.supplier ? `Shop ${p.stockOnly ? 'URBAN kits' : p.name}` : 'Discuss your exhaust'}</ArrowLink>
+          <Link className={`button-squircle ${styles.heroCta}`} href={shop}>
+            <ActionLabel>{p.supplier ? `Shop ${p.stockOnly ? 'URBAN kits' : p.name}` : 'Discuss your exhaust'}</ActionLabel>
+            <ActionArrow size={18} />
+          </Link>
         </div>
       </div>
     </section>
     {p.slug === 'novitec' && <AllocationBanner compact view="rear" />}
     <div className={styles.partnerTrail}><PartnerBreadcrumbs partner={p} /></div>
-    {p.slug === 'gintani' ? <GintaniRange /> : <Suspense fallback={<div style={{ minHeight: '100svh' }} aria-busy="true" aria-label="Loading partner collection" />}>
+    {p.slug === 'gintani' ? <>
+      <PartnerIntroduction partner={p} href={shop} />
+      <GintaniRange shopHref={shop} partner={p} />
+    </> : <Suspense fallback={<div style={{ minHeight: '100svh' }} aria-busy="true" aria-label="Loading partner collection" />}>
       <PartnerContent partner={p} productsPromise={productsPromise} />
     </Suspense>}
   </div>;
+}
+
+function PartnerIntroduction({ partner, href, emptyCatalogue = false }: {
+  partner: Partner;
+  href: string;
+  emptyCatalogue?: boolean;
+}) {
+  const titleId = `${partner.slug}-intro-title`;
+  let heading: ReactNode = <>{partner.name}.<br />In Dubai</>;
+  let description: ReactNode = partner.detail;
+  let image: { src: string; alt: string; quality?: number } = { src: partner.image, alt: partner.imageAlt };
+
+  switch (partner.slug) {
+    case 'novitec':
+      image = { src: novitecLineup.src, alt: 'Gold Ferrari 296 Speciale, violet Lamborghini Revuelto and black SPOFEC Rolls-Royce Ghost II' };
+      description = <>Carbon fibre body kits, exhaust systems, forged wheels and suspension for <Link href={carBrandPath('ferrari')}>Ferrari</Link>, <Link href={carBrandPath('lamborghini')}>Lamborghini</Link>, <Link href={carBrandPath('mclaren')}>McLaren</Link> and <Link href={carBrandPath('rolls_royce')}>Rolls-Royce</Link>. Our Dubai team helps you choose compatible NOVITEC parts and discuss installation options.</>;
+      break;
+    case 'techart':
+      image = { src: techartLineup.src, alt: 'Ice-blue TECHART Porsche 911 GTstreet R in front of a petrol-blue Cayenne MAGNUM' };
+      description = <>Explore body kits, carbon fibre parts, wheels, exhausts, suspension and interior upgrades for your Porsche. Our <Link href="/news/techart-at-luxury-performance">TECHART guide to the 911 and Cayenne</Link> shows how the options differ between the two models. Our Dubai team can help with fitment and installation. <Link href={carBrandPath('porsche')}>Explore all Porsche upgrades</Link>.</>;
+      break;
+    case 'capristo':
+      heading = <>Sound, shaped<br />by hand</>;
+      image = { src: capristoLineup.src, alt: 'CAPRISTO valved exhaust systems for the Ferrari 12Cilindri, Lamborghini Revuelto and McLaren 720S', quality: 90 };
+      description = 'Explore CAPRISTO exhaust systems and carbon fibre parts in Dubai. Choose your vehicle below, then check the generation, version and fitting requirements for your chosen components. Our team can help confirm availability and installation options.';
+      break;
+    case 'valvetronic':
+      image = { src: valvetronicLineup.src, alt: 'Valvetronic Designs exhausts for the BMW G8X M3 and M4, Porsche 992 GT3 and Lamborghini Huracán', quality: 90 };
+      heading = partner.label;
+      break;
+    case 'fi-exhaust':
+      heading = partner.label;
+      break;
+    case 'gintani':
+      heading = <>Built for sound.<br />Built to fit</>;
+      image = { src: '/images/partners/gintani/gintani-ferrari-purosangue.webp', alt: 'Gintani F1 valved exhaust system for the Ferrari Purosangue' };
+      description = 'Gintani hand-welds stainless steel exhaust systems in Southern California. The range includes full systems, rear sections and valved options. Our Dubai team can help with fitment, sound and installation.';
+      break;
+  }
+
+  const wideIntroduction = ['novitec', 'techart', 'valvetronic', 'capristo'].includes(partner.slug);
+  const imageSizes = wideIntroduction
+    ? '(max-width: 700px) 100vw, (max-width: 1700px) 60vw, 1010px'
+    : '(max-width: 700px) 90vw, (max-width: 1450px) 44vw, 620px';
+  const photo = <Image src={image.src} alt={image.alt} quality={image.quality} fill sizes={imageSizes} />;
+  let artwork = photo;
+  if (partner.slug === 'valvetronic') {
+    const { props: mobile } = getImageProps({ src: valvetronicMobileLineup, alt: '', sizes: '100vw', quality: image.quality });
+    artwork = <picture>
+      <source media="(max-width: 700px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
+      {photo}
+    </picture>;
+  } else if (partner.slug === 'gintani') {
+    artwork = <div className={styles.gintaniIntroPhotoArtwork}>{photo}</div>;
+  }
+  let action = `Shop ${partner.name} parts`;
+  if (!partner.supplier) action = 'Discuss your exhaust';
+  if (emptyCatalogue) action = 'Ask about availability';
+
+  return <>
+    <section id="discover" className={wideIntroduction ? `${styles.brandIntroduction} ${styles.wideIntroduction}` : styles.brandIntroduction} aria-labelledby={titleId}>
+      <div>
+        <h2 id={titleId}>{heading}</h2>
+        <p>{description}</p>
+        {partner.stockOnly && <span className={styles.conditionNote}>Limited stock · 2 kits</span>}
+        {emptyCatalogue && <p>No parts are currently listed online.</p>}
+        {partner.slug !== 'gintani' && <div className={styles.introActions}>
+          <Link href={href} className={`button-squircle ${styles.introCta}`}>
+            <ActionLabel>{action}</ActionLabel>
+            <ActionArrow size={18} />
+          </Link>
+          <a className={styles.whatsappCta}
+            href={`${contact.whatsapp}?text=${encodeURIComponent(`Hi Luxury Performance, which ${partner.name} parts would fit my car?`)}`}
+            target="_blank" rel="noopener noreferrer"
+            aria-label={`WhatsApp us about ${partner.name} parts (opens in a new tab)`}>
+            <WhatsAppIcon size={16} />
+            <ActionLabel>WhatsApp us</ActionLabel>
+            <ActionArrow size={18} />
+          </a>
+        </div>}
+      </div>
+      <div className={styles.introMedia}>{artwork}</div>
+    </section>
+    <div className={styles.introWordmark} aria-hidden="true">
+      {partner.slug === 'valvetronic'
+        ? <Image className={styles.introWordmarkArtwork} src="/brand/valvetronic-wordmark.svg"
+            alt="" width={893} height={208} loading="lazy" unoptimized />
+        : <BrandArtwork brand={partner.slug} className={styles.introWordmarkArtwork} labelled={false}
+            sizes="(min-width: 1800px) 1600px, 90vw" loading="lazy" variant="hero" />}
+    </div>
+  </>;
 }
 
 type PartnerDataProps = { partner: Partner; productsPromise: Promise<CatalogProduct[]> };
@@ -177,6 +313,7 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
   const products = await productsPromise;
   const shop = p.supplier ? shopBrandHref(p.supplier) : `/contact?programme=${encodeURIComponent(p.name)}`;
   const enquiry = `/contact?programme=${encodeURIComponent(p.name)}`;
+  const quoteShopHref = p.supplier && products.length > 0 ? shop : undefined;
   const vehicleType = p.slug === 'techart' ? 'model' : 'make';
   const vehicles = [...new Set(products.flatMap(item => tagsFor(item, vehicleType)))].sort();
   const categories = [...new Set(products.map(categoryOf))].sort((a, b) => {
@@ -185,38 +322,30 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
   });
   const showCategories = p.slug !== 'valvetronic' && categories.length > 0;
   const selections = [...categories.flatMap(c => products.find(item => categoryOf(item) === c) || []), ...products];
-  const featured = [...new Map(selections.map(item => [item.id, item])).values()].slice(0, 4);
+  const ranked = [...new Map(selections.map(item => [item.id, item])).values()];
+  const isValvetronic = p.slug === 'valvetronic';
+  let featured = ranked.slice(0, 4);
+  if (isValvetronic) {
+    const eligible = ranked.filter(item => item.handle !== 'mercedes-benz-g-wagon-463a-464-valved-exhaust' && item.handle !== 'ferrari-f8-valved-sport-exhaust-system');
+    const picks = valvetronicRangeHandles.flatMap(handle => eligible.find(item => item.handle === handle) ?? []);
+    featured = [...new Set([...picks, ...eligible])].slice(0, valvetronicRangeHandles.length);
+  }
   const vehicleFirst = p.slug === 'techart' && (vehicles.includes('911') || vehicles.includes('cayenne'));
   const compactNovitec = p.slug === 'novitec' && vehicles.length > 0;
-  const centeredIntro = p.slug === 'valvetronic';
-  const vehicleLinks = centeredIntro ? <ValvetronicVehicleLogos /> : p.slug === 'capristo' ? <CapristoVehicleLogos vehicles={vehicles} /> : <div className={styles.vehicleLinks}>{vehicles.map(vehicle => <Link key={vehicle} href={shopBrandHref(p.supplier!, { [vehicleType]: vehicle })}><span>{label(vehicle)}</span><ArrowUpRight size={19}/></Link>)}</div>;
-  const vehicleHeading = compactNovitec ? <h2>Choose your marque.</h2> : <><h2>{p.vehicleHeading}</h2><p>{vehicleFirst ? 'Choose your model and generation below, then select your variant in the shop.' : 'Choose a marque to explore the parts available for your vehicle.'}</p></>;
+  const vehicleLinks = isValvetronic ? <ValvetronicVehicleLogos /> : p.slug === 'capristo' ? <CapristoVehicleLogos vehicles={vehicles} /> : <div className={styles.vehicleLinks}>{vehicles.map(vehicle => <Link key={vehicle} href={shopBrandHref(p.supplier!, { [vehicleType]: vehicle })}><span>{label(vehicle)}</span><ArrowUpRight size={19}/></Link>)}</div>;
   const vehicleSection = vehicles.length > 0 && <section id="vehicles" className={`${styles.vehicles} ${vehicleFirst ? styles.vehicleFirst : ''} ${compactNovitec ? styles.novitecVehicles : ''}`}>
-    <header>{!compactNovitec && !centeredIntro && !vehicleFirst && <Eyebrow number="02">Your starting point</Eyebrow>}{vehicleHeading}</header>
-    {vehicleFirst ? <TechartStepPicker headingLevel={3} options={{
+    <header>
+      {!compactNovitec && !isValvetronic && !vehicleFirst && <Eyebrow number="02">Your starting point</Eyebrow>}
+      <h2>{p.vehicleHeading}</h2>
+      {!compactNovitec && !isValvetronic && p.slug !== 'capristo' && !vehicleFirst && <p>Choose a marque to explore the parts available for your vehicle.</p>}
+    </header>
+    {vehicleFirst ? <TechartStepPicker upgradePage headingLevel={3} options={{
       '911': vehicleOptions(filterProducts(products, { brand: 'techart', make: 'porsche', model: '911' })),
       cayenne: cayenneOptions(filterProducts(products, { brand: 'techart', make: 'porsche', model: 'cayenne' })),
-    }} /> : compactNovitec ? <div className={styles.novitecWordmarks} aria-label="Explore NOVITEC by vehicle brand">{vehicles.map(vehicle => <Link key={vehicle} href={novitecWordmarks[vehicle] ? `/upgrades/novitec/${vehicle.replace(/_/g, '-')}` : shopBrandHref(p.supplier!, { [vehicleType]: vehicle })} aria-label={`Explore NOVITEC for ${label(vehicle)}`} data-make={vehicle}>{novitecWordmarks[vehicle] ? <Image src={novitecWordmarks[vehicle]} alt="" width={240} height={70} /> : <span>{label(vehicle)}</span>}</Link>)}</div> : vehicleLinks}
+    }} /> : compactNovitec ? <NovitecBrandPicker vehicles={vehicles} /> : vehicleLinks}
   </section>;
 
-  const collectionSection = showCategories && p.slug !== 'capristo' && <section id="departments" className={styles.departments}><div className={styles.sectionHeading}><div>{p.slug !== 'novitec' && <Eyebrow>The collection</Eyebrow>}<h2>{p.slug === 'novitec' ? 'The collection' : 'Details that define it.'}</h2></div><ArrowLink href={shop}>View all parts</ArrowLink></div><div className={styles.categoryGrid}>{categories.map((category, i) => { const items = products.filter(item => categoryOf(item) === category); const image = items.find(item => item.featuredImage)?.featuredImage; return <Link key={category} className={styles.categoryCard} href={shopBrandHref(p.supplier!, { category })}><div className={styles.categoryImage}>{image && <img src={`${image.url}${image.url.includes('?') ? '&' : '?'}width=700`} alt={image.altText || `${p.name} ${category}`} loading="lazy"/>}<span>{String(i + 1).padStart(2, '0')}</span></div><div><h3>{category}</h3><ArrowUpRight size={20}/></div><p>{items.length} {items.length === 1 ? 'part' : 'parts'}{p.stockOnly ? ' · limited stock' : ''}</p></Link>; })}</div></section>;
-
-  const introduction = p.slug === 'novitec' || p.slug === 'techart' ? <section id="discover" className={styles.brandIntroduction} aria-labelledby={`${p.slug}-intro-title`}>
-    <h2 id={`${p.slug}-intro-title`}>{p.name}.<br />In Dubai.</h2>
-    <div>
-      <p>{p.slug === 'novitec'
-        ? <>Carbon fibre body kits, exhaust systems, forged wheels and suspension for <Link href={carBrandPath('ferrari')}>Ferrari</Link>, <Link href={carBrandPath('lamborghini')}>Lamborghini</Link>, <Link href={carBrandPath('mclaren')}>McLaren</Link> and <Link href={carBrandPath('rolls_royce')}>Rolls-Royce</Link>. Our Dubai team helps you choose compatible NOVITEC parts and discuss installation options.</>
-        : <>Explore body kits, carbon fibre parts, wheels, exhausts, suspension and interior upgrades for your Porsche. Our <Link href="/news/techart-at-luxury-performance">TECHART guide to the 911 and Cayenne</Link> shows how the options differ between the two models. Our Dubai team can help with fitment and installation. <Link href={carBrandPath('porsche')}>Explore all Porsche upgrades</Link>.</>}</p>
-      <ArrowLink href={shop}>Shop {p.name} parts</ArrowLink>
-    </div>
-  </section> : p.slug === 'capristo' ? <section id="discover" className={styles.capristoIntroduction} aria-labelledby="capristo-intro-title">
-    <div className={styles.capristoIntroImage}><Image src="/images/partners/capristo-revuelto-instagram.jpg" alt="Capristo Lamborghini Revuelto exhaust system" fill sizes="(max-width: 700px) 100vw, 50vw" quality={90} /></div>
-    <div className={styles.capristoIntroCopy}><h2 id="capristo-intro-title">Sound, shaped<br />by hand.</h2><p>Explore CAPRISTO exhaust systems and carbon fibre parts in Dubai. Choose your vehicle below, then check the generation, version and fitting requirements for your chosen components. Our team can help confirm availability and installation options.</p><ArrowLink href={shop}>Explore Capristo parts</ArrowLink></div>
-  </section> : !compactNovitec && p.slug !== 'techart' && <section id="discover" className={`${styles.introduction} ${centeredIntro ? styles.centeredIntroduction : ''}`}>
-    {!centeredIntro && p.slug !== 'techart' && <Eyebrow number={vehicleFirst ? "02" : "01"}>{p.stockOnly ? 'From our stock' : `The ${p.name} approach`}</Eyebrow>}
-    <div><h2>{p.intro}</h2><p>{p.detail}</p>{p.stockOnly && <span className={styles.conditionNote}>Limited stock · 2 kits</span>}{p.supplier && !products.length && <p>No parts are currently listed online. <Link href={enquiry}>Ask our team about current availability.</Link></p>}</div>
-    {centeredIntro && vehicles.length > 0 && <ValvetronicIntroExhaust />}
-  </section>;
+  const collectionSection = showCategories && p.slug !== 'capristo' && <section id="departments" className={styles.departments}><div className={styles.sectionHeading}><div>{p.slug !== 'novitec' && <Eyebrow>The collection</Eyebrow>}<h2>{p.slug === 'novitec' ? 'The collection' : 'Details that define it'}</h2></div><ArrowLink href={shop}>View all parts</ArrowLink></div><div className={styles.categoryGrid}>{categories.map((category, i) => { const items = products.filter(item => categoryOf(item) === category); const image = items.find(item => item.featuredImage)?.featuredImage; return <Link key={category} className={styles.categoryCard} href={shopBrandHref(p.supplier!, { category })}><div className={styles.categoryImage}>{image && <img src={`${image.url}${image.url.includes('?') ? '&' : '?'}width=700`} alt={image.altText || `${p.name} ${category}`} loading="lazy"/>}<span>{String(i + 1).padStart(2, '0')}</span></div><div><h3>{category}</h3><ArrowUpRight size={20}/></div><p>{items.length} {items.length === 1 ? 'part' : 'parts'}{p.stockOnly ? ' · limited stock' : ''}</p></Link>; })}</div></section>;
 
   const capristoBrowsing = p.slug === 'capristo' && showCategories && (
     <div className={styles.capristoBrowsing} data-partner-browsing>
@@ -227,7 +356,7 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
             <Image src="/images/partners/capristo-craft-editorial.jpg" alt="" fill sizes="100vw" loading="eager" />
           </div>
           <div className={styles.capristoCategoryNav}>
-            <h2 id="capristo-categories-title">Shop by product type</h2>
+            <h2 id="capristo-categories-title">CAPRISTO products</h2>
             <CapristoChapterNav chapters={categories.map(title => ({ title, id: capristoChapterId(title) }))} />
           </div>
         </div>
@@ -245,12 +374,20 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
               )}
             </div>
             <div className={styles.capristoCategoryCopy}>
-              <ArrowLink href={shopBrandHref(p.supplier!, { category })}>Shop {category.toLowerCase()}</ArrowLink>
+              <div className={`${cta.quoteActions} ${styles.capristoCategoryActions}`}>
+                <Link href={shopBrandHref(p.supplier!, { category })} className={`button-squircle ${cta.enquiryCta}`}>
+                  <ActionLabel>{`Shop ${category.toLowerCase()}`}</ActionLabel>
+                  <ActionArrow size={18} />
+                </Link>
+                <Link href={shop} className={cta.shopCta}>
+                  <ActionLabel>View all parts</ActionLabel>
+                  <ActionArrow size={18} />
+                </Link>
+              </div>
               <p>{items.length} {items.length === 1 ? 'part' : 'parts'}</p>
             </div>
           </article>;
         })}
-          <ArrowLink href={shop}>View all parts</ArrowLink>
         </div>
       </section>
     </div>
@@ -258,7 +395,7 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
 
   return <>
     {p.slug === 'techart' && <TechartPageMotion />}
-    {introduction}
+    <PartnerIntroduction partner={p} href={p.supplier && !products.length ? enquiry : shop} emptyCatalogue={Boolean(p.supplier && !products.length)} />
     {vehicleFirst && vehicleSection}
     {!vehicleFirst && !capristoBrowsing && vehicleSection}
     {p.slug === 'techart' && <TechartFitmentGuide />}
@@ -275,40 +412,28 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
       }) : products.filter(item => tagsFor(item, 'model').includes(model)).slice(0, 4);
       return { ...look, image: album.images[0], gallery: album.images.slice(1), imageRatios: album.ratios, products: lookProducts };
     })} />}
-    {p.slug === 'novitec' && <NovitecStories />}
     {p.slug === 'valvetronic' && <ValvetronicExhaustComparison />}
-    {p.slug === 'capristo' && <section className={styles.capristoFind} aria-labelledby="capristo-find-title">
-      <div><h2 id="capristo-find-title">Find the right part.</h2><p>Choose your vehicle above, then narrow the collection by model and category. Already know what you need? Search by model or part number.</p><form action="/shop" className={styles.capristoFindSearch}><input type="hidden" name="brand" value="capristo"/><label htmlFor="capristo-find-query" className="sr-only">Search Capristo by model or part number</label><input id="capristo-find-query" name="q" type="search" placeholder="Model or part number"/><button className="action-secondary" type="submit">Search <ActionArrow size={17} /></button></form></div>
-      <div className={styles.capristoFindHelp}><h3>Need help with fitment?</h3><p>Tell us your car’s model and year. Our team can help confirm the right parts and installation options.</p><ArrowLink href={enquiry}>Talk to our team</ArrowLink></div>
-    </section>}
     {p.slug !== 'novitec' && p.slug !== 'capristo' && featured.length > 0 && <section id="selected" className={styles.selected}>
       <div className={styles.sectionHeading}>
-        <div>{p.slug !== 'techart' && <Eyebrow>A closer look</Eyebrow>}<h2>Explore the range.</h2></div>
+        <h2>Explore the range</h2>
         <ArrowLink href={shop}>{p.slug === 'valvetronic' ? 'View all exhausts' : 'Shop the collection'}</ArrowLink>
       </div>
       <div className={styles.productGrid}>{featured.map(item => {
-        const image = item.featuredImage;
-        return <Link className="shop-product-card" key={item.id} href={`/products/${item.handle}`}>
-          <div className="shop-product-image">
-            {image && <Image
-              src={productImageUrl(image.url, 960)}
-              fill
-              style={{ padding: '5%' }}
-              sizes="(max-width: 1000px) 42vw, 22vw"
-              quality={60}
-              alt={image.altText || item.title}
-            />}
-            <span className="shop-product-arrow"><ArrowUpRight size={18}/></span>
-            {item.tags.includes('condition_used') && <span className="shop-used">Used</span>}
-          </div>
-          <div className="shop-card-meta"><span>{p.name}</span><span>{categoryOf(item)}</span></div>
-          <h3>{item.title.replace(/^(TECHART|Valvetronic Designs)\s*[-–]\s*/i, '')}</h3>
-          <p className="shop-price">From {money(item.priceRange.minVariantPrice)}</p>
-        </Link>;
+        const title = item.title.replace(/^(TECHART|Valvetronic Designs)\s*[-–]\s*/i, '');
+        return <ShopProductCard
+          key={item.id} product={item} title={title} glass
+          sizes={isValvetronic ? '(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 19vw' : '(max-width: 1000px) 42vw, 22vw'}
+        />;
       })}</div>
     </section>}
     {p.slug === 'valvetronic' && <ValvetronicSoundGallery />}
-    {(p.slug === 'novitec' || p.slug === 'valvetronic' || p.slug === 'techart' || p.slug === 'capristo' || p.slug === 'fi-exhaust') && <PartnerFaq brand={p.slug} enquiry={enquiry} />}
-    {p.slug !== 'capristo' && <section className={styles.support}><div><Eyebrow dark>Luxury Performance / Dubai</Eyebrow><h2>Your car.<br/>Your next chapter.</h2></div><div><p>{p.stockOnly ? 'Need a closer look at one of the kits? Ask us about its condition, included parts and fitment.' : 'From the first component to a complete specification, our team can help with compatibility, product choices and installation.'}</p><ArrowLink href={enquiry} light>Discuss your {p.slug === 'fi-exhaust' ? 'exhaust' : 'specification'}</ArrowLink></div></section>}
+    <UpgradeNews partner={p} />
+    {(p.slug === 'novitec' || p.slug === 'valvetronic' || p.slug === 'techart' || p.slug === 'capristo' || p.slug === 'fi-exhaust') && <PartnerFaq brand={p.slug} brandName={p.name} />}
+    <UpgradeQuoteCard
+      brandName={p.name}
+      heading={p.quoteHeading ?? `Plan your ${p.name} upgrade`}
+      description={p.stockOnly ? 'Need a closer look at one of the kits? Ask us about its condition, included parts and fitment.' : undefined}
+      shopHref={quoteShopHref}
+    />
   </>;
 }

@@ -17,6 +17,8 @@
 .trigger {
   width: 100%;
   border: 0;
+  border-radius: var(--product-control-radius);
+  corner-shape: squircle;
   background: var(--product-control);
   color: var(--ink);
 }
@@ -38,12 +40,18 @@
   overscroll-behavior: contain;
   list-style: none;
   border: 1px solid var(--line);
+  border-radius: var(--product-control-radius);
+  corner-shape: squircle;
   background: #fff;
   color: var(--ink);
   box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
 }
 
-.option { cursor: pointer; }
+.option {
+  border-radius: calc(var(--product-control-radius) - 4px);
+  corner-shape: squircle;
+  cursor: pointer;
+}
 .option[data-highlighted] { background: var(--product-control); }
 .option svg { color: var(--product-action-ink); }
 

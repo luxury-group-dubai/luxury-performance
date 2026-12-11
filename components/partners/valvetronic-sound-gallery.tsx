@@ -58,12 +58,9 @@ export function ValvetronicSoundGallery() {
 
   return (
     <section id="hear-the-difference" className={styles.section} aria-labelledby="valvetronic-sound-title">
-      <div className={styles.intro}>
-        <h2 id="valvetronic-sound-title">Hear the difference.</h2>
-        <p>Listen to four Valvetronic exhaust setups, from the Revuelto to the 812 Superfast.</p>
-      </div>
+      <h2 id="valvetronic-sound-title" className={styles.heading}>Hear the difference</h2>
       <p className={styles.swipe} aria-hidden="true">Swipe for more <ArrowRight size={13} /></p>
-      <div className={styles.gallery} role="region" aria-label="Valvetronic exhaust clips" tabIndex={0} data-lenis-prevent>
+      <div className={styles.gallery} role="region" aria-label="Valvetronic exhaust clips" tabIndex={0}>
         {clips.map(clip => {
           const poster = `/images/partners/valvetronic-sound/${clip.id}.webp`;
           const isActive = activeClip === clip.id;
@@ -93,20 +90,21 @@ export function ValvetronicSoundGallery() {
                   <button type="button" className={styles.poster} onClick={() => playClip(clip.id)} aria-label={`Play ${clip.name} exhaust video`}>
                     <picture>
                       <source media="(max-width: 760px)" type="image/avif" srcSet={`/images/partners/valvetronic-mobile/${clip.id}.avif`} />
-                      <source type="image/avif" srcSet={`/images/partners/valvetronic-mobile/${clip.id}.avif 320w, /images/partners/valvetronic-desktop/${clip.id}-640.avif 640w`} sizes="calc((min(100vw, 1360px) - 2 * clamp(24px, 5vw, 88px) - 3 * clamp(16px, 2vw, 24px)) / 4)" />
-                      <Image src={poster} alt="" fill quality={60} sizes="(max-width: 760px) min(72vw, 260px), calc((min(100vw, 1360px) - 2 * clamp(24px, 5vw, 88px) - 3 * clamp(16px, 2vw, 24px)) / 4)" />
+                      <source type="image/avif" srcSet={`/images/partners/valvetronic-mobile/${clip.id}.avif 320w, /images/partners/valvetronic-desktop/${clip.id}-640.avif 640w`} sizes="min(24vw, 400px)" />
+                      <Image src={poster} alt="" fill quality={60} sizes="(max-width: 760px) min(72vw, 260px), min(24vw, 400px)" />
                     </picture>
                     <span className={styles.play} aria-hidden="true"><Play size={18} fill="currentColor" /></span>
                   </button>
                 )}
+                <div className={styles.caption}>
+                  <h3>{clip.name}</h3>
+                  <p>{clip.caption}</p>
+                </div>
               </div>
-              <h3>{clip.name}</h3>
-              <p>{clip.caption}</p>
             </article>
           );
         })}
       </div>
-      <p className={styles.note}>Sound varies with the vehicle, exhaust setup and recording conditions.</p>
     </section>
   );
 }
