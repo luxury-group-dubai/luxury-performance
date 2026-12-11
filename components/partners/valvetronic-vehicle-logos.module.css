@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
-  gap: 2px 16px;
+  gap: clamp(16px, 2vw, 32px) clamp(20px, 3vw, 48px);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -27,16 +27,14 @@
   max-width: 100%;
   height: 54px;
   object-fit: contain;
-  transition: transform 180ms ease;
 }
 
-/* Recolour only artwork whose entire source is white. */
-.monochrome { filter: brightness(0); }
+.monochrome { filter: brightness(0) invert(1); }
 
 .brand[data-mark="ferrari"] .mark { width: 142px; }
 .brand[data-mark="lamborghini"] .mark { width: 178px; }
 .brand[data-mark="porsche"] .mark { width: 194px; height: 36px; }
-.brand[data-mark="bmw"] .mark { width: 58px; height: 58px; border-radius: 50%; background: #171819; }
+.brand[data-mark="bmw"] .mark { width: 58px; height: 58px; }
 .brand[data-mark="mercedes-amg"] .mark,
 .brand[data-mark="mclaren"] .mark,
 .brand[data-mark="dodge"] .mark { width: 182px; }
@@ -67,18 +65,12 @@
 
 .brand:focus-visible { outline: 2px solid #887652; outline-offset: 3px; }
 
-@media (hover: hover) and (pointer: fine) {
-  .brand:hover .mark,
-  .brand:focus-visible .mark { transform: scale(1.035); }
-}
-
 @media (min-width: 1180px) {
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
-  .grid { gap: 0 14px; }
-  .brand { height: 78px; min-height: 78px; padding: 10px; }
+  .brand { height: 78px; min-height: 78px; padding: 10px 8px; }
   .brand .mark { width: 100%; max-width: min(96px, 100%); height: 40px; }
   .brand[data-mark="porsche"] .mark { height: 32px; }
   .brand[data-mark="bmw"] .mark,
@@ -91,10 +83,4 @@
   .brand[data-mark="honda"] .mark { width: 48px; height: 44px; }
   .brand[data-mark="subaru"] .mark { width: 62px; height: 54px; }
   .brand[data-mark="chevrolet-corvette"] .mark { top: calc(50% + 10px); width: min(128px, calc(100% + 14px)); max-width: none; height: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mark { transition: none; }
-  .brand:hover .mark,
-  .brand:focus-visible .mark { transform: none; }
 }

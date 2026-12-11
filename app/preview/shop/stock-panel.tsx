@@ -2,37 +2,21 @@
 import { useShopParams as useSearchParams } from '@/components/shop/use-shop-params';
 
 import { PriceRangeControls } from '@/components/shop/price-range';
-import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, X } from 'lucide-react';
 import { FilterAccordion, PillFilter } from '@/components/filter-accordion';
 import { MenuLogo } from '@/components/shop-menu-cards';
-import { limitedStock, vehicleMenu } from '@/lib/shop-navigation';
-import { MoneyAmount } from '@/components/shop/money-amount';
-import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
+import { limitedStock } from '@/lib/shop-navigation';
+import { ShopProductCard } from '@/components/shop/shop-product-card';
 import { categoryOf, label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
-import { isUsedPart, wheelGroupSize, wheelGroupUnit } from '@/lib/shop/used-parts';
-import type { CatalogProduct } from '@/lib/shop/types';
+import { stockMakes } from '@/lib/shop/stock-makes';
 import { stockBrowseHref } from '@/lib/shop/routes';
 import type { StockProduct } from './stock-data';
 import styles from './stock-panel.module.css';
 
 const groups = [{ key: 'all', name: 'ALL' }, { key: 'used', name: 'USED OEM PARTS' }, { key: 'urban', name: 'URBAN KITS' }];
 const unique = (values: string[]) => [...new Set(values)].sort((a, b) => label(a).localeCompare(label(b)));
-// Older used-part listings lack vehicle tags. Only infer the manufacturer
-// explicitly named in their title; model/variant compatibility stays unguessed.
-const stockMakes = (product: CatalogProduct) => {
-  const tagged = tagsFor(product, 'make');
-  if (tagged.length || !isUsedPart(product)) return tagged;
-  const title = product.title.toLowerCase().replace(/[-–—]/g, ' ');
-  return vehicleMenu.flatMap(item => {
-    const make = new URLSearchParams(item.href.split('?')[1]).get('make')!;
-    const name = (make === 'mercedes' ? 'Mercedes' : item.name).toLowerCase().replace(/[-–—]/g, ' ');
-    return title.includes(name) ? [make] : [];
-  });
-};
 const brandName = (value: string) => suppliers.find(supplier => supplier.slug === value)?.name ?? label(value);
 
 export function StockPanel({ products, usedProducts, failed, search, onClearSearch }: { products: StockProduct[]; usedProducts: StockProduct[]; failed: boolean; search: string; onClearSearch: () => void }) {
@@ -76,6 +60,7 @@ export function StockPanel({ products, usedProducts, failed, search, onClearSear
   if (sort === 'oldest') shown.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   if (sort === 'name') shown.sort((a, b) => a.title.localeCompare(b.title));
   const visible = Math.max(24, Math.min(Number(params.get('show')) || 24, shown.length));
+  const from = stockBrowseHref(Object.fromEntries(params));
 
   function update(changes: Record<string, string | undefined>) {
     const next = new URLSearchParams(params);
@@ -116,20 +101,10 @@ export function StockPanel({ products, usedProducts, failed, search, onClearSear
         <p>Contact our team for vehicle compatibility, included components and photographs.</p>
         <Link href="/contact?programme=URBAN%20Automotive">Enquire about the kits <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div> : shown.length ? <>
-        <div className={styles.grid}>{shown.slice(0, visible).map(product => <Link className={`shop-product-card ${styles.card}`} key={product.id} href={`/products/${product.handle}?variant=${product.stockedVariantId}`}>
-          <div className="shop-product-image">
-            {product.featuredImage ? (
-              <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />
-            ) : <ProductImagePlaceholder vendor={product.vendor} />}
-            <span className="shop-product-arrow"><ArrowUpRight size={18} aria-hidden="true" /></span>
-          </div>
-          <h3>{product.title}</h3>
-          <p className="shop-price">
-            {!wheelGroupSize(product) && 'From '}
-            <MoneyAmount price={product.priceRange.minVariantPrice} />
-            {wheelGroupSize(product) && ` / ${wheelGroupUnit(wheelGroupSize(product)!)}`}
-          </p>
-        </Link>)}</div>
+        <div className={styles.grid}>{shown.slice(0, visible).map(product => <ShopProductCard
+          key={product.id} product={product} from={from}
+          href={`/products/${product.handle}?variant=${product.stockedVariantId}`}
+          sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 19vw" />)}</div>
         {shown.length > visible && <button className={styles.more} onClick={() => update({ show: String(visible + 24) })}>Show more parts</button>}
       </> : <div className={styles.empty} role="status"><p>{hasFilters ? 'No in-stock parts match this selection.' : group === 'urban' ? 'No URBAN kits are currently in stock.' : group === 'used' ? 'No used OEM parts are currently in stock.' : 'No parts are currently in stock.'}</p>{hasFilters && <button onClick={clear}>Clear filters</button>}</div>}
       </div>

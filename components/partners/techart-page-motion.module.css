@@ -16,6 +16,11 @@
 .motionRoot :global(#vehicles img),
 .motionRoot :global(#departments img[data-range-photo]),
 .motionRoot :global(#selected .shop-product-image img) { transition: opacity 350ms ease; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .motionRoot :global(#selected .shop-product-card) {
+    transition: opacity 480ms ease var(--reveal-delay, 0ms), translate 550ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms), transform 220ms ease-out;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .motionRoot :global(*) { transition: none !important; }
   .motionRoot :global([data-reveal-pending]) { opacity: 1; translate: none; }

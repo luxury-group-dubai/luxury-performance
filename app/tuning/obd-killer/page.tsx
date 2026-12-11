@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { ActionArrow } from '@/components/action-arrow';
 import { getProduct } from '@/lib/shop/storefront';
-import { money } from '@/lib/shop/types';
+import { MoneyAmount } from '@/components/shop/money-amount';
 import { defaultSocialImage } from '@/lib/social-images';
 import styles from '../tuning.module.css';
 import { ObdAddToCart } from './add-to-cart';
@@ -68,7 +68,7 @@ export default async function ObdKillerPage() {
           <p>A plug-in module that clears supported, recurring catalyst and petrol particulate filter (OPF/GPF) fault codes after exhaust work on compatible track cars.</p>
           {product && variant && (
             <div className={styles.offer}>
-              <data className={styles.price} value={variant.price.amount}>{money(variant.price)}</data>
+              <data className={styles.price} value={variant.price.amount}><MoneyAmount price={variant.price} /></data>
               <ObdAddToCart
                 handle={product.handle}
                 title={product.title}

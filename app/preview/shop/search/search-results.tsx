@@ -1,17 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDownWideNarrow, ArrowUpRight } from 'lucide-react';
+import { ArrowDownWideNarrow } from 'lucide-react';
 import { ActionArrow } from '@/components/action-arrow';
 import { CatalogChoice } from '@/components/shop/catalog-choice';
 import { SearchDestinationLabel } from '@/components/shop/search-destination-label';
-import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
-import { money, type CatalogProduct } from '@/lib/shop/types';
-import { isUsedPart, wheelGroupSize, wheelGroupUnit } from '@/lib/shop/used-parts';
+import { ShopProductCard } from '@/components/shop/shop-product-card';
+import type { CatalogProduct } from '@/lib/shop/types';
 import type { VehicleChoices } from '../vehicle-navigation';
 import { searchShopDestinations } from '../search';
+import { previewSearchHref } from '../search-navigation';
 import { ShopSearchField } from '../search-field';
 import headerStyles from '../shop-entry.module.css';
 import styles from './search-results.module.css';
@@ -24,6 +23,7 @@ export function SearchResults({ query, products, models }: { query: string; prod
   if (sort === 'price-down') sorted.sort((a, b) => Number(b.priceRange.minVariantPrice.amount) - Number(a.priceRange.minVariantPrice.amount));
   if (sort === 'name') sorted.sort((a, b) => a.title.localeCompare(b.title));
   const destinations = searchShopDestinations(models, query);
+  const from = previewSearchHref(query);
   const groups = [{ title: 'Brands', items: destinations.brands }, { title: 'Vehicles', items: destinations.vehicles }, { title: 'Vehicle collections', items: destinations.collections }].filter(group => group.items.length);
 
   return <div className={styles.page}>
@@ -35,10 +35,9 @@ export function SearchResults({ query, products, models }: { query: string; prod
     </header>
     <section className={styles.catalogue} aria-label="Matching parts">
       {products.length ? <>
-        <div className={styles.grid}>{sorted.slice(0, visible).map(product => <Link className={`shop-product-card ${styles.card}`} href={`/products/${product.handle}`} key={product.id}>
-          <div className="shop-product-image">{product.featuredImage ? <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw"/> : <ProductImagePlaceholder vendor={product.vendor} />}<span className="shop-product-arrow"><ArrowUpRight size={18}/></span>{isUsedPart(product) && <span className="shop-used">Used</span>}</div>
-          <h3>{product.title}</h3><p className="shop-price">{wheelGroupSize(product) ? `${money(product.priceRange.minVariantPrice)} / ${wheelGroupUnit(wheelGroupSize(product)!)}` : `From ${money(product.priceRange.minVariantPrice)}`}</p>
-        </Link>)}</div>
+        <div className={styles.grid}>{sorted.slice(0, visible).map(product => <ShopProductCard
+          key={product.id} product={product} from={from}
+          sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />)}</div>
         <p className={styles.count}>Showing {Math.min(visible, products.length)} of {products.length} parts</p>
         {visible < products.length && <button className={styles.more} onClick={() => setVisible(value => value + 24)}>SHOW MORE PARTS <ActionArrow size={16}/></button>}
       </> : <div className={styles.empty}><p>{query ? 'No parts match this search. Try a different model, brand or part name.' : 'Enter a brand, model or part name to see matching parts.'}</p><Link href="/shop" className="action-secondary">BROWSE THE SHOP <ActionArrow size={16}/></Link></div>}

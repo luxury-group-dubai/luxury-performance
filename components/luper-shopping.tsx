@@ -11,6 +11,7 @@ import { partners } from '@/lib/partners';
 import { WhatsAppIcon } from './whatsapp-icon';
 import { BrandArtwork } from './brand-artwork';
 import { ManufacturerLogo } from './shop/manufacturer-logo';
+import { PriceText } from './shop/money-amount';
 import { label } from '@/lib/shop/taxonomy';
 import styles from './luper-widget.module.css';
 
@@ -53,7 +54,7 @@ export function LuperRecommendations() {
           <span className={styles.cardCopy}>
             {(card.kind !== 'product' || showVendor) && <small>{card.kind === 'product' || card.kind === 'programme' ? card.subtitle : card.kind === 'brand' ? 'Explore the brand' : allBrands ? 'Browse all brands' : 'Browse the shop'}</small>}
             <strong>{card.title}</strong>
-            {card.price && <span>{card.price}</span>}
+            {card.price && <span><PriceText text={card.price} /></span>}
             <em>{card.kind === 'product' ? 'View product' : card.kind === 'programme' ? 'Enquire about N-LARGO' : 'Explore'} <ArrowUpRight size={12}/></em>
           </span>
         </Link>
@@ -89,7 +90,7 @@ export function LuperTeamHandoff() {
   const hint = shopping.profile.make && shopping.profile.model
     ? 'Your car and request are already filled in.' : 'Your enquiry is already filled in.';
   return <div className={styles.teamHandoff}>
-    <a className={styles.teamHandoffButton} data-channel="whatsapp" data-enquiry-source="luper_reply" href={href} target="_blank" rel="noopener noreferrer" aria-describedby={hintId}>
+    <a className={`button-squircle ${styles.teamHandoffButton}`} data-channel="whatsapp" data-enquiry-source="luper_reply" href={href} target="_blank" rel="noopener noreferrer" aria-describedby={hintId}>
       <WhatsAppIcon size={19}/><span>Ask our team on WhatsApp</span><ArrowUpRight size={15}/>
     </a>
     <p id={hintId}>{hint}</p>

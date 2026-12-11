@@ -4,6 +4,7 @@
   flex: none;
   padding: 3px 8px;
   border: 1px solid var(--stock-status-border, var(--line));
+  border-radius: 999px;
   color: var(--product-muted);
   font-size: 10px;
   font-weight: 600;

@@ -6,7 +6,7 @@ import { MoveHorizontal } from 'lucide-react';
 import { Eyebrow } from '@/components/ui';
 import styles from './valvetronic-exhaust-comparison.module.css';
 
-const imageSizes = '(max-width: 700px) 100vw, (max-width: 800px) 90vw, 720px';
+const imageSizes = '(max-width: 650px) calc(100vw - 48px), (max-width: 800px) 90vw, 720px';
 
 export function ValvetronicExhaustComparison() {
   const [split, setSplit] = useState(50);
@@ -15,11 +15,12 @@ export function ValvetronicExhaustComparison() {
     <section id="exhaust-comparison" className={styles.section} aria-labelledby="exhaust-comparison-title">
       <div className={styles.copy}>
         <Eyebrow dark>BMW M3 / G80</Eyebrow>
-        <h2 id="exhaust-comparison-title">Stock vs. Valvetronic.</h2>
-        <p id="exhaust-comparison-instructions">Drag the divider to compare exhausts on a BMW M3 (G80).</p>
+        <h2 id="exhaust-comparison-title">Stock vs. Valvetronic</h2>
+        <p id="exhaust-comparison-instructions">Drag to compare renders of the stock and Valvetronic exhausts on a BMW M3 (G80).</p>
       </div>
-      <figure className={styles.figure}>
-        <div className={styles.stage} style={{ '--split': split / 100 } as CSSProperties}>
+      <figure className={styles.figure} style={{ '--split': split / 100 } as CSSProperties}>
+        <div className={styles.labels} aria-hidden="true"><span>Stock</span><span>Valvetronic</span></div>
+        <div className={styles.stage}>
           <picture>
             <source media="(max-width: 480px)" type="image/avif" srcSet="/images/partners/valvetronic-mobile/g80.avif" />
           <Image
@@ -58,8 +59,6 @@ export function ValvetronicExhaustComparison() {
           <span className={styles.divider} aria-hidden="true" />
           <span className={styles.handle} aria-hidden="true"><MoveHorizontal size={20} strokeWidth={1.5} /></span>
         </div>
-        <div className={styles.labels} aria-hidden="true"><span>Stock</span><span>Valvetronic</span></div>
-        <figcaption className={styles.caption}>Illustrative renders based on Valvetronic reference photos.</figcaption>
       </figure>
     </section>
   );

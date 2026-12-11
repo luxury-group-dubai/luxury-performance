@@ -1,0 +1,37 @@
+.surface {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--panel-corner, 34px);
+  corner-shape: squircle;
+}
+
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background-color: var(--glass-tint, #ffffff0c);
+  background-image: linear-gradient(125deg, #ffffff0e, transparent 62%);
+  box-shadow: inset 0 0 0 1px #ffffff17;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Nine-slice the same curve on older WebKit so resizing a panel never stretches its corners. */
+@supports (not (corner-shape: squircle)) and (-webkit-mask-box-image-source: none) {
+  .surface::before {
+    border-radius: 0;
+    -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M24 0H40C60 0 64 4 64 24V40C64 60 60 64 40 64H24C4 64 0 60 0 40V24C0 4 4 0 24 0Z'/%3E%3C/svg%3E") 24 fill / var(--panel-corner, 34px) stretch;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .surface::before {
+    background: var(--upgrade-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

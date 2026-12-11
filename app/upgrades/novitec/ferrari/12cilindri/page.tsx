@@ -14,19 +14,17 @@ export const metadata: Metadata = {
 const versions = [
   {
     name: '12Cilindri N-LARGO', image: nlargoSelectorProfile,
-    href: nlargoPath, action: 'Explore N-LARGO', isNew: true,
+    href: nlargoPath, isNew: true,
     description: 'Discover the widebody project and discuss a conversion allocation or complete vehicle.',
   },
   {
     name: '12Cilindri Spider', image: novitecShopProfile('12cilindri', 'spider')?.src,
     href: shopBrandHref('novitec', { make: 'ferrari', model: '12cilindri', body: 'spider' }),
-    action: 'Explore Spider parts',
     description: 'Browse the NOVITEC parts catalogue for the Ferrari 12Cilindri Spider.',
   },
   {
     name: '12Cilindri Coupé', image: novitecShopProfile('12cilindri', 'coupe')?.src,
     href: shopBrandHref('novitec', { make: 'ferrari', model: '12cilindri', body: 'coupe' }),
-    action: 'Explore Coupé parts',
     description: 'Browse the NOVITEC parts catalogue for the Ferrari 12Cilindri Coupé.',
   },
 ];

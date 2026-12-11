@@ -20,14 +20,6 @@ const editorPickSlugs = [
   'valvetronic-huracan-valved-exhaust',
 ];
 
-const partnerStorySlugs = new Set([
-  'gintani-at-luxury-performance',
-  'novitec-at-luxury-performance',
-  'techart-porsche-upgrades-at-luxury-performance',
-  'capristo-at-luxury-performance',
-  'valvetronic-at-luxury-performance',
-]);
-
 export default async function News({ searchParams }: Props) {
   const { brand } = await searchParams;
   const selected = typeof brand === 'string' ? brand.toLowerCase() : '';
@@ -38,7 +30,7 @@ export default async function News({ searchParams }: Props) {
   const latestStories = articles.slice(0, 8);
   const leadStories = articles.slice(0, 3);
   const featured = picks.length ? picks : leadStories;
-  const partnerStories = articles.filter(article => partnerStorySlugs.has(article.slug));
+  const partnerStories = articles.filter(article => article.brandIntroduction);
 
   return <div className={styles.page}>
     <header className={styles.intro}>

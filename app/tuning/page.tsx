@@ -28,7 +28,7 @@ export default function TuningPage() {
         <div className={styles.featureCopy}>
           <h2 id="obd-killer">OBD-Killer PRO</h2>
           <p>A plug-in module for known, recurring catalyst and OPF/GPF fault codes on compatible track and motorsport cars.</p>
-          <Link href="/tuning/obd-killer" className={styles.primary}>
+          <Link href="/tuning/obd-killer" className={`${styles.primary} button-squircle`}>
             <ActionLabel>Explore OBD Killer</ActionLabel>
             <ActionArrow size={17} />
           </Link>

@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
+import { FaqSection } from '@/components/partners/partner-faq';
+import { UpgradeQuoteCard } from '@/components/partners/upgrade-quote-card';
+import upgradeTheme from '@/app/upgrades/theme.module.css';
 import logoSelection from '@/components/shop/logo-selection.module.css';
 import { carBrandPath, getCarBrands } from './catalogue';
 import styles from '../preview/shop/shop-entry.module.css';
@@ -11,6 +14,21 @@ export const metadata: Metadata = {
   alternates: { canonical: '/brands' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
 };
+
+const questions = [
+  {
+    question: 'How do I find parts for my model?',
+    answer: 'Choose your car brand above, then select your model. If the shop offers several generations or versions, match yours before choosing a part.',
+  },
+  {
+    question: 'Can I compare upgrade brands for the same car?',
+    answer: <>Yes. Each car-brand page lists the upgrade brands available for that make. You can also <Link href="/upgrades">browse by upgrade brand</Link> if you already have a manufacturer in mind.</>,
+  },
+  {
+    question: 'What if my car or version isn’t listed?',
+    answer: 'Send our Dubai team the make, model, year and exact version, along with the part you’re looking for. We’ll check what’s available for your car.',
+  },
+];
 
 export default async function Brands() {
   const manufacturers = await getCarBrands();
@@ -30,5 +48,9 @@ export default async function Brands() {
         </Link>)}
       </div>
     </nav>
+    <div className={upgradeTheme.panels}>
+      <FaqSection entries={questions} group="directory-faq" headingId="brands-faq-title" />
+      <UpgradeQuoteCard heading="Plan your next upgrade" shopHref="/shop" />
+    </div>
   </div>;
 }

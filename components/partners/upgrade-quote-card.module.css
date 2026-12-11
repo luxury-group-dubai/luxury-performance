@@ -1,0 +1,72 @@
+.wingedCard {
+  --cta-inset: clamp(24px, 4.5vw, 72px);
+  container-type: inline-size;
+  padding: var(--cta-inset) var(--cta-inset) clamp(76px, calc(14px + 18.5vw), 200px);
+}
+
+.wingedCard::after {
+  --wing-width: min(160cqi, 1120px);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  /* Crop 110 of the SVG's 364 vertical units to put its lettering just above the card edge. */
+  background: url("/brand/lxp-winged-white.svg") center bottom calc(var(--wing-width) * -110 / 934) / var(--wing-width) auto no-repeat;
+  opacity: .13;
+  pointer-events: none;
+}
+
+.support {
+  composes: wingedCard;
+  composes: surface from './upgrade-glass.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 2vw, 32px) clamp(28px, 6vw, 88px);
+  margin: 0 var(--gutter) clamp(48px, 6vw, 88px);
+  color: var(--upgrade-text);
+}
+
+.support p {
+  max-width: 46ch;
+  margin-bottom: 24px;
+  color: var(--upgrade-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.quoteActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.enquiryCta,
+.shopCta {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.enquiryCta { background: var(--accent); color: #fff; }
+.enquiryCta:is(:hover, :focus-visible) { background: #fff; color: #111; }
+.shopCta { padding-inline: 0; color: var(--upgrade-text); }
+.shopCta:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
+.quoteActions > a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .support { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .support p { margin-bottom: 16px; }
+  .quoteActions .enquiryCta { padding-inline: 14px; gap: 8px; }
+}

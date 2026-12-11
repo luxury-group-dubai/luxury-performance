@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ShoppingBag, X } from 'lucide-react';
 import { SocialIcon } from '@/components/social-links';
 import type { CatalogProduct } from '@/lib/shop/types';
-import { money } from '@/lib/shop/types';
+import { MoneyAmount } from '@/components/shop/money-amount';
 import styles from './novitec-feed.module.css';
 
 type FeedLook = { name: string; image: string; gallery?: string[]; imageRatios?: number[]; products: CatalogProduct[]; fallback: string };
@@ -82,7 +82,7 @@ export function NovitecFeed({ looks }: { looks: FeedLook[] }) {
           </div>
           <div className={styles.details} data-lenis-prevent>
             <div className={styles.dialogHead}><span className={styles.label}>Shop the look</span><h3 id="look-title">{selected.name}</h3></div>
-            <div className={styles.productList}>{selected.products.map(product => <Link href={`/products/${product.handle}`} className={styles.product} key={product.id} onClick={() => dialog.current?.close()}><span className={styles.productImage}>{product.featuredImage && <img src={`${product.featuredImage.url}${product.featuredImage.url.includes('?') ? '&' : '?'}width=240`} alt="" loading="lazy" />}</span><span><span className={styles.productName}>{product.title}</span><span className={styles.price}>From {money(product.priceRange.minVariantPrice)}</span></span><ArrowUpRight size={17} aria-hidden="true" /></Link>)}</div>
+            <div className={styles.productList}>{selected.products.map(product => <Link href={`/products/${product.handle}`} className={styles.product} key={product.id} onClick={() => dialog.current?.close()}><span className={styles.productImage}>{product.featuredImage && <img src={`${product.featuredImage.url}${product.featuredImage.url.includes('?') ? '&' : '?'}width=240`} alt="" loading="lazy" />}</span><span><span className={styles.productName}>{product.title}</span><span className={styles.price}>From <MoneyAmount price={product.priceRange.minVariantPrice} /></span></span><ArrowUpRight size={17} aria-hidden="true" /></Link>)}</div>
             {!selected.products.length && <p className={styles.empty}>Explore the available NOVITEC parts for this car.</p>}
             <div className={styles.lookLinks}><Link href={selected.fallback} className={`${styles.more} action-secondary`} onClick={() => dialog.current?.close()}>Explore all {selected.name} parts <ActionArrow size={16} /></Link>
               <a href="https://www.instagram.com/lxp.official/" target="_blank" rel="noopener noreferrer" className={`${styles.source} action-secondary`}><SocialIcon type="instagram" />View on Instagram <ActionArrow size={14} /></a>

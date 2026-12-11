@@ -1,6 +1,7 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
+import { NovitecModelCardLabel } from '../model-card-label';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -52,13 +53,13 @@ export default async function NovitecModelsForMake({ params }: Props) {
     <div className={styles.inner}>
       <PartnerBreadcrumbs partner={{ slug: 'novitec', name: 'NOVITEC' }} marque={brand.name} />
       <header className={`${styles.heading} ${copy ? styles.localHeading : ''}`}>
-        <div><h1>{copy?.heading || `Choose your ${brand.name}.`}</h1><p>{copy?.introduction || 'Select your model to explore the NOVITEC parts available for your car.'}</p></div>
+        <div><h1>{copy?.heading || `Choose your ${brand.name}`}</h1><p>{copy?.introduction || 'Select your model to explore the NOVITEC parts available for your car.'}</p></div>
         <Link href={shopBrandHref('novitec', { make: brand.tag })} className={styles.all}>Shop NOVITEC {brand.name} parts <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </header>
     </div>
     {make === 'ferrari' && <AllocationBanner compact />}
     <div className={styles.inner}>
-      {copy && <h2 className={styles.modelHeading}>Choose your {brand.name} model.</h2>}
+      {copy && <h2 className={styles.modelHeading}>Choose your {brand.name} model</h2>}
       {models.length ? <ul className={styles.grid} aria-label={`${brand.name} models`}>
         {models.map(model => {
           const version = novitecListedVariants(brand.tag, model).find(({ key }) =>
@@ -70,21 +71,21 @@ export default async function NovitecModelsForMake({ params }: Props) {
             <span className={styles.picture}>{cover
               ? <SelectorCarCutout src={cover} sizes="(max-width: 1100px) 45vw, 30vw" />
               : <Image src="/brand/novitec.svg" alt="" width={160} height={32} className={styles.placeholder} />}</span>
-            <span className={styles.cardLabel}><span><small>{brand.name}</small><strong>{novitecModelName(model)}</strong></span><ArrowUpRight size={20} aria-hidden="true" /></span>
+            <NovitecModelCardLabel make={brand.tag} brand={brand.name} name={novitecModelName(model)} />
           </Link></li>;
         })}
       </ul> : <p className={styles.empty}>No models are listed online yet. <Link href={shopBrandHref('novitec', { make: brand.tag })}>Explore available {brand.name} parts</Link> or <Link href="/contact">ask our team</Link>.</p>}
       {copy && <section className={styles.range} aria-labelledby="range-title">
         <h2 id="range-title">{copy.rangeHeading}</h2>
-        <div><p>{copy.range}</p><h3>Confirm the right fit.</h3><p>{copy.fitment}</p><h3>Plan your upgrades in Dubai.</h3><p>{copy.advice}</p>
+        <div><p>{copy.range}</p><h3>Confirm the right fit</h3><p>{copy.fitment}</p><h3>Plan your upgrades in Dubai</h3><p>{copy.advice}</p>
           {featuredParts.length > 0 && <><h3>Featured parts</h3><ul className={styles.featuredParts}>
             {featuredParts.map(part => <li key={part.handle}><Link href={productHref(part.handle)}>{part.label}</Link></li>)}
           </ul></>}
           <div className={styles.relatedLinks}>{make === 'ferrari' && <Link href="/shop/novitec/ferrari/purosangue">Shop NOVITEC Ferrari Purosangue parts</Link>}<Link href={`/contact?${new URLSearchParams({ programme: `NOVITEC ${brand.name}` })}`}>Discuss your {brand.name} specification</Link><Link href="/upgrades/novitec">Explore the full NOVITEC range</Link></div>
         </div>
       </section>}
-      {copy && relatedNews.length > 0 && <section className={styles.news} aria-labelledby="marque-news-title"><h2 id="marque-news-title">NOVITEC {brand.name} news.</h2><div>{relatedNews.map(article => <article key={article.slug}><h3><Link href={`/news/${article.slug}`}>{article.title}</Link></h3><p>{article.summary}</p></article>)}</div></section>}
-      <MoreFromBrands supplier="novitec" makes={[{ key: brand.tag, name: brand.name }]} className={styles.moreFrom} />
+      {copy && relatedNews.length > 0 && <section className={styles.news} aria-labelledby="marque-news-title"><h2 id="marque-news-title">NOVITEC {brand.name} news</h2><div>{relatedNews.map(article => <article key={article.slug}><h3><Link href={`/news/${article.slug}`}>{article.title}</Link></h3><p>{article.summary}</p></article>)}</div></section>}
+      <MoreFromBrands dark supplier="novitec" makes={[{ key: brand.tag, name: brand.name }]} className={styles.moreFrom} />
     </div>
   </div>;
 }

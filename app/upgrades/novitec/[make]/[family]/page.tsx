@@ -1,4 +1,3 @@
-import { huracanVersions } from '@/lib/shop/novitec-huracan-fitment';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
@@ -45,6 +44,5 @@ export default async function NovitecFamilyVersions({ params }: Props) {
     isNew: version.isNew,
     image: novitecShopProfile(family, version.key)?.src,
     href: shopBrandHref('novitec', { make, model: family, body: version.key }),
-    action: huracanVersions({ brand: 'novitec', make, model: family, body: version.key }).length ? 'Choose version' : 'Shop parts',
   }))} />;
 }

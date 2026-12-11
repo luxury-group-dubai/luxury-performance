@@ -33,7 +33,9 @@ export default async function NewsArchive({ searchParams }: {
   const params = await searchParams;
   const filters = groups.map(group => {
     const candidate = params[group.key];
-    const value = group.options.some(option => option.id === candidate) ? String(candidate) : '';
+    const value = group.options.find(({ id }) =>
+      id === candidate || (group.key === 'partner' && typeof candidate === 'string' && id.toLowerCase() === candidate.toLowerCase())
+    )?.id ?? '';
     return { ...group, value };
   });
   const query = typeof params.q === 'string' ? params.q.slice(0, 120) : '';

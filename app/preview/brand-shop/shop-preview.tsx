@@ -11,7 +11,7 @@ import { ArrowUpRight, Search, X, RotateCcw } from 'lucide-react';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
 import { MoreFromBrands } from '@/components/shop/more-from-brands';
-import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
+import { ShopProductCard } from '@/components/shop/shop-product-card';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { VehicleModelCardContent } from '@/components/shop/vehicle-model-cards';
 import modelCards from '@/components/shop/vehicle-model-cards.module.css';
@@ -25,7 +25,7 @@ import { TechartGenerationLinks, TechartModelRange } from '@/components/shop/tec
 import { TechartStepPicker, techartStepHeading } from '@/components/shop/techart-step-picker';
 import { filterBodyProducts, techartSelection, vehicleBodyMatch, vehicleImage, vehicleName, vehicleOptions } from '@/lib/shop/techart-fitment';
 import { cayenneImage, cayenneName, cayenneOptions } from '@/lib/shop/techart-cayenne';
-import { money, type CatalogProduct } from '@/lib/shop/types';
+import type { CatalogProduct } from '@/lib/shop/types';
 import { categoryOf, filterProducts, suppliers, tagsFor, techartGeneration, type Filters } from '@/lib/shop/taxonomy';
 import { novitecModelCover, novitecShopProfile } from '@/lib/shop/novitec-models';
 import { brandMakes, brandVehicleName } from '../shop/brand-catalogue';
@@ -263,16 +263,13 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         return <section className={styles.productSection} key={name}>
           <h2>{name}<sup>{items.length}</sup></h2>
           <div className={styles.productGrid}>{items.map(product => (
-            <ShopProductLink key={product.id} handle={product.handle} from={shopBrandHref(brand, filters)} className={`shop-product-card ${styles.productCard}`}>
-              <div className="shop-product-image">
-                {product.featuredImage ? (
-                  <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} width={600} height={600} sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />
-                ) : <ProductImagePlaceholder vendor={product.vendor} showVendor={false} />}
-                <span className="shop-product-arrow"><ArrowUpRight size={18} /></span>
-              </div>
-              <h3>{techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}</h3>
-              <p className="shop-price">From {money(product.priceRange.minVariantPrice)}</p>
-            </ShopProductLink>
+            <ShopProductCard
+              key={product.id}
+              product={product}
+              from={shopBrandHref(brand, filters)}
+              title={techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}
+              sizes="(max-width: 700px) 44vw, (max-width: 1100px) 29vw, 22vw"
+            />
           ))}</div>
         </section>;
       })}

@@ -119,7 +119,7 @@
   gap: var(--story-gap);
 }
 .feed .topGrid { gap: var(--story-gap); }
-.topGrid > .card:not(.featuredCard) h2 {
+.topGrid > .card:not(.featuredCard) :is(h2, h3) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -150,8 +150,8 @@
   gap: clamp(12px, 1.3vw, 20px);
   padding-block: 10px;
 }
-.railCopy h2 { font-size: 16px; font-weight: 700; line-height: 1.35; }
-.feedLayout .railCopy h2 { font-size: 14px; font-weight: 600; }
+.railCopy :is(h2, h4) { font-size: 16px; font-weight: 700; line-height: 1.35; }
+.feedLayout .railCopy :is(h2, h4) { font-size: 14px; font-weight: 600; }
 .railSummary {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -164,8 +164,10 @@
 }
 .railThumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .railThumb img { object-fit: cover; }
-.railThumb[data-fit="contain"] { background: linear-gradient(#101010 15%, #1c1c1c 85%); }
-.railThumb[data-fit="contain"] img { object-fit: contain; }
+.railThumb[data-fit="contain"],
+.upgradeFeed .image[data-fit="contain"] { background: linear-gradient(#101010 15%, #1c1c1c 85%); }
+.railThumb[data-fit="contain"] img,
+.upgradeFeed .image[data-fit="contain"] img { object-fit: contain; }
 .railList a:hover { color: var(--accent); }
 
 
@@ -173,23 +175,23 @@
   .feedLayout { grid-template-columns: 1fr; }
 }
 
-.featuredCard > a {
+:where(.feed) .featuredCard > a {
   display: grid;
   isolation: isolate;
 }
-.featuredCard :is(.image, .cardCopy) { grid-area: 1 / 1; }
-.featuredCard .cardCopy {
+:where(.feed) .featuredCard :is(.image, .cardCopy) { grid-area: 1 / 1; }
+:where(.feed) .featuredCard .cardCopy {
   position: relative;
   align-self: end;
   padding: clamp(28px, 6vw, 76px) clamp(16px, 2.7vw, 36px) clamp(16px, 2.7vw, 36px);
   background: linear-gradient(transparent, rgb(0 0 0 / 75%) 58%, rgb(0 0 0 / 88%));
   color: #fff;
 }
-.featuredCard .summary { margin-top: 8px; color: #f5f5f2; }
+:where(.feed) .featuredCard .summary { margin-top: 8px; color: #f5f5f2; }
 
 @media (max-width: 700px) {
-  .topGrid .featuredCard :is(.image, .cardCopy) { grid-area: auto; }
-  .topGrid .featuredCard .cardCopy {
+  .feed .featuredCard :is(.image, .cardCopy) { grid-area: auto; }
+  .feed .featuredCard .cardCopy {
     padding: 18px 16px 20px;
     background: #181818;
   }
@@ -215,32 +217,81 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.featuredCard .storyMeta { color: #f5f5f2; }
-.featuredCard .brandLabel { background: rgb(255 255 255 / 18%); color: #fff; }
+:where(.feed) .featuredCard .storyMeta { color: #f5f5f2; }
+:where(.feed) .featuredCard .brandLabel { background: rgb(255 255 255 / 18%); color: #fff; }
+
+.upgradeFeed .topGrid { gap: var(--story-gap); }
+.upgradeFeed .featuredCard:first-child .image { aspect-ratio: 2 / 1; }
+.upgradeFeed .featuredCard .cardCopy { padding-top: clamp(14px, 1.3vw, 22px); }
+.upgradeFeed .featuredCard h3 {
+  font-size: clamp(23px, 2.2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.upgradeFeed .featuredCard .summary { margin-top: 8px; }
+.compactStories {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--story-gap);
+  align-items: start;
+}
+.compactStories .card:not(.featuredCard) h3 { font-size: clamp(19px, 1.8vw, 26px); }
+.compactStories .railMore { margin-top: 12px; }
+.compactStories[data-single] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 701px) {
+  .compactStories[data-single] .featuredCard > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--story-gap);
+  }
+  .compactStories[data-single] .featuredCard .cardCopy { padding: 0; }
+}
+@media (max-width: 700px) {
+  .compactStories { grid-template-columns: minmax(0, 1fr); }
+  .upgradeFeed .featuredCard:first-child .image { aspect-ratio: 16 / 9; }
+}
+.upgradeFeed .card:not(.featuredCard) .cardCopy { padding-top: 14px; }
+.upgradeFeed :is(.summary, .railSummary, .storyMeta) { color: var(--upgrade-muted); }
+.upgradeFeed .brandLabel { background: #ffffff16; color: var(--upgrade-text); }
+.upgradeFeed .railList a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.upgradeFeed .railMore {
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.upgradeFeed .railMore:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
 .newsletter { margin-top: clamp(40px, 6vw, 90px); }
 
-.heroArtwork[data-hero-logo] img {
-  filter: blur(7px) brightness(var(--story-artwork-brightness, .75));
+.heroArtwork {
+  --news-logo-width: min(72%, 560px);
+  --story-photo-blur: 7px;
+}
+.image[data-news-logo],
+.railThumb[data-news-logo] { container-type: inline-size; }
+.brandArtwork[data-news-logo] img {
+  filter: blur(var(--story-photo-blur, clamp(1.25px, .75cqw, 7px))) brightness(var(--story-artwork-brightness, .75));
   scale: 1.08;
 }
-.heroArtwork[data-hero-logo]::after {
+.brandArtwork[data-news-logo]::after {
   position: absolute;
   inset: 0;
-  background: var(--story-brand-logo) center / 72% auto no-repeat;
+  background: var(--story-brand-logo) center / var(--news-logo-width, min(56%, 380px)) auto no-repeat;
   pointer-events: none;
   content: '';
 }
 
-.heroArtwork[data-hero-logo]::after { background-size: min(72%, 560px) auto; }
-
-[data-hero-logo="valvetronic"].heroArtwork { --story-brand-logo: url('/brand/valvetronic-wordmark.svg'); }
-[data-hero-logo="capristo"].heroArtwork { --story-brand-logo: url('/brand/capristo.svg'); }
-[data-hero-logo="techart"].heroArtwork { --story-brand-logo: url('/brand/techart.svg'); }
-[data-hero-logo="novitec"].heroArtwork { --story-brand-logo: url('/brand/novitec.svg'); --story-artwork-brightness: 1; }
-.heroArtwork[data-hero-logo="capristo"]::after { filter: brightness(0) invert(1); }
-
-[data-hero-logo="gintani"].heroArtwork { --story-brand-logo: url('/brand/gintani.png'); }
+.brandArtwork[data-news-logo="valvetronic"] { --story-brand-logo: url('/brand/valvetronic-wordmark.svg'); }
+.brandArtwork[data-news-logo="capristo"] { --story-brand-logo: url('/brand/capristo.svg'); }
+.brandArtwork[data-news-logo="capristo"]::after { filter: brightness(0) invert(1); }
+.brandArtwork[data-news-logo="techart"] { --story-brand-logo: url('/brand/techart.svg'); }
+.brandArtwork[data-news-logo="novitec"] { --story-brand-logo: url('/brand/novitec.svg'); --story-artwork-brightness: 1; }
+.brandArtwork[data-news-logo="gintani"] { --story-brand-logo: url('/brand/gintani.png'); }
 
 .railMore {
   display: inline-flex;

@@ -20,7 +20,7 @@ export function ObdAddToCart({ handle, title, variantId, variantTitle, available
   return (
     <button
       type="button"
-      className={styles.primary}
+      className={`${styles.primary} button-squircle`}
       disabled={!availableForSale || busy}
       onClick={() => add({ handle, title, variantId, variantTitle, quantity: 1 })}
     >

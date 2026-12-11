@@ -12,9 +12,10 @@ import { PurosangueFilm } from '@/components/purosangue/film';
 import { NovitecModels } from '@/components/home/novitec-models';
 import { NovitecFeatureFilm } from '@/components/home/novitec-feature-film';
 import { ValvetronicVehicles } from '@/components/home/valvetronic-vehicles';
-import { HomeApproach } from '@/components/home/approach';
+import { HomeFaq } from '@/components/partners/partner-faq';
+import { HomeQuoteCard } from '@/components/partners/upgrade-quote-card';
+import upgradeTheme from './upgrades/theme.module.css';
 import { Reveal } from '@/components/reveal';
-import { Closing } from '@/components/closing';
 import { defaultSocialImage } from '@/lib/social-images';
 import { contact, socialLinks } from '@/lib/content';
 
@@ -98,7 +99,9 @@ export default function Home() {
     <PurosangueFilm />
     <NovitecFeatureFilm />
     <ValvetronicVehicles />
-    <HomeApproach />
-    <Closing />
+    <div className={upgradeTheme.panels}>
+      <HomeFaq />
+      <HomeQuoteCard />
+    </div>
   </>;
 }

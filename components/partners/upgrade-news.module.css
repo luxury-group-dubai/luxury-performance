@@ -1,0 +1,12 @@
+.section {
+  --story-gap: clamp(18px, 2vw, 32px);
+  padding: clamp(48px, 6vw, 88px) var(--gutter);
+  background: var(--upgrade-bg);
+  color: var(--upgrade-text);
+}
+
+.heading {
+  margin: 0 0 clamp(18px, 2.4vw, 36px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}

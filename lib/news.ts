@@ -5,6 +5,7 @@ type NewsPhoto = { src: string; alt: string; framing?: 'close-up' };
 export type NewsArticle = {
   slug: string;
   brand: string;
+  brandIntroduction?: boolean;
   marque?: string;
   title: string;
   summary: string;
@@ -19,7 +20,7 @@ export type NewsArticle = {
   detail: string;
   detailHeading?: string;
   detailImages?: readonly NewsPhoto[];
-  sections: readonly { heading: string; text: string; image?: NewsPhoto; link?: { href: string; label: string } }[];
+  sections: readonly { heading: string; text: string; image?: NewsPhoto & { caption: string }; link?: { href: string; label: string } }[];
   gallery: readonly string[];
   galleryTheme?: 'dark';
   galleryFrames?: readonly { alt: string; caption: string; wide?: boolean }[];
@@ -191,12 +192,13 @@ const capristo12Cilindri: NewsArticle = {
 
 const valvetronicIntroduction: NewsArticle = {
   slug: 'valvetronic-at-luxury-performance',
+  brandIntroduction: true,
   brand: 'Valvetronic Designs',
   title: 'Valvetronic Designs at Luxury Performance in Dubai, UAE',
   summary: 'Explore Valvetronic exhausts through our Dubai team, from choosing a sound to checking exactly what fits your car.',
   description: 'Meet Valvetronic Designs at Luxury Performance in Dubai. Explore vehicle-specific exhaust systems, valve control and fitment support from our team.',
   image: '/images/valvetronic-stories/exhaust.jpg',
-  cardImage: '/images/news-partners/valvetronic.webp',
+  cardImage: '/images/valvetronic-stories/exhaust.jpg',
   heroLogo: 'valvetronic',
   imageAlt: 'Valvetronic Designs exhaust system photographed by the manufacturer',
   detailHeading: 'A different sound for different drives',
@@ -237,12 +239,13 @@ const valvetronicIntroduction: NewsArticle = {
 
 const capristoIntroduction: NewsArticle = {
   slug: 'capristo-at-luxury-performance',
+  brandIntroduction: true,
   brand: 'CAPRISTO',
   title: 'CAPRISTO at Luxury Performance in Dubai, UAE',
   summary: 'A guide to choosing a CAPRISTO exhaust through Luxury Performance in Dubai, from valve control to fitment.',
   description: 'Explore CAPRISTO exhaust systems through Luxury Performance in Dubai. Find out how to compare configurations, check fitment and plan installation.',
   image: '/images/capristo-stories/12cilindri-muffler.webp',
-  cardImage: '/images/news-partners/capristo.webp',
+  cardImage: '/images/capristo-stories/12cilindri-muffler.webp',
   heroLogo: 'capristo',
   imageAlt: 'CAPRISTO valved exhaust photographed against a dark backdrop',
   detailHeading: 'Begin with the sound you want',
@@ -261,13 +264,14 @@ const capristoIntroduction: NewsArticle = {
 
 const techartBrandIntroduction: NewsArticle = {
   slug: 'techart-porsche-upgrades-at-luxury-performance',
+  brandIntroduction: true,
   brand: 'TECHART',
   marque: 'Porsche',
   title: 'TECHART at Luxury Performance in Dubai, UAE',
   summary: 'How to plan a TECHART Porsche build in Dubai, from the first carbon detail to a complete specification.',
   description: 'Explore TECHART Porsche upgrades through Luxury Performance in Dubai, with guidance on styling, wheel fitment and planning a complete build.',
   image: '/images/partners/techart-gtstreet-r-rear-detail.webp',
-  cardImage: '/images/news-partners/techart.webp',
+  cardImage: '/images/partners/techart-gtstreet-r-rear-detail.webp',
   heroLogo: 'techart',
   imageAlt: 'Rear bodywork detail of a TECHART GTstreet R',
   detailHeading: 'Start with the Porsche you want to build',
@@ -286,12 +290,13 @@ const techartBrandIntroduction: NewsArticle = {
 
 const novitecIntroduction: NewsArticle = {
   slug: 'novitec-at-luxury-performance',
+  brandIntroduction: true,
   brand: 'NOVITEC',
   title: 'NOVITEC at Luxury Performance in Dubai, UAE',
   summary: 'From individual carbon parts to complete widebody projects, explore NOVITEC through Luxury Performance in Dubai.',
   description: 'Discover NOVITEC at Luxury Performance in Dubai, covering carbon-fibre upgrades, wheels, exhausts and model-specific build planning.',
   image: '/images/novitec-stories/cullinan-overdose-s-intro.jpg',
-  cardImage: '/images/news-partners/novitec.webp',
+  cardImage: '/images/novitec-stories/cullinan-overdose-s-intro.jpg',
   heroLogo: 'novitec',
   imageAlt: 'Rolls-Royce Cullinan Overdose S by SPOFEC',
   detailHeading: 'Start with the change you want to see',
@@ -310,12 +315,13 @@ const novitecIntroduction: NewsArticle = {
 
 const gintaniIntroduction: NewsArticle = {
   slug: 'gintani-at-luxury-performance',
+  brandIntroduction: true,
   brand: 'Gintani',
   title: 'Gintani at Luxury Performance in Dubai, UAE',
   summary: 'Explore Gintani exhausts through our Dubai team, with advice on sound, configuration and fitment for your car.',
   description: 'Discover Gintani at Luxury Performance in Dubai. Explore vehicle-specific exhaust systems and get help choosing the right configuration.',
   image: '/images/partners/gintani-svj-flames-cinematic.webp',
-  cardImage: '/images/news-partners/gintani.webp',
+  cardImage: '/images/partners/gintani-svj-flames-cinematic.webp',
   heroLogo: 'gintani',
   imageAlt: 'Red Lamborghini Aventador SVJ with a Gintani exhaust at night',
   detailHeading: 'The sound is only part of the decision',
@@ -350,15 +356,15 @@ const gintaniIntroduction: NewsArticle = {
 };
 
 const gintaniSvjPhotos = [
-  { src: 'https://cdn.shopify.com/s/files/1/0245/4333/0400/products/SVJValveless.png?v=1678652592&width=1200', alt: 'Gintani non-valved exhaust system for the Aventador SVJ and Ultimae' },
-  { src: 'https://cdn.shopify.com/s/files/1/0245/4333/0400/products/F1.png?v=1678652592&width=1200', alt: 'Gintani Aventador SVJ and Ultimae full exhaust assembly' },
+  { src: 'https://cdn.shopify.com/s/files/1/0245/4333/0400/products/SVJValveless.png?v=1678652592&width=1200', alt: 'Gintani non-valved exhaust system for the Aventador SVJ and Ultimae', caption: 'The SVJ and Ultimae share this non-valved layout. Gintani also offers a switchable version.' },
+  { src: 'https://cdn.shopify.com/s/files/1/0245/4333/0400/products/F1.png?v=1678652592&width=1200', alt: 'Gintani Aventador SVJ and Ultimae full exhaust assembly', caption: 'Gintani hand TIG-welds the rear section and header pipes from 304 stainless steel.' },
   { src: '/images/gintani-stories/svj-heat-shielded-pipes.webp', alt: 'Pair of heat-shielded Gintani Aventador SVJ exhaust pipes' },
   { src: '/images/gintani-stories/svj-logo-detail.webp', alt: 'Gintani exhaust welds and logo plate on the Aventador SVJ system', framing: 'close-up' },
 ] as const;
 
 const gintaniAventadorSvj: NewsArticle = {
   slug: 'gintani-lamborghini-aventador-svj-exhaust',
-  brand: 'GINTANI',
+  brand: 'Gintani',
   marque: 'Lamborghini',
   title: 'Gintani’s V12 Exhaust for the Aventador SVJ',
   summary: 'What comes with Gintani’s SVJ and Ultimae system, and how to choose between valved and non-valved configurations.',
@@ -406,6 +412,61 @@ const gintaniAventadorSvj: NewsArticle = {
   source: 'https://www.gintani.com/exhaust/lamborghini-aventador-svj-exhaust',
 };
 
+const cullinanMedia = '/images/novitec-stories/cullinan-overdose-s';
+const cullinanPhotos = {
+  rearQuarter: { src: `${cullinanMedia}/hero-rear-three-quarter.webp`, alt: 'White Rolls-Royce Black Badge Cullinan in rear three-quarter view, showing the SPOFEC OVERDOSE S rear arches' },
+  frontQuarter: { src: `${cullinanMedia}/front-three-quarter.webp`, alt: 'Front three-quarter view of the white SPOFEC Cullinan with its widened front arches and black wheels' },
+  profile: { src: `${cullinanMedia}/side-profile.webp`, alt: 'Side profile of the lowered Cullinan showing how the sill joins the front and rear arch extensions', caption: 'Below the doors, a deeper sill carries the line of the front arch all the way to the rear wheel.' },
+  wheel: { src: `${cullinanMedia}/sp3-wheel.webp`, alt: 'Close-up of the black 24-inch SPOFEC SP3 forged wheel on the Cullinan', caption: 'SPOFEC and Vossen designed the 24-inch SP3 wheel to fill the wider arches of the OVERDOSE S.' },
+  rearDetail: { src: `${cullinanMedia}/rear-detail.webp`, alt: 'Cullinan rear corner showing the tail lamp, flared arch and integrated exhaust outlet' },
+  rearWidth: { src: `${cullinanMedia}/rear-width.webp`, alt: 'Rear view of the Cullinan showing how far the white wheel arches extend beyond the tailgate' },
+};
+
+const cullinanOverdoseS: NewsArticle = {
+  slug: 'novitec-rolls-royce-cullinan-overdose-s',
+  brand: 'NOVITEC',
+  marque: 'Rolls-Royce',
+  title: 'Why NOVITEC Made the Rolls-Royce Cullinan 12 cm Wider',
+  summary: 'On the SPOFEC OVERDOSE S, the rear arches reach six centimetres farther out on each side. The best view of this Black Badge is from behind.',
+  description: 'See how NOVITEC’s SPOFEC OVERDOSE S reshapes the Rolls-Royce Black Badge Cullinan with wider arches, 24-inch forged wheels and a lower ride height.',
+  image: cullinanPhotos.rearQuarter.src,
+  imageAlt: cullinanPhotos.rearQuarter.alt,
+  cardImage: cullinanPhotos.rearQuarter.src,
+  detailHeading: 'Start at the tailgate',
+  detail: 'Stand directly behind the white Cullinan in these photographs and trace a line down from either tail lamp. Before your eye reaches the tyre, the body has swept another hand’s breadth outwards. Those broad white shoulders are the work of SPOFEC, the Rolls-Royce division of NOVITEC. The initials come from the first two letters of each word in Spirit of Ecstasy, the little figure at the other end of the bonnet. Here the subject is the Black Badge Cullinan, and the conversion is called OVERDOSE S. It adds ten centimetres across the front arches and twelve across the rear, bringing the body to 2.12 metres at its widest point.',
+  sections: [
+    {
+      heading: 'Where the extra width goes',
+      text: 'Walk round to the nose and the grille looks much as you remember it. The real change starts below the headlamps. SPOFEC replaces the entire front bumper, spreading the mesh intakes into the corners under the new arches. In the side view you can follow the edge of that bumper round the front wheel and into a deeper sill beneath the doors. The sill then sweeps out to meet the wider rear arch. That connecting piece does a lot of visual work on a car with this much distance between its axles. Cover the bottom half of the side photograph and you still have the tall glass and straight roofline of a familiar Cullinan. Uncover it and the whole car seems to sit differently.',
+      image: cullinanPhotos.profile,
+      link: { href: '/products/spofec-aerodynamics-overdose-s-kit-pu-rim-cullinan-series-i', label: 'View the Cullinan OVERDOSE S body kit' },
+    },
+    {
+      heading: 'A wheel face big enough for the arch',
+      text: 'Widen the arches and the next decision is what to put inside them. SPOFEC and Vossen developed the SP3, a forged 24-inch wheel with a broad, almost closed face. On the white Black Badge the dark finish picks up the grille and the window surrounds. A polished face would catch the light across a much larger area, changing which part of the car you notice first. The detail photograph also explains a small surprise in the specification. The rear bodywork flares farther than the front, yet all four rims measure ten inches across and use a 295/30 R24 tyre. The visible difference in width comes from the shape of the body. You can see it most clearly looking forward along the flank from the rear wheel.',
+      image: cullinanPhotos.wheel,
+    },
+    {
+      heading: 'What the 40 mm drop changes',
+      text: 'There are two narrow bands above each wheel in the profile shot. One is the black tyre sidewall. The other is the gap between the tyre and the painted arch. The tyre’s 30-series marking means its nominal sidewall height is 30 per cent of its 295 mm width, or about 89 mm. The gap above it is where the suspension comes in. SPOFEC pairs the SP3 setup with a control module for the factory air suspension, lowering the Cullinan by roughly 40 mm. If you already own one, picture the ramp into your usual parking space. Those four centimetres are worth considering alongside the way the wheel fills the arch.',
+    },
+    {
+      heading: 'Behind the rear bumper',
+      text: 'The exhaust outlets sit inside the new rear bumper, one on either side of the diffuser. They give the eye a pair of reference points low down on a tall, square tail. The sound is a separate choice. SPOFEC offers a stainless-steel sports exhaust with optional butterfly valves, so the driver can change the V12’s voice while the outlets look the same from the street. The company also offers its N-TRONIC engine module. On the twin-turbo Black Badge it quotes 520 kW and 1,060 Nm. Peak torque arrives at 1,800 rpm, long before the engine reaches peak power at 5,400 rpm. Those are figures for the tuned engine. The OVERDOSE S body kit can be specified on its own.',
+    },
+    {
+      heading: 'OVERDOSE S or S2?',
+      text: 'The car photographed here is the original-generation Black Badge Cullinan. For this shape, the OVERDOSE S widebody carries SPOFEC part number R6 333 03. The later Cullinan Series II has a separate kit called OVERDOSE S2. A useful clue when you’re looking through photographs is the front lighting. On the Series II, the daytime running lights extend vertically towards the lower bumper. For a fitment enquiry, send our Dubai team the year, exact model and a front three-quarter photograph of your car. If it’s the car in this gallery that caught your eye, include the side view as well. That shows us the combination of bodywork, wheels and ride height you have in mind.',
+    },
+  ],
+  gallery: [],
+  detailImages: [cullinanPhotos.rearWidth, cullinanPhotos.wheel, cullinanPhotos.rearDetail, cullinanPhotos.profile, cullinanPhotos.rearQuarter, cullinanPhotos.frontQuarter],
+  link: '/shop/novitec/rolls-royce/cullinan/series-i',
+  linkLabel: 'Shop NOVITEC parts for the original Cullinan',
+  fitmentHref: '/contact',
+  source: 'https://www.novitecgroup.com/en/news/spofec-rolls-royce-cullinan-overdose-s/',
+};
+
 // Keep the original NOVITEC stories in their existing editorial order.
 const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
   slug: `novitec-${story.marque.toLowerCase()}-${story.slug}`,
@@ -430,6 +491,7 @@ const novitecNews: readonly NewsArticle[] = novitecStories.map(story => ({
 }));
 
 export const newsArticles: readonly NewsArticle[] = [
+  cullinanOverdoseS,
   gintaniAventadorSvj,
   capristo12Cilindri,
   valvetronicHuracan,

@@ -1,8 +1,10 @@
 .section {
+  composes: surface from './upgrade-glass.module.css';
   --comparison-muted: #b9babc;
-  padding: clamp(44px, 5vw, 72px) var(--gutter) clamp(40px, 4.5vw, 64px);
-  background: #171819;
-  color: #f5f4f0;
+  margin-inline: var(--gutter);
+  padding-top: clamp(28px, 4.5vw, 72px);
+  overflow: clip;
+  color: var(--upgrade-text);
   text-align: center;
 }
 
@@ -11,6 +13,7 @@
 }
 
 .copy {
+  width: calc(100% - 2 * clamp(16px, 4vw, 48px));
   max-width: 720px;
   margin-inline: auto;
   margin-bottom: 22px;
@@ -22,7 +25,6 @@
 }
 
 .copy h2 {
-  font-size: clamp(27px, 4.1vw, 52px);
   text-wrap: balance;
 }
 
@@ -33,6 +35,9 @@
 }
 
 .figure {
+  --track-inset: 28%;
+  --track-width: calc(100% - 2 * var(--track-inset));
+  --split-position: calc(var(--track-inset) + var(--split) * var(--track-width));
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
@@ -41,9 +46,6 @@
 .stage {
   --handle-size: 44px;
   --handle-radius: calc(var(--handle-size) / 2);
-  --track-inset: 28%;
-  --track-width: calc(100% - 2 * var(--track-inset));
-  --split-position: calc(var(--track-inset) + var(--split) * var(--track-width));
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
@@ -91,11 +93,10 @@
 
 .divider {
   position: absolute;
-  inset-block: 3%;
+  inset-block: 0 3%;
   left: var(--split-position);
   width: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(transparent, #fff 14% 86%, transparent);
+  background: linear-gradient(#fff9, #fff 14% 86%, transparent);
   filter: drop-shadow(0 0 1px #171717a0);
   pointer-events: none;
 }
@@ -122,33 +123,25 @@
 }
 
 .labels {
-  display: flex;
-  justify-content: space-between;
-  width: 64%;
-  margin-inline: auto;
-  padding-top: 12px;
-  border-top: 1px solid #fff3;
+  display: grid;
+  grid-template-columns: var(--split-position) minmax(0, 1fr);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .12em;
+  letter-spacing: .06em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
-.caption {
-  margin-top: 10px;
-  padding-inline: var(--gutter);
-  color: var(--comparison-muted);
-  font-size: 11px;
-  line-height: 1.5;
+.labels span { padding: 0 clamp(4px, 1.2vw, 10px) 6px; }
+.labels span:first-child { text-align: right; }
+.labels span:last-child { border-inline-start: 1px solid #fff9; text-align: left; }
+
+@media (max-width: 360px) {
+  .labels { font-size: 9px; letter-spacing: 0; }
 }
 
 @media (max-width: 700px) {
   .copy {
     margin-bottom: 16px;
-  }
-
-  .figure {
-    width: calc(100% + 2 * var(--gutter));
-    margin-inline: calc(-1 * var(--gutter));
   }
 }

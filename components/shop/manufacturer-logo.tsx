@@ -28,14 +28,14 @@ const emblems: Record<string, { src: string; lightSrc?: string; width: number; h
   mclaren: { src: '/brand/navigation/wordmarks/mclaren.svg', lightSrc: '/brand/navigation/wordmarks/mclaren-dark.svg', width: 610, height: 60 },
   mercedes: { src: '/brand/navigation/mercedes.png', width: 2000, height: 1152 },
   porsche: { src: '/brand/navigation/porsche.png', width: 1525, height: 2000 },
-  rolls_royce: { src: '/brand/navigation/rolls-royce.png', width: 1310, height: 1312 },
+  rolls_royce: { src: '/brand/crests/rolls-royce-badge.webp', width: 369, height: 646 },
 };
 
 /** Shared artwork for both shop entry paths and every brand's manufacturer selector. */
-export function ManufacturerLogo({ make, name, preferEmblem = false, paper = false }: { make: string; name: string; preferEmblem?: boolean; paper?: boolean }) {
+export function ManufacturerLogo({ make, name, preferEmblem = false, paper = false, emblemSizes = '(max-width: 700px) 160px, 320px' }: { make: string; name: string; preferEmblem?: boolean; paper?: boolean; emblemSizes?: string }) {
   const emblem = preferEmblem ? emblems[make] : undefined;
   if (emblem) return <span className={styles.emblem}>
-    <Image src={paper ? emblem.lightSrc ?? emblem.src : emblem.src} width={emblem.width} height={emblem.height} alt="" data-emblem={make} sizes="(max-width: 700px) 160px, 320px" />
+    <Image src={paper ? emblem.lightSrc ?? emblem.src : emblem.src} width={emblem.width} height={emblem.height} alt="" data-emblem={make} sizes={emblemSizes} />
   </span>;
   const menu = manufacturerLogos[make] ? undefined : vehicleMenu.find(item => item.href.endsWith(`make=${make}`));
   const artwork = manufacturerLogos[make] ?? valvetronicVehicles.find(item => item.make === make || item.mark.replaceAll('-', '_') === make);
