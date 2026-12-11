@@ -163,7 +163,7 @@ const capristo12Cilindri: NewsArticle = {
     },
     {
       heading: 'Give the rear silencer a fair comparison',
-      text: 'If the car still has its original centre section, that gives you a useful baseline. Drive a route you know before changing anything and recall the moments you care about most. That could be a short stretch of motorway where a persistent note would wear on you, or the run up through second gear where you would like to hear the engine more clearly. After fitting, take the same route in the same drive mode. It is an easier way to judge the change than trying to remember how the car sounded in a workshop. If the rear silencer gives you what you wanted, you can leave the centre section alone. If you still want a change, you have a better brief for the next part.',
+      text: 'CAPRISTO lists this rear silencer (02FE14903010) without public-road approval. Confirm the requirements for your intended use before ordering. To compare the sound, use the same closed course before and after fitting, at similar speeds and in the same drive mode. If the car still has its original centre section, leave it in place for the comparison so you can hear what the rear silencer changes on its own.',
     },
     {
       heading: 'Look at the tailpipes in daylight',
