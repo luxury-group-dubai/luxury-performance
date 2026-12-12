@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AssistantRuntimeProvider, AssistantModalPrimitive, ThreadPrimitive, MessagePrimitive,
@@ -121,10 +121,10 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 600px)').matches);
   const content = useRef<HTMLDivElement>(null);
   const { triggerRef, attachPanel, measurePanel } = useLuperLauncherTransition(content);
-  const changeOpen = (next: boolean) => {
+  const changeOpen = useCallback((next: boolean) => {
     if (!next) measurePanel();
     setOpen(next);
-  };
+  }, [measurePanel]);
   useLuperMobileKeyboard(content, open && mobile);
   const wasOpen = useRef(false);
   useEffect(() => {
@@ -142,11 +142,11 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
   useEffect(() => {
     if (!open) return;
     const observer = new MutationObserver(() => {
-      if (document.querySelector('.site-header.menu-is-open, dialog[open]')) setOpen(false);
+      if (document.querySelector('.site-header.menu-is-open, dialog[open]')) changeOpen(false);
     });
     observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'open'] });
     return () => observer.disconnect();
-  }, [open]);
+  }, [open, changeOpen]);
 
   return <AssistantRuntimeProvider runtime={runtime}><LuperEnquiryProvider onNavigate={() => changeOpen(false)}>
     <AssistantModalPrimitive.Root open={open} onOpenChange={changeOpen} unstable_openOnRunStart={false} modal={mobile}>

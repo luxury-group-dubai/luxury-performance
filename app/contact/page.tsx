@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { defaultSocialImage } from '@/lib/social-images';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { ActionArrow } from '@/components/action-arrow';
+import { SocialIcon } from '@/components/social-links';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { EnquiryForm } from '@/components/enquiry-form';
-import { contact } from '@/lib/content';
+import { contact, instagram } from '@/lib/content';
 import { resolveEnquiryInterests } from '@/lib/enquiry-interests';
 const title = 'Contact Luxury Performance | Dubai';
 const description = 'Contact Luxury Performance in Al Quoz, Dubai for auto parts, vehicle fitment, stock and installation enquiries. Call, email, WhatsApp or get directions.';
@@ -34,9 +35,15 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         <a className="contact-directions" href={contact.maps} target="_blank" rel="noopener noreferrer">
           <MapPin size={16} aria-hidden="true" />Directions
         </a>
-        <a className="contact-email" href={`mailto:${contact.email}`}>
-          <Mail size={16} aria-hidden="true" />{contact.email}
-        </a>
+        <div className="contact-secondary">
+          <a href={`mailto:${contact.email}`}>
+            <Mail size={16} aria-hidden="true" />{contact.email}
+          </a>
+          <a href={instagram.href} target="_blank" rel="noopener noreferrer"
+            aria-label={`${instagram.handle} on Instagram`}>
+            <SocialIcon type={instagram.icon} />{instagram.handle}
+          </a>
+        </div>
       </div>
     </header>
     <EnquiryForm initialInterest={interest} initialVehicle={typeof query.vehicle==='string'?query.vehicle.slice(0,150):''} programme={typeof query.programme==='string'?query.programme.slice(0,100):''} />

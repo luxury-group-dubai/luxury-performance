@@ -5,15 +5,23 @@ import ts from 'typescript';
 
 const calls = [];
 let failVercel = false;
-const module = { exports: {} };
-const code = ts.transpileModule(readFileSync(new URL('../lib/enquiry-analytics.ts', import.meta.url), 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-new Function('require', 'module', 'exports', code)(() => ({ track: (...args) => {
-  if (failVercel) throw new Error('Blocked');
-  calls.push(args);
-} }), module, module.exports);
-const { contactChannel, enquirySource, analyticsUrl, trackEnquiryEvent } = module.exports;
+function loadModule(name, requireModule) {
+  const module = { exports: {} };
+  const code = ts.transpileModule(readFileSync(new URL(`../lib/${name}.ts`, import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  new Function('require', 'module', 'exports', code)(requireModule, module, module.exports);
+  return module.exports;
+}
+const consent = loadModule('analytics-consent');
+const { contactChannel, enquirySource, analyticsUrl, trackEnquiryEvent } = loadModule('enquiry-analytics', name => {
+  if (name === './analytics-consent') return consent;
+  assert.equal(name, '@vercel/analytics');
+  return { track: (...args) => {
+    if (failVercel) throw new Error('Blocked');
+    calls.push(args);
+  } };
+});
 
 test('recognizes contact links without accepting lookalike WhatsApp hosts', () => {
   assert.equal(contactChannel('https://wa.me/971565155886?text=private'), 'whatsapp');
@@ -36,6 +44,7 @@ test('records only source and path, isolates previews, and survives blocked anal
   const original = globalThis.window;
   try {
     globalThis.window = {
+      localStorage: { getItem: () => 'accepted' },
       location: new URL('https://www.luxuryperformance.com/contact?name=private&details=secret'),
       gtag: (...args) => google.push(args),
     };
@@ -56,5 +65,57 @@ test('records only source and path, isolates previews, and survives blocked anal
     failVercel = false;
     if (original === undefined) delete globalThis.window;
     else globalThis.window = original;
+  }
+});
+
+test('enquiry tracking respects first visit, refusal, withdrawal and inaccessible storage', () => {
+  const original = globalThis.window;
+  const google = [];
+  const before = calls.length;
+  const state = new Map();
+  try {
+    globalThis.window = {
+      location: new URL('https://www.luxuryperformance.com/contact'),
+      gtag: (...args) => google.push(args),
+      localStorage: { getItem: key => state.get(key) ?? null, setItem: (key, value) => state.set(key, value) },
+    };
+    trackEnquiryEvent('phone_click');
+    consent.saveAnalyticsConsent('rejected');
+    trackEnquiryEvent('phone_click');
+    assert.equal(calls.length, before);
+    assert.equal(google.length, 0);
+    consent.saveAnalyticsConsent('accepted');
+    trackEnquiryEvent('phone_click');
+    assert.equal(calls.length, before + 1);
+    consent.saveAnalyticsConsent('rejected');
+    trackEnquiryEvent('phone_click');
+    globalThis.window.localStorage.getItem = () => { throw new Error('Unavailable'); };
+    trackEnquiryEvent('phone_click');
+    assert.equal(calls.length, before + 1);
+    assert.equal(google.length, 1);
+  } finally {
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+  }
+});
+
+test('cookie cleanup expires analytics cookies on the host and parent domain while preserving the cart', () => {
+  const originalWindow = globalThis.window;
+  const originalDocument = globalThis.document;
+  const writes = [];
+  try {
+    globalThis.window = { location: new URL('https://www.luxuryperformance.com') };
+    globalThis.document = {
+      get cookie() { return '_ga=sample; _ga_TEST=sample; lxp_shop_cart=sample; preference=sample'; },
+      set cookie(value) { writes.push(value); },
+    };
+    consent.clearAnalyticsCookies();
+    assert.deepEqual(writes, ['_ga', '_ga_TEST'].flatMap(name =>
+      [`${name}=; Max-Age=0; Path=/`, `${name}=; Max-Age=0; Path=/; Domain=luxuryperformance.com`]));
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
   }
 });

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/next';
+import { readAnalyticsConsent } from '@/lib/analytics-consent';
 import { analyticsUrl, contactChannel, enquirySource, trackEnquiryEvent } from '@/lib/enquiry-analytics';
 
 export function EnquiryAnalytics() {
@@ -31,5 +32,5 @@ export function EnquiryAnalytics() {
       document.removeEventListener('submit', onSubmit);
     };
   }, []);
-  return <Analytics beforeSend={event => ({ ...event, url: analyticsUrl(event.url) })} />;
+  return <Analytics beforeSend={event => readAnalyticsConsent() === 'accepted' ? { ...event, url: analyticsUrl(event.url) } : null} />;
 }

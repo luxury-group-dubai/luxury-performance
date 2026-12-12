@@ -3,8 +3,9 @@ export const contact = {
   email: 'info@luxuryperformance.com', address: '4th Street, Al Quoz Industrial 3, Dubai, UAE',
   maps: 'https://www.google.com/maps/place/Luxury+Performance+Auto+Spare+Parts+Trading+LLC/data=!4m7!3m6!1s0x3e5f6bdca72407eb:0xff0852a1d8d016a8!8m2!3d25.1226885!4d55.2082025!16s%2Fg%2F11p33nk6pr!19sChIJ6wckp9xrXz4RqBbQ2KFSCP8',
 };
+export const instagram = { name: 'Instagram', href: 'https://instagram.com/lxp.official', icon: 'instagram', handle: '@lxp.official' } as const;
 export const socialLinks = [
-  { name: 'Instagram', href: 'https://instagram.com/lxp.official', icon: 'instagram' },
+  instagram,
   { name: 'YouTube', href: 'https://www.youtube.com/@Ahmed.Amwell', icon: 'youtube' },
   { name: 'WhatsApp', href: contact.whatsapp, icon: 'whatsapp' },
 ] as const;

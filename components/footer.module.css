@@ -20,6 +20,32 @@
 .socials :global(a span) { display: none; }
 .navigation > a { margin-bottom: 5px; }
 .navigation > .store { display: inline-flex; align-items: center; gap: 8px; }
+.policyLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 clamp(16px, 2.4vw, 36px);
+  padding: 8px 0;
+  border-top: 1px solid #ffffff1c;
+}
+.policyLinks :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b5b5ae;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.policyLinks :is(a, button):is(:hover, :focus-visible) {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); align-items: center; gap: 28px; padding: 12px max(0px, calc(92px - var(--gutter))) 28px; text-align: center; font-size: 9px; line-height: 1.7; color: #92938a; }
 .signature { display: flex; align-items: center; gap: 14px; min-width: 0; width: 100%; text-align: center; white-space: nowrap; font-size: 11px; font-weight: 400; text-transform: uppercase; color: #c7c9bf; }
 .signature::before, .signature::after { content: ''; flex: 1 1 0; min-width: 0; height: 1px; background: linear-gradient(to left, #f5f1eb70 0, #f5f1eb70 min(60px, 100%), #f5f1eb24 min(60px, 100%), #f5f1eb24 100%); }

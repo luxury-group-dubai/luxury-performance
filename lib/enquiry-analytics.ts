@@ -1,4 +1,5 @@
 import { track } from '@vercel/analytics';
+import { readAnalyticsConsent } from './analytics-consent';
 
 type EnquiryEvent = 'whatsapp_click' | 'phone_click' | 'luper_open' | 'luper_message_sent' | 'luper_reply_received' | 'luper_error';
 export const enquirySources = ['floating_whatsapp', 'luper_reply', 'luper_footer', 'contact_form', 'product_offer', 'allocation_form', 'contact_page', 'footer', 'site'] as const;
@@ -6,7 +7,7 @@ export type EnquirySource = typeof enquirySources[number];
 
 /** Never pass a WhatsApp URL, form values, or chat text to analytics. */
 export function trackEnquiryEvent(event: EnquiryEvent, details: { source?: EnquirySource } = {}) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || readAnalyticsConsent() !== 'accepted') return;
   const properties = { source: details.source || 'luper', page_path: window.location.pathname };
   // Analytics must never prevent opening WhatsApp or sending a chat message.
   try { track(event, properties); } catch { /* Analytics can be blocked. */ }

@@ -9,6 +9,7 @@ import { MoneyAmount } from '@/components/shop/money-amount';
 import type { Cart, CartLine, CartReply, OrderPlan } from '@/lib/shop/types';
 import { installationFor } from '@/lib/shop/installation';
 import { isSpecial } from '@/lib/shop/order-policy';
+import { readAnalyticsConsent } from '@/lib/analytics-consent';
 import styles from './cart-drawer.module.css';
 import stockStyles from './stock-status.module.css';
 type AddRequest={handle:string;variantId:string;quantity:number;title:string;variantTitle:string;confirmSpecial?:number;installation?:boolean;parentLineId?:string};
@@ -16,6 +17,7 @@ type Context={add:(request:AddRequest)=>Promise<void>;open:()=>void;busy:boolean
 const CartContext=createContext<Context|null>(null);
 
 function trackCartAddition(reply: CartReply, variantId: string) {
+ if (readAnalyticsConsent() !== 'accepted') return;
  const quantity = reply.addedQuantity;
  const variant = reply.cart?.lines.nodes.find(line => line.merchandise.id === variantId)?.merchandise;
  if (!quantity || quantity < 1 || !variant) return;

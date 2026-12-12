@@ -3,6 +3,8 @@ import { BrandLogo } from './brand-logo';
 import { HomeLink } from './home-link';
 import Link from 'next/link';
 import { contact } from '@/lib/content';
+import { policyDefinitions } from '@/lib/shop/policies';
+import { CookieSettingsButton } from './cookie-preferences';
 import { SocialLinks } from './social-links';
 import styles from './footer.module.css';
 
@@ -35,6 +37,12 @@ export function Footer() {
         <Link href="/contact">CONTACT</Link>
       </nav>
     </div>
+    <nav className={styles.policyLinks} aria-label="Store policies">
+      {policyDefinitions.map(({ slug, label }) => (
+        <Link key={slug} href={`/policies/${slug}`} prefetch={false}>{label}</Link>
+      ))}
+      <CookieSettingsButton />
+    </nav>
     <div className={`footer-bottom ${styles.bottom}`}>
       <span>A division of The Luxury Group Dubai</span>
       <span className={styles.signature}>Luxury Performance</span>

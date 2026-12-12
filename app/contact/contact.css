@@ -46,8 +46,17 @@
   letter-spacing: -.02em;
 }
 
+.contact-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  max-width: 100%;
+}
+
 .contact-methods svg {
   flex: none;
+  width: 16px;
+  height: 16px;
   color: #c4c5c6;
 }
 
@@ -133,7 +142,8 @@
   .contact-methods .contact-directions { display: inline-flex; }
   .contact-number { display: none; }
   .contact-call-label { display: inline; }
-  .contact-methods .contact-email { flex-basis: 100%; width: fit-content; color: #c4c5c6; font-weight: 400; }
+  .contact-secondary { flex-basis: 100%; }
+  .contact-secondary a { color: #c4c5c6; font-weight: 400; }
   .contact-details { margin-top: 0; padding-top: 24px; }
   .contact-browse a { min-height: 44px; }
 }
