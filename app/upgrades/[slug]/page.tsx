@@ -198,7 +198,7 @@ export default async function PartnerPage({ params, searchParams }: Props) {
       <div className={styles.heroContent}>
         <div className={styles.heroBody}><h1 id="partner-title" className={styles.brandHeading}><span className="sr-only">{p.seo?.heading || (p.slug === 'novitec' ? 'NOVITEC performance parts in Dubai' : p.name)}</span><BrandArtwork brand={p.slug} labelled={false} className={styles.heroBrand} sizes="(max-width: 700px) 250px, 480px" variant="hero" /></h1></div>
         <div className={styles.heroFoot}>
-          <Link className={`button-squircle ${styles.heroCta}`} href={shop}>
+          <Link className={`button-primary ${styles.heroCta}`} href={shop}>
             <ActionLabel>{p.supplier ? `Shop ${p.stockOnly ? 'URBAN kits' : p.name}` : 'Discuss your exhaust'}</ActionLabel>
             <ActionArrow size={18} />
           </Link>
@@ -281,7 +281,7 @@ function PartnerIntroduction({ partner, href, emptyCatalogue = false }: {
         {partner.stockOnly && <span className={styles.conditionNote}>Limited stock · 2 kits</span>}
         {emptyCatalogue && <p>No parts are currently listed online.</p>}
         {partner.slug !== 'gintani' && <div className={styles.introActions}>
-          <Link href={href} className={`button-squircle ${styles.introCta}`}>
+          <Link href={href} className={`button-primary ${styles.introCta}`}>
             <ActionLabel>{action}</ActionLabel>
             <ActionArrow size={18} />
           </Link>
@@ -375,7 +375,7 @@ async function PartnerContent({ partner: p, productsPromise }: PartnerDataProps)
             </div>
             <div className={styles.capristoCategoryCopy}>
               <div className={`${cta.quoteActions} ${styles.capristoCategoryActions}`}>
-                <Link href={shopBrandHref(p.supplier!, { category })} className={`button-squircle ${cta.enquiryCta}`}>
+                <Link href={shopBrandHref(p.supplier!, { category })} className={`button-primary ${cta.enquiryCta}`}>
                   <ActionLabel>{`Shop ${category.toLowerCase()}`}</ActionLabel>
                   <ActionArrow size={18} />
                 </Link>

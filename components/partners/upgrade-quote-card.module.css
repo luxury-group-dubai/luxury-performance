@@ -61,8 +61,7 @@
 
 .enquiryCta { background: var(--accent); color: #fff; }
 .enquiryCta:is(:hover, :focus-visible) { background: #fff; color: #111; }
-.shopCta { padding-inline: 0; color: var(--upgrade-text); }
-.shopCta:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
+.shopCta { padding-inline: 0; color: var(--upgrade-text); text-decoration: none; }
 .quoteActions > a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 @media (max-width: 700px) {

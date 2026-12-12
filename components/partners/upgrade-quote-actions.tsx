@@ -21,7 +21,7 @@ export function UpgradeQuoteActions({ brandName, shopHref, whatsappMessage }: Up
 
   return (
     <div className={styles.quoteActions}>
-      <a className={`button-squircle ${styles.enquiryCta}`} href={chat.href} target="_blank" rel="noopener noreferrer"
+      <a className={`button-primary ${styles.enquiryCta}`} href={chat.href} target="_blank" rel="noopener noreferrer"
         aria-label={`Get a quote on WhatsApp${brandName ? ` for ${brandName}` : ''} (opens in a new tab)`}>
         <ActionLabel>Get a quote on WhatsApp</ActionLabel>
         <WhatsAppIcon size={16} />

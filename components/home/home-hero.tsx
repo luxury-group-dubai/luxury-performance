@@ -26,7 +26,7 @@ const heroSlides = [
     title: <>Ferrari 12Cilindri<br />N-LARGO</>,
     description: nlargoAvailable
       ? 'One exclusive allocation available. The first reveal vehicle is secured for Dubai, with one additional NOVITEC conversion allocation for a private client.'
-      : 'Fully allocated. Discover the NOVITEC 12Cilindri N-LARGO project and discuss future opportunities with our team in Dubai.',
+      : 'Fully allocated. Watch the reveal film and see NOVITEC’s widebody conversion for the Ferrari 12Cilindri up close.',
     href: nlargoPath, cta: nlargoCta,
   },
   {
@@ -85,7 +85,7 @@ export function HomeHero() {
           <Image className={heroStyles.logo} src={slide.logo} alt={slide.name} width={slide.logoWidth} height={slide.logoHeight} sizes={slide.slug === 'valvetronic' ? '(max-width: 700px) 160px, 210px' : '(max-width: 700px) 170px, 225px'} unoptimized={slide.logo.endsWith('.svg')} />
           <h2>{slide.title}</h2>
           <p>{slide.description}</p>
-          <Link className={`${heroStyles.cta} button-squircle`} href={slide.href}><ActionLabel>{slide.cta}</ActionLabel><ActionArrow size={18} strokeWidth={1.4} /></Link>
+          <Link className={`${heroStyles.cta} button-primary`} href={slide.href}><ActionLabel>{slide.cta}</ActionLabel><ActionArrow size={18} strokeWidth={1.4} /></Link>
         </div>
       </article>;
     })}

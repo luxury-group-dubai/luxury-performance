@@ -1,8 +1,14 @@
-.button-squircle,
+.button-primary,
 .header-contact,
 .intro-story,
 .form-submit,
-.shop-button,
+:where(#faq) button[type="submit"],
+.shop-button {
+  border-radius: 9999px;
+  corner-shape: round;
+}
+
+.button-squircle,
 .shop-filter-reset,
 .skip-link {
   border-radius: 14px;
