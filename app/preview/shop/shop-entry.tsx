@@ -64,7 +64,7 @@ export function ShopEntryPreview({ models, stockProducts, usedStockProducts, sto
         </div></div>
         {car ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{car.brands.map(brand => <Link key={brand.slug} href={withShopUpgrade(brand.href, upgrade?.slug)} className={`${styles.brandCard} ${logoSelection.item}`} aria-label={`Shop ${brand.name} for ${selected.name} ${car.name}`} prefetch={false}>{brand.artwork ? <MenuLogo reveal item={brand} /> : <span className={styles.brandName}>{brand.name}</span>}</Link>)}</div> : <VehicleModelCards make={selected.key} makeName={selected.name} models={model?.variants ?? models[selected.key] ?? []} upgrade={upgrade?.slug} scroll={false} />}
         {!models[makeKey(selected)]?.length && <p className={styles.note}><Link href="/contact">Ask our team about your model</Link>.</p>}
-        <MoreFromBrands className={styles.moreFrom} makes={[selected]} />
+        <MoreFromBrands dark className={styles.moreFrom} makes={[selected]} />
       </>}
     </section>
     <section id="entry-panel-stock" role="tabpanel" aria-labelledby="entry-tab-stock" hidden={view !== 'stock'}>

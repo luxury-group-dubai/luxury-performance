@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
   padding: clamp(44px, 7vw, 108px) clamp(28px, 5vw, 76px);
   background: #e2dfd7 url('/images/news-paper-grain.webp') 0 0 / 320px repeat;
 }

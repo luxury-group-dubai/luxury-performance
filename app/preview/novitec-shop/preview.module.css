@@ -25,7 +25,8 @@
 .suggestionScroll { composes: resultScroll from '../shop/shop-entry.module.css'; }
 .suggestions button { display:flex; align-items:center; justify-content:space-between; gap:15px; width:100%; background:none; color:inherit; text-align:left; padding:11px 5px; font-size:12px; line-height:1.65; }
 .suggestions button:hover { background:#ffffff08; }
-.picker,.catalogue { padding:38px var(--gutter) 90px; }
+.picker,.catalogue { padding:38px var(--gutter) 0; }
+.picker,.listing { padding-bottom:90px; }
 .moreFrom { margin-inline:var(--gutter); padding-bottom:clamp(40px,6vw,90px); }
 .pickerTitle { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:30px; font-size:11px; text-transform:uppercase; letter-spacing:.1em; }
 .pickerTitle :is(button, a) { padding:8px 0; font-size:11px; text-transform:none; letter-spacing:0; background:none; text-decoration:underline; text-underline-offset:4px; }
@@ -47,10 +48,10 @@
 .productSection > h2 { font-size:clamp(24px,2.7vw,38px); margin-bottom:24px; letter-spacing:-.035em; }
 .productSection sup { font-size:12px; color:#777; margin-left:8px; vertical-align:super; letter-spacing:0; }
 .productGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:35px 22px; }
-.help { display:flex; align-items:center; gap:15px; border-top:1px solid #d5d4d0; margin-top:60px; padding-top:25px; font-size:12px; }
+.help { display:flex; align-items:center; margin-inline:var(--gutter); gap:15px; border-top:1px solid #d5d4d0; margin-top:60px; padding-top:25px; font-size:12px; }
 @media(hover:hover) { .carCard:hover .carPicture img:not([data-soft-contact]) { transform:translateY(-5px); }.change:hover { color:#fff; } }
 @media(max-width:1100px) { .carGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }.productGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:700px) { .hero { padding-top:18px; padding-bottom:22px; }.topline { flex-direction:column; align-items:stretch; gap:16px; }.searchWrap { width:100%; }.wordmark { width:145px; }.breadcrumbs { margin-top:16px; gap:6px; font-size:10px; }.heroContent { padding:16px 0 8px; display:block; }.heroContent h1 { font-size:34px; }.heroContent p { font-size:12px; }.selectedCar { width:100%; max-width:380px; margin:10px auto 0; }.selectedArtwork { margin:0; }.searchField input { font-size:12px; }.picker,.catalogue { padding-top:25px; padding-bottom:60px; }.carGrid { grid-template-columns:1fr; gap:28px; }.carPicture { aspect-ratio:2.25; }.carLabel { margin-top:5px; }.carLabel h2 { font-size:26px; }.pickerTitle { align-items:start; font-size:10px; }.pickerTitle :is(button, a) { max-width:140px; padding:0; text-align:right; }.toolbar { gap:16px; margin-top:0; font-size:11px; }.categories { gap:22px; }.productGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 14px; }.productSection { margin-top:30px; }.help { font-size:11px; align-items:start; }.help svg { flex-shrink:0; } }
+@media(max-width:700px) { .hero { padding-top:18px; padding-bottom:22px; }.topline { flex-direction:column; align-items:stretch; gap:16px; }.searchWrap { width:100%; }.wordmark { width:145px; }.breadcrumbs { margin-top:16px; gap:6px; font-size:10px; }.heroContent { padding:16px 0 8px; display:block; }.heroContent h1 { font-size:34px; }.heroContent p { font-size:12px; }.selectedCar { width:100%; max-width:380px; margin:10px auto 0; }.selectedArtwork { margin:0; }.searchField input { font-size:12px; }.picker,.catalogue { padding-top:25px; }.picker,.listing { padding-bottom:60px; }.carGrid { grid-template-columns:1fr; gap:28px; }.carPicture { aspect-ratio:2.25; }.carLabel { margin-top:5px; }.carLabel h2 { font-size:26px; }.pickerTitle { align-items:start; font-size:10px; }.pickerTitle :is(button, a) { max-width:140px; padding:0; text-align:right; }.toolbar { gap:16px; margin-top:0; font-size:11px; }.categories { gap:22px; }.productGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 14px; }.productSection { margin-top:30px; }.help { font-size:11px; align-items:start; }.help svg { flex-shrink:0; } }
 @media(prefers-reduced-motion:reduce) { .carPicture img { transition:none; } }
 
 

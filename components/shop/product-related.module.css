@@ -41,8 +41,8 @@
 .brands > :only-child { grid-column: 1 / -1; }
 
 .brands[data-surface="dark"] {
-  --brand-tile-color: var(--upgrade-text);
-  --brand-tile-background: var(--upgrade-surface);
+  --brand-tile-color: var(--upgrade-text, #f5f4f2);
+  --brand-tile-background: var(--upgrade-surface, #191919);
 }
 
 .brandTile {

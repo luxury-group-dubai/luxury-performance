@@ -336,7 +336,7 @@
   background: var(--news-paper-surface);
   color: var(--news-paper-ink);
 }
-.header.previewHeader.newsHeader:global(.site-header.is-scrolled):not(:global(.menu-is-open)) {
+.header.previewHeader.newsHeader:global(.site-header.is-scrolled):not(:global(.menu-is-open)):not([data-at-footer]) {
   box-shadow: 0 14px 30px -18px rgb(24 24 24 / 32%);
 }
 .header.previewHeader.newsHeader:global(.site-header)::before {

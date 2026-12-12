@@ -8,9 +8,10 @@ export function SocialIcon({ type }: { type: SocialIcon }) {
   </svg>;
 }
 
-export function SocialLinks() {
+export function SocialLinks({ includeWhatsApp = true }: { includeWhatsApp?: boolean }) {
+  const links = includeWhatsApp ? socialLinks : socialLinks.filter(link => link.icon !== 'whatsapp');
   return <div className={styles.links} role="group" aria-label="Social media">
-    {socialLinks.map(social => <a key={social.icon} className={styles.link} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.name} (opens in a new tab)`}>
+    {links.map(social => <a key={social.icon} className={styles.link} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.name} (opens in a new tab)`}>
       <SocialIcon type={social.icon}/><span className={styles.name}>{social.name}</span>
     </a>)}
   </div>;
