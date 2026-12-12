@@ -1,3 +1,6 @@
+// Keep the two scroll-controlled homepage features and their header behaviour in sync.
+export const showHomeScrollFeatures = false;
+
 export const contact = {
   phone: '+971 56 515 5886', telephone: '+971565155886', whatsapp: 'https://wa.me/971565155886',
   email: 'info@luxuryperformance.com', address: '4th Street, Al Quoz Industrial 3, Dubai, UAE',

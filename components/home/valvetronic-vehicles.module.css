@@ -59,6 +59,9 @@
 /* Vehicle browsing covers the final 3D frame; the workshop film follows. */
 .section { --exhaust-stage-height: max(100svh,620px); }
 .filmCover { position:relative; z-index:2; display:flow-root; min-height:var(--exhaust-stage-height); margin:calc(0px - var(--exhaust-stage-height)) calc(50% - 50vw) 0; padding:1px var(--gutter) 36px; background:var(--home-intro-bg,#101112); isolation:isolate; }
+/* Without the 3D stage, the vehicle selector follows the NOVITEC video in normal flow. */
+.filmCover:first-child { margin-top:0; min-height:0; }
+.filmCover:first-child .vehiclesPanel { margin-top:0; }
 .filmCover > section { max-width:var(--home-container,1440px); margin-left:auto; margin-right:auto; }
 @media(max-width:700px) { .section { --exhaust-stage-height:max(100svh,560px); } .filmCover { padding-bottom:24px; } }
 @media(prefers-reduced-motion:reduce) { .filmCover { margin-top:0; } }

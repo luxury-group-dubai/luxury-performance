@@ -1,6 +1,7 @@
 import { ActionArrow } from '@/components/action-arrow';
 import Image from 'next/image';
 import Link from 'next/link';
+import { showHomeScrollFeatures } from '@/lib/content';
 import { valvetronicVehicles, valvetronicVehicleHref } from '@/lib/valvetronic-vehicles';
 import styles from './valvetronic-vehicles.module.css';
 import { ValvetronicFeatureFilm } from './valvetronic-feature-film';
@@ -10,7 +11,7 @@ import { ValvetronicExhaustCinema } from './valvetronic-exhaust-cinema';
 export function ValvetronicVehicles() {
   return <section id="valvetronic" className={styles.section} aria-labelledby="valvetronic-vehicles-title">
     <div className={styles.inner}>
-      <ValvetronicExhaustCinema />
+      {showHomeScrollFeatures && <ValvetronicExhaustCinema />}
       <div className={styles.filmCover}>
         <div className={styles.vehiclesPanel}>
           <header className={styles.heading}>

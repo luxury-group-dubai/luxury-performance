@@ -17,7 +17,7 @@ import { HomeQuoteCard } from '@/components/partners/upgrade-quote-card';
 import upgradeTheme from './upgrades/theme.module.css';
 import { Reveal } from '@/components/reveal';
 import { defaultSocialImage } from '@/lib/social-images';
-import { contact, socialLinks } from '@/lib/content';
+import { contact, showHomeScrollFeatures, socialLinks } from '@/lib/content';
 
 const homeTitle = 'Luxury Performance | Auto Parts & Upgrades in Dubai';
 const homeDescription = 'Shop exhausts, body kits, wheels and suspension from leading brands, including NOVITEC. Expert fitment support in Dubai for customers across the UAE & GCC.';
@@ -96,7 +96,7 @@ export default function Home() {
       </Reveal>
     </section>
     <NovitecModels />
-    <PurosangueFilm />
+    {showHomeScrollFeatures && <PurosangueFilm />}
     <NovitecFeatureFilm />
     <ValvetronicVehicles />
     <div className={upgradeTheme.panels}>
