@@ -1,5 +1,6 @@
 import 'server-only';
 import sanitizeHtml from 'sanitize-html';
+import { contact } from '@/lib/content';
 import { storefront } from './storefront';
 
 export const policyDefinitions = [
@@ -68,5 +69,12 @@ export async function getPolicyBody(slug: PolicySlug): Promise<string | null> {
   if (!body) return null;
   const content = formatPolicyBody(body);
   if (slug === 'terms') return content.replace('Luxury Performance Parts -', 'Luxury Performance -') || null;
+  if (slug === 'shipping') {
+    // The shared Shopify policy lists the LXP Forged inbox on its contact line.
+    return content.replace(
+      /<p>Email:\s*<a href="mailto:info@lxpforged\.com">.*?<\/a><\/p>/i,
+      `<p>Email: <a href="mailto:${contact.email}"><strong>${contact.email}</strong></a><br />WhatsApp: <a href="${contact.whatsapp}"><strong>${contact.phone}</strong></a></p>`,
+    ) || null;
+  }
   return content || null;
 }
