@@ -1,0 +1,74 @@
+.form {
+  composes: card from './enquiry-card.module.css';
+  --upgrade-text: #f5f4f2;
+  --upgrade-muted: #bcbab7;
+  --upgrade-surface: #191919;
+  color-scheme: dark;
+  grid-area: form;
+  align-self: start;
+}
+
+.interests {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.interests legend { padding: 0; }
+
+.hint,
+.programme,
+.disclaimer {
+  color: var(--upgrade-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hint { margin: 6px 0 12px; }
+.programme { margin: 6px 0 0; }
+.disclaimer { margin: 12px 0 0; }
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.options span {
+  display: block;
+  padding: 8px 13px;
+  border: 1px solid #ffffff38;
+  border-radius: 999px;
+  color: var(--upgrade-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.options input:checked + span {
+  border-color: var(--upgrade-text);
+  background: var(--upgrade-text);
+  color: #17191b;
+}
+
+.options input:focus-visible + span {
+  outline: 2px solid var(--upgrade-text);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .options label:hover span { border-color: var(--upgrade-text); }
+}
