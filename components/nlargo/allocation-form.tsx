@@ -5,12 +5,12 @@ import { useRef, useState, type FormEvent } from 'react';
 import { ActionArrow } from '@/components/action-arrow';
 import { contact } from '@/lib/content';
 import { allocationEnquiryText, validateAllocationEnquiry, interestOptions } from '@/lib/allocation-enquiry';
+import { trackEnquiryEvent } from '@/lib/enquiry-analytics';
 import styles from './nlargo.module.css';
 
 export function AllocationForm({ available }: { available: boolean }) {
   const [state, setState] = useState<'idle' | 'ready' | 'error'>('idle');
   const [message, setMessage] = useState('');
-  const [whatsapp, setWhatsapp] = useState(contact.whatsapp);
   const result = useRef<HTMLDivElement>(null);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,10 +18,15 @@ export function AllocationForm({ available }: { available: boolean }) {
     const body = { ...Object.fromEntries(form), consent: form.get('consent') === 'on' };
     const data = validateAllocationEnquiry(body);
     if (!data) { setState('error'); setMessage('Please check your contact details, including your international phone number.'); return; }
-    setWhatsapp(`${contact.whatsapp}?text=${encodeURIComponent(allocationEnquiryText(data, available))}`);
     setMessage(allocationEnquiryText(data, available));
     setState('ready');
     requestAnimationFrame(() => { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ behavior: 'instant', block: 'center' }); });
+  }
+  function continueOnWhatsApp() {
+    if (state !== 'ready' || !message) return;
+    // Keep the private draft out of link attributes read by automatic outbound tracking.
+    trackEnquiryEvent('whatsapp_click', { source: 'allocation_form' });
+    window.open(`${contact.whatsapp}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
   // Chrome on iOS adds __gCrUniqueID autofill attributes before hydration.
   // Tolerate those browser-owned attributes only on the form and its controls.
@@ -39,7 +44,7 @@ export function AllocationForm({ available }: { available: boolean }) {
     </fieldset>
     <p className={styles.formNote}>We prepare a message for our sales team. You review and send it in WhatsApp. This website does not submit or store your details. An enquiry does not reserve an allocation.</p>
     <div ref={result} tabIndex={-1} role={state === 'error' ? 'alert' : 'status'} className={message ? styles.feedback : undefined}>
-      {state === 'ready' ? <><h3>Your private enquiry is ready.</h3><p>Your details have not been sent yet. Review your message below, then send it to our sales team in WhatsApp.</p><pre className={styles.messagePreview}>{message}</pre><a className={`${styles.button} button-primary`} data-enquiry-source="allocation_form" href={whatsapp} target="_blank" rel="noopener noreferrer"><ActionLabel>Continue on WhatsApp</ActionLabel> <ActionArrow size={16} /></a></> : message}
+      {state === 'ready' ? <><h3>Your private enquiry is ready.</h3><p>Your details have not been sent yet. Review your message below, then send it to our sales team in WhatsApp.</p><pre className={styles.messagePreview}>{message}</pre><button className={`${styles.button} button-primary`} type="button" onClick={continueOnWhatsApp}><ActionLabel>Continue on WhatsApp</ActionLabel> <ActionArrow size={16} /></button></> : message}
     </div>
   </form>;
 }
