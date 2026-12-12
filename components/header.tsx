@@ -16,7 +16,7 @@ import styles from './header-menus.module.css';
 import { MenuCards, MenuLogo } from './shop-menu-cards';
 import dynamic from 'next/dynamic';
 import { SocialLinks } from './social-links';
-import { contact } from '@/lib/content';
+import { contact, showHomeScrollFeatures } from '@/lib/content';
 import { hasPartnerHeroOverlay } from '@/lib/brand-hero-images';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
 import type { PreviewShopTab } from '@/app/preview/shop/navigation';
@@ -205,7 +205,7 @@ export function Header() {
   useLayoutEffect(() => {
     let frame = 0;
     let directionAnchor = window.scrollY;
-    const filmMotion = pathname === '/' ? window.matchMedia('(prefers-reduced-motion: no-preference)') : null;
+    const filmMotion = showHomeScrollFeatures && pathname === '/' ? window.matchMedia('(prefers-reduced-motion: no-preference)') : null;
     let purosangueStage: HTMLElement | null = null;
     let exhaustStage: HTMLElement | null = null;
     const nav = header.current;
