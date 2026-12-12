@@ -90,7 +90,7 @@ export function LuperTeamHandoff() {
   const hint = shopping.profile.make && shopping.profile.model
     ? 'Your car and request are already filled in.' : 'Your enquiry is already filled in.';
   return <div className={styles.teamHandoff}>
-    <a className={`button-squircle ${styles.teamHandoffButton}`} data-channel="whatsapp" data-enquiry-source="luper_reply" href={href} target="_blank" rel="noopener noreferrer" aria-describedby={hintId}>
+    <a className={`button-primary ${styles.teamHandoffButton}`} data-channel="whatsapp" data-enquiry-source="luper_reply" href={href} target="_blank" rel="noopener noreferrer" aria-describedby={hintId}>
       <WhatsAppIcon size={19}/><span>Ask our team on WhatsApp</span><ArrowUpRight size={15}/>
     </a>
     <p id={hintId}>{hint}</p>

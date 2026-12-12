@@ -1,6 +1,7 @@
 .hero { --hero-title-size: clamp(40px,4vw,64px); --hero-title-line: calc(var(--hero-title-size) * 1.25); position: relative; isolation: isolate; height: 100svh; min-height: 740px; max-height: 1100px; overflow: clip; background: #151617; color: #fff; }
 .context { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); top: 145px; line-height: 1.7; }
-.context, .cta, .brandNav button { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.context, .cta, .brandNav button { font-family: var(--font-sans); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.context, .brandNav button { font-weight: 600; }
 .context h1 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 .context span { margin-inline: 10px; color: #ffffff80; }
 /* Keep the photograph painted; reveal copy as soon as the logo departs. */
@@ -131,7 +132,7 @@
   49.25%, 99.25% { opacity: .35; }
 }
 .copy p { grid-row: 5; max-width: 47ch; min-block-size: 0; margin: 0; color: #e0e0dc; font-size: 15px; line-height: 1.8; text-wrap: pretty; }
-.cta { grid-row: 7; justify-self: start; display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 56px; padding: 16px 24px; margin: 0; background: var(--accent); color: #fff; line-height: 18px; border: 1px solid transparent; transition: background 180ms; }
+.cta { grid-row: 7; justify-self: start; display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 56px; padding: 16px 24px; margin: 0; background: var(--accent); color: #fff; font-weight: 700; line-height: 18px; border: 1px solid transparent; transition: background 180ms; }
 .cta:hover { background: #fff; color: #111; }
 .cta svg { flex-shrink: 0; }
 .controls { position: absolute; z-index: 3; bottom: 28px; left: var(--gutter); right: max(var(--gutter), calc(92px + env(safe-area-inset-right, 0px))); display: flex; align-items: center; gap: 32px; }

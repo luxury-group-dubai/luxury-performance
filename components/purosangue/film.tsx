@@ -350,7 +350,7 @@ export function PurosangueFilm() {
 
       <div className={styles.controls} data-film-controls>
         <div className={styles.explore}>
-          <Link className={`${styles.enquire} button-squircle`} href="/shop/novitec/ferrari/purosangue">Explore NOVITEC Purosangue <ActionArrow size={17} /></Link>
+          <Link className={`${styles.enquire} button-primary`} href="/shop/novitec/ferrari/purosangue">Explore NOVITEC Purosangue <ActionArrow size={17} /></Link>
         </div>
         <FilmChapters chapter={chapter} onSeek={seek} />
         <div className={styles.mobilePlayback} data-film-playback onPointerCancel={() => control.current?.stop()}>

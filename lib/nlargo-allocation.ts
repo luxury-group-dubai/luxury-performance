@@ -17,7 +17,8 @@ export const nlargoPath = '/novitec-12cilindri-n-largo';
 export const nlargoSelectorProfile = '/images/novitec-models/shop-profiles/12cilindri-n-largo-profile-v3.webp';
 export const nlargoAvailable = nlargoAllocation.status === 'available';
 export const nlargoStatus = nlargoAvailable ? 'Only 1 allocation available' : 'Fully allocated';
-export const nlargoCta = nlargoAvailable ? 'Enquire about allocation' : 'Discuss future opportunities';
+export const nlargoEnquiryCta = nlargoAvailable ? 'Enquire about allocation' : 'Enquire about a build';
+export const nlargoCta = nlargoAvailable ? nlargoEnquiryCta : 'Explore the N-LARGO';
 export const nlargoGallery = [
   { redSrc: '/images/nlargo/gallery-front-red.webp', src: '/images/nlargo/gallery-front-light.webp', alt: 'Front view of the Ferrari 12Cilindri N-LARGO', caption: 'Front view' },
   { redSrc: '/images/nlargo/gallery-overhead-red.webp', src: '/images/nlargo/release-front.webp', alt: 'Overhead front three-quarter view of the Ferrari 12Cilindri N-LARGO', caption: 'Overhead view' },

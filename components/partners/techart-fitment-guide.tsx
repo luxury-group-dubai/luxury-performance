@@ -37,7 +37,7 @@ export function TechartFitmentGuide() {
           <div className={styles.photo}>
             <Image className={styles.car} src={model.photo} alt={model.alt} fill sizes="(max-width: 700px) 92vw, (min-width: 1710px) 780px, 45vw" />
             <Image className={styles.wordmark} src={model.wordmark} width={model.width} height={model.height} alt="" />
-            <span className={`button-squircle ${styles.shopAction}`}>Shop TECHART {model.name} <ActionArrow /></span>
+            <span className={`button-primary ${styles.shopAction}`}>Shop TECHART {model.name} <ActionArrow /></span>
           </div>
           <div className={styles.cardCopy}>
             <h3>TECHART for the Porsche {model.name}</h3>

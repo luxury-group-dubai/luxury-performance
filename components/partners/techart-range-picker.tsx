@@ -68,7 +68,7 @@ export function TechartRangePicker({ options }: { options: TechartRangeOption[] 
         </div>
         <p>{active.description}</p>
         <div className={`${cta.quoteActions} ${styles.actions}`}>
-          <Link href={active.href} className={`button-squircle ${cta.enquiryCta}`}>
+          <Link href={active.href} className={`button-primary ${cta.enquiryCta}`}>
             <ActionLabel>{`Explore ${active.label.toLowerCase()}`}</ActionLabel>
             <ActionArrow size={18} />
           </Link>

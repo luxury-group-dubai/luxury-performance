@@ -48,7 +48,7 @@ export function ShopProductCard({ product, sizes, title = product.title, heading
           </span>
         </>}
       </p>
-      <span className={styles.action} aria-hidden="true">View product <ArrowUpRight size={16} /></span>
+      <span className={`button-primary ${styles.action}`} aria-hidden="true">View product <ArrowUpRight size={16} /></span>
     </div>
   </ShopProductLink>;
 }
