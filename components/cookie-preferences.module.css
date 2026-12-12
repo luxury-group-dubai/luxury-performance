@@ -1,3 +1,6 @@
+/* The intro releases this attribute on completion, skip, or fallback. */
+:global(html[data-lxp-intro]) .panel { display: none; }
+
 .panel {
   position: fixed;
   z-index: 85;
