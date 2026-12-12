@@ -108,6 +108,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
   });
   const shown = filterProducts(scoped, accessories ? { category, sort, min_price, max_price } : filters);
   const browsing = !!active || accessories;
+  const darkPicker = !browsing && !techart;
   const generationTabs = hasVehicleFitments && !!active && !accessories && generations.length > 0;
   function clearSearch() {
     setSearch('');
@@ -210,36 +211,7 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         </div>}
       </div>
     </header>
-    {browsing && (accessories || (!singleCapristoProduct && !jaguarFType)) && <div className={styles.toolbar}>
-        {generationTabs && active ? <nav className={`${styles.categories} ${own.generationTabs}`} aria-label="Vehicle generation">
-          <button aria-pressed={!vehicleGeneration} onClick={() => go({ make: active.make, model: active.model, sort })}>All generations</button>
-          {generations.map(([key, name]) => <button key={key} aria-pressed={vehicleGeneration === key}
-            onClick={() => go({ make: active.make, model: active.model, generation: key, sort })}>{name}</button>)}
-        </nav> : categories.length > 1 ? <nav className={styles.categories} aria-label="Product categories">
-          <button aria-pressed={!category} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>ALL</button>
-          {categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: name })}>{name}</button>)}
-        </nav> : null}
-        <div className={`${styles.sortControl} ${own.toolbarChoices}`}>
-          {generationTabs && categories.length > 1 && <CatalogChoice variant="filter" label="Product category" value={category || ''}
-            options={[['', 'All'], ...categories.map(name => [name, name] as const)]}
-            onChange={value => go({ ...filters, category: value || undefined })}><span>{category || 'All'}</span></CatalogChoice>}
-          <ShopSortMenu {...catalogPriceBounds(scoped)} sort={sort || ''} minPrice={min_price} maxPrice={max_price}
-            activeCategory={category}
-            mobileFilters={generationTabs || categories.length > 1 ? <>
-              {generationTabs && active && <PillFilter collapsible={false} title="GENERATION" value={vehicleGeneration || ''} options={[["", "All"], ...generations]}
-                onChange={value => go({ make: active.make, model: active.model, generation: value || undefined, sort })} />}
-              {categories.length > 1 && <PillFilter collapsible={false} title="CATEGORY" value={category || ''} options={[["", "All"], ...categories.map(name => [name, name] as const)]}
-                onChange={value => go({ ...filters, view: accessories ? 'accessories' : undefined, category: value || undefined })} />}
-            </> : undefined}
-            onSort={value => go({ ...filters, view: accessories ? 'accessories' : undefined, sort: value || undefined })}
-            onPrice={(min, max) => go({ ...filters, view: accessories ? 'accessories' : undefined, min_price: min, max_price: max })} />
-        </div>
-    </div>}
-    {!capristoR8 && hasVehicleFitments && active && !accessories && fitmentOptions.some(option => option.generation === vehicleGeneration) && <section className={own.fitmentSection} aria-label={`${supplier.name} generation and version`}>
-      <VehicleVersionPicker versions={fitmentOptions} brand={supplier.name} generation={vehicleGeneration} fit={fit}
-        onChange={(generation, fit) => go({ make: active.make, model: active.model, generation, fit, sort })} />
-    </section>}
-    {modelLanding && porscheModel ? <TechartModelRange model={porscheModel} products={products} upgrade={upgrade} /> : !browsing ? <section className={`${styles.picker}${!porscheModel && !techart ? ` ${own.manufacturerPicker}` : ''}`} aria-label="Choose your car"><div className={styles.pickerTitle}><span>{modelLanding ? 'Choose your generation' : techart ? 'Select an option' : make ? 'Select a model' : 'Select a manufacturer'}</span>{!!unassigned.length && <Link href={shopBrandHref(brand, { view: 'accessories', upgrade })} prefetch={false} onNavigate={clearSearch}>Accessories &amp; controls</Link>}</div>
+    {modelLanding && porscheModel ? <TechartModelRange model={porscheModel} products={products} upgrade={upgrade} /> : !browsing ? <section className={`${styles.picker}${darkPicker ? ` ${own.manufacturerPicker}` : ''}`} aria-label="Choose your car"><div className={styles.pickerTitle}><span>{modelLanding ? 'Choose your generation' : techart ? 'Select an option' : make ? 'Select a model' : 'Select a manufacturer'}</span>{!!unassigned.length && <Link href={shopBrandHref(brand, { view: 'accessories', upgrade })} prefetch={false} onNavigate={clearSearch}>Accessories &amp; controls</Link>}</div>
       {techart && porscheOptions ? <TechartStepPicker options={porscheOptions} model={porscheModel} generation={porscheGeneration} body={body} fit={fit} upgrade={upgrade} liftOnHover modelProfiles={{
         '911': vehicleModelProfile('porsche', '911'),
         cayenne: vehicleModelProfile('porsche', 'cayenne'),
@@ -257,26 +229,60 @@ export function BrandShopPreview({ brand, products }: { brand: string; products:
         </li>;
       })}</ul>}
       {make && !models.length && <p>Contact our team for parts for this model.</p>}
-    </section> : <section className={styles.catalogue} aria-label="Products for your car">
-      {categories.filter(name => !category || name === category).map(name => {
-        const items = shown.filter(product => categoryOf(product) === name);
-        return <section className={styles.productSection} key={name}>
-          <h2>{name}<sup>{items.length}</sup></h2>
-          <div className={styles.productGrid}>{items.map(product => (
-            <ShopProductCard
-              key={product.id}
-              product={product}
-              from={shopBrandHref(brand, filters)}
-              title={techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}
-              sizes="(max-width: 700px) 44vw, (max-width: 1100px) 29vw, 22vw"
-            />
-          ))}</div>
-        </section>;
-      })}
-      {!shown.length && <p>No parts in this category. <button onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>View all parts</button></p>}
-      {!!review.length && <details className={own.fitmentReview}><summary>Fitment confirmation needed ({review.length})</summary><p>These parts need a compatibility check for your selected Porsche. Contact our team before ordering.</p><ul>{review.map(product => <li key={product.id}><ShopProductLink handle={product.handle} from={shopBrandHref(brand, filters)}>{product.title.replace(/^TECHART\s*[-–]\s*/i, '')}<ArrowUpRight size={15} aria-hidden="true" /></ShopProductLink></li>)}</ul></details>}
+    </section> : <section className={styles.listing} aria-label="Products for your car">
+      {/* The sticky controls stop at the last result, before the help and brand links. */}
+      <div>
+        {(accessories || (!singleCapristoProduct && !jaguarFType)) && <div className={styles.toolbar}>
+          {generationTabs && active ? <nav className={`${styles.categories} ${own.generationTabs}`} aria-label="Vehicle generation">
+            <button aria-pressed={!vehicleGeneration} onClick={() => go({ make: active.make, model: active.model, sort })}>All generations</button>
+            {generations.map(([key, name]) => <button key={key} aria-pressed={vehicleGeneration === key}
+              onClick={() => go({ make: active.make, model: active.model, generation: key, sort })}>{name}</button>)}
+          </nav> : categories.length > 1 ? <nav className={styles.categories} aria-label="Product categories">
+            <button aria-pressed={!category} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>ALL</button>
+            {categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: name })}>{name}</button>)}
+          </nav> : null}
+          <div className={`${styles.sortControl} ${own.toolbarChoices}`}>
+            {generationTabs && categories.length > 1 && <CatalogChoice variant="filter" label="Product category" value={category || ''}
+              options={[['', 'All'], ...categories.map(name => [name, name] as const)]}
+              onChange={value => go({ ...filters, category: value || undefined })}><span>{category || 'All'}</span></CatalogChoice>}
+            <ShopSortMenu {...catalogPriceBounds(scoped)} sort={sort || ''} minPrice={min_price} maxPrice={max_price}
+              activeCategory={category}
+              mobileFilters={generationTabs || categories.length > 1 ? <>
+                {generationTabs && active && <PillFilter collapsible={false} title="GENERATION" value={vehicleGeneration || ''} options={[["", "All"], ...generations]}
+                  onChange={value => go({ make: active.make, model: active.model, generation: value || undefined, sort })} />}
+                {categories.length > 1 && <PillFilter collapsible={false} title="CATEGORY" value={category || ''} options={[["", "All"], ...categories.map(name => [name, name] as const)]}
+                  onChange={value => go({ ...filters, view: accessories ? 'accessories' : undefined, category: value || undefined })} />}
+              </> : undefined}
+              onSort={value => go({ ...filters, view: accessories ? 'accessories' : undefined, sort: value || undefined })}
+              onPrice={(min, max) => go({ ...filters, view: accessories ? 'accessories' : undefined, min_price: min, max_price: max })} />
+          </div>
+        </div>}
+        {!capristoR8 && hasVehicleFitments && active && !accessories && fitmentOptions.some(option => option.generation === vehicleGeneration) && <section className={own.fitmentSection} aria-label={`${supplier.name} generation and version`}>
+          <VehicleVersionPicker versions={fitmentOptions} brand={supplier.name} generation={vehicleGeneration} fit={fit}
+          onChange={(generation, fit) => go({ make: active.make, model: active.model, generation, fit, sort })} />
+        </section>}
+        <div className={styles.catalogue}>
+          {categories.filter(name => !category || name === category).map(name => {
+            const items = shown.filter(product => categoryOf(product) === name);
+            return <section className={styles.productSection} key={name}>
+              <h2>{name}<sup>{items.length}</sup></h2>
+              <div className={styles.productGrid}>{items.map(product => (
+                <ShopProductCard
+                  key={product.id}
+                  product={product}
+                  from={shopBrandHref(brand, filters)}
+                  title={techart ? product.title.replace(/^TECHART\s*[-–]\s*/i, '') : product.title}
+                  sizes="(max-width: 700px) 44vw, (max-width: 1100px) 29vw, 22vw"
+                />
+              ))}</div>
+            </section>;
+          })}
+          {!shown.length && <p>No parts in this category. <button onClick={() => go({ ...filters, view: accessories ? 'accessories' : undefined, category: undefined })}>View all parts</button></p>}
+          {!!review.length && <details className={own.fitmentReview}><summary>Fitment confirmation needed ({review.length})</summary><p>These parts need a compatibility check for your selected Porsche. Contact our team before ordering.</p><ul>{review.map(product => <li key={product.id}><ShopProductLink handle={product.handle} from={shopBrandHref(brand, filters)}>{product.title.replace(/^TECHART\s*[-–]\s*/i, '')}<ArrowUpRight size={15} aria-hidden="true" /></ShopProductLink></li>)}</ul></details>}
+        </div>
+      </div>
       <Link className={styles.help} href={`/contact?programme=${encodeURIComponent(supplier.name)}`}>Need help choosing parts for your car? Speak to our team <ArrowUpRight size={16} /></Link>
     </section>}
-    {make && models.length > 0 && !accessories && <MoreFromBrands className={styles.moreFrom} supplier={brand} makes={[make]} />}
+    {make && models.length > 0 && !accessories && <MoreFromBrands dark={darkPicker} className={styles.moreFrom} supplier={brand} makes={[make]} />}
   </div>;
 }

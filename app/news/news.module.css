@@ -27,7 +27,7 @@
   z-index: 1;
   background: inherit;
   box-shadow: 0 -14px 30px -18px rgb(24 24 24 / 32%);
-  padding: clamp(36px, 5vw, 76px) var(--gutter) 0;
+  padding: clamp(36px, 5vw, 76px) var(--gutter) min(var(--gutter), 76px);
 }
 .card a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.topGrid>.card:first-child{grid-column:1/-1;max-width:none}.topGrid>.card:first-child .image{aspect-ratio:1.6}.card{min-width:0}.card a{display:block;color:inherit}.image{position:relative;aspect-ratio:1.6;overflow:hidden;background:#202020}.image img{object-fit:cover;transition:transform .5s ease}.brand{margin:20px 0 12px}.card :is(h2,h3){font-size:clamp(21px,2.3vw,34px);font-weight:700;line-height:1.2;margin:0;letter-spacing:-.025em}.summary{max-width:60ch;font-size:14px;line-height:1.7;color:#62625d;margin:14px 0 0}

@@ -178,15 +178,6 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
         <button className={styles.change} onClick={() => active.submodel && selected ? chooseCar(selected) : go({ ...scope(active), choose: '1' })}><RotateCcw size={15} /> Change car</button>
       </div>}</div>
     </header>
-    {active && categories.length > 0 && <div className={styles.toolbar}>
-        <nav className={styles.categories} aria-label="Product categories"><button aria-pressed={!category} onClick={() => go({ ...filters, category: undefined })}>ALL</button>{categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, category: name })}>{name}</button>)}</nav>
-        <div className={styles.sortControl}><ShopSortMenu {...catalogPriceBounds(prepared)} sort={sort || ''} minPrice={min_price} maxPrice={max_price}
-            activeCategory={category}
-            mobileFilters={<PillFilter collapsible={false} title="CATEGORY" value={category || ''} options={[["", "All"], ...categories.map(name => [name, name] as const)]}
-              onChange={value => go({ ...filters, category: value || undefined })} />}
-            onSort={value => go({ ...filters, sort: value || undefined })}
-            onPrice={(min, max) => go({ ...filters, min_price: min, max_price: max })} /></div>
-    </div>}
     {!active ? <section className={`${styles.picker}${!make ? ` ${selectorStyles.manufacturerPicker}` : ''}`} aria-label="Choose your car">
       <div className={styles.pickerTitle}><span>{!make ? 'Select a manufacturer' : !model ? 'Select a model' : submodels.length && !choosing ? 'Select your exact version' : 'Select a version'}</span>{choosing && selected && <button onClick={() => chooseCar(selected)}>Return to {selected.name}</button>}</div>
       <div className={make ? styles.carGrid : `${selectorStyles.makeGrid} ${styles.manufacturerGrid} ${cardSelection.grid}`}>
@@ -227,24 +218,38 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
           </Link>)}
         </>}
       </div>
-    </section> : <section className={styles.catalogue} aria-label="Products for your car">
+    </section> : <section className={styles.listing} aria-label="Products for your car">
+      {/* The sticky controls stop at the last result, before the help and brand links. */}
+      <div>
+        {categories.length > 0 && <div className={styles.toolbar}>
+          <nav className={styles.categories} aria-label="Product categories"><button aria-pressed={!category} onClick={() => go({ ...filters, category: undefined })}>ALL</button>{categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => go({ ...filters, category: name })}>{name}</button>)}</nav>
+          <div className={styles.sortControl}><ShopSortMenu {...catalogPriceBounds(prepared)} sort={sort || ''} minPrice={min_price} maxPrice={max_price}
+              activeCategory={category}
+              mobileFilters={<PillFilter collapsible={false} title="CATEGORY" value={category || ''} options={[["", "All"], ...categories.map(name => [name, name] as const)]}
+                onChange={value => go({ ...filters, category: value || undefined })} />}
+              onSort={value => go({ ...filters, sort: value || undefined })}
+              onPrice={(min, max) => go({ ...filters, min_price: min, max_price: max })} /></div>
+        </div>}
+        <div className={styles.catalogue}>
 
-      {categories.filter(name => !category || name === category).map(name => {
-        const items = shown.filter(product => categoryOf(product) === name);
-        return <section className={styles.productSection} key={name}>
-          <h2>{name} <sup>{items.length}</sup></h2>
-          <div className={styles.productGrid}>{items.map(product => (
-            <ShopProductCard
-              key={product.id}
-              product={product}
-              from={shopBrandHref('novitec', filters)}
-              sizes="(max-width: 700px) 44vw, (max-width: 1100px) 29vw, 22vw"
-            />
-          ))}</div>
-        </section>;
-      })}
-      {!shown.length && (category ? <p>No parts in this collection. <button onClick={() => go(scope(active))}>View all parts for your car</button></p>
-        : <p>Online listings for this version are being updated. <Link href={`/contact?${new URLSearchParams({ programme: `NOVITEC ${active.name}` })}`}>Ask us about parts and fitment.</Link></p>)}
+          {categories.filter(name => !category || name === category).map(name => {
+            const items = shown.filter(product => categoryOf(product) === name);
+            return <section className={styles.productSection} key={name}>
+              <h2>{name} <sup>{items.length}</sup></h2>
+              <div className={styles.productGrid}>{items.map(product => (
+                <ShopProductCard
+                  key={product.id}
+                  product={product}
+                  from={shopBrandHref('novitec', filters)}
+                  sizes="(max-width: 700px) 44vw, (max-width: 1100px) 29vw, 22vw"
+                />
+              ))}</div>
+            </section>;
+          })}
+          {!shown.length && (category ? <p>No parts in this collection. <button onClick={() => go(scope(active))}>View all parts for your car</button></p>
+            : <p>Online listings for this version are being updated. <Link href={`/contact?${new URLSearchParams({ programme: `NOVITEC ${active.name}` })}`}>Ask us about parts and fitment.</Link></p>)}
+        </div>
+      </div>
       {(!modelCopy || category || sort) && <Link className={styles.help} href="/contact">Need help choosing parts for your car? Speak to our team <ArrowUpRight size={16} /></Link>}
     </section>}
       {modelCopy && !category && !sort && <section className={`${styles.modelGuide} ${styles.guideShell}`} aria-labelledby="novitec-model-guide-title">

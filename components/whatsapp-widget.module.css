@@ -1,13 +1,14 @@
 .widget {
   --widget-bottom: 24px;
+  --widget-size: 56px;
   position: fixed;
   right: max(24px, env(safe-area-inset-right));
   bottom: calc(var(--widget-bottom) + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: var(--widget-size);
+  height: var(--widget-size);
   border: 1px solid #ffffff35;
   border-radius: 50%;
   background: #151515;
@@ -17,6 +18,23 @@
 }
 .widget:hover { border-color: #ffffff70; }
 .widget:focus-visible { outline: 2px solid #c9b594; outline-offset: 5px; }
+.back {
+  margin-bottom: calc(var(--widget-size) + 12px);
+  color: #fff;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+:global(.site-header[data-at-footer]) ~ .back {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back { transition: transform 220ms ease, opacity 200ms, visibility 200ms, border-color 180ms; }
+}
 .label {
   position: absolute;
   right: calc(100% + 12px);
@@ -41,15 +59,15 @@
 :global(body:has(.site-header.menu-is-open)) .widget,
 :global(body:has(dialog[open])) .widget { display: none; }
 @media (max-width: 700px) {
-  .widget { right: max(16px, env(safe-area-inset-right)); --widget-bottom: 20px; width: 52px; height: 52px; }
+  .widget { right: max(16px, env(safe-area-inset-right)); --widget-bottom: 20px; --widget-size: 52px; }
   .widget svg { width: 26px; height: 26px; }
 }
 @media (hover: none) { .label { display: none; } }
 @media (prefers-reduced-motion: reduce) { .widget, .label { transition: none; } }
 
 /* Match the chat anchor so the direct contact button sits above it. */
-.widget[data-above-luper] { right:max(24px,env(safe-area-inset-right)); --widget-bottom:96px; width:60px; height:60px; z-index:70; }
+.widget[data-above-luper] { right:max(24px,env(safe-area-inset-right)); --widget-bottom:96px; --widget-size:60px; z-index:70; }
 :global(body:has([data-lxp-chat])) .widget[data-above-luper] { visibility:hidden; pointer-events:none; }
 @media(max-width:600px) {
-  .widget[data-above-luper] { right:max(16px,env(safe-area-inset-right)); --widget-bottom:86px; width:56px; height:56px; }
+  .widget[data-above-luper] { right:max(16px,env(safe-area-inset-right)); --widget-bottom:86px; --widget-size:56px; }
 }

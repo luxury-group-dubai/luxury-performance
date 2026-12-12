@@ -155,7 +155,8 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* Reveal navigation on upward scroll and keep it available while in use. */
 .site-header { transition:transform .24s ease-out,box-shadow .45s; }
-.site-header.is-scroll-hidden:not(.menu-is-open):not(:has(:focus-visible)) { transform:translateY(-100%); }
+.site-header:is(.is-scroll-hidden, [data-at-footer]):not(.menu-is-open):not(:has(:focus-visible)) { transform:translateY(-100%); }
+.site-header[data-at-footer] { box-shadow:none; }
 @media (prefers-reduced-motion:reduce) { .site-header { transition:none; } }
 
 /* Keep the scroll position of the surface independent of the menu backdrop. */

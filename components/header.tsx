@@ -91,7 +91,7 @@ export function Header() {
   const isShopRoute = pathname === '/shop' || pathname.startsWith('/shop/');
   const isShop = isShopRoute || pathname === '/studio/capristo';
   const isNews = pathname === '/news' || pathname.startsWith('/news/');
-  const keepHeaderVisible = isShopRoute || isNews || pathname.startsWith('/products/');
+  const pinUntilFooter = isShopRoute || isNews || pathname.startsWith('/products/');
   const partnerSlug = /^\/upgrades\/([^/]+)$/.exec(pathname)?.[1];
   const overlaysHero = pathname === '/' || pathname === '/about' || pathname === '/novitec-12cilindri-n-largo' || Boolean(partnerSlug && hasPartnerHeroOverlay(partnerSlug));
   const isContact = pathname === '/contact';
@@ -178,6 +178,22 @@ export function Header() {
 
   useEffect(() => cancelHoverOpen, [pathname, cancelHoverOpen]);
   useEffect(() => cancelHoverClose, [cancelHoverClose]);
+  // Share the footer boundary with the floating Back to top link on every page.
+  useLayoutEffect(() => {
+    const nav = header.current;
+    const main = document.getElementById('main');
+    if (!nav || !main) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      nav.toggleAttribute('data-at-footer', !entry.isIntersecting);
+    }, { rootMargin: `-${nav.offsetHeight}px 0px 0px` });
+    observer.observe(main);
+    return () => {
+      observer.disconnect();
+      nav.removeAttribute('data-at-footer');
+    };
+  }, []);
+
   // React rewrites className when a menu changes; restore the scroll state before paint.
   useLayoutEffect(() => {
     const nav = header.current;
@@ -216,7 +232,7 @@ export function Header() {
         && filmBounds.bottom >= headerHeight + filmStage.offsetHeight;
       const heroFade = Math.min(1, Math.max(0, (heroBottom - headerHeight) / 180));
       const hidden = nav.classList.contains('is-scroll-hidden');
-      if (keepHeaderVisible || filmPinned || y <= Math.max(headerHeight * 2, 160)) {
+      if (pinUntilFooter || filmPinned || y <= Math.max(headerHeight * 2, 160)) {
         nav.classList.remove('is-scroll-hidden');
         directionAnchor = y;
       } else if (hidden) {
@@ -267,7 +283,7 @@ export function Header() {
       window.removeEventListener('resize', scroll);
       nav.classList.remove('is-scroll-hidden');
     };
-  }, [pathname, overlaysHero, keepHeaderVisible]);
+  }, [pathname, overlaysHero, pinUntilFooter]);
   useLayoutEffect(() => {
     const nav = header.current;
     const content = dropdown.current;

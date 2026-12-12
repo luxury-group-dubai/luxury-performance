@@ -148,6 +148,7 @@
 }
 
 
+.page { padding-bottom: min(var(--gutter), 76px); }
 .newsletter { margin-inline: var(--gutter); }
 
 .inlinePhoto { margin: 22px 0 0; }
