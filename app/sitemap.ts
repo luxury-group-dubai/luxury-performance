@@ -13,10 +13,12 @@ import { filterProducts } from '@/lib/shop/taxonomy';
 import { novitecModelKeys, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
 import { newsArticles } from '@/lib/news';
 import { carBrandPath } from './brands/catalogue';
+import { policyDefinitions } from '@/lib/shop/policies';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3002';
   const routes = ['/', '/about', '/contact', '/news', '/tuning', '/tuning/obd-killer', '/novitec-12cilindri-n-largo'];
+  routes.push(...policyDefinitions.map(({ slug }) => `/policies/${slug}`));
 
   if (process.env.SHOP_SEO_LIVE === 'true') {
     const products = await getCatalog();

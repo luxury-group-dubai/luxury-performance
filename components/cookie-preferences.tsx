@@ -1,0 +1,139 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { X } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import { EnquiryAnalytics } from '@/components/enquiry-analytics';
+import { analyticsUrl } from '@/lib/enquiry-analytics';
+import { clearAnalyticsCookies, consentStorageKey, readAnalyticsConsent, saveAnalyticsConsent, type AnalyticsConsent } from '@/lib/analytics-consent';
+import styles from './cookie-preferences.module.css';
+
+const settingsEvent = 'lxp:open-cookie-settings';
+const googleMeasurementSwitch = 'ga-disable-G-MKG2EN84JK';
+
+type TagWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+  [googleMeasurementSwitch]?: boolean;
+};
+
+function startGoogleAnalytics() {
+  if (document.getElementById('lxp-tag-manager')) return;
+  const target = window as TagWindow;
+  // Do not count previews against the live Google property.
+  target[googleMeasurementSwitch] = !['luxuryperformance.com', 'www.luxuryperformance.com'].includes(window.location.hostname);
+  const queue = target.dataLayer ??= [];
+  // eslint-disable-next-line prefer-rest-params -- Google's tag command queue expects the arguments object.
+  target.gtag = function () { queue.push(arguments); };
+  target.gtag('consent', 'default', {
+    analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  });
+  target.gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  target.gtag('js', new Date());
+  queue.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+  const script = document.createElement('script');
+  script.id = 'lxp-tag-manager';
+  script.async = true;
+  script.fetchPriority = 'low';
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PQPMSFG2';
+  document.head.append(script);
+}
+
+export function CookieSettingsButton({ className }: { className?: string }) {
+  return <button type="button" className={className} onClick={event =>
+    window.dispatchEvent(new CustomEvent(settingsEvent, { detail: event.currentTarget }))}>
+    Cookie settings
+  </button>;
+}
+
+export function CookiePreferences() {
+  const [choice, setChoice] = useState<AnalyticsConsent | null | 'loading'>('loading');
+  const [managing, setManaging] = useState(false);
+  const started = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+
+  function syncChoice() {
+    const next = readAnalyticsConsent();
+    if (next !== 'accepted') {
+      (window as TagWindow)[googleMeasurementSwitch] = true;
+      clearAnalyticsCookies();
+      if (started.current) {
+        // Reload only on withdrawal to unload third-party listeners already attached to this document.
+        started.current = false;
+        window.location.reload();
+        return;
+      }
+    }
+    setChoice(next);
+  }
+
+  useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (!event.key || event.key === consentStorageKey) syncChoice();
+    }
+    function onSettings(event: Event) {
+      trigger.current = (event as CustomEvent<HTMLElement>).detail;
+      setManaging(true);
+      heading.current?.focus({ preventScroll: true });
+    }
+
+    syncChoice();
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', syncChoice);
+    window.addEventListener(settingsEvent, onSettings);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', syncChoice);
+      window.removeEventListener(settingsEvent, onSettings);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (choice !== 'accepted' || readAnalyticsConsent() !== 'accepted') return;
+    started.current = true;
+    startGoogleAnalytics();
+  }, [choice]);
+
+  useEffect(() => {
+    if (managing) heading.current?.focus({ preventScroll: true });
+  }, [managing]);
+
+  function closeSettings() {
+    setManaging(false);
+    trigger.current?.focus({ preventScroll: true });
+    trigger.current = null;
+  }
+
+  function choose(next: AnalyticsConsent) {
+    saveAnalyticsConsent(next);
+    closeSettings();
+    syncChoice();
+  }
+
+  return <>
+    {choice === 'accepted' && <>
+      <EnquiryAnalytics />
+      <SpeedInsights beforeSend={event => readAnalyticsConsent() === 'accepted' ? { ...event, url: analyticsUrl(event.url) } : null} />
+    </>}
+    {(choice === null || managing) && (
+      <section className={styles.panel} aria-labelledby="cookie-preferences-title" data-lenis-prevent
+        onKeyDown={event => { if (managing && event.key === 'Escape') closeSettings(); }}>
+        <h2 id="cookie-preferences-title" ref={heading} tabIndex={-1}>Cookie settings</h2>
+        {managing && <button className={styles.close} aria-label="Close cookie settings" type="button" onClick={closeSettings}>
+          <X size={18} aria-hidden="true" />
+        </button>}
+        <p>Essential cookies keep your cart working. Optional analytics help us understand how people use the site. <Link href="/policies/privacy" onClick={closeSettings}>Privacy policy</Link></p>
+        {managing && choice && choice !== 'loading' && <p className={styles.status}>
+          {choice === 'accepted' ? 'Analytics are on. Turning them off refreshes this page.' : 'Analytics are off.'}
+        </p>}
+        <div className={styles.choices}>
+          <button type="button" onClick={() => choose('rejected')}>Reject optional</button>
+          <button type="button" onClick={() => choose('accepted')}>Accept optional</button>
+        </div>
+      </section>
+    )}
+  </>;
+}

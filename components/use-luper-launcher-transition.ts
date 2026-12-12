@@ -18,7 +18,7 @@ export function useLuperLauncherTransition(contentRef: RefObject<HTMLDivElement 
     const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
     const width = panel.offsetWidth;
     const height = panel.offsetHeight;
-    if (!width || !height) return;
+    if (!width || !height || !target.width || !target.height) return;
     panel.style.setProperty('--luper-origin-x', `${target.left - (rect.left - matrix.e)}px`);
     panel.style.setProperty('--luper-origin-y', `${target.top - (rect.top - matrix.f)}px`);
     panel.style.setProperty('--luper-scale-x', String(target.width / width));

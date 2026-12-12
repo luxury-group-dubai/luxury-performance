@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { EnquiryAnalytics } from '@/components/enquiry-analytics';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { CookiePreferences } from '@/components/cookie-preferences';
 import localFont from 'next/font/local';
 import { BrandIntro } from '@/components/brand-intro';
 import { selectorLogoBootstrap } from '@/lib/selector-logo-bootstrap';
@@ -36,12 +35,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${montserratUi.variable} ${montserratFull.variable} ${michroma.variable} ${michromaFull.variable}`}>
     <head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(searchPreviewSchema).replace(/</g, '\\u003c') }} />
-      <script async fetchPriority="low" src="https://www.googletagmanager.com/gtm.js?id=GTM-PQPMSFG2" />
-      <script dangerouslySetInnerHTML={{ __html: `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-      ` }} />
     </head>
-    <body id="top"><script dangerouslySetInnerHTML={{ __html: selectorLogoBootstrap }} /><script dangerouslySetInnerHTML={{ __html: introBootstrap }} /><CartProvider><BrandIntro /><div id="site-shell"><Header /><SmoothScroll /><PageScrollbar /><SiteMotion /><main id="main">{children}</main><Footer />{(process.env.NODE_ENV === 'development' || isLuperEnabled()) ? <><WhatsAppWidget aboveLuper /><DeferredLuperWidget /></> : <WhatsAppWidget />}</div></CartProvider><EnquiryAnalytics /><SpeedInsights /></body></html>;
+    <body id="top"><script dangerouslySetInnerHTML={{ __html: selectorLogoBootstrap }} /><script dangerouslySetInnerHTML={{ __html: introBootstrap }} /><CartProvider><BrandIntro /><div id="site-shell"><Header /><SmoothScroll /><PageScrollbar /><SiteMotion /><main id="main">{children}</main><Footer />{(process.env.NODE_ENV === 'development' || isLuperEnabled()) ? <><WhatsAppWidget aboveLuper /><DeferredLuperWidget /></> : <WhatsAppWidget />}</div></CartProvider><CookiePreferences /></body></html>;
 }
