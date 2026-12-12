@@ -125,7 +125,7 @@ export function finishExhaustMetal(material: THREE.MeshPhysicalMaterial, titaniu
   material.bumpScale = routeColors ? 0 : .0008;
 }
 
-export function createExhaustPipeSurface(route: ExhaustRoute, geometry: THREE.TubeGeometry, grain: THREE.Texture, seed: number) {
+export function buildExhaustPipeFields(route: ExhaustRoute, geometry: THREE.TubeGeometry, seed: number) {
   const seams = exhaustSectionSeams(route), size = 4096, bytes = new Uint8Array(size * 4);
   for (let i = 0; i < size; i++) {
     const t = (i + .5) / size;
@@ -133,8 +133,6 @@ export function createExhaustPipeSurface(route: ExhaustRoute, geometry: THREE.Tu
     const packed = Math.round(distance / .16 * 65535);
     bytes[i * 4] = packed >> 8; bytes[i * 4 + 1] = packed & 255; bytes[i * 4 + 3] = 255;
   }
-  const texture = new THREE.DataTexture(bytes, size, 1); texture.minFilter = texture.magFilter = THREE.LinearFilter;
-  texture.generateMipmaps = false; texture.needsUpdate = true;
   const { tubularSegments: segments, radialSegments } = geometry.parameters;
   const bend = new Float32Array(geometry.getAttribute('position').count);
   for (let i = 0; i <= segments; i++) {
@@ -173,10 +171,7 @@ export function createExhaustPipeSurface(route: ExhaustRoute, geometry: THREE.Tu
     heat[i*4]=0; heat[i*4+1]=Math.round(distance/.16*255);
     heat[i*4+2]=Math.round(width/.1*255); heat[i*4+3]=Math.round(strength*255);
   }
-  const heatTexture = new THREE.DataTexture(heat,size,1); heatTexture.minFilter=heatTexture.magFilter=THREE.LinearFilter;
-  heatTexture.generateMipmaps=false; heatTexture.needsUpdate=true;
-  return { material: createExhaustMetal(grain,'pipe',true,seed,texture,route.length,heatTexture), texture, heatTexture, seams, burns };
-
+  return { weldField: bytes, heatField: heat, seams, burns };
 }
 
 /** A single shallow weld skin: irregular scallops, polished nearly flush. */

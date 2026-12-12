@@ -2,12 +2,14 @@
 // @refresh reset
 
 import { ActionArrow } from '@/components/action-arrow';
+import { ActionLabel } from '@/components/action-label';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ExhaustScene, ExhaustFinish } from './valvetronic-exhaust-scene';
-import { exhaustScrollPose } from './valvetronic-exhaust-motion';
+import type { ExhaustParts } from './valvetronic-exhaust-parts';
+import { exhaustScrollPose, shouldPrepareExhaust } from './valvetronic-exhaust-motion';
+import heroStyles from './brand-hero.module.css';
 import styles from './valvetronic-exhaust-cinema.module.css';
 
 const scrollQuietTime = 120;
@@ -27,88 +29,129 @@ export function ValvetronicExhaustCinema() {
   useEffect(() => {
     let disposed=false,started=false,failed=false,frame=0,generation=0;
     const mobile=matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
+    let preparing = false;
     let lastScrollAt = performance.now();
     let preparationTimer = 0;
-    let importing = false;
+    const video = document.getElementById('novitec-film');
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const saveData = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '');
+    let pending: AbortController | undefined;
+    let parts: ExhaustParts | undefined;
     let createScene: CreateExhaustScene | undefined;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     function update() {
       frame=0;
+      if(disposed) return;
       if(!section.current || !pin.current) return;
       // The final hold and the cover each have their own scroll space.
       const bounds=section.current.getBoundingClientRect();
-      if(mobile && started && (bounds.bottom<-window.innerHeight*2 || bounds.top>window.innerHeight+3200)) release();
-      schedulePreparation(bounds);
+      // A cold shader compile can finish seconds later. Drop its pending upload
+      // if the visitor has already gone back to Purosangue or skipped the film.
+      if (preparing && !inWindow(bounds)) release();
+      if (mobile && started && (bounds.bottom < -window.innerHeight * 2 || bounds.top > window.innerHeight + 3200)) release();
+      if (!started && !failed) schedulePreparation(bounds);
+      if (bounds.top >= window.innerHeight && !started) return;
       const hold=Number(getComputedStyle(section.current).getPropertyValue('--cinema-final-hold'));
       const length=section.current.offsetHeight-pin.current.offsetHeight*(2+hold);
       const progress=motion.matches ? 1 : Math.max(0,Math.min(1,-bounds.top/Math.max(1,length)));
       const pose=exhaustScrollPose(progress);
       pin.current.style.setProperty('--type-opacity',String(pose.typeOpacity));
-      pin.current.style.setProperty('--detail-opacity',String(pose.detailOpacity));
-      pin.current.style.setProperty('--hint-opacity',String(pose.hintOpacity));
       section.current.dataset.progress=progress.toFixed(3);
       scene.current?.progress(progress);
     }
-    function queue() { if(!frame) frame=requestAnimationFrame(update); }
+    function queue() { if(!disposed && !frame) frame=requestAnimationFrame(update); }
     function onScroll() {
       lastScrollAt = performance.now();
       queue();
     }
-    function visibleForPreparation(bounds: DOMRect) {
-      return !document.hidden && bounds.top < window.innerHeight * .9 && bounds.bottom > 0;
+    function inWindow(bounds: DOMRect) {
+      return !document.hidden && shouldPrepareExhaust(
+        bounds, window.innerHeight, saveData ? undefined : video?.getBoundingClientRect().top,
+      );
     }
-    function timeUntilQuiet() {
-      return Math.max(0, scrollQuietTime - (performance.now() - lastScrollAt));
+    function cancelLoading() {
+      pending?.abort();
+      pending = undefined;
+      parts = undefined;
+      createScene = undefined;
+      window.clearTimeout(preparationTimer);
+      preparationTimer = 0;
+    }
+    async function loadParts(signal: AbortSignal) {
+      if (saveData || typeof DecompressionStream === 'undefined') return;
+      try {
+        const asset = mobile ? '/models/huracan-v1-mobile.bin' : '/models/huracan-v1-desktop.bin';
+        const download = typeof AbortSignal.any === 'function'
+          ? AbortSignal.any([signal, AbortSignal.timeout(4500)]) : signal;
+        const [response, loader] = await Promise.all([
+          fetch(asset, { signal: download, priority: 'low' }),
+          import('./valvetronic-exhaust-loader'),
+        ]);
+        return await loader.decodeExhaust(response, mobile, signal);
+      } catch {
+        // On older devices or a missing asset, use the studio generator once still.
+        return undefined;
+      }
     }
     function schedulePreparation(bounds: DOMRect) {
-      if (disposed || started || failed || importing || preparationTimer || !visibleForPreparation(bounds)) return;
-      // WebGL setup is synchronous. Keep it out of the preceding sections and wait for scrolling to settle.
-      preparationTimer = window.setTimeout(prepareWhenStill, timeUntilQuiet());
-    }
-    function prepareWhenStill() {
-      preparationTimer = 0;
-      const bounds = section.current?.getBoundingClientRect();
-      if (disposed || started || failed || !bounds || !visibleForPreparation(bounds)) return;
-      if (timeUntilQuiet() > 0) {
-        schedulePreparation(bounds);
+      if (!inWindow(bounds)) {
+        if (pending || createScene) cancelLoading();
         return;
       }
-      if (createScene) {
+      if (pending || preparationTimer) return;
+      if (!createScene) {
+        const controller = new AbortController();
+        pending = controller;
+        Promise.all([import('./valvetronic-exhaust-scene'), loadParts(controller.signal)]).then(([module, buffers]) => {
+          if (disposed || controller.signal.aborted) return;
+          pending = undefined;
+          createScene = module.createExhaustScene;
+          parts = buffers;
+          queue();
+        }).catch(() => {
+          if (disposed || controller.signal.aborted) return;
+          cancelLoading();
+          failed = true;
+          setStatus('unavailable');
+        });
+        return;
+      }
+      // Only GPU setup needs a pause. Recheck after imports, scrolls and reversals.
+      const wait = Math.max(0, lastScrollAt + scrollQuietTime - performance.now());
+      preparationTimer = window.setTimeout(() => {
+        preparationTimer = 0;
+        const current = section.current?.getBoundingClientRect();
+        if (disposed || started || failed || !createScene || !current) return;
+        if (!inWindow(current) || performance.now() - lastScrollAt < scrollQuietTime) {
+          schedulePreparation(current);
+          return;
+        }
         void start(createScene);
-        return;
-      }
-      importing = true;
-      import('./valvetronic-exhaust-scene').then(({ createExhaustScene }) => {
-        if (disposed) return;
-        importing = false;
-        createScene = createExhaustScene;
-        // The visitor may have resumed scrolling while the module loaded.
-        queue();
-      }).catch(() => {
-        if (disposed) return;
-        failed = true;
-        setStatus('unavailable');
-      });
+        parts = undefined;
+        createScene = undefined;
+      }, wait);
     }
     function release() {
       if(!started) return;
-      generation++;started=false;failed=false;
+      generation++;started=false;preparing=false;failed=false;
       scene.current?.dispose();scene.current=null;setStatus('loading');
       if(section.current) observer.observe(section.current);
+      if(video) observer.observe(video);
     }
     async function start(createExhaustScene: CreateExhaustScene) {
       if (!mount.current || !referenceFrame.current) return;
       const run=++generation;
-      started=true; observer.disconnect();setStatus('loading');
+      started=true; preparing=true; observer.disconnect();setStatus('loading');
       try {
         const next=createExhaustScene(mount.current,{
-          cinematic:true,riseFromBelow:true,reducedMotion:motion.matches,
+          parts,cinematic:true,riseFromBelow:true,reducedMotion:motion.matches,
           referenceFrame: referenceFrame.current,
           onInteract:()=>{}, onError:()=>{if(disposed || run!==generation) return;failed=true;setStatus('unavailable');},
         });
         scene.current=next;
         next.finish(selectedFinish.current);
         update();
+        if (disposed || run !== generation) return;
         await next.prepare();
         if(disposed || run!==generation || failed || scene.current!==next) return;
         update();
@@ -116,6 +159,8 @@ export function ValvetronicExhaustCinema() {
       } catch {
         if(disposed || run!==generation) return;
         failed=true;scene.current?.dispose();scene.current=null;setStatus('unavailable');
+      } finally {
+        if (run === generation) preparing = false;
       }
     }
     const observer=new IntersectionObserver(entries => {
@@ -123,16 +168,22 @@ export function ValvetronicExhaustCinema() {
     });
     const resize=new ResizeObserver(queue);
     if(section.current) {observer.observe(section.current);resize.observe(section.current);}
+    if(video) observer.observe(video);
     if(pin.current) resize.observe(pin.current);
     window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('resize',queue);
     motion.addEventListener('change',queue);
-    const pageVisibility=()=>{if(mobile && document.hidden) release();else queue();};
+    const pageVisibility = () => {
+      if (document.hidden) {
+        cancelLoading();
+        if (mobile || preparing) release();
+      } else queue();
+    };
     document.addEventListener('visibilitychange',pageVisibility);
     update();
     return () => {
       disposed=true;generation++; observer.disconnect(); resize.disconnect();cancelAnimationFrame(frame);
-      window.clearTimeout(preparationTimer);
+      cancelLoading();
       window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',queue);
       motion.removeEventListener('change',queue);
       document.removeEventListener('visibilitychange',pageVisibility);
@@ -143,21 +194,31 @@ export function ValvetronicExhaustCinema() {
   function chooseFinish(value: ExhaustFinish) { selectedFinish.current=value;setFinish(value);scene.current?.finish(value); }
 
   return <section ref={section} id="valvetronic-exhaust" className={styles.section} aria-labelledby="exhaust-cinema-title" data-cinema-revision={revision} data-scene-status={status}>
-    <div ref={pin} className={styles.pin}>
-      <div className={styles.topline}><span>Valvetronic Designs / True F1</span><span>Lamborghini Huracán</span></div>
+    <div ref={pin} className={styles.pin} data-film-stage>
       <h3 id="exhaust-cinema-title" className="sr-only">Valvetronic Designs — Huracán valved exhaust system</h3>
       <Image className={styles.wordmark} src="/brand/valvetronic-wordmark.svg" alt="" aria-hidden="true" width={893} height={208} loading="lazy" unoptimized />
       <div ref={referenceFrame} className={styles.referenceFrame} aria-hidden="true"/>
       <div ref={mount} className={`${styles.canvas} ${status==='ready'?styles.ready:''}`} aria-hidden={status!=='ready'}/>
-      {status==='loading' && <p role="status" className={styles.loading}><i aria-hidden="true"/>Loading the details</p>}
-      {status==='unavailable' && <p role="status" className={styles.loading}>Explore the Huracán system below.</p>}
-      <div className={styles.bottom}>
-        <div className={styles.caption}><p>Every curve. One unmistakable sound.</p><Link className="action-secondary" href="/upgrades/valvetronic">Explore Valvetronic Designs <ActionArrow size={17} strokeWidth={1.4} /></Link></div>
-        <span className={styles.scrollHint}>Scroll to reveal <ArrowDown size={15} strokeWidth={1.2} aria-hidden="true"/></span>
-        <fieldset className={styles.finishes} disabled={status!=='ready'}><legend className="sr-only">Exhaust finish</legend>
-          <button type="button" aria-pressed={finish==='titanium'} onClick={()=>chooseFinish('titanium')}><i className={styles.titanium} aria-hidden="true"/>Titanium</button>
-          <button type="button" aria-pressed={finish==='stainless'} onClick={()=>chooseFinish('stainless')}><i className={styles.stainless} aria-hidden="true"/>Stainless</button>
-        </fieldset>
+      <div className={styles.controls}>
+        {status === 'ready' ? (
+          <fieldset className={styles.finishes}>
+            <legend className="sr-only">Exhaust finish</legend>
+            <button type="button" aria-label="Titanium" aria-pressed={finish === 'titanium'} onClick={() => chooseFinish('titanium')}>
+              <i className={styles.titanium} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Stainless steel" aria-pressed={finish === 'stainless'} onClick={() => chooseFinish('stainless')}>
+              <i className={styles.stainless} aria-hidden="true" />
+            </button>
+          </fieldset>
+        ) : (
+          <p role="status" className={styles.status}>
+            {status === 'loading' ? 'Loading the details' : 'Explore the Huracán system below.'}
+          </p>
+        )}
+        <Link className={`${heroStyles.cta} ${heroStyles.filmCta} button-primary`} href="/upgrades/valvetronic">
+          <ActionLabel>Explore Valvetronic Designs</ActionLabel>
+          <ActionArrow size={18} strokeWidth={1.4} />
+        </Link>
       </div>
     </div>
   </section>;

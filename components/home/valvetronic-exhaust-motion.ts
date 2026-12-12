@@ -46,9 +46,16 @@ export function exhaustScrollPose(progress:number) {
     lightX:mix(-6,4,smooth(p)),lightZ:mix(5,-3,smooth(p)),
     reflectionYaw:mix(-.7,.85,smooth(p)),reflectionRoll:Math.sin(p*Math.PI)*.12,
     typeOpacity:mix(.72,.10,smooth((p-.04)/.38)),
-    detailOpacity:smooth((p-.72)/.20),hintOpacity:1-smooth(p/.18),
     floatAmount:smooth((p-.985)/.015),
   };
 }
 
 export type ExhaustScrollPose = ReturnType<typeof exhaustScrollPose> & { modelOffset?: [number, number, number]; zoom?: number; framingY?: number };
+
+/** The NOVITEC video follows the pinned car. Wait for it to clear the bottom
+ * of the viewport by 30% so changes in mobile browser chrome can't start WebGL.
+ * A missing video or a data-saving connection uses the exhaust section alone. */
+export function shouldPrepareExhaust(bounds: Pick<DOMRect, 'top' | 'bottom'>, height: number, videoTop?: number) {
+  return height > 0 && bounds.bottom > 0 &&
+    (bounds.top < height * .9 || (videoTop !== undefined && videoTop <= height * .7));
+}

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --port 3002",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "bake:exhaust": "node scripts/bake-valvetronic-exhaust.mjs"
   },
   "dependencies": {
     "@assistant-ui/react": "0.15.36",
@@ -29,6 +30,7 @@
     "@types/three": "^0.186.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "meshoptimizer": "1.1.1",
     "typescript": "^5"
   }
 }

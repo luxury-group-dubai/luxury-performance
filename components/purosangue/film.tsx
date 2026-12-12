@@ -1,6 +1,8 @@
 'use client';
 
 import { ActionArrow } from '@/components/action-arrow';
+import { ActionLabel } from '@/components/action-label';
+import heroStyles from '@/components/home/brand-hero.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -350,7 +352,10 @@ export function PurosangueFilm() {
 
       <div className={styles.controls} data-film-controls>
         <div className={styles.explore}>
-          <Link className={`${styles.enquire} button-primary`} href="/shop/novitec/ferrari/purosangue">Explore NOVITEC Purosangue <ActionArrow size={17} /></Link>
+          <Link className={`${heroStyles.cta} ${heroStyles.filmCta} button-primary`} href="/shop/novitec/ferrari/purosangue">
+            <ActionLabel>Explore NOVITEC Purosangue</ActionLabel>
+            <ActionArrow size={18} strokeWidth={1.4} />
+          </Link>
         </div>
         <FilmChapters chapter={chapter} onSeek={seek} />
         <div className={styles.mobilePlayback} data-film-playback onPointerCancel={() => control.current?.stop()}>

@@ -133,6 +133,7 @@
 }
 .copy p { grid-row: 5; max-width: 47ch; min-block-size: 0; margin: 0; color: #e0e0dc; font-size: 15px; line-height: 1.8; text-wrap: pretty; }
 .cta { grid-row: 7; justify-self: start; display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 56px; padding: 16px 24px; margin: 0; background: var(--accent); color: #fff; font-weight: 700; line-height: 18px; border: 1px solid transparent; transition: background 180ms; }
+.cta.filmCta { width: min(302px, 100%); gap: 12px; }
 .cta:hover { background: #fff; color: #111; }
 .cta svg { flex-shrink: 0; }
 .controls { position: absolute; z-index: 3; bottom: 28px; left: var(--gutter); right: max(var(--gutter), calc(92px + env(safe-area-inset-right, 0px))); display: flex; align-items: center; gap: 32px; }
@@ -246,6 +247,7 @@
   .slide[data-brand="techart"] .logo { width: 170px; }
   .copy p { font-size: 13px; line-height: 1.7; max-width: 40ch; }
   .cta { min-height: 50px; padding: 14px 20px; gap: 20px; }
+  .cta.filmCta { width: min(286px, 100%); }
   .controls {
     bottom: calc(42px + var(--hero-safe-bottom, 0px));
     left: max(var(--gutter), env(safe-area-inset-left, 0px));
