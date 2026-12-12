@@ -46,8 +46,8 @@
 .pin{position:absolute;left:var(--pin-x);top:var(--pin-y);width:5px;height:5px;transform:translate(-50%,-50%);border:1px solid #fff;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0004}
 .callout{position:absolute;left:var(--label-x);top:var(--label-y);font-size:10px;line-height:15px;letter-spacing:.035em;color:#f1eee7;padding:0 5px;background:#111317d9;box-shadow:0 0 18px 8px #1113175c;white-space:nowrap}
 .sceneCaption{position:absolute;left:0;bottom:6%;font-size:7px;letter-spacing:.14em;color:#6f746d}
-.controls{position:relative;z-index:6;min-width:0;padding-right:max(0px,calc(92px - var(--gutter)))}
-.explore{display:flex;padding-bottom:17px}
+.controls{position:relative;z-index:6;min-width:0}
+.explore{display:flex;justify-content:center;padding-bottom:32px}
 .mobilePlayback{display:none}
 .transport{display:flex;align-items:center;gap:10px;min-width:0}
 .play{display:flex;align-items:center;gap:9px;background:#eeeeea;color:#131411;min-height:34px;padding:0 15px;font-size:9px;border-radius:2px}
@@ -55,9 +55,8 @@
 .replay{width:34px;height:34px;display:grid;place-items:center;color:#c3c8bd;background:transparent;border:1px solid #ffffff25;border-radius:2px}
 .replay:hover{border-color:#aaa}
 .scrollHint{font-size:8px;color:#777f73;display:flex;align-items:center;gap:10px;margin-left:15px}
-.enquire{display:flex;gap:24px;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--home-section-action-size);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--film-accent);padding:12px 16px;transition:background .2s}
-.enquire:hover{background:#fff;color:#111}
 .chapterTimeline{position:relative}
+@media(min-width:701px){.chapterTimeline{margin-right:max(0px,calc(92px - var(--gutter)))}}
 .filmProgress,.chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .filmProgress{height:2px}
 .filmSegment{--film-track-height:2px;position:relative}
@@ -110,12 +109,11 @@
 .film:not([data-motion]) .controls{visibility:hidden}
 @keyframes copyIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(min-width:1600px){.carRig{--rig-width:87%}}
-@media(max-height:750px) and (min-width:701px){.stage{padding-top:17px}.copy{top:4%}.kicker{margin-bottom:10px}.description{margin-top:12px}.carRig{--rig-width:79%;--rig-top:59;left:61%}.footline{padding-top:8px}.explore{padding-bottom:12px}}
+@media(max-height:750px) and (min-width:701px){.stage{padding-top:17px}.copy{top:4%}.kicker{margin-bottom:10px}.description{margin-top:12px}.carRig{--rig-width:79%;--rig-top:59;left:61%}.footline{padding-top:8px}}
 @media(max-height:750px) and (min-width:701px){.chapterPreview{bottom:calc(100% + 36px)}}
 @media(max-width:900px){.film{--film-header:102px}.stage{padding-left:25px;padding-right:25px}.signature{display:none}.description{max-width:220px}.carRig{--rig-width:113%;--rig-top:65;left:56%}.chapterDot{display:none}.scrollHint{margin-left:5px}.footline{font-size:6px}.footline a{font-size:7px}}
 @media(max-width:700px){
  .controls{
-  padding-right:0;
   margin-left:max(0px,calc(env(safe-area-inset-left,0px) - var(--film-side-padding)));
   margin-right:max(0px,calc(env(safe-area-inset-right,0px) - var(--film-side-padding)));
  }
@@ -131,14 +129,14 @@
  .carRig{left:50%}
  .callout{font-size:9px;letter-spacing:0;box-shadow:none}.pin{width:5px;height:5px}
  .sceneCaption{bottom:7%;font-size:8px}.floor{inset:54% -50% -15%}
- .explore{padding-bottom:32px}
+ .explore{margin-inline:calc(-1 * var(--film-side-padding));padding-bottom:54px}
  .mobilePlayback{
   display:flex;align-items:center;margin-block-start:26px;margin-inline-start:-15px;color:#fff;
   font-family:var(--font-sans);font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1.6;text-transform:uppercase;
  }
  .mobilePlayback button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:none}
  .mobilePlayback button:disabled{opacity:.45}
- .play{font-size:8px;padding:0 11px;min-height:32px}.replay{height:32px;width:32px}.transport{gap:7px}.scrollHint{display:none}.enquire{gap:13px;padding-block:10px}
+ .play{font-size:8px;padding:0 11px;min-height:32px}.replay{height:32px;width:32px}.transport{gap:7px}.scrollHint{display:none}
  /* Extend the tap targets above the rail to clear the floating chat button. */
  .chapters{position:absolute;inset:-32px 0 auto;z-index:2}
  .chapters>button{min-height:44px;padding:0}

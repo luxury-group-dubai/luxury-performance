@@ -288,10 +288,13 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* The menu glass and compact header share the same finished state during handoff. */
 .site-header.glass-handoff.is-scrolled:not(.menu-is-open)::before { transition:none; }
-/* At the top of an image hero, fade the remaining header glass away rather than dropping it. */
+/* Pinned homepage films provide the backdrop. Open menus have their own glass surface. */
+.site-header.hero-header[data-over-film]::before,
+.site-header.hero-header[data-over-film]::after { content:none; }
+/* Fade the menu glass when returning to a transparent header. */
 @media (prefers-reduced-motion:no-preference) {
-  .site-header:is(.hero-header, .contact-header):not(.is-scrolled).full-menu-is-closing ~ .navigation-full-glass.navigation-glass-closing,
-  .site-header:is(.hero-header, .contact-header):not(.is-scrolled).shop-menu-is-open ~ .navigation-shop-glass.shop-glass-closing {
+  .site-header:is(.hero-header, .contact-header):is(:not(.is-scrolled), [data-over-film]).full-menu-is-closing ~ .navigation-full-glass.navigation-glass-closing,
+  .site-header:is(.hero-header, .contact-header):is(:not(.is-scrolled), [data-over-film]).shop-menu-is-open ~ .navigation-shop-glass.shop-glass-closing {
     animation:shared-glass-close-at-top .42s cubic-bezier(.65,0,.35,1) both;
   }
   @keyframes shared-glass-close-at-top {

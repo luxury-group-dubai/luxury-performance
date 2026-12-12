@@ -66,6 +66,7 @@ function ChatMessages() {
 
 function LuperThread({ mobile }: { mobile: boolean }) {
   const { navigate } = useLuperEnquiry();
+  const welcome = useAuiState(state => state.thread.isEmpty);
   const composerArea = useRef<HTMLDivElement>(null);
   useLuperGaze(composerArea);
   useEffect(() => {
@@ -79,7 +80,8 @@ function LuperThread({ mobile }: { mobile: boolean }) {
     return () => observer.disconnect();
   }, []);
   return <ThreadPrimitive.Root className={styles.thread}>
-    <ThreadPrimitive.Viewport className={styles.viewport} data-luper-viewport="" data-lenis-prevent>
+    <ThreadPrimitive.Viewport className={styles.viewport} data-luper-viewport="" data-lenis-prevent
+      data-welcome={welcome || undefined} autoScroll={!welcome} scrollToBottomOnInitialize={!welcome}>
       <AuiIf condition={state => state.thread.isEmpty}>
         <div className={styles.welcome}>
           <span className={styles.eyebrow}>Your Luxury Performance guide</span>
@@ -94,7 +96,7 @@ function LuperThread({ mobile }: { mobile: boolean }) {
       <div className={styles.messages} role="log" aria-label="Conversation with Luper" aria-live="polite"><ChatMessages /></div>
     </ThreadPrimitive.Viewport>
     <div ref={composerArea} className={styles.composerArea}>
-      <ThreadPrimitive.ScrollToBottom className={styles.scrollBottom} aria-label="Scroll to latest message"><ArrowDown size={16}/></ThreadPrimitive.ScrollToBottom>
+      {!welcome && <ThreadPrimitive.ScrollToBottom className={styles.scrollBottom} aria-label="Scroll to latest message"><ArrowDown size={16}/></ThreadPrimitive.ScrollToBottom>}
       <ComposerPrimitive.Root className={styles.composer}>
         <ComposerPrimitive.Input className={styles.input} aria-label="Your message to Luper" placeholder="Your car, your idea…"
           maxLength={LUPER_MAX_MESSAGE} rows={1} maxRows={4} autoFocus={!mobile} addAttachmentOnPaste={false} cancelOnEscape={false}/>

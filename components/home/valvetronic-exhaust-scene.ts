@@ -3,18 +3,14 @@ import * as THREE from 'three';
 import { exhaustScrollPose, type ExhaustScrollPose } from './valvetronic-exhaust-motion';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { huracanBank, mergedExhaustJunction, roundedExhaustRoute, type ExhaustRoute }  from './valvetronic-exhaust-routing';
-import { editOuterBank } from './valvetronic-exhaust-editing';
-import { FINISHED_FRONT_EDITS, FINISHED_REAR_EDITS, FINISHED_REAR_DRIVER, EXHAUST_BANK_OFFSET } from './valvetronic-exhaust-presets';
-import { editRearBank } from './valvetronic-exhaust-rear-editing';
+import { EXHAUST_BANK_OFFSET } from './valvetronic-exhaust-presets';
+import { buildExhaustParts, exhaustBanks, grainHeight, grainWidth, type ExhaustParts } from './valvetronic-exhaust-parts';
 import { EXHAUST_ROUTE_COLORS, EXHAUST_MAIN_PART_COUNT, EXHAUST_RETURN_PART_COUNT } from './valvetronic-exhaust-palette';
 import { createUpperPlate, upperPlateFrame } from './valvetronic-exhaust-plate';
 import { createExhaustClamp } from './valvetronic-exhaust-clamps';
 import { createExhaustBadge } from './valvetronic-exhaust-badges';
 import { createExhaustGussets } from './valvetronic-exhaust-gussets';
-import { mapExhaustJoinSurface } from './valvetronic-exhaust-join-surface';
-import { createExhaustMetal, finishExhaustMetal, createExhaustPipeSurface, exhaustTubeWeldGeometry } from './valvetronic-exhaust-surface';
+import { createExhaustMetal, finishExhaustMetal } from './valvetronic-exhaust-surface';
 
 export type ExhaustFinish = 'titanium' | 'stainless';
 export type ExhaustView = 'overview' | 'welds' | 'reverse' | 'front' | 'entry';
@@ -29,7 +25,7 @@ export type ExhaustScene = {
   zoom(direction: number): void;
   dispose(): void;
 };
-type Options = { quality?: 'balanced'; cinematic?: boolean; riseFromBelow?: boolean; floor?: boolean; directProgress?: boolean; fitWithZoom?: boolean; initialIsolated?: boolean; initialRouteColors?: boolean; reducedMotion: boolean; canvasLabel?: string; referenceFrame?: HTMLElement; topOverflow?(): number; scrollPose?(progress: number): ExhaustScrollPose; onInteract(): void; onError(): void };
+type Options = { parts?: ExhaustParts; quality?: 'balanced'; cinematic?: boolean; riseFromBelow?: boolean; floor?: boolean; directProgress?: boolean; fitWithZoom?: boolean; initialIsolated?: boolean; initialRouteColors?: boolean; reducedMotion: boolean; canvasLabel?: string; referenceFrame?: HTMLElement; topOverflow?(): number; scrollPose?(progress: number): ExhaustScrollPose; onInteract(): void; onError(): void };
 
 /** Photo-based display reconstruction; not engineering or fitment geometry. */
 export function createExhaustScene(host: HTMLDivElement, options: Options): ExhaustScene {
@@ -91,81 +87,46 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   const ownMaterial = <T extends THREE.Material>(value: T): T => { materials.add(value); return value; };
   const silver = ownMaterial(new THREE.MeshPhysicalMaterial({ color: 0xc5c6c7, metalness: 1, roughness: .19, clearcoat: .3, clearcoatRoughness: .2 }));
   const inside = ownMaterial(new THREE.MeshStandardMaterial({ color: 0x252729, metalness: .8, roughness: .4, side: THREE.BackSide }));
-  // Fine longitudinal tool marks break up the otherwise perfectly smooth reflections.
-  const grainWidth = limited ? 1024 : options.cinematic ? 4096 : 2048, grainHeight = limited ? 256 : options.cinematic ? 1024 : 512;
-  const grainBytes = new Uint8Array(grainWidth * grainHeight * 4);
-  const hash = (n: number) => { const v=Math.sin(n*127.1)*43758.5453; return v-Math.floor(v); };
-  const grainCellSize = 128;
-  const blend = Array.from({ length: grainCellSize }, (_, i) => THREE.MathUtils.smoothstep(i / grainCellSize, 0, 1));
-  for (let y = 0; y < grainHeight; y++) {
-    const row = y * grainWidth;
-    let left = hash(y * 991);
-    for (let x = 0; x < grainWidth; x += grainCellSize) {
-      const right = hash(y * 991 + x / grainCellSize + 1);
-      for (let i = 0; i < grainCellSize; i++) {
-        const pixel = row + x + i;
-        const streak = THREE.MathUtils.lerp(left, right, blend[i]) - .5;
-        const fine = hash(pixel) - .5;
-        const index = pixel * 4;
-        grainBytes[index] = Math.round(128 + streak * 60 + fine * 12);
-        grainBytes[index + 1] = grainBytes[index + 2] = Math.round(180 + streak * 36 + fine * 14);
-        grainBytes[index + 3] = 255;
-      }
-      left = right;
-    }
-  }
-  const grain = new THREE.DataTexture(grainBytes, grainWidth, grainHeight);
-  grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(4,6);
+  const banks = exhaustBanks();
+  const parts = options.parts ?? buildExhaustParts(banks, limited, !!options.cinematic);
+  const grain = new THREE.DataTexture(parts.grain, grainWidth, grainHeight);
+  const grainScale = limited ? 2 : options.cinematic ? 8 : 4;
+  grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+  grain.repeat.set(4 * grainScale, 6 * grainScale);
   grain.generateMipmaps = true; grain.minFilter = THREE.LinearMipmapLinearFilter; grain.magFilter = THREE.LinearFilter;
   grain.anisotropy = Math.min(limited?4:16,renderer.capabilities.getMaxAnisotropy()); grain.needsUpdate = true; textures.add(grain);
   silver.roughnessMap = grain; silver.bumpMap = grain; silver.bumpScale = .0007;
   const seamMaterial = ownMaterial(createExhaustMetal(grain, 'weld'));
-  const frontBanks = [1, -1].map(sign => editOuterBank(huracanBank(sign), FINISHED_FRONT_EDITS, sign).bank);
-  const banks = frontBanks.map((bank, index) => editRearBank(bank, FINISHED_REAR_EDITS, index ? -1 : 1, FINISHED_REAR_DRIVER));
-  type TubeRecord = { burns: Array<{ s: number; width: number; strength: number }>; route: ExhaustRoute; material: THREE.MeshPhysicalMaterial; geometry: THREE.TubeGeometry; curve: THREE.CurvePath<THREE.Vector3>; group: THREE.Group; radiusAt(t: number): number; length: number; seams: number[]; routeColorAt(t: number): string };
+  const weldMeshes: THREE.Mesh[] = [], titaniumWeldMeshes: THREE.Mesh[] = [];
+  type TubeRecord = { material: THREE.MeshPhysicalMaterial; part: ExhaustParts['tubes'][number]; routeColorAt(t: number): string };
   const coloredTubes: TubeRecord[] = [];
   const badges: ReturnType<typeof createExhaustBadge>[] = [];
   const coloredJunctions: Array<{ mesh: THREE.Mesh; routeMaterial: THREE.Material; surfaceMaterials: THREE.Material[]; branch?: boolean }> = [];
   const routeJunctionMaterials = EXHAUST_ROUTE_COLORS.map(item => ownMaterial(new THREE.MeshStandardMaterial({ color: item.color, roughness: .8 })));
   const up = new THREE.Vector3(0, 1, 0);
   const forward = new THREE.Vector3(0, 0, 1);
-  type Point = [number, number, number];
 
-  function geometryFor(route: ExhaustRoute, radius: number, radiusAt: (t: number) => number, wall: number) {
-    const curve=route.curve,inner=wall>0;
-    const density=limited?(inner?16:24):options.cinematic?48:34;
-    const segments=Math.max(limited?(inner?32:48):80,Math.ceil(route.length*density));
-    const radialSegments=limited?(inner?12:24):options.cinematic?64:32;
-    const geometry=ownGeometry(new THREE.TubeGeometry(curve,segments,radius,radialSegments,false));
-    const position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
-    const radial = new THREE.Vector3(), point = new THREE.Vector3();
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments, center = curve.getPointAt(t), tangent = curve.getTangentAt(t);
-      const delta = .0005, before = Math.max(0, t - delta), after = Math.min(1, t + delta);
-      const slope = (radiusAt(after) - radiusAt(before)) / ((after - before) * route.length);
-      for (let j=0;j<=radialSegments;j++) {
-        const index=i*(radialSegments+1)+j;
-        radial.fromBufferAttribute(normal, index);
-        point.copy(center).addScaledVector(radial, radiusAt(t) - wall);
-        position.setXYZ(index, point.x, point.y, point.z);
-        radial.addScaledVector(tangent, -slope).normalize(); normal.setXYZ(index, radial.x, radial.y, radial.z);
-      }
-    }
-    geometry.computeBoundingSphere(); return geometry;
+  function field(bytes: Uint8Array) {
+    const texture = new THREE.DataTexture(bytes, bytes.length / 4, 1);
+    texture.minFilter = texture.magFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
+    texture.needsUpdate = true;
+    textures.add(texture);
+    return texture;
   }
-  function tube(source: Point[] | ExhaustRoute, radius = .19, radiusAt: (t: number) => number = () => radius, routeColorAt: (t: number) => string = () => EXHAUST_ROUTE_COLORS[0].color) {
-    const route = Array.isArray(source) ? roundedExhaustRoute(source, radius > .1 ? .34 : .075, radius > .1) : source;
-    const geometry = geometryFor(route, radius, radiusAt, 0);
-    const surface = radius > .1 ? createExhaustPipeSurface(route, geometry, grain, coloredTubes.length * 1.71) : null;
-    const outerMesh = new THREE.Mesh(geometry, surface ? ownMaterial(surface.material) : silver);
-    if (surface) { textures.add(surface.texture); textures.add(surface.heatTexture); }
-    drawTarget.add(outerMesh);
-    if (surface) {
-      const wallGeometry = geometryFor(route, radius, radiusAt, .014), innerMesh = new THREE.Mesh(wallGeometry, inside);
-      drawTarget.add(innerMesh);
-      coloredTubes.push({ burns: surface.burns, route, material: surface.material, geometry, curve: route.curve, group: drawTarget, radiusAt, length: route.length, seams: surface.seams, routeColorAt });
+  function tube(length: number, routeColorAt: (t: number) => string) {
+    const index = coloredTubes.length;
+    const part = parts.tubes[index];
+    const material = ownMaterial(createExhaustMetal(grain, 'pipe', true, index * 1.71, field(part.weldField), length, field(part.heatField)));
+    drawTarget.add(new THREE.Mesh(ownGeometry(part.outer), material), new THREE.Mesh(ownGeometry(part.inner), inside));
+    for (const geometry of [part.connections, part.burns]) {
+      if (!geometry) continue;
+      const mesh = new THREE.Mesh(ownGeometry(geometry), seamMaterial);
+      drawTarget.add(mesh);
+      (geometry === part.burns ? titaniumWeldMeshes : weldMeshes).push(mesh);
     }
-    return route.curve;
+    coloredTubes.push({ material, part, routeColorAt });
+    return material;
   }
 
   function ring(center: THREE.Vector3, axis: THREE.Vector3, radius: number, thickness: number, material = silver) {
@@ -175,34 +136,26 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
     drawTarget.add(mesh);
     return mesh;
   }
-  const jointCenters: THREE.Vector3[] = [];
+  let joinIndex = 0;
   for (let index = 0; index < banks.length; index++) {
     const bank = banks[index];
     drawTarget = index === 0 ? leftBank : rightBank;
-    const path = tube(bank.main, .19, bank.radiusAt, t => {
+    const path = bank.main.curve;
+    const main = tube(bank.main.length, t => {
       const index = bank.colorStops.findIndex(stop => t <= stop);
       return EXHAUST_ROUTE_COLORS[index < 0 ? EXHAUST_MAIN_PART_COUNT - 1 : index].color;
     });
-    tube(bank.returning, .228, () => .228, t => {
+    const returning = tube(bank.returning.length, t => {
       const index = bank.returnColorStops.findIndex(stop => t <= stop);
       return EXHAUST_ROUTE_COLORS[EXHAUST_MAIN_PART_COUNT + (index < 0 ? EXHAUST_RETURN_PART_COUNT - 1 : index)].color;
     });
     // Both C-return ends share the exact same stations as the main route.
     for (const join of bank.branchJoins) {
-      const records = coloredTubes.filter(record => record.group === drawTarget);
-      const surfaceMaterials = records.map(record => record.material);
-      const geometry = ownGeometry(mapExhaustJoinSurface(mergedExhaustJunction([
-        { route: bank.main, t: join.main.t, radiusAt: bank.radiusAt },
-        { route: bank.returning, t: join.returning.t, radiusAt: () => .228 },
-      ], join.main.position, limited?24:34), records.map((record, i) => ({
-        route: record.route, geometry: record.geometry, radiusAt: record.radiusAt,
-        station: i ? join.returning.t : join.main.t,
-      }))));
+      const surfaceMaterials = [main, returning];
+      const geometry = ownGeometry(parts.joins[joinIndex++]);
       const junction = new THREE.Mesh(geometry, surfaceMaterials);
       drawTarget.add(junction);
       coloredJunctions.push({ mesh: junction, surfaceMaterials, routeMaterial: routeJunctionMaterials[EXHAUST_MAIN_PART_COUNT + (join.returning.t === 0 ? 0 : EXHAUST_RETURN_PART_COUNT - 1)], branch: true });
-      const center = join.main.position.clone();
-      jointCenters.push(center);
     }
     const outlet = path.getPointAt(0), inlet = path.getPointAt(1), inletAxis = path.getTangentAt(1).negate();
     ring(outlet, path.getTangentAt(0), .189, .009);
@@ -231,20 +184,11 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   }
 
   for (let i = 0; i < 2; i++) {
-    const position = banks[0].merges[i].position;
-    const records = banks.map(bank => coloredTubes.find(record => record.route === bank.main)!);
-    const surfaceMaterials = records.map(record => record.material);
-    const geometry = ownGeometry(mapExhaustJoinSurface(mergedExhaustJunction(banks.map((bank, index) => ({
-      route: bank.main, t: bank.merges[i].t, radiusAt: bank.radiusAt,
-      offset: new THREE.Vector3(index ? EXHAUST_BANK_OFFSET : -EXHAUST_BANK_OFFSET, 0, 0),
-    })), position, limited?24:34), records.map((record, index) => ({
-      route: record.route, geometry: record.geometry, radiusAt: record.radiusAt,
-      station: banks[index].merges[i].t, offset: new THREE.Vector3(index ? EXHAUST_BANK_OFFSET : -EXHAUST_BANK_OFFSET, 0, 0),
-    }))));
+    const surfaceMaterials = [coloredTubes[0].material, coloredTubes[2].material];
+    const geometry = ownGeometry(parts.joins[joinIndex++]);
     const junction = new THREE.Mesh(geometry, surfaceMaterials);
     centre.add(junction);
     coloredJunctions.push({ mesh: junction, surfaceMaterials, routeMaterial: routeJunctionMaterials[banks[0].colorStops.findIndex(stop => banks[0].merges[i].t <= stop)] });
-    jointCenters.push(position);
   }
   const upperPlate = createUpperPlate(banks[0], grain, limited?1024:2048);
   centre.add(upperPlate.group);
@@ -255,23 +199,6 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   centre.add(gussets.group);
   gussets.geometries.forEach(geometry => ownGeometry(geometry));
   gussets.materials.forEach(material => ownMaterial(material));
-
-  // Fabrication connections on both finishes; titanium additionally has the
-  // same rippled bead along the silver bands on its pie-cut bends.
-  const weldMeshes: THREE.Mesh[] = [], titaniumWeldMeshes: THREE.Mesh[] = [];
-  for (const record of coloredTubes) {
-    const clearOfJoin = (t: number) => !jointCenters.some(joint => record.curve.getPointAt(t).distanceTo(joint) < .40);
-    const connections = record.seams.filter(clearOfJoin);
-    const burns = record.burns.map(burn => burn.s / record.length).filter(t => clearOfJoin(t) && !record.seams.some(seam => Math.abs(t-seam)*record.length < .045));
-    for (const [kind, stations] of [connections, burns].entries()) {
-      const parts = stations.map((t, index) => exhaustTubeWeldGeometry(record.route,t,record.radiusAt,index*1.37+(record.group===rightBank?2.4:0),limited?96:kind?128:256));
-      if (!parts.length) continue;
-      const geometry = ownGeometry(mergeGeometries(parts,false)!);
-      parts.forEach(part => part.dispose());
-      const mesh = new THREE.Mesh(geometry,seamMaterial); record.group.add(mesh);
-      (kind ? titaniumWeldMeshes : weldMeshes).push(mesh);
-    }
-  }
 
   let floorShadow: THREE.ShadowMaterial | null = null;
   if(options.floor) {
@@ -321,9 +248,10 @@ export function createExhaustScene(host: HTMLDivElement, options: Options): Exha
   let selectedFinish: ExhaustFinish = 'titanium',appearanceApplied=false;
   function applyAppearance() {
     const titanium = selectedFinish === 'titanium';
-    coloredTubes.forEach(({ geometry, material, routeColorAt }) => {
+    coloredTubes.forEach(({ part, material, routeColorAt }) => {
+      const geometry = part.outer;
       if(routeColorsEnabled && !geometry.getAttribute('color')) {
-        const segments = geometry.parameters.tubularSegments, rings = geometry.parameters.radialSegments + 1;
+        const segments = part.tubularSegments, rings = part.radialSegments + 1;
         const colors = new Float32Array(geometry.attributes.position.count * 3), color = new THREE.Color();
         for (let i = 0; i <= segments; i++) {
           color.set(routeColorAt(i / segments));
