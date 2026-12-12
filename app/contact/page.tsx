@@ -2,7 +2,9 @@ import './contact.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { defaultSocialImage } from '@/lib/social-images';
-import { ArrowLink } from '@/components/ui';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { ActionArrow } from '@/components/action-arrow';
+import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { EnquiryForm } from '@/components/enquiry-form';
 import { contact } from '@/lib/content';
 import { resolveEnquiryInterests } from '@/lib/enquiry-interests';
@@ -18,21 +20,40 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const interest = typeof query.interest === 'string' && resolveEnquiryInterests(query.interest).length ? query.interest : '';
   return <section className="contact-layout" aria-label="Contact Luxury Performance">
     <header className="contact-intro">
-        <h1>Contact</h1>
-        <p>Need a part or planning an upgrade? Tell us about your car and we’ll help with fitment, availability and the next steps.</p>
-        <p>You can also <Link href="/shop">browse the shop</Link> or <Link href="/upgrades">explore our partner brands</Link> before starting your enquiry.</p>
+      <h1>Contact</h1>
+      <p>Tell our Dubai team what you drive and which parts you’re looking for. We’ll check fitment and availability.</p>
+      <div className="contact-methods">
+        <a href={`tel:${contact.telephone}`}>
+          <Phone size={16} aria-hidden="true" />
+          <span className="contact-number">{contact.phone}</span>
+          <span className="contact-call-label">Call</span>
+        </a>
+        <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer">
+          <WhatsAppIcon size={16} />WhatsApp
+        </a>
+        <a className="contact-directions" href={contact.maps} target="_blank" rel="noopener noreferrer">
+          <MapPin size={16} aria-hidden="true" />Directions
+        </a>
+        <a className="contact-email" href={`mailto:${contact.email}`}>
+          <Mail size={16} aria-hidden="true" />{contact.email}
+        </a>
+      </div>
     </header>
     <EnquiryForm initialInterest={interest} initialVehicle={typeof query.vehicle==='string'?query.vehicle.slice(0,150):''} programme={typeof query.programme==='string'?query.programme.slice(0,100):''} />
     <div className="contact-details">
-        <a className="contact-method" href={`tel:${contact.telephone}`}>{contact.phone}</a>
-        <a className="contact-method" href={`mailto:${contact.email}`}>{contact.email}</a>
-        <ArrowLink href={contact.whatsapp} external>Message us on WhatsApp</ArrowLink>
-        <div className="contact-address">
-          <span className="tiny-label">Find us in Dubai</span>
-          <p>Luxury Performance Auto Spare Parts Trading LLC</p>
-          <a href={contact.maps} target="_blank" rel="noopener noreferrer">4th Street, Al Quoz Industrial 3<br />Dubai, United Arab Emirates ↗</a>
-          <p>Monday–Saturday · 10am–8pm</p>
-        </div>
+      <section className="contact-address" aria-labelledby="contact-location-title">
+        <h2 id="contact-location-title">Find us in Dubai</h2>
+        <a href={contact.maps} target="_blank" rel="noopener noreferrer">
+          <strong>Luxury Performance Auto Spare Parts Trading LLC</strong>
+          4th Street, Al Quoz Industrial 3<br />
+          Dubai, United Arab Emirates <ActionArrow size={12} />
+        </a>
+        <p>Monday–Saturday · 10am–8pm</p>
+      </section>
+      <nav className="contact-browse" aria-label="Browse parts and upgrades">
+        <Link href="/shop">Browse the shop <ActionArrow size={13} /></Link>
+        <Link href="/upgrades">Explore upgrades <ActionArrow size={13} /></Link>
+      </nav>
     </div>
   </section>;
 }
