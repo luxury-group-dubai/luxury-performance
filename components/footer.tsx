@@ -35,8 +35,6 @@ export function Footer() {
   return (
     <footer className={`site-footer ${styles.footer}`} id="footer">
       <div className={styles.panel}>
-        <p className={styles.motto}>Beyond Ordinary<span>.</span></p>
-
         <div className={styles.directory}>
           <div className={styles.contact}>
             <span className={styles.label}>Get in touch</span>

@@ -1,5 +1,4 @@
 import { ArrowUpRight } from 'lucide-react';
-import { supplierOf } from '@/lib/shop/taxonomy';
 import type { CatalogProduct } from '@/lib/shop/types';
 import { isUsedPart, wheelGroupSize, wheelGroupUnit } from '@/lib/shop/used-parts';
 import { CatalogThumbnail } from './catalog-thumbnail';
@@ -25,30 +24,22 @@ type Props = {
 export function ShopProductCard({ product, sizes, title = product.title, heading: Heading = 'h3', href, productBasePath, from, preview, priceLabel, glass }: Props) {
   const setSize = wheelGroupSize(product);
   const image = product.featuredImage;
-  const fillFrame = supplierOf(product) === 'valvetronic';
   return <ShopProductLink className={`shop-product-card ${styles.card} ${glass ? styles.glass : ''}`} handle={product.handle} href={href} productBasePath={productBasePath} from={from} prefetch={false}>
-    <div className={`shop-product-image ${styles.media}`} data-fill={fillFrame || undefined}>
-      {image && !fillFrame && <div className={styles.backdrop} aria-hidden="true">
-        <CatalogThumbnail src={image.url} alt="" sizes={sizes} preview={preview} />
-      </div>}
+    <div className={`shop-product-image ${styles.media}`}>
       {image
         ? <CatalogThumbnail src={image.url} alt={image.altText && image.altText !== product.title ? image.altText : ''} sizes={sizes} preview={preview} />
         : <ProductImagePlaceholder vendor={product.vendor} />}
+      <ShopProductCardBrands product={product} glass={glass} />
+      <span className="shop-product-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
       {isUsedPart(product) && <span className="shop-used">Used</span>}
     </div>
-    <ShopProductCardBrands product={product} glass={glass} />
     <Heading className={styles.title}>{title}</Heading>
-    <div className={styles.footer}>
-      <p className={`shop-price ${styles.price}`}>
-        {priceLabel ?? <>
-          {!setSize && 'From'}
-          <span className={styles.offer}>
-            <MoneyAmount price={product.priceRange.minVariantPrice} />
-            {setSize && <small className={styles.unit}> / {wheelGroupUnit(setSize)}</small>}
-          </span>
-        </>}
-      </p>
-      <span className={`button-primary ${styles.action}`} aria-hidden="true">View product <ArrowUpRight size={16} /></span>
-    </div>
+    <p className={`shop-price ${styles.price}`}>
+      {priceLabel ?? <>
+        {!setSize && 'From '}
+        <MoneyAmount price={product.priceRange.minVariantPrice} />
+        {setSize && <small> / {wheelGroupUnit(setSize)}</small>}
+      </>}
+    </p>
   </ShopProductLink>;
 }
