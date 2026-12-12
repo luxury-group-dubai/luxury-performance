@@ -31,9 +31,9 @@
       content: '';
       position: absolute;
       inset: 0 0 auto;
-      height: clamp(32px, 6svh, 64px);
+      height: clamp(56px, 10svh, 104px);
       pointer-events: none;
-      background: linear-gradient(to bottom, #000c, #0006 24%, #0002 56%, transparent);
+      background: linear-gradient(to bottom, #000f, #000a 22%, #0004 55%, transparent);
       animation: liftShadow linear both;
       animation-timeline: --footer;
       animation-range: entry 86% entry 100%;
@@ -292,8 +292,22 @@
   .sitemap { padding-right: calc(84px - var(--gutter)); }
 }
 
+@media (max-width: 480px) {
+  .bottom { padding-inline-end: 0; }
+  .credits {
+    width: 100%;
+    font-size: clamp(10px, 3.45cqw, 12px);
+    letter-spacing: -.015em;
+  }
+}
+
 @media (max-width: 360px) {
   .socials { grid-area: auto / 1 / auto / -1; justify-self: start; margin: 0 0 0 -8px; }
+}
+
+@media (max-width: 340px) {
+  .panel { --gutter: 16px; }
+  .credits { letter-spacing: -.025em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -63,6 +63,23 @@ function formatPolicyBody(body: string) {
   }).trim();
 }
 
+// Index only top-level headings after the Shopify markup has been sanitized and normalized.
+export function indexPolicySections(body: string) {
+  const sections: { id: string; label: string }[] = [];
+  const html = body.replace(/<h2>([\s\S]*?)<\/h2>/g, (heading, title: string) => {
+    const label = title.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim().replace(/^\d+\.\s+/, '');
+    if (!label) return heading;
+
+    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const base = `policy-${slug || 'section'}`;
+    let id = base;
+    for (let n = 2; sections.some(section => section.id === id); n++) id = `${base}-${n}`;
+    sections.push({ id, label });
+    return `<h2 id="${id}">${title}</h2>`;
+  });
+  return { html, sections };
+}
+
 export async function getPolicyBody(slug: PolicySlug): Promise<string | null> {
   const { shop } = await storefront<{ shop: Record<PolicySlug, { body: string } | null> }>(policyQuery);
   const body = shop[slug]?.body;

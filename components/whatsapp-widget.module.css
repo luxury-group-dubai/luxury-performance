@@ -2,6 +2,7 @@
   --widget-bottom: 24px;
   --widget-size: 56px;
   position: fixed;
+  translate: var(--footer-controls-shift, none);
   right: max(24px, env(safe-area-inset-right));
   bottom: calc(var(--widget-bottom) + env(safe-area-inset-bottom, 0px));
   z-index: 50;
@@ -14,7 +15,7 @@
   background: #151515;
   color: #25d366;
   box-shadow: 0 6px 24px #0003, inset 0 1px 0 #ffffff12;
-  transition: border-color 180ms;
+  transition: border-color 180ms, translate 220ms ease;
 }
 .widget:hover { border-color: #ffffff70; }
 .widget:focus-visible { outline: 2px solid #c9b594; outline-offset: 5px; }
@@ -33,7 +34,7 @@
   pointer-events: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .back { transition: transform 220ms ease, opacity 200ms, visibility 200ms, border-color 180ms; }
+  .back { transition: translate 220ms ease, transform 220ms ease, opacity 200ms, visibility 200ms, border-color 180ms; }
 }
 .label {
   position: absolute;
