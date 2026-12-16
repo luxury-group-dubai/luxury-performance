@@ -1,0 +1,8 @@
+Google MediaPipe DeepLab v3 (float32, version 1)
+https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite
+https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter
+MediaPipe runtime from @mediapipe/tasks-vision (Apache 2.0).
+Runtime version 0.10.35. Files in wasm/ are unmodified, with vision_bundle.mjs named vision.mjs.
+
+Google MediaPipe EfficientDet Lite0 (int8, version 1), Apache 2.0
+https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
