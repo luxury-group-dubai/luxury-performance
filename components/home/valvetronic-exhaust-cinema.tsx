@@ -215,7 +215,7 @@ export function ValvetronicExhaustCinema() {
             {status === 'loading' ? 'Loading the details' : 'Explore the Huracán system below.'}
           </p>
         )}
-        <Link className={`${heroStyles.cta} ${heroStyles.filmCta} button-primary`} href="/upgrades/valvetronic">
+        <Link className={`${heroStyles.cta} ${heroStyles.filmCta} button-primary`} href="/brands/valvetronic">
           <ActionLabel>Explore Valvetronic Designs</ActionLabel>
           <ActionArrow size={18} strokeWidth={1.4} />
         </Link>

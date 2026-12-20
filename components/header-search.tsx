@@ -1,19 +1,30 @@
 'use client';
-import dynamic from 'next/dynamic';
-import { useRef, useState } from 'react';
-import { Search } from 'lucide-react';
-import styles from './header-search.module.css';
 
-const SearchDialog = dynamic(() => import('./header-search-dialog').then(module => module.HeaderSearchDialog), {
-  ssr: false,
-  loading: () => <span className="sr-only" role="status">Opening search…</span>,
-});
+import { useEffect, useSyncExternalStore } from 'react';
+import { Search } from '@/components/icons';
+import s from './header-search.module.css';
 
-export function HeaderSearch({ onOpen, preview = true }: { onOpen: () => void; preview?: boolean }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  return <>
-    <button ref={trigger} type="button" className={styles.trigger} aria-label="Search the store" aria-haspopup="dialog" aria-expanded={open} onClick={() => { onOpen(); setOpen(true); }}><Search size={19} strokeWidth={1.5} aria-hidden="true" /></button>
-    {open && <SearchDialog trigger={trigger} onClose={() => setOpen(false)} preview={preview} />}
-  </>;
+const subscribe = () => () => {};
+const mac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
+export function HeaderSearch({ open, onOpen, onClose }: { open: boolean; onOpen: () => void; onClose: () => void }) {
+  const apple = useSyncExternalStore(subscribe, mac, () => false);
+  const shortcut = apple ? '⌘ K' : 'Ctrl K';
+  useEffect(() => {
+    function shortcutKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
+          !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      if (!open && document.querySelector('dialog[open]:not(#mobile-navigation)')) return;
+      event.preventDefault();
+      if (!event.repeat) (open ? onClose : onOpen)();
+    }
+    document.addEventListener('keydown', shortcutKey);
+    return () => document.removeEventListener('keydown', shortcutKey);
+  }, [open, onOpen, onClose]);
+
+  return <button type="button" aria-label="Search" title={'Search · ' + shortcut}
+    aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Meta+k Control+k"
+    onClick={onOpen} className={s.trigger}>
+    <Search aria-hidden/>
+  </button>;
 }

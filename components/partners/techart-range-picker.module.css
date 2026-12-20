@@ -1,13 +1,17 @@
-.section { padding: clamp(40px, 4vw, 60px) var(--gutter) clamp(28px, 3vw, 42px); background: var(--upgrade-bg); color: var(--upgrade-text); overflow: clip; }
-.heading h2 { line-height: 1.2; }
-.presentation {
+.section {
+  padding: clamp(40px, 4vw, 60px) var(--gutter) 0;
+  background: var(--upgrade-bg);
+  color: var(--upgrade-text);
+  overflow: clip;
   display: grid;
-  grid-template-areas: "detail fan";
+  grid-template-areas: "heading fan" "detail fan";
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto 1fr;
   align-items: center;
-  gap: clamp(28px, 5vw, 76px);
-  margin-top: clamp(20px, 2vw, 28px);
+  gap: 20px clamp(28px, 5vw, 76px);
 }
+.heading { grid-area: heading; }
+.heading h2[id] { font-size: var(--brand-heading); line-height: 1.1; letter-spacing: -.035em; }
 .fan {
   /* Reserve the right edge for the corners that swing past the front swatch. */
   --swatch-width: 90cqw;
@@ -16,6 +20,7 @@
   position: relative;
   grid-area: fan;
   justify-self: end;
+  align-self: start;
   width: min(100%, 704px);
   aspect-ratio: 1.52;
   isolation: isolate;
@@ -28,13 +33,13 @@
 .photo > img { object-fit: cover; }
 .swatchLabel { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 3cqw 6cqw 3cqw 3cqw; }
 .wordmark { display: block; width: min(92%, 140px); height: auto; }
-.swatchTitle { display: block; font-size: clamp(11px, 2.95cqw, 20px); font-weight: 500; line-height: 1.25; letter-spacing: -.04em; }
+.swatchTitle { display: block; font-size: clamp(11px, 2.4cqw, 16px); font-weight: 500; line-height: 1.25; letter-spacing: -.04em; }
 .pivot { position: absolute; z-index: 10; top: calc(var(--swatch-width) / var(--swatch-ratio) * .23 + 6px); left: calc(var(--swatch-width) * .94); width: clamp(12px, 3cqw, 21px); aspect-ratio: 1; border: 1px solid #c2c3c0; border-radius: 50%; transform: translate(-50%, -50%); background: linear-gradient(115deg, #9f9f9a, #e6e7e2 33%, #f9f9f5 48%, #b4b4af 52%, #e6e6e0 70%); box-shadow: 0 1px 3px #0004; pointer-events: none; }
 .pivot::after { content: ''; position: absolute; inset: 20% 44%; background: #9a9b96; transform: rotate(-25deg); box-shadow: 1px 0 #fff; }
 .detail { grid-area: detail; justify-self: center; width: 100%; min-width: 0; max-width: 50ch; text-align: center; }
 .count { display: block; margin-bottom: 12px; font-size: 12px; color: #949990; letter-spacing: .04em; }
-.categoryHeading h3 { grid-column: 2; font-family: var(--font-display); font-size: min(clamp(25px, 2.75vw, 38px), calc((100cqi - 96px) / 9)); font-weight: var(--font-display-weight); line-height: 1.15; font-kerning: normal; letter-spacing: var(--display-letter-spacing); text-transform: uppercase; text-wrap: balance; }
-.detail p { margin-top: 10px; color: #a8aca5; font-size: 14px; line-height: 1.6; }
+.categoryHeading h3 { grid-column: 2; font-family: var(--font-display); font-size: clamp(16px, 1.7vw, 26px); font-weight: var(--font-display-weight); line-height: 1.15; font-kerning: normal; letter-spacing: -.035em; text-transform: uppercase; text-wrap: balance; }
+.detail p { margin: 8px auto 0; max-width: 50ch; color: var(--upgrade-muted); font-size: 13px; line-height: 1.6; }
 .categoryHeading { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: clamp(2px, .65vw, 10px); container-type: inline-size; }
 .categoryHeading button { display: grid; place-items: center; height: 44px; padding: 0; background: transparent; color: var(--upgrade-muted); }
 .categoryHeading button:is(:hover, :focus-visible) { color: var(--upgrade-text); }
@@ -42,12 +47,16 @@
 .actions > a { min-width: 0; }
 
 @media (max-width: 700px) {
-  .section { padding-block: 36px 28px; }
-  .presentation { grid-template-areas: "fan" "detail"; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 16px; }
+  .section {
+    padding-block: 36px 28px;
+    grid-template: "heading" auto "fan" auto "detail" auto / minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  .detail { margin-top: 2px; }
   .fan { --swatch-width: 91.2cqw; --swatch-ratio: 3.6; --step: -4.8deg; width: 100%; }
   .swatch { border-radius: 8px; }
   .count { margin-bottom: 6px; }
-  .detail p { font-size: 13px; }
+  .detail p { font-size: 12px; }
 }
 @media (max-width: 360px) {
   .categoryHeading { margin-inline: -12px; }

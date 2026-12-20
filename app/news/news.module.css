@@ -20,7 +20,7 @@
   background: var(--news-paper-surface);
   content: '';
 }
-.eyebrow,.brand{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#62625d}.introDescription{max-width:64ch;margin-inline:auto;font-size:16px;line-height:1.7;color:#62625d}
+.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#62625d}.introDescription{max-width:64ch;margin-inline:auto;font-size:16px;line-height:1.7;color:#62625d}
 .feed {
   --story-gap: 18px;
   position: relative;
@@ -30,7 +30,7 @@
   padding: clamp(36px, 5vw, 76px) var(--gutter) min(var(--gutter), 76px);
 }
 .card a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.topGrid>.card:first-child{grid-column:1/-1;max-width:none}.topGrid>.card:first-child .image{aspect-ratio:1.6}.card{min-width:0}.card a{display:block;color:inherit}.image{position:relative;aspect-ratio:1.6;overflow:hidden;background:#202020}.image img{object-fit:cover;transition:transform .5s ease}.brand{margin:20px 0 12px}.card :is(h2,h3){font-size:clamp(21px,2.3vw,34px);font-weight:700;line-height:1.2;margin:0;letter-spacing:-.025em}.summary{max-width:60ch;font-size:14px;line-height:1.7;color:#62625d;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.topGrid>.card:first-child{grid-column:1/-1;max-width:none}.topGrid>.card:first-child .image{aspect-ratio:1.6}.card{min-width:0}.card a{display:block;color:inherit}.image{position:relative;aspect-ratio:1.6;overflow:hidden;background:#202020}.image img{object-fit:cover;transition:transform .5s ease}.card :is(h2,h3){font-size:clamp(21px,2.3vw,34px);font-weight:700;line-height:1.2;margin:0;letter-spacing:-.025em}.summary{max-width:60ch;font-size:14px;line-height:1.7;color:#62625d;margin:14px 0 0}
 @media(hover:hover){.card a:hover .image img{transform:scale(1.025)}.card a:hover h3{text-decoration:underline;text-underline-offset:5px}}
 @media(max-width:700px){.introDescription{font-size:15px}.grid{grid-template-columns:1fr;gap:22px}.topGrid>.card:first-child .image{aspect-ratio:4/3}.card :is(h2,h3){font-size:23px}}
 @media(prefers-reduced-motion:reduce){.intro{position:relative;top:auto}.image img{transition:none}}
@@ -165,9 +165,9 @@
 .railThumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .railThumb img { object-fit: cover; }
 .railThumb[data-fit="contain"],
-.upgradeFeed .image[data-fit="contain"] { background: linear-gradient(#101010 15%, #1c1c1c 85%); }
+.journal .image[data-fit="contain"] { background: linear-gradient(#101010 15%, #1c1c1c 85%); }
 .railThumb[data-fit="contain"] img,
-.upgradeFeed .image[data-fit="contain"] img { object-fit: contain; }
+.journal .image[data-fit="contain"] img { object-fit: contain; }
 .railList a:hover { color: var(--accent); }
 
 
@@ -220,51 +220,57 @@
 :where(.feed) .featuredCard .storyMeta { color: #f5f5f2; }
 :where(.feed) .featuredCard .brandLabel { background: rgb(255 255 255 / 18%); color: #fff; }
 
-.upgradeFeed .topGrid { gap: var(--story-gap); }
-.upgradeFeed .featuredCard:first-child .image { aspect-ratio: 2 / 1; }
-.upgradeFeed .featuredCard .cardCopy { padding-top: clamp(14px, 1.3vw, 22px); }
-.upgradeFeed .featuredCard h3 {
-  font-size: clamp(23px, 2.2vw, 34px);
-  line-height: 1.15;
-  letter-spacing: -.03em;
+.journal {
+  padding: var(--journal-padding, clamp(36px, 4vw, 66px) var(--gutter) 0);
+  background: var(--upgrade-bg, #101010);
+  color: var(--upgrade-text, #f5f4f2);
+}
+.journalHead, .journalHead a { display: flex; align-items: center; }
+.journalHead { flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
+.journalHead h2[id] {
+  font-size: clamp(21px, 2.4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
   text-wrap: balance;
 }
-.upgradeFeed .featuredCard .summary { margin-top: 8px; }
-.compactStories {
+.journalHead a { gap: 6px; min-height: 36px; font-size: 12px; font-weight: 600; }
+.journalHead a:is(:hover, :focus-visible) { color: var(--accent); }
+.stories {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--story-gap);
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+  gap: clamp(16px, 1.6vw, 28px);
+  margin-top: clamp(18px, 2vw, 28px);
 }
-.compactStories .card:not(.featuredCard) h3 { font-size: clamp(19px, 1.8vw, 26px); }
-.compactStories .railMore { margin-top: 12px; }
-.compactStories[data-single] { grid-template-columns: minmax(0, 1fr); gap: 0; }
-@media (min-width: 701px) {
-  .compactStories[data-single] .featuredCard > a {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--story-gap);
-  }
-  .compactStories[data-single] .featuredCard .cardCopy { padding: 0; }
+.stories .image { border-radius: 22px; corner-shape: squircle; }
+.stories h3 { font-size: clamp(16px, 1.45vw, 23px); text-wrap: balance; }
+.stories :is(.summary, .storyMeta) { color: var(--upgrade-muted, #bcbab7); }
+.stories .summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-block: 10px auto;
+  font-size: 14px;
+  line-height: 1.6;
 }
-@media (max-width: 700px) {
-  .compactStories { grid-template-columns: minmax(0, 1fr); }
-  .upgradeFeed .featuredCard:first-child .image { aspect-ratio: 16 / 9; }
+.stories .brandLabel { background: var(--news-tag-background, #ffffff16); color: var(--upgrade-text, #f5f4f2); }
+@media (min-width: 761px) {
+  .stories .card a { display: flex; flex-direction: column; height: 100%; }
+  .stories .cardCopy { display: flex; flex-direction: column; flex: 1; padding-top: 14px; }
+  .stories .card:not(:only-child) h3 { min-height: 2lh; }
+  .stories .card:only-child a { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 5%; }
+  .stories .card:only-child .cardCopy { padding-top: 0; }
 }
-.upgradeFeed .card:not(.featuredCard) .cardCopy { padding-top: 14px; }
-.upgradeFeed :is(.summary, .railSummary, .storyMeta) { color: var(--upgrade-muted); }
-.upgradeFeed .brandLabel { background: #ffffff16; color: var(--upgrade-text); }
-.upgradeFeed .railList a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.upgradeFeed .railMore {
-  gap: 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  text-decoration: none;
+@media (max-width: 760px) {
+  .journalHead h2[id] { font-size: clamp(17px, 4.7vw, 23px); }
+  .journalHead a { font-size: 11px; gap: 4px; }
+  .stories { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .stories .card a { display: grid; grid-template-columns: 32% minmax(0, 1fr); gap: 14px; align-items: start; }
+  .stories .image { aspect-ratio: 1.1; border-radius: 16px; }
+  .stories h3 { font-size: 15px; }
+  .stories .summary { -webkit-line-clamp: 2; margin-top: 6px; font-size: 12px; line-height: 1.5; }
+  .stories .storyMeta { margin-top: 8px; gap: 4px 8px; }
 }
-.upgradeFeed .railMore:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
 .newsletter { margin-top: clamp(40px, 6vw, 90px); }
 

@@ -1,0 +1,4 @@
+.hero nav { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .hero nav > :nth-child(-n+4) { display: none; }
+}

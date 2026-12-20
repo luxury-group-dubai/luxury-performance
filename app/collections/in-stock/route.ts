@@ -3,6 +3,6 @@ import type { NextRequest } from 'next/server';
 
 export function GET(request: NextRequest) {
   const query = new URLSearchParams(request.nextUrl.searchParams);
-  query.set('stock', 'in-stock');
-  permanentRedirect('/shop?' + query.toString());
+  query.delete('stock');
+  permanentRedirect('/in-stock' + (query.size ? '?' + query : ''));
 }

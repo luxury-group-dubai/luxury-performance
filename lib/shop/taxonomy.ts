@@ -1,3 +1,5 @@
+import { sharedCullinanListings } from './novitec-rolls-royce-range';
+import { novitec750SFitment } from './novitec-mclaren-range';
 import { huracanProductSkus } from './novitec-huracan-fitment';
 import { ferrariVersionMatch, is812Selection, isSF90Body, isSF90Selection } from './novitec-ferrari-fitment';
 import { matchesSearch } from './search';
@@ -12,6 +14,7 @@ export const suppliers = [
   { slug: 'techart', name: 'TECHART', image: 'porsche', line: 'Your Porsche. Your signature.', description: 'Start with your Porsche model and exact fitment group. Build a specification across exterior, interior and performance.', categories: ['Aerodynamics', 'Wheels', 'Exhaust', 'Suspension', 'Performance', 'Interior', 'Accessories'] },
   { slug: 'valvetronic', name: 'Valvetronic Designs', image: 'lamborghini', line: 'A voice of its own.', description: 'Find your vehicle, then explore valved systems, downpipes and exhaust components.', categories: ['Valved exhaust systems', 'Downpipes', 'Front pipes', 'Exhaust components'] },
   { slug: 'capristo', name: 'CAPRISTO', image: 'ferrari', line: 'Performance and sound.', description: 'Explore exhaust systems, carbon components and performance parts for your vehicle.', categories: ['Exhaust', 'Aerodynamics', 'Wheels', 'Performance', 'Interior'] },
+  { slug: 'fi-exhaust', name: 'FI Exhaust', image: 'ferrari', line: 'Valved exhaust systems.', description: 'Discover FI Exhaust systems, downpipes, exhaust tips and valve controls.', categories: ['Exhaust'] },
   { slug: 'gintani', name: 'Gintani', image: 'lamborghini', line: 'Vehicle-specific exhaust systems.', description: 'Explore Gintani exhausts for Lamborghini, Ferrari, McLaren and Porsche.', categories: ['Exhaust'] },
   { slug: 'urban', name: 'URBAN Automotive', image: 'wheel', line: 'Distinctive details.', description: 'Selected used URBAN components, limited to the stock available.', categories: ['Wheels', 'Aerodynamics', 'Accessories', 'Other parts'] },
   { slug: 'oem', name: 'Genuine OEM', image: 'sf90', line: 'Original engineering.', description: 'Selected original components. Review the individual listing for condition, included parts and vehicle compatibility.', categories: ['Exhaust', 'Aerodynamics', 'Performance', 'Other parts'] },
@@ -21,14 +24,26 @@ export function supplierOf(p: CatalogProduct) {
   const v = p.vendor.toLowerCase();
   if (v.includes('novitec')) return 'novitec'; if (v.includes('techart')) return 'techart'; if (v.includes('valvetronic')) return 'valvetronic';
   if (v.includes('capristo')) return 'capristo'; if (v.includes('urban')) return 'urban';
+  if (v === 'fi exhaust') return 'fi-exhaust';
   if (v.includes('gintani')) return 'gintani';
   if (v.includes('collectible')) return 'collectibles'; return 'oem';
 }
-const exact: Record<string, string> = { bmw: 'BMW', amg: 'AMG', mclaren: 'McLaren', rolls_royce: 'Rolls-Royce', mercedes: 'Mercedes-Benz', mercedes_benz: 'Mercedes-Benz', porsche: 'Porsche', audi: 'Audi', f12: 'F12', f8: 'F8', sf90: 'SF90', '812_gts': '812 GTS', '812_superfast': '812 Superfast', '12cilindri': '12Cilindri', '911': '911', gt3: 'GT3', g63: 'G63', m3: 'M3', m4: 'M4', m5: 'M5', x5: 'X5', x6: 'X6' };
+const exact: Record<string, string> = { mini: 'MINI', bmw: 'BMW', amg: 'AMG', mclaren: 'McLaren', rolls_royce: 'Rolls-Royce', mercedes: 'Mercedes-Benz', mercedes_benz: 'Mercedes-Benz', porsche: 'Porsche', audi: 'Audi', f12: 'F12', f8: 'F8', sf90: 'SF90', '812_gts': '812 GTS', '812_superfast': '812 Superfast', '12cilindri': '12Cilindri', '911': '911', gt3: 'GT3', g63: 'G63', m3: 'M3', m4: 'M4', m5: 'M5', x5: 'X5', x6: 'X6' };
 export function label(value: string) { return value === 'suv' ? 'SUV' : exact[value] || value.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
 export function tagsFor(p: CatalogProduct, type: 'make' | 'model' | 'fit') {
   const prefixes = type === 'make' ? ['car_make_', 'make_', 'car_'] : type === 'model' ? ['car_model_', 'model_'] : ['fit_'];
   const result = p.tags.flatMap(t => { const prefix = prefixes.find(pre => t.startsWith(pre)); return prefix ? [t.slice(prefix.length)] : []; });
+  if (type === 'model' && result.includes('cullinan_series_ii') && sharedCullinanListings.has(p.handle)) {
+    result.push('cullinan');
+  }
+  // The shared 720S listing still carries Artura tags, but NOVITEC specifies
+  // C1 200 85 for the Artura. Keep C1 720 85 on the 720S until confirmed.
+  if (p.handle === 'novitec-mclaren-720s-c1-720-85' && type !== 'make') {
+    return result.filter(tag => tag !== 'artura' && !tag.startsWith('artura_'));
+  }
+  if (type === 'fit' && !result.length && p.tags.includes('model_750s') && p.tags.includes('brand_novitec')) {
+    return novitec750SFitment(p.title);
+  }
   const junk = /^(model_|make_|sports$|waitlist$|exclusivecarbon$|muffler$|nsactive$|standar$|tecnic$|technica$|sports$|truck$|v8$|vtec$|n55$|fa20$|lp$|vw$)/;
   return [...new Set(result.filter(v => !junk.test(v)))];
 }
@@ -68,7 +83,7 @@ export function categoryOf(p: CatalogProduct) {
   if (/category_(performance|engine)/.test(tags) || /performance|turbo|engine/.test(type)) return 'Performance';
   return /accessor/.test(type) ? 'Accessories' : 'Other parts';
 }
-export const inStockShopPath = '/shop/in-stock';
+export const inStockShopPath = '/in-stock';
 export type Filters = { brand?: string; stock?: string; make?: string; model?: string; generation?: string; fit?: string; body?: string; submodel?: string; upgrade?: string; category?: string; q?: string; sort?: string; page?: string; min_price?: string; max_price?: string };
 export function techartFitKeys(fit: string, body?: string) {
   // Both distinct 992.1 cars have parts in this shared manufacturer column.
@@ -82,7 +97,7 @@ export function techartFitKeys(fit: string, body?: string) {
   const generation = body === 'targa' && /^(99[12]_[12])_carrera_(?:4_gts|targa_gts)$/.exec(fit)?.[1];
   return generation ? [`${generation}_carrera_4_gts`, `${generation}_carrera_targa_gts`] : [fit];
 }
-export function filterProducts(products: CatalogProduct[], f: Filters) {
+export function filterProducts<T extends CatalogProduct>(products: T[], f: Filters) {
   const f8Body = isF8Selection(f) && isF8Body(f.body) ? f.body : undefined;
   const sf90Body = isSF90Selection(f) && isSF90Body(f.body) ? f.body : undefined;
   const version812 = is812Selection(f) ? (f.model === '812_gts' || f.body === 'gts' ? 'gts' : 'superfast') : undefined;

@@ -1,5 +1,8 @@
 .searchText { color:#aaa; font-size:13px; }
 .placeholder { display:block; background:#ffffff0b; }
+.catalogueSearch { width:440px; max-width:100%; height:50px; border-radius:14px; }
+.finder { height:calc(56px + 2 * clamp(20px,1.8vw,32px)); border-radius:24px; }
+@media(max-width:760px) { .finder { height:126px; border-radius:16px; } }
 .wordmark { grid-area:title; width:185px; height:44px; }
 .tabs { display:flex; gap:30px; }
 .tabs a { padding:14px 0; color:#aaa; font-size:12px; font-weight:700; text-transform:uppercase; }

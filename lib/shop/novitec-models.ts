@@ -140,7 +140,7 @@ export function novitecShopProfile(model: string, body?: string) {
 }
 
 export function novitecModelPath(make: string, model: string) {
-  return '/upgrades/novitec/' + make + '/' + model.replaceAll('_', '-');
+  return '/brands/novitec/' + make + '/' + model.replaceAll('_', '-');
 }
 
 export function novitecProductsForMake(products: CatalogProduct[], make: string) {

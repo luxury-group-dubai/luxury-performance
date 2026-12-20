@@ -6,14 +6,14 @@
 .artwork[data-brand-artwork="capristo"] > img { width: 90%; filter: brightness(0) invert(1); }
 .artwork[data-brand-artwork="gintani"] > img { width: 78%; }
 .artwork[data-brand-artwork="collectibles"] { height: auto; min-height: 60px; }
-.artwork[data-brand-artwork="collectibles"] { --lxp-lockup-ratio: 5; }
 .artwork[data-brand-artwork="voltrix"] > img, .artwork[data-brand-artwork="voltrix"] > svg { width: 91%; }
 .artwork[data-brand-artwork="urban"] > img, .artwork[data-brand-artwork="lxp"] > img { width: 100%; }
 .lxpLockup {
   position: relative;
   display: block;
   width: min(100%, var(--lxp-lockup-width, 160px));
-  aspect-ratio: var(--lxp-lockup-ratio, 6);
+  aspect-ratio: 5;
+  transform: translateX(var(--lxp-lockup-offset, calc((76% - var(--script-width, 76%)) / 2)));
   color: #fff;
 }
 
@@ -23,9 +23,13 @@
   left: 18.1%;
   top: 0;
   margin-top: 6.4%;
-  width: 76%;
+  width: var(--script-width, 76%);
   overflow: visible;
 }
+
+/* Keep the same stroke weight as the 1000-unit Collectibles script at 76% width. */
+.artwork[data-brand-artwork="lxp-tuning"] .lxpLockup { --script-width: 52.2%; }
+.artwork[data-brand-artwork="lxp-used"] .lxpLockup { --script-width: 38.3%; }
 
 .fi, .liberty { width: 100%; display: grid; align-items: center; gap: 12px; }
 .fi { grid-template-columns: 1fr 1.83fr; }

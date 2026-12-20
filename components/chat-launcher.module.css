@@ -1,6 +1,7 @@
-.anchor { position:fixed; translate:var(--footer-controls-shift, none); right:max(24px,env(safe-area-inset-right)); bottom:calc(24px + env(safe-area-inset-bottom,0px)); z-index:70; }
-@media (prefers-reduced-motion: no-preference) { .anchor { transition:translate 220ms ease; } }
-.launcher { display:flex; align-items:center; justify-content:center; width:60px; height:60px; padding:0; background:#151515; color:#fff; border:1px solid #ffffff35; border-radius:50%; box-shadow:0 6px 24px #0003,inset 0 1px 0 #ffffff12; }
+/* Move the button independently so the open panel keeps its viewport anchor. */
+.anchor { position:fixed; pointer-events:none; right:max(24px,env(safe-area-inset-right)); bottom:calc(24px + env(safe-area-inset-bottom,0px)); z-index:70; }
+@media (prefers-reduced-motion: no-preference) { .launcher { transition:translate 220ms ease; } }
+.launcher { translate:var(--footer-controls-shift, none); pointer-events:auto; display:flex; align-items:center; justify-content:center; width:60px; height:60px; padding:0; background:#151515; color:#fff; border:1px solid #ffffff35; border-radius:50%; box-shadow:0 6px 24px #0003,inset 0 1px 0 #ffffff12; }
 .launcher:hover { border-color:#ffffff70; }
 /* The closing chat still uses this box to position itself behind an open overlay. */
 :global(html[data-lxp-intro]) .anchor,:global(body:has(.site-header.menu-is-open)) .anchor,:global(body:has(dialog[open])) .anchor { visibility:hidden; pointer-events:none; }
@@ -11,3 +12,8 @@
 
 /* The button becomes the panel; keep its anchor for the reverse transition. */
 .launcher[data-open=true],:global(body:has([data-lxp-chat])) .launcher { visibility:hidden; pointer-events:none; }
+
+/* The studio has its own enquiry action. Leave every swatch accessible. */
+@media (max-width: 1200px) {
+  :global(body:has([data-colour-studio]) .site-header:not([data-at-footer])) ~ .anchor { visibility: hidden; pointer-events: none; }
+}

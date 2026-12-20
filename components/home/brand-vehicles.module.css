@@ -1,0 +1,47 @@
+.section {
+  --pad: var(--home-gutter);
+  padding: 0 var(--pad) var(--home-brand-gap);
+  background: var(--home-intro-bg);
+  color: var(--home-white);
+  scroll-margin-top: var(--site-header-height);
+}
+.section .logo {
+  width: 190px;
+  height: 46px;
+  max-width: 100%;
+  justify-content: start;
+}
+.section .logo[data-brand-artwork="collectibles"] { --lxp-lockup-width: 100%; min-height: 0; }
+.section .collectiblesCover {
+  background: radial-gradient(ellipse at 50% 40%, #4a4b4e, #222326 56%, #18191b 90%);
+}
+.section .collectiblesCover img { object-fit: contain; object-position: center 44%; padding-inline: 4%; }
+.section .collectiblesCover::after { content: none; }
+.section[id="collectibles"] :global(.shop-product-image) > img {
+  width: 100%;
+  height: 100%;
+  padding-bottom: 7%;
+}
+.section .logo[data-brand-artwork="techart"] { width: 242px; }
+.section .logo[data-brand-artwork="fi-exhaust"] { width: 218px; }
+.section .logo[data-brand-artwork="gintani"] { width: 160px; }
+.section .logo > img { width: 100%; max-height: 100%; object-position: left; }
+/* Fit both exhaust tips and the workshop sign in the portrait frame. */
+.section[id="gintani"] li:first-child img { object-position: 73% center; }
+
+/* The Porsche alternate is a wide exhaust centred on a tall white canvas. */
+.section[id="gintani"] [data-preview-photo] img[src*="/IMG_0891.png"] {
+  object-fit: cover;
+  padding-inline: 0;
+  scale: 1.06;
+}
+
+/* Leave room beneath the exhaust for the card title. */
+.section[id="fi-exhaust"] li:first-child img { object-position: center 82%; }
+
+@media (max-width: 700px) {
+  .section .logo { height: 38px; width: 148px; }
+  .section .logo[data-brand-artwork="techart"] { width: 188px; }
+  .section .logo[data-brand-artwork="fi-exhaust"] { width: 168px; }
+  .section .logo[data-brand-artwork="gintani"] { width: 128px; }
+}

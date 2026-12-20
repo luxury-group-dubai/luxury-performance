@@ -14,7 +14,7 @@ import { capristoProductGroups } from '@/lib/shop/capristo-product-groups';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { audiC8ExhaustHandle } from '@/lib/shop/capristo-audi-exhaust';
 import { jaguarExhaustHandles } from '@/lib/shop/jaguar-exhausts';
-import { getCapristoDraftExhausts } from '@/lib/shop/capristo-exhausts-preview';
+import { getCapristoDraftExhausts, getFiDraft } from '@/lib/shop/capristo-exhausts-preview';
 import { getProduct } from '@/lib/shop/storefront';
 import { productInstallations } from '@/lib/shop/installation-server';
 import { getProductVideos } from '@/lib/shop/videos-server';
@@ -22,12 +22,12 @@ import { ProductDetail } from '@/components/shop/product-detail';
 import { getProductDetailsContent, getVariantConfigurations, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
 const configurableCapristoHandles = [...jaguarExhaustHandles, audiC8ExhaustHandle, ...r8DraftHandles, ...capristoProductGroups.map(group => group.handle)];
 type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;from?:string;fit?:string;fitment?:string}>};
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const live=await getProduct(handle);const p=live ?? (configurableCapristoHandles.includes(handle) ? (await getCapristoDraftExhausts(handle)).find(item=>item.handle===handle) : undefined);return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:[defaultSocialImage]}:undefined,robots:{index:!!live&&process.env.SHOP_SEO_LIVE==='true',follow:true}};}
+export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const live=await getProduct(handle);const p=live ?? (configurableCapristoHandles.includes(handle) ? (await getCapristoDraftExhausts(handle)).find(item=>item.handle===handle) : await getFiDraft(handle));return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:[defaultSocialImage]}:undefined,robots:{index:!!live&&process.env.SHOP_SEO_LIVE==='true',follow:true}};}
 export default async function ProductPage({ params, searchParams }: Props) {
   const { handle } = await params;
   const live = await getProduct(handle);
   const groupedCapristo = configurableCapristoHandles.includes(handle);
-  const draft = !live && groupedCapristo ? (await getCapristoDraftExhausts(handle)).find(item => item.handle === handle) : undefined;
+  const draft = live ? undefined : groupedCapristo ? (await getCapristoDraftExhausts(handle)).find(item => item.handle === handle) : await getFiDraft(handle);
   const listing = live ?? draft;
   if (!listing) notFound();
   const p = process.env.NODE_ENV === 'development' && handle === r8ReplacementPipesHandle
@@ -60,7 +60,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     ? scopedVariants.find(item => configurations?.[item.id]?.fitment.some(key =>
       context.fit ? key === context.fit : capristoFitment(key, context.make!, context.model!)?.generation === context.generation))
     : undefined;
-  const previewPath = draft ? newGroup ? shopBrandHref('capristo', newGroup)
+  const previewPath = draft ? draft.vendor === 'FI Exhaust' ? '/brands/fi-exhaust' : newGroup ? shopBrandHref('capristo', newGroup)
     : groupedR8 ? '/shop/capristo/audi/r8'
     : handle === audiC8ExhaustHandle ? '/shop/capristo/audi/rs6' : '/shop/capristo/jaguar/f-type' : undefined;
   const { makes, models } = live ? productFitmentNavigation(p, detailsContent?.fitment?.primaryHtml) : { makes: [], models: [] };
@@ -70,7 +70,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
       fitmentLinks={models.length ? <Suspense fallback={null}><ProductModelLinks product={p} models={models} /></Suspense> : undefined}
       vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}
-      configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}>
+      configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}
+      previewLabel={draft?.vendor === 'FI Exhaust' ? 'Catalogue preview' : undefined}>
       {live && <ProductRelated product={p} makes={makes} />}
     </ProductDetail>
   </>;

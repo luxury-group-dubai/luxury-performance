@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from '@/components/icons';
 import type { Filters } from '@/lib/shop/taxonomy';
 import type { VehicleGeneration, VehicleProfile } from '@/lib/shop/techart-fitment';
 import { techartStep } from '@/lib/shop/techart-steps';

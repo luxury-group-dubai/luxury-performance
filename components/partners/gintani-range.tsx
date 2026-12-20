@@ -4,13 +4,12 @@ import { ActionLabel } from '@/components/action-label';
 import newsprint from '@/components/hero-newsprint.module.css';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { contact } from '@/lib/content';
-import styles from '@/app/upgrades/partners.module.css';
+import styles from '@/app/brands/partners.module.css';
 import { CapristoChapterNav } from './capristo-chapter-nav';
 import { PartnerFaq } from './partner-faq';
 import type { Partner } from '@/lib/partners';
 import { gintaniRange, gintaniProductHandle } from '@/lib/shop/gintani-range';
 import { UpgradeNews } from './upgrade-news';
-import { UpgradeQuoteCard } from './upgrade-quote-card';
 
 const chapters = gintaniRange.map(({ make, title }) => ({ id: `gintani-${make}`, title }));
 
@@ -60,13 +59,6 @@ export function GintaniRange({ shopHref, partner }: { shopHref: string; partner:
       </section>
     </div>
     <UpgradeNews partner={partner} />
-    <PartnerFaq brand="gintani" brandName={partner.name} />
-    <UpgradeQuoteCard
-      brandName="Gintani"
-      heading="Choose your Gintani exhaust"
-      description="Tell our Dubai team what you drive and the sound you’re after. We’ll check which Gintani system fits and confirm pricing and availability."
-      shopHref={shopHref}
-      titleId="gintani-support-title"
-    />
+    <PartnerFaq brand="gintani" brandName={partner.name} quoteHref={shopHref} />
   </>;
 }

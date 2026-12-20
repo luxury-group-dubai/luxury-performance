@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Pause, Play, RotateCcw } from '@/components/icons';
 import type { createStudio, View } from './scene';
 import styles from './studio.module.css';
 
@@ -51,6 +51,6 @@ export function PurosangueStudio() {
       <nav className={styles.parts} aria-label="Assembly components">{parts.map((p, i) => <button key={p.name} disabled={!ready} aria-current={active === i ? 'step' : undefined} onClick={() => seek((i + .5) / 6)}><span>0{i + 1}</span>{p.name}</button>)}</nav>
       <article className={styles.detail}><p className={styles.eyebrow}>The component / {part.code}</p><h2>{part.name}</h2><p>{part.detail}</p><a href={`https://lxpforged.com/products/${part.slug}`} target="_blank" rel="noreferrer">Explore the actual product <ArrowUpRight size={16} /></a></article>
     </div>
-    <p className={styles.footnote}>This is an approximate 3D design study, not an official Ferrari or NOVITEC model. Product photographs remain the reference for the actual parts. <a href="/prototypes/purosangue-reference.png" target="_blank" rel="noreferrer">View generated concept sheet ↗</a></p>
+    <p className={styles.footnote}>This is an approximate 3D design study, not an official Ferrari or NOVITEC model. Product photographs remain the reference for the actual parts. <a href="/prototypes/purosangue-reference.png" target="_blank" rel="noreferrer">View generated concept sheet <ArrowUpRight size={15} /></a></p>
   </div>;
 }

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-import { Play, X } from 'lucide-react';
+import { Play, X } from '@/components/icons';
 import { ActionArrow } from '@/components/action-arrow';
 import styles from './nlargo.module.css';
 
@@ -28,7 +28,7 @@ export function RevealFilm() {
         referrerPolicy="strict-origin-when-cross-origin"
       /> : <button ref={poster} type="button" className={styles.filmPoster} onClick={() => setPlaying(true)} aria-label="Play the official NOVITEC 12Cilindri N-LARGO reveal film, 15 minutes 31 seconds">
         <Image src="/images/nlargo/hero.webp" alt="" fill sizes="(max-width: 700px) 100vw, 90vw" />
-        <span className={styles.filmPlay}><Play size={25} fill="currentColor" aria-hidden="true" /></span>
+        <span className={styles.filmPlay}><Play size={25} aria-hidden="true" /></span>
         <span className={styles.filmPrompt}>Watch the full reveal <span>15:31</span></span>
       </button>}
     </div>

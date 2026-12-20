@@ -1,46 +1,46 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownWideNarrow } from 'lucide-react';
-import { ActionArrow } from '@/components/action-arrow';
-import { CatalogChoice } from '@/components/shop/catalog-choice';
-import { SearchDestinationLabel } from '@/components/shop/search-destination-label';
-import { ShopProductCard } from '@/components/shop/shop-product-card';
-import type { CatalogProduct } from '@/lib/shop/types';
+import { ArrowUpRight, ChevronRight } from '@/components/icons';
+import { ProductListing, type ListingProduct } from '@/app/shop/product-listing';
+import type { Availability } from '@/lib/shop/vehicle-parts';
 import type { VehicleChoices } from '../vehicle-navigation';
-import { searchShopDestinations } from '../search';
-import { previewSearchHref } from '../search-navigation';
+import { searchDirectory } from '../search';
 import { ShopSearchField } from '../search-field';
-import headerStyles from '../shop-entry.module.css';
-import styles from './search-results.module.css';
+import shop from '../../novitec-shop/preview.module.css';
+import catalogue from '@/app/shop/vehicle-results.module.css';
+import s from './search-results.module.css';
 
-export function SearchResults({ query, products, models }: { query: string; products: CatalogProduct[]; models: VehicleChoices }) {
-  const [sort, setSort] = useState('');
-  const [visible, setVisible] = useState(24);
-  const sorted = [...products];
-  if (sort === 'price-up') sorted.sort((a, b) => Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount));
-  if (sort === 'price-down') sorted.sort((a, b) => Number(b.priceRange.minVariantPrice.amount) - Number(a.priceRange.minVariantPrice.amount));
-  if (sort === 'name') sorted.sort((a, b) => a.title.localeCompare(b.title));
-  const destinations = searchShopDestinations(models, query);
-  const from = previewSearchHref(query);
-  const groups = [{ title: 'Brands', items: destinations.brands }, { title: 'Vehicles', items: destinations.vehicles }, { title: 'Vehicle collections', items: destinations.collections }].filter(group => group.items.length);
+type Props = {
+  query: string;
+  products: ListingProduct[];
+  availability: Record<string, Availability>;
+  models: VehicleChoices;
+};
 
-  return <div className={styles.page}>
-    <header className={`${headerStyles.intro} ${styles.header}`}>
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/shop">SHOP</Link><span aria-hidden="true">/</span><span aria-current="page">SEARCH</span></nav>
-      <div className={headerStyles.headline}><h1>Search.</h1><p>{query ? `${products.length} ${products.length === 1 ? 'part' : 'parts'} matching “${query}”` : 'Search a brand, car or part.'}</p><ShopSearchField models={models} initialQuery={query}/></div>
-      {!!groups.length && <div className={styles.destinations}>{groups.map(group => <section key={group.title}><h2>{group.title}</h2>{group.items.map(item => <Link href={item.href} key={item.href} className="action-secondary"><SearchDestinationLabel item={item} preferEmblem /><ActionArrow size={16}/></Link>)}</section>)}</div>}
-      {!!products.length && <div className={styles.toolbar}><span>ALL MATCHING PARTS</span><CatalogChoice variant="sort" label="Sort search results" value={sort} options={[["", "Relevance"], ["price-up", "Price: low to high"], ["price-down", "Price: high to low"], ["name", "Name: A–Z"]]} onChange={value => { setSort(value); setVisible(24); }}><ArrowDownWideNarrow size={17}/><span>Sort</span></CatalogChoice></div>}
+export function SearchResults({ query, products, availability, models }: Props) {
+  const { brands, vehicles, categories } = searchDirectory(models, query);
+  const destinations = [...brands, ...vehicles, ...categories];
+  return <article className={shop.page}>
+    <header className={catalogue.hero}>
+      <nav className={catalogue.trail} aria-label="Breadcrumb">
+        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
+        <Link href="/shop">Shop</Link><ChevronRight size={12} aria-hidden />
+        <span aria-current="page">Search</span>
+      </nav>
+      <div className={s.headline}>
+        <h1>Search results</h1>
+        <ShopSearchField models={models} initialQuery={query} />
+      </div>
+      {destinations.length > 0 && <nav className={s.links} aria-label="Related vehicles, brands and categories">
+        {destinations.map(item => <Link key={item.href} href={item.href} prefetch={false}>
+          {item.name} <ArrowUpRight size={14} aria-hidden/>
+        </Link>)}
+      </nav>}
     </header>
-    <section className={styles.catalogue} aria-label="Matching parts">
-      {products.length ? <>
-        <div className={styles.grid}>{sorted.slice(0, visible).map(product => <ShopProductCard
-          key={product.id} product={product} from={from}
-          sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 22vw" />)}</div>
-        <p className={styles.count}>Showing {Math.min(visible, products.length)} of {products.length} parts</p>
-        {visible < products.length && <button className={styles.more} onClick={() => setVisible(value => value + 24)}>SHOW MORE PARTS <ActionArrow size={16}/></button>}
-      </> : <div className={styles.empty}><p>{query ? 'No parts match this search. Try a different model, brand or part name.' : 'Enter a brand, model or part name to see matching parts.'}</p><Link href="/shop" className="action-secondary">BROWSE THE SHOP <ActionArrow size={16}/></Link></div>}
-    </section>
-  </div>;
+    {products.length ? <ProductListing search products={products} availability={availability} programme={query} />
+      : <section className={s.empty}>
+          <h2>{query ? 'No parts found for “' + query + '”' : 'What are you looking for?'}</h2>
+          <p>{query ? 'Try a different model, brand or part number.' : 'Search for a vehicle, brand or part number.'}</p>
+          <Link href="/shop">Browse the shop <ArrowUpRight size={16} aria-hidden /></Link>
+        </section>}
+  </article>;
 }

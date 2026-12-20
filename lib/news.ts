@@ -47,12 +47,12 @@ const techartIntroduction: NewsArticle = {
     {
       heading: 'The 911 starts with the variant',
       text: 'An exhaust changes what you hear from the driver’s seat. A front spoiler or rear wing changes how the car reads from across the street. If one of those is what you’re after, start there. The next question is fitment. A 992 Carrera, Targa and Turbo can share a generation and still call for different parts.',
-      link: { href: '/shop/techart/porsche/911', label: 'Explore TECHART Porsche 911 parts' },
+      link: { href: '/brands/techart/911', label: 'Explore TECHART Porsche 911 parts' },
     },
     {
       heading: 'On the Cayenne, look at the whole car',
       text: 'Start with a side profile. Wheel design, ride height and the shape of the lower body all change how that view comes together. If you’re pairing wheels with a styling package, choose them together. Then check the Cayenne’s generation, powertrain and SUV or Coupé body before settling on a parts list.',
-      link: { href: '/shop/techart/porsche/cayenne', label: 'Explore TECHART Porsche Cayenne parts' },
+      link: { href: '/brands/techart/cayenne', label: 'Explore TECHART Porsche Cayenne parts' },
     },
     {
       heading: 'From a shortlist to the right parts',
@@ -65,7 +65,7 @@ const techartIntroduction: NewsArticle = {
     { heading: "Decide what comes first", text: "A build can happen in stages. A customer who wants a different exhaust note can start by listening to examples and deciding how the car needs to sound on an ordinary drive. Someone who wants a different stance can start with wheels and discuss ride height at the same time. Bodywork decisions benefit from looking at the whole car first, since changes at the front and rear can affect how each end reads. Bring that priority to Luxury Performance in Al Quoz. From there we can discuss the relevant TECHART parts, what is available and which choices need to be settled together before you order." },
   ],
   gallery: [],
-  link: '/upgrades/techart',
+  link: '/brands/techart',
   linkLabel: 'Explore TECHART at Luxury Performance',
 };
 
@@ -156,7 +156,7 @@ const capristo12Cilindri: NewsArticle = {
     {
       heading: 'Choose the centre section separately',
       text: 'CAPRISTO lists a heat-shielded X-pipe and a heat-shielded straight midpipe as separate options. The X-pipe joins the flow from the two banks at a crossover. The straight layout keeps the paths separate through that section. The routing is what distinguishes the two. If a video has convinced you of a particular sound, identify which centre section was fitted before using the clip as a reference.',
-      link: { href: '/shop/capristo/ferrari/12cilindri', label: 'Compare CAPRISTO 12Cilindri midpipes' },
+      link: { href: '/brands/capristo?make=ferrari&model=ferrari-12cilindri&upgrade=performance-and-exhausts#parts', label: 'Compare CAPRISTO 12Cilindri midpipes' },
     },
     {
       heading: 'What stays factory',
@@ -211,7 +211,7 @@ const valvetronicIntroduction: NewsArticle = {
     {
       heading: 'Start with the car you have',
       text: 'A model name alone can cover several generations, engines and versions. Tell us the year, engine and exact version, and mention anything already fitted to the exhaust. If you bought the car used and are unsure, photographs and previous fitting invoices can help. That is especially useful when you want to keep some factory pieces or build on an existing setup. Once we know what is on the car, we can narrow the catalogue to the systems that match it.',
-      link: { href: '/shop/valvetronic', label: 'Browse Valvetronic by vehicle' },
+      link: { href: '/brands/valvetronic#vehicles', label: 'Browse Valvetronic by vehicle' },
     },
     {
       heading: 'Listen at the speeds you actually use',
@@ -232,7 +232,7 @@ const valvetronicIntroduction: NewsArticle = {
     },
   ],
   gallery: [],
-  link: '/upgrades/valvetronic',
+  link: '/brands/valvetronic',
   linkLabel: 'Explore Valvetronic at Luxury Performance',
   source: 'https://valvetronic.com/',
 };
@@ -258,7 +258,7 @@ const capristoIntroduction: NewsArticle = {
     { heading: 'Check the car before ordering', text: 'Start with the exact model, generation and year. If the exhaust has already been changed, send photos or a list of the fitted components. Our Dubai team can use that information to check the configuration and talk through installation. For a closer look at how the choices come together on one car, we have a separate Ferrari 12Cilindri feature.', link: { href: '/news/capristo-ferrari-12cilindri-exhaust', label: 'Read the Ferrari 12Cilindri feature' } },
   ],
   gallery: [],
-  link: '/upgrades/capristo',
+  link: '/brands/capristo',
   linkLabel: 'Explore CAPRISTO in Dubai',
 };
 
@@ -284,7 +284,7 @@ const techartBrandIntroduction: NewsArticle = {
     { heading: 'Build the shortlist around fitment', text: 'The generation, body style and trim set the starting point. Tell us what is already fitted and whether you want one part, several changes at once, or a complete package. We can help sort out which parts belong on the same build. Our separate 911 and Cayenne guide is a good place to compare the two model ranges.', link: { href: '/news/techart-at-luxury-performance', label: 'Read the TECHART 911 and Cayenne guide' } },
   ],
   gallery: [],
-  link: '/upgrades/techart',
+  link: '/brands/techart',
   linkLabel: 'Explore TECHART in Dubai',
 };
 
@@ -309,7 +309,7 @@ const novitecIntroduction: NewsArticle = {
     { heading: 'Plan around how you use the car', text: 'Tell our Dubai team what you drive, what is already fitted and whether you want to do the work in stages. If you are considering springs, mention steep ramps you use regularly. If sound is the priority, tell us when you want to hear more of the engine. Those details help us check fitment and discuss a shortlist that suits the car and the way you drive it.' },
   ],
   gallery: [],
-  link: '/upgrades/novitec',
+  link: '/brands/novitec',
   linkLabel: 'Explore NOVITEC in Dubai',
 };
 
@@ -346,11 +346,11 @@ const gintaniIntroduction: NewsArticle = {
     {
       heading: 'Bring your brief to our Dubai team',
       text: 'Share the car details and describe when you want to hear more of the engine. It might be under acceleration, during a weekend drive, or simply when you start the car. If you have a recording in mind, send it along with any details you have about the setup. Our team can help compare the Gintani exhaust options we list, confirm fitment and discuss local installation support before you commit.',
-      link: { href: '/shop/gintani', label: 'Browse Gintani exhausts by vehicle' },
+      link: { href: '/brands/gintani#vehicles', label: 'Browse Gintani exhausts by vehicle' },
     },
   ],
   gallery: [],
-  link: '/upgrades/gintani',
+  link: '/brands/gintani',
   linkLabel: 'Explore Gintani in Dubai',
   source: 'https://www.gintani.com/',
 };
@@ -461,7 +461,7 @@ const cullinanOverdoseS: NewsArticle = {
   ],
   gallery: [],
   detailImages: [cullinanPhotos.rearWidth, cullinanPhotos.wheel, cullinanPhotos.rearDetail, cullinanPhotos.profile, cullinanPhotos.rearQuarter, cullinanPhotos.frontQuarter],
-  link: '/shop/novitec/rolls-royce/cullinan/series-i',
+  link: '/brands/novitec/rolls-royce/cullinan/series-i',
   linkLabel: 'Shop NOVITEC parts for the original Cullinan',
   fitmentHref: '/contact',
   source: 'https://www.novitecgroup.com/en/news/spofec-rolls-royce-cullinan-overdose-s/',

@@ -2,7 +2,7 @@ import './contact.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { defaultSocialImage } from '@/lib/social-images';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from '@/components/icons';
 import { ActionArrow } from '@/components/action-arrow';
 import { SocialIcon } from '@/components/social-links';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
@@ -59,7 +59,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
       </section>
       <nav className="contact-browse" aria-label="Browse parts and upgrades">
         <Link href="/shop">Browse the shop <ActionArrow size={13} /></Link>
-        <Link href="/upgrades">Explore upgrades <ActionArrow size={13} /></Link>
+        <Link href="/brands">Explore brands <ActionArrow size={13} /></Link>
       </nav>
     </div>
   </section>;

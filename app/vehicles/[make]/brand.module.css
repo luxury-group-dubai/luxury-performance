@@ -1,0 +1,249 @@
+.page {
+  --brand-heading: clamp(24px, 2.4vw, 40px);
+  --brand-card-height: clamp(186px, 16.5vw, 330px);
+  --brand-card-gap: clamp(12px, 1.3vw, 22px);
+  --brand-card-radius: 24px;
+  --brand-card-surface: #fff;
+}
+@media (max-width: 1100px) {
+  .page { --brand-card-height: clamp(174px, 21vw, 230px); }
+}
+@media (max-width: 760px) {
+  .page {
+    --brand-heading: clamp(17px, 4.7vw, 23px);
+    --brand-card-height: clamp(132px, 35vw, 225px);
+    --brand-card-gap: 10px;
+    --brand-card-radius: 18px;
+  }
+}
+.section {
+  padding: clamp(36px, 4vw, 66px) var(--gutter) 0;
+  background: #101010;
+}
+.vehicleBrands { color: #f6f5f2; background: #101010; }
+/* Light product rows start flush. The dark news panel already provides its own spacing. */
+.vehicleBrands:has(+ section) { padding-bottom: clamp(36px, 4vw, 66px); }
+.page .section h2 {
+  font-size: var(--brand-heading);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.upgradeBrandGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--brand-card-gap);
+  margin-block-start: clamp(12px, 2vw, 24px);
+}
+.vehicleBrands .upgradeBrandDescription { text-wrap: pretty; }
+.upgradeBrandCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+}
+.upgradeBrandCard:focus-visible .upgradeBrandPhoto {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.upgradeBrandCard .upgradeBrandPhoto {
+  flex: none;
+  height: var(--brand-card-height);
+  aspect-ratio: auto;
+  border-radius: var(--brand-card-radius);
+  corner-shape: squircle;
+}
+/* The wider photos in one- and two-brand rows need room above the logo. */
+.upgradeBrandGrid:not(:has(> :nth-child(3))) .upgradeBrandPhoto {
+  height: auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: calc(var(--brand-card-height) * 1.15);
+  max-height: 500px;
+}
+.upgradeBrandMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  inset: auto clamp(8px, 1.4vw, 20px) clamp(6px, 1.2vw, 16px);
+  z-index: 2;
+  justify-content: space-between;
+}
+.upgradeBrandMark [data-selector-logo] {
+  min-width: 0;
+  justify-items: start;
+}
+.upgradeBrandMark [data-brand-artwork] {
+  height: clamp(24px, 4vw, 48px);
+  justify-content: flex-start;
+}
+.upgradeBrandMark > :global(.action-arrow) {
+  flex: none;
+}
+.upgradeBrandDescription {
+  color: #d0d0d0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+@media (min-width: 1000px) {
+  .upgradeBrandGrid {
+    grid-template-columns: repeat(auto-fit, minmax(22%, 1fr));
+  }
+  .upgradeBrandGrid[data-count="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+  .upgradeBrandGrid[data-count="5"] > .upgradeBrandCard { grid-column: span 2; }
+  .upgradeBrandGrid[data-count="5"] > .upgradeBrandCard:nth-child(n+4) { grid-column: span 3; }
+}
+.hero { background: #141516; }
+.heroCar[data-cutout] {
+  background: radial-gradient(ellipse closest-side, #44474a, transparent);
+  mask-image: none;
+}
+.heroCar[data-cutout] img { object-fit: contain; padding: 3% 10%; transform: none; }
+.heroPicker { padding: 0 var(--gutter) clamp(20px, 2vw, 36px); }
+.heroVisual {
+  position: relative;
+  isolation: isolate;
+  padding: 12px var(--gutter) 0;
+  background: #141516;
+  overflow: clip;
+}
+.heroCar {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(62%, 1100px);
+  mask-image: linear-gradient(90deg, transparent, #000 32%);
+}
+.heroCar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 78%, #141516);
+}
+.heroCar img { object-fit: cover; object-position: center 57%; }
+.trail, .trail a, .heroIdentity, .heroCopy a { display: flex; align-items: center; }
+.trail { gap: 9px; color: #bcbec1; font-size: 12px; font-weight: 500; }
+.trail a { min-height: 36px; }
+.trail svg { opacity: .6; }
+.trail a:hover, .trail span { color: white; }
+.heroCopy { width: 49%; padding-block: clamp(24px, 3vw, 60px) clamp(24px, 3vw, 54px); }
+.heroIdentity { gap: clamp(14px, 1.55vw, 26px); }
+.badge { --brand-mark-height: clamp(48px, 5vw, 82px); flex: none; width: var(--brand-mark-height); }
+.badge:is([data-make="ferrari"], [data-make="porsche"], [data-make="rolls-royce"]) { width: calc(var(--brand-mark-height) * .68); }
+.badge[data-make="ferrari"] { --brand-mark-height: clamp(56px, 5.7vw, 100px); }
+.badge[data-make="mclaren"] { overflow: clip; }
+.heroIdentity h1 {
+  font-size: clamp(26px, 3.25vw, 58px);
+  font-weight: 700;
+  line-height: 1.01;
+  letter-spacing: -.045em;
+}
+.heroCopy p { margin-top: 16px; font-size: 14px; line-height: 1.6; color: #c5c6c8; max-width: 53ch; }
+.heroCopy a {
+  width: fit-content;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 38px;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+.heroCopy a:hover svg { color: var(--accent); }
+.shopping {
+  background: var(--paper);
+  color: #171819;
+}
+.selection { padding-bottom: clamp(44px, 5vw, 84px); }
+@media (max-width: 950px) {
+  .heroIdentity h1 { font-size: 3.1vw; }
+  .heroCopy p { font-size: 13px; }
+}
+@media (max-width: 700px) {
+  .heroVisual { padding-top: 6px; }
+  .heroCar[data-cutout] { height: clamp(130px, 38vw, 210px); }
+  .trail { font-size: 11px; gap: 6px; }
+  .heroCar {
+    inset: auto 0 0;
+    width: 100%;
+    height: clamp(152px, 45vw, 238px);
+    mask-image: linear-gradient(transparent 6%, #000 38%);
+  }
+  .heroCar:not([data-cutout]) img { object-position: center 60%; transform: scale(1.22); }
+  .heroCopy { width: 100%; padding-block: 14px clamp(136px, 40vw, 220px); }
+  .heroIdentity h1 { font-size: clamp(21px, 6.4vw, 32px); }
+  .heroIdentity .badge { --brand-mark-height: clamp(40px, 11.5vw, 60px); }
+  .heroCopy p { font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  .heroCopy a { position: absolute; margin-top: 0; top: 5px; right: var(--gutter); font-size: 10px; text-transform: none; gap: 5px; font-weight: 500; }
+  .upgradeBrandDescription { font-size: 12px; }
+}
+@media (max-width: 355px) {
+  .heroCopy a { display: none; }
+  .heroIdentity h1 { font-size: 5.9vw; }
+}
+
+.upgradeBrandGrid:has(> :only-child) { grid-template-columns: 1fr; }
+.upgradeBrandCard:only-child { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 5%; }
+
+.spotlight {
+  margin-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  column-gap: 3%;
+  row-gap: clamp(18px, 2vw, 32px);
+  padding: clamp(28px, 3vw, 52px) clamp(28px, 4vw, 72px);
+  background: radial-gradient(ellipse 38% 100% at 76% 50%, #414345, transparent), #171819;
+  color: white;
+  border-radius: var(--brand-card-radius);
+  corner-shape: squircle;
+}
+.selection[id="models"] { padding-top: clamp(20px, 2vw, 32px); }
+.focusCopy { align-self: end; }
+.focusCopy [data-brand-artwork] {
+  width: clamp(96px, 9vw, 150px);
+  height: auto;
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+.focusCopy h2 { font-size: clamp(26px, 3vw, 52px); line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; }
+.focusImage {
+  grid-area: 1 / 2 / 3 / 3;
+  width: 100%;
+  height: clamp(160px, 15vw, 276px);
+  object-fit: contain;
+  filter: drop-shadow(0 14px 10px #0005);
+}
+.focusActions { display: flex; align-self: start; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.focusActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: color .25s, background .25s;
+}
+.focusActions a:first-child { background: var(--accent); padding: 0 22px; color: white; }
+.focusActions a:first-child:is(:hover, :focus-visible) { background: white; color: #171819; }
+@media (max-width: 760px) {
+  .spotlight {
+    grid-template-columns: 1fr;
+    padding: 24px 16px 18px;
+    text-align: center;
+    background: radial-gradient(ellipse 65% 45% at 50% 53%, #414345, transparent), #171819;
+  }
+  .focusCopy [data-brand-artwork] { justify-content: center; margin: 0 auto 12px; }
+  .focusCopy h2 { font-size: clamp(23px, 6.4vw, 32px); }
+  .focusImage { grid-area: auto; height: clamp(130px, 36vw, 200px); }
+  .focusActions { justify-content: center; gap: 4px 16px; }
+  .focusActions a { font-size: 10px; gap: 6px; }
+  .focusActions a:first-child { padding-inline: 14px; }
+}
+@media (max-width: 760px) {
+  .upgradeBrandCard:only-child { grid-template-columns: 46% 1fr; }
+}

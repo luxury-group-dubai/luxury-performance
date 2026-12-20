@@ -1,5 +1,6 @@
 // Keep the two scroll-controlled homepage features and their header behaviour in sync.
 export const showHomeScrollFeatures = false;
+export const showHomeFeatureFilms = false;
 
 export const contact = {
   phone: '+971 56 515 5886', telephone: '+971565155886', whatsapp: 'https://wa.me/971565155886',

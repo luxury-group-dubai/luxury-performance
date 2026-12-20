@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { Plus } from '@/components/icons';
 import { useId, useState, type ReactNode } from 'react';
 import styles from './footer.module.css';
 

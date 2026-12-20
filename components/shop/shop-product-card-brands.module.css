@@ -4,22 +4,37 @@
   position: absolute;
   inset: auto var(--badge-inset) var(--badge-inset);
   pointer-events: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
+  --badge-gap: 5px;
+  --fade: 10px;
+  container-type: inline-size;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--fade));
+  mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
 }
 
-/* Leave room for the desktop hover arrow. */
-@media (min-width: 701px) {
-  .brands { right: 52px; }
+.ribbon {
+  display: flex;
+  align-items: center;
+  gap: var(--badge-gap);
+  --ribbon-end: min(0px, calc(100cqi - 100%));
+  width: max-content;
+  padding-inline: var(--fade);
+}
+
+/* Move the entire row just enough to reveal the last label when it overflows. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 701px) {
+  .ribbon { transition: translate .45s cubic-bezier(.22,.61,.36,1); }
+  :global(.shop-product-card):is(:hover, :focus-visible) .ribbon {
+    translate: var(--ribbon-end) 0;
+    transition-duration: 1.15s;
+    transition-timing-function: cubic-bezier(.34,0,.26,1);
+  }
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  max-width: 100%;
   min-height: calc(var(--brand-mark-height) + 8px);
   padding: 4px 6px;
   border-radius: 999px;
@@ -34,6 +49,11 @@
 }
 
 .name { overflow: hidden; text-overflow: ellipsis; }
+.pill[data-category] {
+  --category-icon-size: calc(var(--brand-mark-height) + 4px);
+  padding-block: 2px;
+  padding-inline: 4px 7px;
+}
 
 .brands[data-glass] .pill {
   color: var(--upgrade-text);
@@ -59,8 +79,8 @@
   object-position: left center;
 }
 
-.symbol[data-supplier='gintani'] { width: calc(1.5 * var(--brand-mark-height)); }
-.symbol[data-supplier='fi-exhaust'] { width: calc(2 * var(--brand-mark-height)); }
+.symbol[data-supplier='gintani'],
+.symbol[data-supplier='fi-exhaust'] { width: calc(1.5 * var(--brand-mark-height)); }
 .wordmark { width: 52px; }
 .pill [data-ink] { filter: brightness(0); }
 
@@ -86,7 +106,38 @@
 }
 
 @container range-card (max-width: 220px) {
-  .brands { --brand-mark-height: 13px; gap: 4px; }
+  .brands { --brand-mark-height: 13px; --badge-gap: 4px; }
   .pill { gap: 3px; padding: 3px 5px; font-size: 9.5px; line-height: 14px; }
   .carLogo { width: 15px; }
+}
+
+@container range-card (max-width: 150px) {
+  [data-has-badge] .brands { --brand-mark-height: 11px; --badge-gap: 3px; --badge-inset: 6px; }
+  [data-has-badge] .pill { gap: 2px; padding: 2px 4px; font-size: 9px; }
+  [data-has-badge] .carLogo { width: 11px; }
+}
+
+/* Show the trailing label once per visit, then rest on the brand. */
+@keyframes revealBadges {
+  0%, 100% { translate: 0; }
+  45%, 72% { translate: var(--ribbon-end) 0; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference),
+       (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .brands[data-visible] .ribbon {
+    animation: revealBadges 3s cubic-bezier(.34,0,.26,1) .45s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon { width: 100%; }
+  .pill { flex: none; }
+  .pill[data-category] { flex: 0 1 auto; min-width: 0; }
+  .pill:is([data-vendor], :has(.carLogo)) .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

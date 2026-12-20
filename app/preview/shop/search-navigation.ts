@@ -1,4 +1,4 @@
-export const previewSearchPath = '/shop/search';
+export const previewSearchPath = '/search';
 export function previewSearchHref(query: string) {
   return `${previewSearchPath}?${new URLSearchParams({ q: query.trim().slice(0, 100) })}`;
 }

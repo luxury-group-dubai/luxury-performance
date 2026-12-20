@@ -1,4 +1,4 @@
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp } from '@/components/icons';
 import { WhatsAppIcon } from './whatsapp-icon';
 import { contact } from '@/lib/content';
 import styles from './whatsapp-widget.module.css';
@@ -12,7 +12,7 @@ export function WhatsAppWidget({ aboveLuper = false }: { aboveLuper?: boolean })
         href="#top"
         aria-label="Back to top"
       >
-        <ArrowUp size={26} strokeWidth={1.7} aria-hidden="true" />
+        <ArrowUp size={26} aria-hidden="true" />
         <span className={styles.label} aria-hidden="true">Back to top</span>
       </a>
       <a

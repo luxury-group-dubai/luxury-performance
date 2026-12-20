@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { Move, Pause, Plus, Minus, RotateCcw, Rotate3D } from 'lucide-react';
+import { Minus, Move, Pause, Plus, Rotate3D, RotateCcw } from '@/components/icons';
 import type { ExhaustFinish, ExhaustScene, ExhaustView } from './valvetronic-exhaust-scene';
 import { EXHAUST_ROUTE_LEGEND } from './valvetronic-exhaust-palette';
 import styles from './valvetronic-exhaust-showcase.module.css';
@@ -104,7 +104,7 @@ export function ValvetronicExhaustShowcase({ initialIsolated = false, initialRou
           </div>
         </div>
         {!photography && status === 'ready' && <div className={styles.stageFooter}>
-          <span id="valvetronic-exhaust-help" className={styles.drag}><Move size={15} strokeWidth={1.25} aria-hidden="true" />Drag freely · pinch to zoom</span>
+          <span id="valvetronic-exhaust-help" className={styles.drag}><Move size={15} aria-hidden="true" />Drag freely · pinch to zoom</span>
           <div className={styles.tools}>
             <button type="button" aria-label="Zoom out exhaust" onClick={() => scene.current?.zoom(1)}><Minus size={16} aria-hidden="true" /></button>
             <button type="button" aria-label="Zoom in exhaust" onClick={() => scene.current?.zoom(-1)}><Plus size={16} aria-hidden="true" /></button>

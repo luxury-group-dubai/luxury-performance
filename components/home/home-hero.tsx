@@ -38,7 +38,7 @@ const heroSlides = [
       <span className={`${heroStyles.glitchWord} ${heroStyles.glitchAlternate}`} data-text="in style" aria-hidden="true">in style</span>
     </span></>,
     description: 'NOVITEC carbon aerodynamics, forged wheels and performance exhausts for Ferrari, Lamborghini, McLaren and Rolls-Royce.',
-    href: '/upgrades/novitec', cta: 'Explore NOVITEC',
+    href: '/brands/novitec', cta: 'Explore NOVITEC',
   },
   {
     slug: 'valvetronic', name: 'Valvetronic Designs', mobileName: 'Valvetronic', logo: '/brand/valvetronic-compact.avif', logoWidth: 384, logoHeight: 97,
@@ -47,14 +47,14 @@ const heroSlides = [
     alt: 'Rear wing and exposed Valvetronic exhaust on a Porsche GT3 RS',
     title: <ValvetronicSoundHeadline />,
     description: 'Explore Valvetronic Designs valved exhaust systems, downpipes and components, with vehicle fitment advice from Dubai.',
-    href: '/upgrades/valvetronic', cta: 'Explore Valvetronic',
+    href: '/brands/valvetronic', cta: 'Explore Valvetronic',
   },
   {
     slug: 'techart', name: 'TECHART', logo: '/brand/techart.svg', logoWidth: 487, logoHeight: 35,
     ...brandHeroImages.techart!,
     title: <TechartPersonalHeadline />,
     description: 'TECHART aerodynamics, wheels, interior and performance upgrades for your Porsche, with guidance on the right parts, vehicle fitment and installation.',
-    href: '/upgrades/techart', cta: 'Explore TECHART',
+    href: '/brands/techart', cta: 'Explore TECHART',
   },
 ];
 

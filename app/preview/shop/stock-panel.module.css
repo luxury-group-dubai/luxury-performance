@@ -1,20 +1,8 @@
-.panel { background:var(--paper); color:#171819; padding:18px var(--gutter) 70px; min-height:50vh; }
-.collections { display:flex; gap:28px; }
-.collections button { background:none; color:#777; min-height:44px; padding:10px 0; font-size:12px; font-weight:700; white-space:nowrap; }
-.collections button[aria-pressed=true] { color:#171819; }
-.layout { display:grid; grid-template-columns:clamp(180px, 20vw, 260px) minmax(0, 1fr); gap:28px; margin-top:14px; }
-.results { min-width:0; }
-.filters { display:flex; flex-direction:column; align-items:stretch; min-width:0; }
-.clear { display:flex; align-items:center; gap:6px; min-height:44px; background:none; color:#777; font-size:11px; }
-.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:38px 24px; }
-.empty { padding:65px 0; font-size:13px; color:#666; text-align:center; }
-.empty button,.more { background:none; font-size:12px; color:#171819; text-decoration:underline; text-underline-offset:5px; padding:14px; }
-.more { display:block; margin:30px auto 0; }
-@media(max-width:1100px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:700px) { .panel { padding-top:12px; padding-bottom:45px; }.collections { gap:20px; }.collections button { font-size:11px; }.layout { grid-template-columns:minmax(0, 1fr); gap:0; margin-top:10px; }.filters { margin-bottom:12px; }.grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 14px; } }
-
-.urbanEnquiry { max-width:600px; margin:24px 0 40px; padding:28px 0; }
-.urbanLogo { width:240px; max-width:70%; margin-bottom:30px; filter:brightness(0); }
+.emptyTools { padding:12px var(--gutter) 0; }
+.empty, .urbanEnquiry { text-align:center; padding:clamp(52px,7vw,112px) var(--gutter); }
+.empty, .urbanEnquiry p { font-size:14px; color:#535456; }
+.empty button { background:none; font-size:13px; font-weight:600; padding:14px; }
+.urbanLogo { width:min(240px,70%); margin:0 auto 28px; filter:brightness(0); }
 .urbanEnquiry h2 { font-size:clamp(25px,3vw,38px); letter-spacing:-.035em; }
-.urbanEnquiry p { font-size:13px; line-height:1.9; color:#666; margin-top:16px; max-width:440px; }
-.urbanEnquiry > a { display:inline-flex; align-items:center; gap:20px; font-size:12px; padding:18px 0; margin-top:12px; }
+.urbanEnquiry p { line-height:1.7; margin:16px auto 0; max-width:440px; }
+.urbanEnquiry > a { display:inline-flex; align-items:center; gap:12px; font-size:13px; font-weight:600; padding:18px 0; margin-top:8px; }

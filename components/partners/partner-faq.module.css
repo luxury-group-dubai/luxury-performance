@@ -19,9 +19,71 @@
   text-wrap: balance;
 }
 
+.section[data-combined] .intro h2 {
+  font-size: clamp(21px, 2.4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: var(--display-letter-spacing);
+}
+
+@container (max-width: 350px) {
+  .section[data-combined] .intro h2 {
+    font-size: clamp(18px, 6.15cqi, 21px);
+    --display-letter-spacing: -.05em;
+  }
+}
+
+@media (max-width: 760px) {
+  .section[data-combined] .intro h2 {
+    font-size: var(--brand-heading, clamp(17px, 4.7vw, 23px));
+    --display-letter-spacing: -.035em;
+  }
+}
+
 .contactCard {
   composes: card from '../enquiry-card.module.css';
   grid-template-rows: auto auto 1fr auto;
+}
+
+.quoteHeading p {
+  margin: 8px 0 0;
+  max-width: 54ch;
+  color: var(--upgrade-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.quoteCard {
+  container: quote / inline-size;
+}
+
+.quoteActions {
+  composes: actions from '../enquiry-card.module.css';
+  justify-content: flex-start;
+  gap: 6px 16px;
+}
+
+.quoteActions::after { max-width: 96px; }
+
+@container quote (width < 470px) {
+  .quoteActions::after { display: none; }
+}
+@container quote (width < 350px) {
+  .quoteActions { display: grid; grid-template-columns: 1fr; }
+  .quoteActions > button { justify-content: center; }
 }
 
 .item a {

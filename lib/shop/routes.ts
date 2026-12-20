@@ -1,5 +1,6 @@
-import type { Filters } from './taxonomy';
-import { normalizeNovitecFilters } from './novitec-variants';
+import { label, type Filters } from './taxonomy';
+import { vehicleModelKey } from './vehicle-model-key';
+import { hasNovitecProgramme, hasNovitecLamborghiniPage, normalizeNovitecFilters, novitecListedVariants } from './novitec-variants';
 import { valvetronicModelKey } from './valvetronic-models';
 import { normalizeTechartRoute, parseTechartPath, techartPath } from './techart-routes';
 
@@ -8,7 +9,7 @@ const slug = (value: string) => encodeURIComponent(value.replaceAll('_', '-'));
 const key = (value?: string) => value?.replaceAll('-', '_');
 const extraKeys = ['upgrade', 'category', 'sort', 'q', 'fit', 'generation', 'choose', 'view', 'stock_group', 'show', 'page', 'min_price', 'max_price'] as const;
 export function carBrandPath(make: string) {
-  return `/brands/${slug(make)}`;
+  return `/vehicles/${slug(make)}`;
 }
 
 function extras(path: string, filters: ShopRouteFilters, omit: string[] = []) {
@@ -17,16 +18,47 @@ function extras(path: string, filters: ShopRouteFilters, omit: string[] = []) {
   return path + (query.size ? `?${query}` : '');
 }
 export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
+  if (brand === 'collectibles') return extras('/collectibles', { category: values.category });
   const filters = normalizeNovitecFilters({ ...values, brand, ...(brand === 'valvetronic' && values.model ? { model: valvetronicModelKey(values.model) } : {}) });
   if (brand === 'techart' && (!filters.make || filters.make === 'porsche')) return extras(techartPath(normalizeTechartRoute(filters), values.choose === '1'), filters, ['fit', 'generation', 'choose']);
   const path = ['/shop', slug(brand), ...(filters.make ? [slug(filters.make)] : []), ...(filters.make && filters.model ? [slug(filters.model)] : []), ...(filters.make && filters.model && filters.body ? [slug(filters.body)] : [])].join('/');
   const submodel = brand === 'novitec' && filters.make === 'lamborghini' && filters.model === 'huracan' && filters.body && filters.submodel;
   return extras(submodel ? `${path}/${slug(submodel)}` : path, { ...values, ...filters });
 }
-export function vehicleBrowseHref(make?: string, model?: string, body?: string, upgrade?: string) {
-  const path = ['/shop/brands', ...(make ? [slug(make)] : []), ...(make && model ? [slug(model)] : []), ...(make && model && body ? [slug(body)] : [])].join('/');
-  return withShopUpgrade(path, upgrade);
+// Special editions outside the model directory still use their supplier's route.
+export function isCombinedVehicle(make?: string, model?: string, body?: string) {
+  return !!make && !!model && (!body || novitecListedVariants(make, model).some(v => v.key === body));
 }
+
+export function vehicleBackLabel(href?: string) {
+  if (!href) return;
+  const path = href.split(/[?#]/, 1)[0];
+  if (!path || !/^\/vehicles(?:\/[a-z0-9-]+){1,3}$/.test(path)) return;
+  const { make, model, body } = shopPathFilters(href);
+  if (!make) return;
+  if (!model) return 'Back to ' + label(make);
+  const version = body && novitecListedVariants(make, model).find(v => v.key === body);
+  return 'Back to ' + (version ? version.name : label(make)) + ' parts';
+}
+
+export function vehicleBrowseHref(make?: string, model?: string, body?: string, upgrade?: string) {
+  const base = make ? carBrandPath(make) : '/vehicles';
+  if (make && model) model = vehicleModelKey(make, model);
+  const path = make && model ? base + '/' + slug(model) : base;
+  const params = new URLSearchParams();
+  if (make && model && body) params.set('version', body.replaceAll('_', '-'));
+  if (upgrade) params.set('upgrade', upgrade);
+  return path + (params.size ? '?' + params : '');
+}
+export function supplierVehicleHref(supplier: string, make: string, model: string, body?: string, upgrade?: string, submodel?: string) {
+  if (supplier === 'novitec' && hasNovitecProgramme(make, model, body, submodel)) {
+    const path = [make, model, body, submodel].filter((s): s is string => !!s).map(slug).join('/');
+    return withShopUpgrade('/brands/novitec/' + path, upgrade);
+  }
+  const href = vehicleBrowseHref(make, model, body, upgrade);
+  return href + (href.includes('?') ? '&' : '?') + 'supplier=' + encodeURIComponent(supplier);
+}
+
 export function withShopUpgrade(href: string, upgrade?: string) {
   if (!upgrade) return href;
   const [path, query] = href.split('?');
@@ -37,12 +69,18 @@ export function withShopUpgrade(href: string, upgrade?: string) {
 export function stockBrowseHref(values: ShopRouteFilters = {}) {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(values)) if (value && !['view', 'stock'].includes(name)) query.set(name, value);
-  return '/shop/in-stock' + (query.size ? `?${query}` : '');
+  return '/in-stock' + (query.size ? `?${query}` : '');
 }
-export function shopPathFilters(pathname: string): ShopRouteFilters {
+export function shopPathFilters(href: string): ShopRouteFilters {
+  const [pathname, search] = href.split('#', 1)[0].split('?');
   const segments = pathname.split('/').filter(Boolean);
+  if (segments[0] === 'in-stock') return { view: 'stock' };
+  if (segments[0] === 'vehicles' || (segments[0] === 'shop' && ['brands', 'vehicles'].includes(segments[1]))) {
+    const [, make, model, body] = segments.slice(segments[0] === 'shop' ? 1 : 0);
+    const versions = new URLSearchParams(search).getAll('version');
+    return { view: 'vehicles', make: key(make), model: key(model), body: key(body ?? (versions.length === 1 ? versions[0] : undefined)) };
+  }
   if (segments[0] !== 'shop' || !segments[1]) return {};
-  if (segments[1] === 'brands' || segments[1] === 'vehicles') return { view: 'vehicles', make: key(segments[2]), model: key(segments[3]), body: key(segments[4]) };
   if (segments[1] === 'in-stock') return { view: 'stock' };
   if (segments[1] === 'search') return {};
   if (segments[1] === 'techart' && segments[2] === 'porsche' && segments[3]) {
@@ -53,7 +91,7 @@ export function shopPathFilters(pathname: string): ShopRouteFilters {
   return { brand: key(segments[1]), make: key(segments[2]), model: key(segments[3]), body: key(segments[4]), ...(isHuracan ? { submodel: key(segments[5]) } : {}) };
 }
 export function legacyShopHref(values: ShopRouteFilters) {
-  if (values.q) return `/shop/search?${new URLSearchParams({ q: values.q })}`;
+  if (values.q) return `/search?${new URLSearchParams({ q: values.q })}`;
   if (values.stock === 'in-stock' || values.view === 'stock') return stockBrowseHref(values);
   if (values.brand) return shopBrandHref(values.brand, values);
   if (values.make || values.view === 'vehicles') return vehicleBrowseHref(values.make, values.model, values.body, values.upgrade);
@@ -61,12 +99,24 @@ export function legacyShopHref(values: ShopRouteFilters) {
 }
 
 // Navigation context does not change the product's canonical URL.
+export function novitecHuracanContext(path: string): ShopRouteFilters | undefined {
+  const match = /^\/brands\/novitec\/lamborghini\/huracan\/([a-z-]+)\/([a-z-]+)$/.exec(path);
+  if (!match) return;
+  const body = key(match[1]), submodel = key(match[2]);
+  if (hasNovitecLamborghiniPage('huracan', body, submodel)) {
+    return { brand: 'novitec', make: 'lamborghini', model: 'huracan', body, submodel };
+  }
+}
+
 export function productHref(handle: string, from?: string) {
   const path = `/products/${handle}`;
-  if (!from?.startsWith('/shop/')) return path;
+  if (!from) return path;
+  const sourcePath = from.split(/[?#]/, 1)[0];
+  if (novitecHuracanContext(sourcePath)) return path + '?' + new URLSearchParams({ fitment: sourcePath });
+  if (!from.startsWith('/shop/')) return path;
   const query = new URLSearchParams();
   // TECHART 092.100.822.009 uses the Cabrio/Targa base frame, not the Coupé frame.
-  const cataloguePath = from.split('?')[0];
+  const cataloguePath = sourcePath;
   if (
     handle === 'techart-rear-spoiler-iii-for-porsche-911-992-1-092-100-820-009'
     && /^\/shop\/techart\/porsche\/911\/992-2\/targa-4(?:s|-gts)$/.test(cataloguePath)

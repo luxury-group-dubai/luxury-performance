@@ -1,12 +1,9 @@
-.section {
-  --story-gap: clamp(18px, 2vw, 32px);
-  padding: clamp(48px, 6vw, 88px) var(--gutter);
-  background: var(--upgrade-bg);
-  color: var(--upgrade-text);
-}
+.section { --journal-padding: clamp(48px, 6vw, 88px) var(--gutter); }
+.journal { --journal-padding: clamp(38px, 4vw, 72px) var(--gutter) 0; }
 
-.heading {
-  margin: 0 0 clamp(18px, 2.4vw, 36px);
-  line-height: 1.04;
-  letter-spacing: -.035em;
+/* Fill the frame past the transparent pipe ends and keep the welded badge in view. */
+.journal a[href="/news/gintani-lamborghini-aventador-svj-exhaust"] img {
+  scale: 1.62;
+  transform-origin: center bottom;
+  object-position: center 94%;
 }

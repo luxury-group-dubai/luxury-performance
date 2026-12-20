@@ -1,0 +1,237 @@
+import { Suspense } from 'react';
+import Image, { getImageProps } from 'next/image';
+import Link from 'next/link';
+import { BrandArtwork } from '@/components/brand-artwork';
+import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
+import { VehicleModelPicture } from '@/components/shop/vehicle-model-cards';
+import { ModelGrid } from '@/app/vehicles/[make]/model-grid';
+import { GintaniFilm } from '@/components/partners/gintani-film';
+import { CapristoSystem } from '@/components/partners/capristo-system';
+import { capristoSystemParts } from '@/lib/shop/capristo-system';
+import { UpgradeNews } from '@/components/partners/upgrade-news';
+import { PartnerFaq } from '@/components/partners/partner-faq';
+import { ValvetronicExhaustComparison } from '@/components/partners/valvetronic-exhaust-comparison';
+import { ValvetronicSoundGallery } from '@/components/partners/valvetronic-sound-gallery';
+import { ProductListing } from '@/app/shop/product-listing';
+import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
+import { searchCardCopy } from '@/lib/shop/vehicle-parts';
+import { featuredMakes, multiMakeCatalogue, type MultiMakeBrand } from '@/lib/shop/multi-make-catalogue';
+import { vehicleModelProfile } from '@/app/preview/shop/model-profile';
+import { tagsFor } from '@/lib/shop/taxonomy';
+import type { CatalogProduct } from '@/lib/shop/types';
+import type { Partner } from '@/lib/partners';
+import { partnerHeroImages } from '@/lib/brand-hero-images';
+import gintaniExhaust from '@/public/images/partners/gintani/gintani-ferrari-purosangue.webp';
+import capristoLineup from '@/public/images/partners/capristo-exhaust-trio.webp';
+import lineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
+import mobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
+import { BrandFinder } from './finder';
+import landing from '@/app/vehicles/[make]/brand.module.css';
+import grid from '@/app/vehicles/[make]/model-finder.module.css';
+import shop from '@/app/preview/novitec-shop/preview.module.css';
+import shared from '../novitec/catalogue.module.css';
+import partner from '../partners.module.css';
+import s from './catalogue.module.css';
+
+const cardProfiles: Record<string, string | undefined> = {
+  ferrari: vehicleModelProfile('ferrari', '12cilindri'),
+  lamborghini: vehicleModelProfile('lamborghini', 'revuelto'),
+  porsche: '/images/brand-models/porsche/911-gt3-shark-blue.webp',
+  mclaren: vehicleModelProfile('mclaren', '570s'),
+};
+
+const gintaniProfiles: typeof cardProfiles = {
+  ...cardProfiles,
+  ferrari: vehicleModelProfile('ferrari', '488'),
+  mclaren: vehicleModelProfile('mclaren', '765lt'),
+};
+
+const copy = {
+  gintani: {
+    name: 'Gintani',
+    heading: 'Gintani exhaust systems in Dubai',
+    intro: 'Shop Gintani exhaust systems for Ferrari, Lamborghini, Porsche and McLaren. Choose your car to compare fitment, pricing and availability.',
+  },
+  capristo: {
+    name: 'CAPRISTO',
+    heading: 'CAPRISTO exhausts and carbon fibre parts in Dubai',
+    intro: 'Shop CAPRISTO valved exhausts, sport catalysts and carbon fibre bodywork for Ferrari, Lamborghini, Porsche and more. Choose your car to see matching parts.',
+  },
+  valvetronic: {
+    name: 'Valvetronic',
+    heading: 'Valvetronic Designs exhausts in Dubai',
+    intro: 'Shop Valvetronic Designs valved exhaust systems for BMW, Porsche, Lamborghini, Ferrari and more. Compare sound clips and find the right fit for your car.',
+  },
+};
+
+type Catalogue = ReturnType<typeof multiMakeCatalogue>;
+type Props = { data: Promise<Catalogue>; slug: MultiMakeBrand };
+
+async function Finder({ data, slug }: Props) {
+  const { makes } = await data;
+  if (!makes.length) return null;
+  return <BrandFinder slug={slug} makes={makes.map(({ key, name, models }) => ({ key, name, models }))
+    .sort((a, b) => a.name.localeCompare(b.name))} />;
+}
+
+async function Vehicles({ data, slug }: Props) {
+  const { makes } = await data;
+  if (!makes.length) return null;
+  return <VehicleGrid makes={makes} slug={slug} />;
+}
+
+export function VehicleGrid({ makes, slug }: {
+  makes: { key: string; name: string; cover: { slug: string; profile?: string } }[];
+  slug: MultiMakeBrand | 'fi-exhaust';
+}) {
+  const profiles = slug === 'gintani' ? gintaniProfiles : cardProfiles;
+  const rank = new Map(featuredMakes.map((key, index) => [key, index]));
+  const priority = (key: string) => rank.get(key) ?? featuredMakes.length;
+  const cards = [...makes].sort((a, b) => priority(a.key) - priority(b.key) || a.name.localeCompare(b.name, 'en'));
+  const alphabetical = cards.map((_, index) => index).sort((a, b) => cards[a].name.localeCompare(cards[b].name, 'en'));
+  return <section id="vehicles" className={shared.group + ' ' + s.vehicles} aria-labelledby="makes-title">
+    <h2 id="makes-title">Shop by vehicle</h2>
+    <ModelGrid count={makes.length} versions={false} noun="makes" expandedOrder={alphabetical}>
+      {cards.map(({ key, name, cover }) => <li key={key}>
+        <Link className={grid.car} href={'/brands/' + slug + '?make=' + key + '#parts'} prefetch={false}>
+          <VehicleModelPicture paper make={key} makeName={name} model={cover.slug} profile={profiles[key] ?? cover.profile} />
+          <span className={grid.title + ' ' + shared.name}>{name}<ArrowUpRight size={17} aria-hidden /></span>
+        </Link>
+      </li>)}
+    </ModelGrid>
+  </section>;
+}
+
+async function Parts({ data, slug }: Props) {
+  const { products, fitments, makes } = await data;
+  if (!products.length) return <p className={shared.empty} id="parts">
+    No parts are currently listed online. <Link href={'/contact?programme=' + copy[slug].name}>Ask our team about availability</Link>
+  </p>;
+  const { statuses, references } = await vehicleCardDetails(products, true);
+  const featured = makes.flatMap(({ key }) => products.find(item =>
+    item.featuredImage && tagsFor(item, 'make').includes(key)) ?? []);
+  const cards = [...new Set([...featured, ...products])].map(product => {
+    const { title, reference } = searchCardCopy(product, references[product.id]);
+    return { ...product, reference, cardTitle: title, fittedModels: tagsFor(product, 'make') };
+  });
+  return <ProductListing brand="makes" products={cards} fitments={fitments}
+    featuredMakes={featuredMakes}
+    availability={statuses} programme={copy[slug].name} />;
+}
+
+async function SvjFilm({ data }: Pick<Props, 'data'>) {
+  const system = (await data).products.find(product => product.handle === 'gintani-aventador-svj-ultimae');
+  return <GintaniFilm system={system && { handle: system.handle, price: system.priceRange.minVariantPrice }} />;
+}
+
+async function SystemBuilder({ data }: Pick<Props, 'data'>) {
+  const parts = capristoSystemParts((await data).products);
+  return parts ? <CapristoSystem parts={parts} /> : null;
+}
+
+async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
+  const { products } = await data;
+  if (slug === 'gintani') return <section className={shared.guide} aria-labelledby="gintani-guide">
+    <div>
+      <h2 id="gintani-guide">Gintani in Dubai</h2>
+      <p>Gintani hand-welds its stainless steel exhausts in Southern California. The range runs from a rear section for the Huracán to a full system for the Aventador and a valved exhaust for the Ferrari Purosangue.</p>
+      <p>On the Aventador, the S and SV each have a different system. The SVJ and Ultimae share one. Send our Dubai team your model year, trim and current exhaust setup so we can check the fit before you order.</p>
+      <Link href="/news/gintani-at-luxury-performance" className="action-secondary">
+        About Gintani <ArrowUpRight size={17} aria-hidden />
+      </Link>
+    </div>
+    <Image src={gintaniExhaust} alt="Gintani F1 valved exhaust for the Ferrari Purosangue"
+      quality={90} sizes="(max-width:700px) 100vw, 46vw" />
+  </section>;
+  if (slug === 'capristo') return <section className={shared.guide} aria-labelledby="capristo-guide">
+    <div>
+      <h2 id="capristo-guide">CAPRISTO in Dubai</h2>
+      <p>CAPRISTO offers separate exhaust components for the Ferrari 12Cilindri. The X-pipe joins the two banks at a crossover, while straight midpipes keep them separate. Both are distinct from the valved rear silencer.</p>
+      <p>For exhausts, tell our Dubai team the model year and whether the car has a petrol particulate filter. For carbon fibre parts, send a photo of the bumper or panel so we can check the shape and finish before you order.</p>
+      <Link href="/news/capristo-at-luxury-performance" className="action-secondary">
+        About CAPRISTO <ArrowUpRight size={17} aria-hidden />
+      </Link>
+    </div>
+    <Image src={capristoLineup} alt="CAPRISTO exhausts for the Ferrari 12Cilindri, Lamborghini Revuelto and McLaren 720S"
+      quality={90} sizes="(max-width:700px) 100vw, 46vw" />
+  </section>;
+  const mobile = getImageProps({ src: mobileLineup, alt: '', sizes: '100vw', quality: 90 }).props;
+  return <section className={shared.guide} aria-labelledby="valvetronic-guide">
+    <div>
+      <h2 id="valvetronic-guide">Valvetronic Designs in Dubai</h2>
+      <p>{brand.detail}</p>
+      {products.length > 0 && <p>Tell us your model year, engine and existing exhaust setup. Our Dubai team can check which system fits and how the valves are controlled.</p>}
+      <Link href="/news/valvetronic-at-luxury-performance" className="action-secondary">
+        About Valvetronic <ArrowUpRight size={17} aria-hidden />
+      </Link>
+    </div>
+    <picture>
+      <source media="(max-width: 700px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
+      <Image src={lineup} alt="Valvetronic exhausts for the BMW M3 and M4, Porsche 911 GT3 and Lamborghini Huracán"
+        quality={90} sizes="(max-width:700px) 100vw, 46vw" />
+    </picture>
+  </section>;
+}
+
+export function CatalogueHero({ slug, image, alt, heading, name, intro, children }: {
+  slug: MultiMakeBrand | 'fi-exhaust'; image: string; alt: string; heading: string;
+  name: string; intro: string; children: React.ReactNode;
+}) {
+  return (<header className={landing.hero}>
+    <div className={landing.heroVisual}>
+      <div className={landing.heroCar + ' ' + s.heroPhoto}>
+        <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
+      </div>
+      <nav aria-label="Breadcrumb" className={landing.trail}>
+        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
+        <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
+        <span aria-current="page">{name}</span>
+      </nav>
+      <div className={landing.heroCopy}>
+        <h1 id="partner-title"><span className="sr-only">{heading}</span>
+          <BrandArtwork brand={slug} labelled={false} className={s.mark} variant="hero" sizes="(max-width:700px) 185px, 24vw" />
+        </h1>
+        <p>{intro}</p>
+        <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>
+      </div>
+    </div>
+    <div className={landing.heroPicker}>
+      {children}
+    </div>
+  </header>);
+}
+
+export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
+  productsPromise: Promise<CatalogProduct[]>; brand: Partner; slug: MultiMakeBrand;
+}) {
+  const data = productsPromise.then(products => multiMakeCatalogue(products, slug));
+  const hero = partnerHeroImages[slug]!;
+  const { name, heading, intro } = copy[slug];
+  return <>
+    <article id="top" className={landing.page}>
+      <CatalogueHero slug={slug} name={name} heading={heading} intro={intro}
+        image={slug === 'capristo' ? '/images/partners/capristo-hero/f40-1672.webp' : hero.image} alt={hero.alt}>
+        <Suspense fallback={<div className={shared.loading} aria-busy="true">Loading vehicles…</div>}>
+          <Finder data={data} slug={slug} />
+        </Suspense>
+      </CatalogueHero>
+      <div className={shop.page + ' ' + shared.catalogue}>
+        <Suspense fallback={null}><Vehicles data={data} slug={slug} /></Suspense>
+        <Suspense fallback={<div id="parts" className={shared.empty} aria-busy="true">Loading {name} parts…</div>}>
+          <Parts data={data} slug={slug} />
+        </Suspense>
+      </div>
+    </article>
+    <div className={partner.page + ' ' + landing.page + ' ' + s.editorial} data-partner={brand.slug}>
+      {slug === 'valvetronic' && <>
+        <ValvetronicSoundGallery />
+        <ValvetronicExhaustComparison />
+      </>}
+      {slug === 'capristo' && <Suspense fallback={null}><SystemBuilder data={data} /></Suspense>}
+      {slug === 'gintani' && <Suspense fallback={null}><SvjFilm data={data} /></Suspense>}
+      <UpgradeNews partner={brand} />
+      <Suspense fallback={null}><Guide data={data} slug={slug} brand={brand} /></Suspense>
+      <PartnerFaq brand={slug} brandName={brand.name} quoteHref="#parts" />
+    </div>
+  </>;
+}

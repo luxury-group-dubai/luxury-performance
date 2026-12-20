@@ -4,6 +4,7 @@
   --home-ink: var(--ink);
   --home-dark: #161615;
   --home-intro-bg: #101112;
+  --home-brand-gap: clamp(76px, 8vw, 116px);
   --home-white: #faf9f6;
   --home-well: #e2e5e7;
   --home-muted: #65655e;
@@ -15,6 +16,7 @@
   --home-clear: transparent;
   --home-font: var(--font-sans);
   --home-container: 1450px;
+  --home-gutter: max(5vw, calc((100vw - 1620px) / 2));
   --home-header-tablet: 102px;
   --home-gap: 32px;
   --home-space-xs: 8px;
@@ -28,6 +30,10 @@
   --home-ease: cubic-bezier(.2,.7,.2,1);
   --home-short: 180ms;
 }
+
+/* Keep the shared FAQ and footer aligned with the homepage rails. */
+[data-home-faq],
+#main:has([data-home-faq]) + #footer { --gutter: var(--home-gutter); }
 
 /* A continuous dark canvas connects the partner strip to the introduction. */
 .intro.intro-dark { background: var(--home-intro-bg); color: var(--home-white); padding-block: var(--home-space-xl) var(--home-space-2xl); }

@@ -1,8 +1,9 @@
 import type { Filters } from './taxonomy';
 import { addedFerrariFamilies } from './novitec-ferrari-range';
-import { lamborghiniVariantFamilies } from './novitec-lamborghini-range';
-import { mclarenVariantFamilies } from './novitec-mclaren-range';
-import { rollsRoyceVariantFamilies } from './novitec-rolls-royce-range';
+import { huracanVersion } from './novitec-huracan-fitment';
+import { lamborghiniModelOrder, lamborghiniVariantFamilies } from './novitec-lamborghini-range';
+import { mclarenModelOrder, mclarenVariantFamilies } from './novitec-mclaren-range';
+import { rollsRoyceModelOrder, rollsRoyceVariantFamilies } from './novitec-rolls-royce-range';
 
 type Variant = { key: string; name: string; model: string; tag: string; soldOut?: boolean; isNew?: boolean };
 export const novitecVariantFamilies: Record<string, Record<string, readonly Variant[]>> = {
@@ -36,7 +37,32 @@ export function novitecFilterVariants(filters: Filters) {
 }
 
 export function novitecListedVariants(make: string, model: string) {
-  return (novitecVariantFamilies[make]?.[model] ?? []).filter(variant => !variant.soldOut);
+  const family = novitecVariantFamilies[make];
+  if (!family || !Object.hasOwn(family, model)) return [];
+  return family[model].filter(variant => !variant.soldOut);
+}
+
+const ferrariSingles = new Set(['849_testarossa', 'purosangue', 'amalfi', 'daytona_sp3', 'gtc4_lusso']);
+
+export function hasNovitecFerrariPage(model: string, body?: string) {
+  if (ferrariSingles.has(model)) return !body;
+  if (!Object.hasOwn(novitecVariantFamilies.ferrari, model)) return false;
+  return !body || novitecListedVariants('ferrari', model).some(version => version.key === body);
+}
+
+export function hasNovitecLamborghiniPage(model: string, body?: string, submodel?: string) {
+  if (!lamborghiniModelOrder.some(key => key === model)) return false;
+  if (!body) return !submodel;
+  if (!novitecListedVariants('lamborghini', model).some(v => v.key === body)) return false;
+  return !submodel || !!huracanVersion({ brand: 'novitec', make: 'lamborghini', model, body, submodel });
+}
+
+export function hasNovitecProgramme(make: string, model: string, body?: string, submodel?: string) {
+  if (make === 'lamborghini') return hasNovitecLamborghiniPage(model, body, submodel);
+  if (submodel) return false;
+  if (make === 'ferrari') return hasNovitecFerrariPage(model, body);
+  const models = make === 'mclaren' ? mclarenModelOrder : make === 'rolls_royce' ? rollsRoyceModelOrder : [];
+  return models.includes(model) && (!body || novitecListedVariants(make, model).some(v => v.key === body));
 }
 
 export function normalizeNovitecFilters(filters: Filters): Filters {

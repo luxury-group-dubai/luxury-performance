@@ -1,0 +1,687 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Fragment, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { ArrowUpRight, ChevronDown, SlidersHorizontal, X } from '@/components/icons';
+import { revealSelection } from './category-preview';
+import { CategoryShortcuts } from './category-shortcuts';
+import { ProductPages } from './product-pages';
+import { VehicleSort } from './vehicle-sort';
+import { CurrencyMark } from '@/components/shop/money-amount';
+import { PriceRangeInputs } from '@/components/shop/price-range';
+import { ActionLabel } from '@/components/action-label';
+import { matchesSearch } from '@/lib/shop/search';
+import type { WheelFrame } from '@/lib/shop/stock-thumbnails';
+import { withFeaturedPhoto } from '@/lib/shop/featured-photos';
+import rail from '@/components/home/home-rail.module.css';
+import { ShopProductCard } from '@/components/shop/shop-product-card';
+import { lxpCategories, lxpCategoryOf } from '@/lib/shop/lxp-categories';
+import { filterProducts, label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
+import { catalogPriceBounds, type CatalogProduct } from '@/lib/shop/types';
+import {
+  configurationFields, hasStyleChoice, huracanFitmentNote, readConfigurations, versionApplications, writeConfigurations,
+  type ConfigurationKey, type Configurations, type HuracanMatch,
+} from '@/lib/shop/huracan-selection';
+import { catalogueVersionGroups, matchesFitment, scopedVersions, type CatalogueFitments } from '@/lib/shop/catalogue-fitments';
+import { cayenneFilters, expand992Filters } from '@/lib/shop/matches-porsche';
+import { availabilityFilters, combinedAvailability } from '@/lib/shop/availability-filters';
+import type { Availability } from '@/lib/shop/vehicle-parts';
+import shop from '../preview/novitec-shop/preview.module.css';
+import { FilterSidebar } from '@/app/shop/filter-sidebar';
+import s from './vehicle-results.module.css';
+
+export type ListingProduct = CatalogProduct & { cardTitle: string; wheelFrame?: WheelFrame; stockedVariantId?: string; reference?: string; fitment?: string; stock?: Availability; fitmentPath?: string; fittedModels?: string[]; rangeIds?: string[]; versions?: string[] };
+type ListingProps = {
+  products: ListingProduct[];
+  availability: Record<string, Availability>;
+  ranges?: { slug: string; name: string }[];
+  fitments?: CatalogueFitments;
+  featuredMakes?: readonly string[];
+  huracan?: { body?: string; matches: Record<string, HuracanMatch[]> };
+  sectionRef?: RefObject<HTMLElement | null>;
+  programme: string;
+  versions?: { slug: string; name: string }[];
+  search?: boolean;
+  catalogue?: boolean;
+  stock?: { pills: ReactNode; vehicleMakes: string[] };
+  brand?: boolean | 'makes' | 'models' | 'marque' | 'version';
+};
+
+const fitmentLabel = 'Need help with fitment? Speak to our team';
+
+type Facet = 'generation' | 'body_style' | 'version' | 'make' | 'vehicle' | 'range' | 'upgrade' | 'supplier' | 'availability';
+type Selection = Record<Facet, string[]> & { low: number; high: number; configs: Configurations };
+
+function toggle(selection: Selection, key: Facet, slug: string, multiple = true) {
+  const current = selection[key];
+  const values = current.includes(slug) ? current.filter(value => value !== slug) : multiple ? [...current, slug] : [slug];
+  return { ...selection, [key]: values };
+}
+
+function partCount(count: number) {
+  return count + (count === 1 ? ' part' : ' parts');
+}
+
+export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, search = false, catalogue = false, stock, brand = false }: ListingProps) {
+  const stockOnly = !!stock;
+  const vehicleMakes = stock?.vehicleMakes;
+  const multiple = products.length > 1;
+  const filterId = useId();
+  const modelByGeneration = fitments?.modelByGeneration;
+  const nestedModels = useMemo(() => new Set(Object.values(modelByGeneration ?? {})), [modelByGeneration]);
+  const versionGroups = useMemo(() => catalogueVersionGroups(fitments), [fitments]);
+  // A disclosure can preview an unchecked option or hide a selected one.
+  // Keep these overrides out of the URL and the applied/draft filter counts.
+  const [panels, setPanels] = useState<Record<string, boolean>>({});
+  function isOpen(selection: Selection, version: string) {
+    return huracan?.body === version || (panels[version] ?? (nestedModels.has(version) ? selection.vehicle : versionGroups.size ? selection.generation : selection.version).includes(version));
+  }
+  function disclosure(selection: Selection, slug: string, name: string, mobile = false) {
+    const expanded = isOpen(selection, slug);
+    return <button type="button" className={s.versionToggle}
+      aria-label={(expanded ? 'Collapse ' : 'Expand ') + name + ' options'}
+      aria-expanded={expanded} aria-controls={choicesId(slug, mobile)}
+      onClick={() => setPanels(current => ({ ...current, [slug]: !expanded }))}>
+      <i className={s.versionIndicator} aria-hidden />
+    </button>;
+  }
+  function choicesId(version: string, mobile = false) {
+    return filterId + (mobile ? '-mobile-' : '-desktop-') + version;
+  }
+  const fallbackRef = useRef<HTMLElement>(null);
+  const listing = sectionRef ?? fallbackRef;
+  const params = useSearchParams();
+  const path = usePathname();
+  const from = path + (params.size ? '?' + params.toString() : '');
+  const { floor, ceiling } = useMemo(() => {
+    const bounds = catalogPriceBounds(products);
+    if (huracan) for (const matches of Object.values(huracan.matches)) {
+      for (const fit of matches) if (fit.price) bounds.ceiling = Math.max(bounds.ceiling, Math.ceil(Number(fit.price.amount)));
+    }
+    return bounds;
+  }, [products, huracan]);
+  // Classify once per catalogue, including when a search spans hundreds of parts.
+  const byMake = brand === 'makes' || stockOnly;
+  const stockSearch = stockOnly ? params.get('q')?.trim() : '';
+  const searchMatches = useMemo(() => stockSearch ? new Set(products.filter(item =>
+    matchesSearch(item.reference ? { ...item, tags: [...item.tags, item.reference] } : item, stockSearch)
+  ).map(item => item.id)) : null, [stockSearch, products]);
+  const vehicleFacet = catalogue || brand === 'models' || byMake ? 'vehicle' : 'make';
+  const attributes = useMemo(() => new Map(products.map(product => [product.id, {
+    category: lxpCategoryOf(product).slug, supplier: supplierOf(product),
+    vehicles: brand === 'models' || byMake ? product.fittedModels ?? [] : brand || catalogue ? tagsFor(product, 'make') : [],
+  }])), [products, brand, byMake, catalogue]);
+  const vehicleOptions = useMemo(() => [...new Set(vehicleMakes ?? [...attributes.values()].flatMap(item => item.vehicles))]
+    .sort().map(slug => ({ slug, name: label(slug) })), [attributes, vehicleMakes]);
+  const [allMakes, setAllMakes] = useState(false);
+  const limitMakes = featuredMakes?.length && vehicleOptions.length > featuredMakes.length;
+  const alphabetical = limitMakes
+    ? [...vehicleOptions].sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    : vehicleOptions;
+
+  // Only shorten the visible controls. URL validation, counts and chips need the full list.
+  function visibleControls(selection: Selection) {
+    if (!featuredMakes || !limitMakes) return controls;
+    const priority = new Map(featuredMakes.map((slug, index) => [slug, index]));
+    const rank = (slug: string) => priority.get(slug) ?? featuredMakes.length;
+    const options = allMakes ? alphabetical : [...alphabetical]
+      .sort((a, b) => rank(a.slug) - rank(b.slug))
+      .filter(({ slug }, index) => index < featuredMakes.length || selection[vehicleFacet].includes(slug));
+    return controls.map(group => group.key === vehicleFacet ? { ...group, options } : group);
+  }
+
+  function makeToggle(key: Facet) {
+    if (key !== vehicleFacet || !limitMakes) return null;
+    return <button type="button" className={s.makeToggle} aria-expanded={allMakes}
+      onClick={() => setAllMakes(value => !value)}>
+      {allMakes ? 'Show fewer makes' : 'Show all ' + vehicleOptions.length + ' makes'}
+      <ChevronDown size={14} aria-hidden />
+    </button>;
+  }
+  const categories = lxpCategories.filter(category =>
+    products.some(product => attributes.get(product.id)?.category === category.slug));
+  const allFacets: { key: Facet; title: string; options: readonly { slug: string; name: string }[] }[] = [
+    { key: 'generation', title: 'Generation', options: fitments?.options.generation ?? [] },
+    { key: 'version', title: 'Version', options: versions ?? fitments?.options.version ?? [] },
+    { key: 'body_style', title: 'Body style', options: fitments?.options.body_style ?? [] },
+    { key: 'range', title: 'Product range', options: ranges ?? [] },
+    { key: 'upgrade', title: 'Category', options: categories },
+    { key: vehicleFacet, title: brand === 'models' ? 'Porsche model' : 'Vehicle make', options: vehicleOptions },
+    { key: 'supplier', title: 'Upgrade brand', options: brand ? [] : suppliers.filter(item =>
+      products.some(product => attributes.get(product.id)?.supplier === item.slug)) },
+    { key: 'availability', title: 'Availability', options: stockOnly ? [] : [
+      { slug: 'stock', name: 'In Stock' }, { slug: 'order', name: 'Special Order' },
+    ] },
+  ];
+  // The marque page is already scoped to one supplier and one vehicle make.
+  const facets = allFacets.filter(group => group.options.length &&
+    (group.key !== 'make' || (brand !== 'marque' && brand !== 'version')));
+  // Keep URL filters and their removable chips working even if inventory changes.
+  const availabilityChoices = useMemo(() => availabilityFilters(products, availability), [products, availability]);
+  const controls = facets.filter(({ key, options }) => {
+    // The fan supplies this selection. Keep its removable chip without duplicating the category controls.
+    if (byMake && key === 'upgrade' && options.length === 1) return false;
+    if (stockOnly && key === 'supplier' && options.length === 1) return false;
+    if (key === 'range' || (modelByGeneration && key === 'generation')) return false;
+    if (key === 'version' && versionGroups.size) return false;
+    if (key === 'availability') return availabilityChoices.stock || availabilityChoices.order;
+    if (fitments && options.length === 1 && (key === 'generation' || key === 'version' || key === 'body_style')) {
+      return !products.every(item => fitments.byHandle[item.handle]?.some(fit => fit[key] === options[0].slug));
+    }
+    return true;
+  });
+  // A version-specific URL already supplies the version, so it has no version checkboxes.
+  if (hasStyleChoice(huracan?.body) && !versions?.length) {
+    controls.unshift({ key: 'version', title: 'Configuration', options: [] });
+  }
+  // The brand root reserves generation= for redirects from the legacy TECHART picker.
+  function queryKey(key: Facet) {
+    if (byMake && key === 'vehicle') return 'make';
+    if (modelByGeneration && key === 'generation') return byMake ? 'model' : 'series';
+    return key;
+  }
+  const cayenne = !modelByGeneration && fitments?.options.generation.some(option => /^e[23]-[12]$/.test(option.slug))
+    ? cayenneFilters(params.getAll('generation'), params.getAll('version')) : undefined;
+  function filterValues(key: Facet) {
+    const values = params.getAll(queryKey(key));
+    if (stockOnly) {
+      if (key === 'supplier' && !values.length) return params.getAll('brand');
+      if (key === 'upgrade' && !values.length) return categories.filter(item =>
+        item.supplierCategories.includes(params.get('category') ?? '')).map(item => item.slug);
+      if (key === 'generation') return values.map(value => modelByGeneration?.[value] ? value : params.get('make') + '-' + value);
+    }
+    if (modelByGeneration) return values;
+    if (!fitments || (key !== 'generation' && key !== 'version')) return values;
+    if (cayenne) return cayenne[key];
+    const generations = fitments.options.generation;
+    return generations.some(option => option.slug === '992-1') && !generations.some(option => option.slug === '992')
+      ? expand992Filters(values) : values;
+  }
+  function selected(key: Facet) {
+    const values = filterValues(key);
+    const group = facets.find(item => item.key === key);
+    return group?.options.filter(option => values.includes(option.slug)).map(option => option.slug) ?? [];
+  }
+  const sort = params.get('sort') || '';
+  const low = Math.max(floor, Math.min(ceiling, Number(params.get('min_price')) || floor));
+  const high = Math.max(low, Math.min(ceiling, Number(params.get('max_price')) || ceiling));
+  function update(selection: Selection, key: Facet, slug: string, mobile = false) {
+    if ((key === 'version' || key === 'generation' || key === 'vehicle') && panels[slug] !== undefined) {
+      setPanels(current => {
+        const remaining = { ...current };
+        delete remaining[slug];
+        return remaining;
+      });
+    }
+    const next = toggle(selection, key, slug, !mobile || key === 'generation' || key === 'body_style' || key === vehicleFacet || key === 'version' || key === 'upgrade');
+    if (versionGroups.size && key === 'generation') {
+      next.version = selection.generation.length
+        ? selection.version.filter(value => !value.startsWith(slug + ':'))
+        : scopedVersions(next.generation, selection.version);
+    }
+    if (versionGroups.size && key === 'version' && slug.includes(':')) {
+      const generation = slug.split(':')[0];
+      if (!selection.generation.includes(generation)) {
+        next.generation = [...selection.generation, generation];
+        next.version = scopedVersions(next.generation, next.version);
+      }
+    }
+    if (modelByGeneration) {
+      if (key === 'vehicle' && !next.vehicle.includes(slug)) {
+        next.generation = selection.generation.filter(value => modelByGeneration[value] !== slug);
+        next.version = selection.version.filter(value => modelByGeneration[value.split(':')[0]] !== slug);
+      } else if (key === 'generation' || key === 'version') {
+        const model = modelByGeneration[slug.split(':')[0]];
+        if (model && !next.vehicle.includes(model)) next.vehicle = [...next.vehicle, model];
+      }
+    }
+    if (key === 'version' && selection.configs[slug]) {
+      next.configs = { ...selection.configs };
+      delete next.configs[slug];
+    }
+    return next;
+  }
+
+  function configure(selection: Selection, version: string, key: ConfigurationKey, slug: string) {
+    const configs = { ...selection.configs };
+    const config = { ...configs[version] };
+    if (config[key] === slug) delete config[key];
+    else config[key] = slug;
+    if (config.body_style || config.drivetrain) configs[version] = config;
+    else delete configs[version];
+    const includeVersion = !huracan?.body && !selection.version.includes(version);
+    return { ...selection, configs, version: includeVersion ? [...selection.version, version] : selection.version };
+  }
+
+  const vehicles = selected('vehicle');
+  const generations = selected('generation').filter(slug => !modelByGeneration || vehicles.includes(modelByGeneration[slug]));
+  const selectedVersions = versionGroups.size && generations.length
+    ? scopedVersions(generations, filterValues('version').filter(value =>
+        fitments?.options.version.some(option => option.slug === value.split(':').at(-1))))
+    : modelByGeneration ? [] : selected('version');
+  const applied: Selection = {
+    configs: huracan ? readConfigurations(params, huracan.body ? [huracan.body] : selectedVersions) : {},
+    generation: generations, body_style: selected('body_style'),
+    version: selectedVersions, make: selected('make'), vehicle: vehicles, range: selected('range'), supplier: selected('supplier'), upgrade: selected('upgrade'),
+    availability: selected('availability'), low, high,
+  };
+  const panel = useRef<HTMLDialogElement>(null);
+  const [draft, setDraft] = useState(applied);
+
+  // Counts for price, category, brand and stock all reuse the same fitted cards.
+  const configurations = new Map<string, ListingProduct[]>();
+  function configuredProducts(selection: Selection) {
+    if (!huracan) return products;
+    const editions = huracan.body ? [huracan.body] : selection.version;
+    const refined = editions.filter(version => selection.configs[version]);
+    if (!refined.length) return products;
+    const key = JSON.stringify([editions, selection.configs]);
+    const cached = configurations.get(key);
+    if (cached) return cached;
+    const fitted = products.flatMap<ListingProduct>(item => {
+      // Only refined versions require SKU-level matches. Another selected
+      // version can still qualify independently via its full catalogue.
+      const broad = editions.filter(version => !selection.configs[version] && item.versions?.includes(version));
+      const matches = huracan.matches[item.handle] ?? [];
+      const fits = refined.flatMap(version => versionApplications(matches, version, selection.configs[version]));
+      if (!fits.length && !broad.length) return [];
+      const fittedVersions = [...new Set([...broad, ...fits.map(fit => fit.version)])];
+      const fitment = huracanFitmentNote(fits, selection.configs)
+        ?? (fittedVersions.includes('performante') ? item.fitment : undefined);
+      if (broad.length) return [{ ...item, versions: fittedVersions, fitment }];
+      const prices = fits.flatMap(fit => fit.price ? [fit.price] : []);
+      const price = prices.sort((a, b) => Number(a.amount) - Number(b.amount))[0];
+      const states = new Set(fits.map(fit => fit.availability ?? availability[item.id]));
+      const refs = [...new Set(fits.flatMap(fit => fit.reference ? [fit.reference] : []))];
+      return [{ ...item, versions: fittedVersions,
+        priceRange: price ? { minVariantPrice: price } : item.priceRange,
+        reference: refs.length ? refs[0] + (refs.length > 1 && !refs[0].endsWith('…') ? ' …' : '') : item.reference,
+        fitment,
+        stock: combinedAvailability(states),
+        fitmentPath: fits.length === 1 ? fits[0].href : undefined }];
+    });
+    configurations.set(key, fitted);
+    return fitted;
+  }
+
+  function matching(selection: Selection, order?: string) {
+    const filtered = configuredProducts(selection).filter(item => {
+      const state = item.stock ?? availability[item.id];
+      const data = attributes.get(item.id)!;
+      const price = Number(item.priceRange.minVariantPrice.amount);
+      return (!searchMatches || searchMatches.has(item.id)) && price >= selection.low && price <= selection.high
+        && (fitments ? matchesFitment(fitments, item.handle, selection, item.fittedModels)
+          : !selection.version.length || selection.version.some(version => item.versions?.includes(version)))
+        && (!selection.range.length || selection.range.some(id => item.rangeIds?.includes(id)))
+        && (!selection.upgrade.length || selection.upgrade.includes(data.category))
+        && (!selection[vehicleFacet].length || selection[vehicleFacet].some(value => data.vehicles.includes(value)))
+        && (!selection.supplier.length || selection.supplier.includes(data.supplier))
+        && (!selection.availability.length
+          || (selection.availability.includes('stock') && state === 'In Stock')
+          || (selection.availability.includes('order') && state === 'Special Order'));
+    });
+    if (order === 'name') return filtered.sort((a, b) => a.cardTitle.localeCompare(b.cardTitle, 'en', { numeric: true }));
+    return order ? filterProducts(filtered, { sort: order }) : filtered;
+  }
+
+  const shown = matching(applied, sort);
+  const withPrice = low > floor || high < ceiling;
+  const choices = Object.entries(applied.configs).flatMap(([version, config]) =>
+    configurationFields.flatMap(({ key, options }) => {
+      const option = options.find(option => option.slug === config[key]);
+      if (!option) return [];
+      const name = versions?.find(item => item.slug === version)?.name;
+      return [{ version, key, slug: option.slug, label: selectedVersions.length > 1 ? name + ' ' + option.name : option.name }];
+    }));
+  const active = choices.length + facets.reduce((total, group) => total + applied[group.key].length, Number(withPrice));
+  const draftCount = matching(draft).length;
+  const reset: Selection = { low: floor, high: ceiling, configs: {}, generation: [], version: [], body_style: [], make: [], vehicle: [], range: [], supplier: [], upgrade: [], availability: [] };
+
+  function apply(selection: Selection, order = sort, replace = false) {
+    if (selection === reset) setPanels({});
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    if (stockOnly) {
+      next.delete('show');
+      next.delete('brand');
+      next.delete('category');
+      if (selection === reset && !shown.length) next.delete('q');
+    }
+    for (const { key } of facets) {
+      next.delete(queryKey(key));
+      for (const value of selection[key]) {
+        const compact = key === 'version' && versionGroups.size && selection.generation.length === 1;
+        next.append(queryKey(key), compact ? value.split(':').at(-1)! : value);
+      }
+    }
+    if (huracan) writeConfigurations(next, huracan.body ? [huracan.body] : selection.version, selection.configs);
+    const changes = {
+      min_price: selection.low > floor ? String(selection.low) : undefined,
+      max_price: selection.high < ceiling ? String(selection.high) : undefined, sort: order,
+    };
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    const href = path + (next.size ? '?' + next : '');
+    if (href === from) return;
+    // A slider drag should not create a history entry for every tick.
+    if (replace) window.history.replaceState(null, '', href);
+    else window.history.pushState(null, '', href);
+    if (listing.current && listing.current.getBoundingClientRect().top < 0) {
+      listing.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+
+  function versionChoices(selection: Selection, version?: string, mobile = false) {
+    if (!huracan || !version || !hasStyleChoice(version)) return null;
+    const expanded = isOpen(selection, version);
+    const name = versions?.find(item => item.slug === version)?.name;
+    return <div key={version} id={choicesId(version, mobile)} className={s.versionReveal}
+      inert={!expanded} aria-hidden={!expanded} data-expanded={expanded}>
+      <div className={s.versionClip}>
+        <div className={s.versionChoices} role="group" aria-label={name ?? 'Configuration'}>
+          {mobile && name && <strong>{name}</strong>}
+          {configurationFields.map(({ key, title, available, options }) => {
+            if (!available(version)) return null;
+            return <div key={key} role="group" aria-label={title}>
+              <span className={s.choiceLabel}>{title}</span>
+              {options.map(({ slug, name }) => {
+                const checked = selection.configs[version]?.[key] === slug;
+                const next = configure(selection, version, key, slug);
+                return <button key={slug} type="button" aria-pressed={checked}
+                  disabled={expanded && !checked && !matching(huracan.body ? next : { ...next, version: [version] }).length}
+                  onClick={() => mobile ? setDraft(next) : apply(next)}>{name}</button>;
+              })}
+            </div>;
+          })}
+        </div>
+      </div>
+    </div>;
+  }
+
+  // A product may have several approved bodies for the same generation and version.
+  // Count it once, and share one pass across all the nested options.
+  function versionCounts(selection: Selection) {
+    const counts = new Map<string, number>();
+    if (!fitments || !versionGroups.size) return counts;
+    for (const item of matching({ ...selection, vehicle: [], generation: [], version: [] })) {
+      const keys = new Set<string>();
+      for (const row of fitments.byHandle[item.handle] ?? []) {
+        if (!row.generation || !row.version) continue;
+        if (selection.body_style.length && !selection.body_style.includes(row.body_style ?? '')) continue;
+        keys.add(row.generation + ':' + row.version);
+      }
+      for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }
+  const appliedCounts = versionCounts(applied);
+  const draftCounts = versionCounts(draft);
+
+  function generationChoices(selection: Selection, generation: string, name: string, mobile = false) {
+    const options = versionGroups.get(generation);
+    if (!options) return null;
+    const expanded = isOpen(selection, generation);
+    return <div key={generation} id={choicesId(generation, mobile)} className={s.versionReveal}
+      inert={!expanded} aria-hidden={!expanded} data-expanded={expanded}>
+      <div className={s.versionClip}>
+        <div className={s.versionChoices} role="group" aria-label={name + ' versions'}>
+          <div className={s.trimOptions}>
+            <span className={s.choiceLabel}>{mobile ? name + ' versions' : 'Version'}</span>
+            {options.map(option => {
+              const value = generation + ':' + option.slug;
+              const checked = selection.version.includes(value);
+              const count = (mobile ? draftCounts : appliedCounts).get(value) ?? 0;
+              return <button key={value} type="button" aria-pressed={checked} disabled={!checked && !count}
+                onClick={() => {
+                  const next = update(selection, 'version', value, mobile);
+                  if (mobile) setDraft(next);
+                  else apply(next);
+                }}>{option.name} <span>{count}</span></button>;
+            })}
+          </div>
+        </div>
+      </div>
+    </div>;
+  }
+
+  function modelChoices(selection: Selection, model: string, name: string, mobile = false) {
+    if (!modelByGeneration || !fitments) return null;
+    const generations = fitments.options.generation.filter(item => modelByGeneration[item.slug] === model);
+    if (!generations.length) return null;
+    const expanded = isOpen(selection, model);
+    return <div key={model} id={choicesId(model, mobile)} className={s.versionReveal}
+      inert={!expanded} aria-hidden={!expanded} data-expanded={expanded}>
+      <div className={s.versionClip}>
+        <div className={s.modelGenerations} role="group" aria-label={name + (byMake ? ' models' : ' generations')}>
+          <span className={s.choiceLabel}>{byMake ? (mobile ? name + ' models' : 'Model') : (mobile ? name + ' generation' : 'Generation')}</span>
+          {generations.map(({ slug, name: generation }) => {
+            const checked = selection.generation.includes(slug);
+            const count = optionCount(selection, 'generation', slug);
+            function choose() {
+              const next = update(selection, 'generation', slug, mobile);
+              if (mobile) setDraft(next);
+              else apply(next);
+            }
+            return <Fragment key={slug}>
+              <div className={mobile ? s.versionPill : s.versionRow}>
+                {mobile ? <button aria-pressed={checked} disabled={!checked && !count} onClick={choose}>
+                  {generation} <span>{count}</span>
+                </button> : <label>
+                  <input type="checkbox" checked={checked} disabled={!checked && !count} onChange={choose} />
+                  {generation} <span aria-hidden>{count}</span>
+                </label>}
+                {versionGroups.has(slug) && disclosure(selection, slug, generation, mobile)}
+              </div>
+              {!mobile && generationChoices(selection, slug, generation)}
+            </Fragment>;
+          })}
+          {mobile && generations.map(item => generationChoices(selection, item.slug, item.name, true))}
+        </div>
+      </div>
+    </div>;
+  }
+
+
+  function optionCount(selection: Selection, key: Facet, slug: string) {
+    if (key === 'vehicle' && modelByGeneration) {
+      return matching({ ...selection, vehicle: [slug], generation: [], version: [] }).length;
+    }
+    if (key === 'generation' && versionGroups.size) {
+      const vehicle = modelByGeneration ? [modelByGeneration[slug]] : selection.vehicle;
+      return matching({ ...selection, vehicle, generation: [slug], version: [] }).length;
+    }
+    return matching({ ...selection, [key]: [slug] }).length;
+  }
+
+  const categoryCounts = new Map(categories.map(({ slug }) => [slug, optionCount(applied, 'upgrade', slug)]));
+  const showCategories = !stockOnly && categories.length > 1;
+  const chipFacets = facets.filter(group => !showCategories || group.key !== 'upgrade').map(group => {
+    if (group.key !== 'version' || !versionGroups.size || !generations.length) return group;
+    return { ...group, options: selectedVersions.map(slug => {
+      const [generation, version] = slug.split(':');
+      const prefix = fitments?.options.generation.find(option => option.slug === generation)?.name;
+      const title = group.options.find(option => option.slug === version)?.name;
+      return { slug, name: generations.length > 1 ? prefix + ' ' + title : title };
+    }) };
+  });
+  const showChips = active > (showCategories ? applied.upgrade.length : 0);
+
+  function showResults() {
+    if (!draftCount) return;
+    apply(draft);
+    panel.current?.close();
+  }
+
+  function productCard(item: ListingProduct, featured = false) {
+    const state = stockOnly ? undefined : item.stock ?? availability[item.id];
+    const matches = versions?.filter(version => item.versions?.includes(version.slug));
+    const frame = stockOnly ? item.wheelFrame : undefined;
+    const framing = frame ? {
+      '--wheel-width': frame[0] + '%', '--wheel-left': frame[1] + '%', '--wheel-top': frame[2] + '%',
+    } as CSSProperties : undefined;
+    const card = <ShopProductCard key={item.id} featured={featured || stockOnly}
+      product={featured && !stockOnly ? withFeaturedPhoto(item) : item} from={item.fitmentPath ?? from}
+      href={item.stockedVariantId ? `/products/${item.handle}?variant=${item.stockedVariantId}` : undefined}
+      sizes={frame ? '(max-width: 700px) 88vw, (max-width: 1050px) 60vw, (max-width: 1279px) 48vw, 36vw'
+        : featured ? '(max-width: 760px) 74vw, (max-width: 1050px) 40vw, (min-width: 1800px) 480px, 27vw'
+        : '(max-width: 700px) 44vw, (max-width: 1050px) 30vw, (max-width: 1279px) 24vw, 18vw'}
+      heading="h3"
+      title={item.cardTitle}
+      badge={state && <span data-state={state}>{state}</span>}
+      detail={<>
+        {matches && matches.length > 0 && <span className={s.versionFit}>
+          {matches.length === versions?.length && !item.fitment ? 'All versions' : matches.map(version => version.name).join(' · ')}
+        </span>}
+        {item.fitment && <span className={s.restriction}>{item.fitment}</span>}
+        {!featured && item.reference && <span className={s.reference}>Ref. {item.reference}</span>}
+      </>} />;
+    return stockOnly ? <div key={item.id} className={rail.slot + ' ' + s.stockCard} data-wheel={frame ? true : undefined} style={framing}>{card}</div> : card;
+  }
+
+  return <>
+    {(brand === true || brand === 'models' || brand === 'makes') && <CategoryShortcuts key={params.get('upgrade')} programme={programme} products={matching({ ...applied, upgrade: [] })}
+      categoryOf={item => attributes.get(item.id)!.category} renderCard={item => productCard(item, true)} />}
+    <section id="parts" ref={listing} tabIndex={-1} className={`${shop.listing} ${s.listing}`} aria-label={stockOnly ? 'In-stock parts' : search ? 'Matching parts' : catalogue ? 'All parts' : brand ? programme + ' parts' : 'Products for your car'} data-single={!multiple || undefined}>
+      {multiple && <FilterSidebar>
+        <div className={s.sideHead}>
+          <h2><SlidersHorizontal size={15} aria-hidden /> Filters</h2>
+          <button disabled={!active} onClick={() => apply(reset)}>Clear filters</button>
+        </div>
+        {visibleControls(applied).map(({ key, title, options }) => <details key={key} open>
+          <summary>{title} <ChevronDown size={15} aria-hidden /></summary>
+          {options.map(({ slug, name }) => {
+            const checked = applied[key].includes(slug);
+            const count = key === 'upgrade' ? categoryCounts.get(slug) : optionCount(applied, key, slug);
+            const expandable = key === 'vehicle' ? nestedModels.has(slug) : key === 'generation' ? versionGroups.has(slug) : key === 'version' && huracan && hasStyleChoice(slug);
+            const label = <label key={slug}>
+              <input type="checkbox" checked={checked} disabled={!checked && count === 0}
+                onChange={() => apply(update(applied, key, slug))} />
+              {name} <span aria-hidden>{count}</span>
+            </label>;
+            if (!expandable) return label;
+            return <Fragment key={slug}>
+              <div className={s.versionRow}>{label}{disclosure(applied, slug, name)}</div>
+              {key === 'vehicle' ? modelChoices(applied, slug, name)
+                : key === 'generation' ? generationChoices(applied, slug, name) : versionChoices(applied, slug)}
+            </Fragment>;
+          })}
+          {makeToggle(key)}
+          {key === 'version' && !options.length && versionChoices(applied, huracan?.body)}
+        </details>)}
+        {ceiling > floor && <details open>
+          <summary>Price range <ChevronDown size={15} aria-hidden /></summary>
+          <PriceRangeInputs floor={floor} ceiling={ceiling} low={low} high={high}
+            setLow={value => apply({ ...applied, low: value }, sort, true)}
+            setHigh={value => apply({ ...applied, high: value }, sort, true)}
+            apply={() => apply(applied)} />
+        </details>}
+      </FilterSidebar>}
+      <div className={s.toolbar}>
+        <div className={s.browseTools}>
+          <h2 className={s.count} aria-live="polite">{partCount(shown.length)}</h2>
+          {stock?.pills}
+          {showCategories && <div className={s.categoryPills} role="group" aria-label="Product categories">
+            <button type="button" aria-pressed={!applied.upgrade.length}
+              onClick={() => apply({ ...applied, upgrade: [] })}>All</button>
+            {categories.map(({ slug, name }) => {
+              const selected = applied.upgrade.includes(slug);
+              return <button key={slug} type="button" aria-pressed={selected}
+                ref={selected && applied.upgrade.length === 1 ? revealSelection : undefined}
+                disabled={!selected && !categoryCounts.get(slug)}
+                onClick={() => apply(update(applied, 'upgrade', slug))}>{name}</button>;
+            })}
+          </div>}
+        </div>
+        {multiple && <button className={s.filters} aria-haspopup="dialog" onClick={() => {
+          setDraft(applied);
+          panel.current?.showModal();
+        }}>
+          <SlidersHorizontal size={15} aria-hidden /> Filters
+          {active > 0 && <span>{active}</span>}
+        </button>}
+        {multiple && <VehicleSort defaultLabel={search ? 'Relevance' : 'Featured'} sort={sort} onSort={value => apply(applied, value)} />}
+      </div>
+      <dialog ref={panel} className={s.panel} aria-label="Filters" onClick={event => {
+        if (event.target === event.currentTarget) panel.current?.close();
+      }}>
+        <div className={s.panelHead}>
+          <h2>Filters</h2>
+          <button aria-label="Close filters" onClick={() => panel.current?.close()}><X size={20} /></button>
+        </div>
+        <div className={s.options}>
+          {visibleControls(draft).map(({ key, title, options }) => {
+            if (key === 'availability' && !applied.availability.includes('order')) return null;
+            return <div key={key} role="group" aria-label={title}>
+              <h3>{title}</h3>
+              {options.map(({ slug, name }) => {
+                const checked = draft[key].includes(slug);
+                const count = optionCount(draft, key, slug);
+                const expandable = key === 'vehicle' ? nestedModels.has(slug) : key === 'generation' ? versionGroups.has(slug) : key === 'version' && huracan && hasStyleChoice(slug);
+                const choice = <button key={slug} aria-pressed={checked} disabled={!checked && !count}
+                  onClick={() => setDraft(update(draft, key, slug, true))}>
+                  {name} {(key === 'supplier' || key === vehicleFacet || key === 'version' || key === 'generation' || key === 'body_style') && <span>{count}</span>}
+                </button>;
+                if (!expandable) return choice;
+                return <div className={s.versionPill} key={slug}>
+                  {choice}{disclosure(draft, slug, name, true)}
+                </div>;
+              })}
+              {makeToggle(key)}
+              {key === 'vehicle' && nestedModels.size > 0 && <div className={s.mobileConfigurations}>
+                {options.map(({ slug, name }) => modelChoices(draft, slug, name, true))}
+              </div>}
+              {key === 'generation' && versionGroups.size > 0 && <div className={s.mobileConfigurations}>
+                {options.map(({ slug, name }) => generationChoices(draft, slug, name, true))}
+              </div>}
+              {key === 'version' && huracan && <div className={s.mobileConfigurations}>
+                {huracan.body ? versionChoices(draft, huracan.body, true)
+                  : options.map(({ slug }) => versionChoices(draft, slug, true))}
+              </div>}
+            </div>;
+          })}
+          {ceiling > floor && <div>
+            <h3>Price range</h3>
+            <PriceRangeInputs floor={floor} ceiling={ceiling} low={draft.low} high={draft.high}
+              setLow={value => setDraft({ ...draft, low: value })} setHigh={value => setDraft({ ...draft, high: value })}
+              apply={showResults} />
+          </div>}
+          {!applied.availability.includes('order') && availabilityChoices.stock &&
+            <label><input type="checkbox" checked={draft.availability.includes('stock')}
+              onChange={() => setDraft(toggle(draft, 'availability', 'stock'))} /> In stock only</label>}
+        </div>
+        <div className={s.actions}>
+          <button onClick={() => { setPanels({}); setDraft(reset); }}>Clear all</button>
+          <button disabled={!draftCount} onClick={showResults} aria-live="polite">
+            {draftCount ? 'Show ' + partCount(draftCount) : 'No matches'}
+          </button>
+        </div>
+      </dialog>
+      <div className={s.results}>
+        {showChips && <div className={s.chips} data-range={applied.range.length || undefined}>
+          {chipFacets.map(({ key, options }) => options.filter(option => applied[key].includes(option.slug)).map(option =>
+            <button key={key + ':' + option.slug} onClick={() => apply(update(applied, key, option.slug))}>
+              {option.name} <X size={13} />
+            </button>))}
+          {choices.map(({ version, key, slug, label }) =>
+            <button key={version + ':' + key} onClick={() => apply(configure(applied, version, key, slug))}>
+              {label} <X size={13} />
+            </button>)}
+          {withPrice && <button onClick={() => apply({ ...applied, low: floor, high: ceiling })}>
+            <CurrencyMark code="AED" /> {low.toLocaleString('en-AE')} – {high.toLocaleString('en-AE')} <X size={13} />
+          </button>}
+          {active > 1 && <button className={s.clear} onClick={() => apply(reset)}>Clear all</button>}
+        </div>}
+        {shown.length ? <ProductPages total={shown.length}>
+          {(start, end) => shown.slice(start, end).map(item => productCard(item))}
+        </ProductPages> : <div className={s.empty}>No parts match these filters. <button onClick={() => apply(reset)}>Show all parts</button></div>}
+        <Link className={s.help} href={'/contact?' + new URLSearchParams({ programme })}>
+          <ActionLabel>{fitmentLabel}</ActionLabel>
+          <ArrowUpRight size={15} aria-hidden />
+        </Link>
+      </div>
+    </section>
+  </>;
+}

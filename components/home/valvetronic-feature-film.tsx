@@ -4,7 +4,7 @@ import { ActionArrow } from '@/components/action-arrow';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from '@/components/icons';
 import styles from './valvetronic-feature-film.module.css';
 
 const videoId = 'CL2ofk5wqMc';
@@ -84,14 +84,14 @@ export function ValvetronicFeatureFilm() {
       <h3 id="valvetronic-film-title">Behind<br />the sound.</h3>
       <p className={styles.description}>A quick look at Valvetronic exhausts with Ahmed Amwell.</p>
       <p className={styles.credit}>With Ahmed Amwell</p>
-      <Link href="/shop/valvetronic" className={`${styles.cta} action-secondary`}>Explore Valvetronic exhausts <ActionArrow size={17} strokeWidth={1.5} /></Link>
+      <Link href="/brands/valvetronic#parts" className={`${styles.cta} action-secondary`}>Explore Valvetronic exhausts <ActionArrow size={17} strokeWidth={1.5} /></Link>
     </div>
     <div className={styles.media}>
       <div className={styles.player}>
         {active ? <div ref={mount} className={styles.embed} /> : <button ref={poster} type="button" className={styles.poster} aria-label="Play Valvetronic film with Ahmed Amwell" onClick={start}>
           <Image src="/images/home/valvetronic-ahmed-short-thumbnail.webp" alt="Valvetronic exhaust film with Ahmed Amwell" fill sizes="(max-width: 700px) 100vw, 50vw" className={styles.posterImage} />
           <span className={styles.thumbnailCopy} aria-hidden="true"><Image src="/brand/valvetronic-compact.avif" alt="" width={384} height={97} sizes="(max-width: 700px) 120px, 330px" quality={75} /><span className={styles.thumbnailTitle}>Behind the sound.</span><span className={styles.thumbnailCredit}>With Ahmed Amwell</span></span>
-          <span className={styles.play}><Play size={26} fill="currentColor" strokeWidth={1.5} aria-hidden="true" /></span>
+          <span className={styles.play}><Play size={26} aria-hidden="true" /></span>
         </button>}
       </div>
       <div className={styles.footer}>

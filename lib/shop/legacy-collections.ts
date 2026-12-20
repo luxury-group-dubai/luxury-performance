@@ -29,7 +29,7 @@ export function legacyCollectionHref(handle: string, query: Record<string, strin
   const normalized = handle.replace(/-copy(?:-\d+)?$/, '');
   if (['used-parts', 'lxp-used', 'in-stock'].includes(normalized)) return stockBrowseHref();
   if (['category-rev-arts', 'rev-arts-scale-cars'].includes(normalized)) return shopBrandHref('collectibles', { category: 'Model Cars' });
-  if (Object.hasOwn(categorySearches, normalized)) return `/shop/search?${new URLSearchParams({ q: categorySearches[normalized] })}`;
+  if (Object.hasOwn(categorySearches, normalized)) return `/search?${new URLSearchParams({ q: categorySearches[normalized] })}`;
   if (normalized === 'valvetronic-products' || normalized === 'valvetronic-jeep') return shopBrandHref('valvetronic');
   const valvetronicMake = normalized.replace(/^valvetronic-/, '');
   if (normalized.startsWith('valvetronic-') && Object.hasOwn(valvetronicMakes, valvetronicMake)) return shopBrandHref('valvetronic', { make: valvetronicMakes[valvetronicMake] });

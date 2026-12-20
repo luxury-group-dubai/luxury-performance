@@ -6,7 +6,7 @@ import {
   AssistantRuntimeProvider, AssistantModalPrimitive, ThreadPrimitive, MessagePrimitive,
   ComposerPrimitive, ErrorPrimitive, ActionBarPrimitive, AuiIf, useAuiState, useLocalRuntime,
 } from '@assistant-ui/react';
-import { ArrowDown, ArrowUp, ArrowUpRight, Info, Plus, Square, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Info, Plus, Stop, X } from '@/components/icons';
 import { contact } from '@/lib/content';
 import { LUPER_MAX_MESSAGE } from '@/lib/luper';
 import { emptyLuperProfile, parseLuperShopping, shoppingWhatsAppHref } from '@/lib/luper-shopping';
@@ -90,7 +90,7 @@ function LuperThread({ mobile }: { mobile: boolean }) {
           <div className={styles.starters}>{starters.map(item => <ThreadPrimitive.Suggestion key={item.label} className="button-squircle" prompt={item.prompt} send>
             {item.label}<ArrowUpRight size={14}/>
           </ThreadPrimitive.Suggestion>)}</div>
-          <div className={styles.browseLinks}><Link href="/shop" onClick={navigate}>Browse the shop <ArrowUpRight size={12}/></Link><Link href="/upgrades" onClick={navigate}>Explore upgrade brands <ArrowUpRight size={12}/></Link></div>
+          <div className={styles.browseLinks}><Link href="/shop" onClick={navigate}>Browse the shop <ArrowUpRight size={12}/></Link><Link href="/brands" onClick={navigate}>Explore upgrade brands <ArrowUpRight size={12}/></Link></div>
         </div>
       </AuiIf>
       <div className={styles.messages} role="log" aria-label="Conversation with Luper" aria-live="polite"><ChatMessages /></div>
@@ -104,7 +104,7 @@ function LuperThread({ mobile }: { mobile: boolean }) {
           <ComposerPrimitive.Send className={styles.send} aria-label="Send message"><ArrowUp size={20}/></ComposerPrimitive.Send>
         </AuiIf>
         <AuiIf condition={state => state.thread.isRunning}>
-          <ComposerPrimitive.Cancel className={styles.send} aria-label="Stop reply"><Square size={13} fill="currentColor"/></ComposerPrimitive.Cancel>
+          <ComposerPrimitive.Cancel className={styles.send} aria-label="Stop reply"><Stop size={13}/></ComposerPrimitive.Cancel>
         </AuiIf>
       </ComposerPrimitive.Root>
       <LuperSelectedOptions/>

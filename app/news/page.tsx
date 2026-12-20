@@ -49,7 +49,7 @@ export default async function News({ searchParams }: Props) {
       <div className={styles.feedLayout}>
         <section aria-label={picks.length ? 'Editor’s Picks' : `${active} Stories`}>
           <div className={`${styles.grid} ${styles.topGrid}`}>
-            {featured.map((article, index) => <NewsCard key={article.slug} article={article} showReadingTime heading="h2" wide={index === 0}
+            {featured.map((article, index) => <NewsCard key={article.slug} article={article} heading="h2" wide={index === 0}
               sizes={index === 0 ? '(max-width: 900px) 100vw, 70vw' : '(max-width: 700px) 100vw, (max-width: 900px) 50vw, 35vw'} />)}
           </div>
         </section>
@@ -58,7 +58,7 @@ export default async function News({ searchParams }: Props) {
       {partnerStories.length > 0 && <section className={styles.partnerNews} aria-labelledby="partner-news">
         <h2 id="partner-news" className={styles.sectionHeading}>Meet Our Partners</h2>
         <div className={`${styles.grid} ${styles.partnerNewsGrid}`}>
-          {partnerStories.map(article => <NewsCard key={article.slug} article={article} showReadingTime
+          {partnerStories.map(article => <NewsCard key={article.slug} article={article}
             sizes="(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 20vw" />)}
         </div>
       </section>}

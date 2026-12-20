@@ -1,0 +1,31 @@
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: clamp(24px, 2.8vw, 46px);
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.heading .mark[data-brand-artwork] { width: clamp(210px, 25vw, 390px); max-width: 100%; height: auto; justify-content: flex-start; }
+.heading .mark[data-brand-artwork] img { width: 100%; height: auto; }
+.models.models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 761px) {
+  .models.models a { height: clamp(210px, 19vw, 360px); }
+}
+.guide.guide { gap: 12px 4vw; }
+.guide.guide > :is(img, button) {
+  grid-area: auto;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  max-height: none;
+  border-radius: 16px;
+}
+.guide.guide button img { max-height: none; height: 100%; object-fit: cover; }
+@media (max-width: 700px) {
+  .heading { gap: 8px; }
+  .guide.guide > div { margin-bottom: 12px; }
+  .heroPhoto.heroPhoto:not([data-cutout]) img { transform: none; }
+}

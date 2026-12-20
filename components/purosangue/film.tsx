@@ -6,7 +6,7 @@ import heroStyles from '@/components/home/brand-hero.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { MoveHorizontal, Pause, Play, SkipForward } from 'lucide-react';
+import { MoveHorizontal, Pause, Play, SkipForward } from '@/components/icons';
 import { clamp, completeAt, filmChapters, filmFrame, filmTiming, type FilmGeometry } from './motion';
 import { FilmChapters } from './film-chapters';
 import styles from './film.module.css';
@@ -360,10 +360,10 @@ export function PurosangueFilm() {
         <FilmChapters chapter={chapter} onSeek={seek} />
         <div className={styles.mobilePlayback} data-film-playback onPointerCancel={() => control.current?.stop()}>
           <button className={styles.playbackToggle} type="button" aria-label={playing ? 'Pause Purosangue film' : 'Play Purosangue film'} onClick={() => control.current?.play()}>
-            {playing ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
+            {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
           </button>
           <button type="button" aria-label="Next Purosangue chapter" disabled={chapter >= filmChapters.length - 1} onClick={() => control.current?.next()}>
-            <SkipForward size={14} fill="currentColor" aria-hidden="true" />
+            <SkipForward size={14} aria-hidden="true" />
           </button>
           <span>{current.name}</span>
         </div>

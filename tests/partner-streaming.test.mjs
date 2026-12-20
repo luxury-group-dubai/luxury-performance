@@ -8,10 +8,12 @@ import { renderToPipeableStream } from 'react-dom/server';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
-const source = readFileSync(new URL('../app/upgrades/[slug]/page.tsx', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, {
+const source = readFileSync(new URL('../app/brands/[slug]/page.tsx', import.meta.url), 'utf8');
+const compile = input => ts.transpileModule(input, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-});
+}).outputText;
+const outputText = compile(source);
+const brandSource = compile(readFileSync(new URL('../app/brands/multi-make/catalogue.tsx', import.meta.url), 'utf8'));
 const partner = { slug: 'valvetronic', supplier: 'valvetronic', name: 'Valvetronic Designs', label: 'Give your drive a voice.', intro: 'Partner introduction', detail: 'Fitment support', image: '/hero.webp', imageAlt: 'Exhaust' };
 const emptyComponent = () => null;
 function page(catalogue) {
@@ -21,17 +23,17 @@ function page(catalogue) {
     'next/navigation': { notFound() { throw new Error('Not found'); } },
     'next/image': {
       __esModule: true,
-      default: ({ src, alt, sizes }) => React.createElement('img', { src, alt, sizes }),
+      default: ({ src, alt, sizes }) => React.createElement('img', { src: typeof src === 'string' ? src : src.src, alt, sizes }),
       getImageProps: ({ src, sizes }) => ({ props: { srcSet: typeof src === 'string' ? src : src.src, sizes } }),
     },
     'next/link': { __esModule: true, default: ({ href, children }) => React.createElement('a', { href }, children) },
     '@/lib/partners': { partners: [partner] },
     '@/public/images/partners/valvetronic-exhaust-trio.webp': { src: '/images/partners/valvetronic-exhaust-trio.webp' },
     '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp': { src: '/images/partners/valvetronic-exhaust-trio-mobile.webp' },
-    '@/lib/brand-hero-images': { partnerHeroImages: {}, hasPartnerHeroOverlay: () => false },
+    '@/lib/brand-hero-images': { partnerHeroImages: { valvetronic: { image: '/hero.webp', alt: 'Exhaust' } }, hasPartnerHeroOverlay: () => false },
     '@/lib/shop/storefront': { getCatalog: () => catalogue },
     '@/lib/shop/taxonomy': { filterUrl: () => '/shop?brand=valvetronic', categoryOf: () => 'Exhausts', suppliers: [] },
-    '@/lib/techart-range': { techartRange: [] },
+    '@/lib/shop/multi-make-catalogue': { multiMakeCatalogue: products => ({ products, makes: [] }) },
     '@/components/action-label': { ActionLabel: ({ children }) => children },
     '@/components/ui': {
       ArrowLink: ({ href, children }) => React.createElement('a', { href }, children),
@@ -40,10 +42,13 @@ function page(catalogue) {
     '../partners.module.css': { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) },
   };
   const exports = {};
-  new Function('exports', 'require', outputText)(exports, name => {
+  const resolveModule = name => {
     if (modules[name]) return modules[name];
     return new Proxy({}, { get: () => emptyComponent });
-  });
+  };
+  modules['../multi-make/catalogue'] = {};
+  new Function('exports', 'require', brandSource)(modules['../multi-make/catalogue'], resolveModule);
+  new Function('exports', 'require', outputText)(exports, resolveModule);
   return exports.default;
 }
 

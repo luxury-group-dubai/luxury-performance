@@ -4,7 +4,7 @@ import { ActionArrow } from '@/components/action-arrow';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { Play, X } from 'lucide-react';
+import { Play, X } from '@/components/icons';
 import styles from './novitec-feature-film.module.css';
 
 const videoId = 'QYbObl7MWxk';
@@ -56,7 +56,7 @@ export function NovitecFeatureFilm() {
             <strong className={styles.thumbnailLocation}>The 1st in Dubai.</strong>
             <span className={styles.thumbnailCredit}>With Ahmed Amwell</span>
           </span>
-          <span className={styles.play}><Play size={26} fill="currentColor" strokeWidth={1.5} aria-hidden="true" /></span>
+          <span className={styles.play}><Play size={26} aria-hidden="true" /></span>
         </button>}
       </div>
       <div className={styles.footer}>

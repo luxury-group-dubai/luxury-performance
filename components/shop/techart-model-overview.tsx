@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 import { categoryOf, filterProducts } from '@/lib/shop/taxonomy';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { ShopProductCard } from './shop-product-card';

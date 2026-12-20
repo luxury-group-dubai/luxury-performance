@@ -51,9 +51,10 @@ test('restores an exact sellable wheel bundle omitted by the inventory index wit
       ], 'page-two');
     }
     assert.equal(variables.after, 'page-two');
-    return stockPage([variant(ordinary, '800.00', { id: 'gid://shopify/ProductVariant/902' })]);
+    return stockPage([variant(ordinary, '800.00', { id: 'gid://shopify/ProductVariant/902', sku: 'STOCK-902' })]);
   });
   const stock = await getPreviewStock([bundle, single, ordinary].map(offer => candidate(offer)));
+  assert.equal(stock.at(-1).stockedSku, 'STOCK-902');
   assert.deepEqual(results(stock), [
     [bundle[0], variantId(bundle[1].variantId), '9500'],
     [single[0], variantId(single[1].variantId), '3000'],

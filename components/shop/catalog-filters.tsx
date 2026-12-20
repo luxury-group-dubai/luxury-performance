@@ -4,7 +4,7 @@ import { ActionLabel } from '@/components/action-label';
 import { ActionArrow } from '@/components/action-arrow';
 import { useOptimistic, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/icons';
 import { label, fitLabel, techartFitmentLabel, techartGeneration, filterUrl, updateFilters, type Filters } from '@/lib/shop/taxonomy';
 
 import { CatalogChoice, type CatalogChoiceOption } from './catalog-choice';

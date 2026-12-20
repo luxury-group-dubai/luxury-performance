@@ -10,16 +10,15 @@ export function NewsThumbnail({ article, sizes, compact = false }: { article: Ne
   </div>;
 }
 
-export function NewsCard({ article, wide = false, heading = 'h3', sizes, showReadingTime = false }: { article: NewsArticle; wide?: boolean; heading?: 'h2' | 'h3'; sizes?: string; showReadingTime?: boolean }) {
+export function NewsCard({ article, wide = false, heading = 'h3', sizes }: { article: NewsArticle; wide?: boolean; heading?: 'h2' | 'h3'; sizes?: string }) {
   const Heading = heading;
   return <article className={wide ? `${styles.card} ${styles.featuredCard}` : styles.card}>
     <Link href={`/news/${article.slug}`}>
       <NewsThumbnail article={article} sizes={sizes ?? (wide ? '(max-width: 700px) calc(100vw - 48px), 100vw' : '(max-width: 700px) calc(100vw - 48px), 45vw')} />
       <div className={styles.cardCopy}>
-        {!showReadingTime && <p className={styles.brand}>{article.brand}</p>}
         <Heading>{article.title}</Heading>
         <p className={styles.summary}>{article.summary}</p>
-        {showReadingTime && <NewsStoryMeta article={article} />}
+        <NewsStoryMeta article={article} />
       </div>
     </Link>
   </article>;

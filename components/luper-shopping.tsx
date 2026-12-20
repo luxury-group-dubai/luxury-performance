@@ -4,7 +4,7 @@ import { createContext, useContext, useId, useState, type ReactNode } from 'reac
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuiState } from '@assistant-ui/react';
-import { ArrowUpRight, Check, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, Plus } from '@/components/icons';
 import { parseLuperShopping, shoppingWhatsAppHref, type LuperCard } from '@/lib/luper-shopping';
 import { contact } from '@/lib/content';
 import { partners } from '@/lib/partners';

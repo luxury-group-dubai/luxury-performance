@@ -4,7 +4,7 @@ import { ActionLabel } from '@/components/action-label';
 import { ActionArrow } from '@/components/action-arrow';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, X } from '@/components/icons';
 import { MoneyAmount } from '@/components/shop/money-amount';
 import type { Cart, CartLine, CartReply, OrderPlan } from '@/lib/shop/types';
 import { installationFor } from '@/lib/shop/installation';

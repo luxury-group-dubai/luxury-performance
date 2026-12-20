@@ -1,0 +1,98 @@
+.controls { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; margin-inline-end:var(--rail-controls-inset, 0px); }
+h2 + .controls { flex: none; margin-top: 0; }
+.footer { display:flex; justify-content:flex-end; margin-top:20px; }
+.footer a {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  gap:8px;
+}
+.controls button { padding:0; }
+.controls button:disabled { opacity:.45; }
+.cards {
+  --studio-background: radial-gradient(ellipse at 27% 38%, #fff 2%, #f4f5f6 44%, #d7d9dc 100%);
+  --action-size: 40px;
+  --gap:clamp(14px,1.5vw,26px);
+  --bleed:min(var(--rail-inset, var(--pad)),5vw);
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:calc(30% - var(--gap));
+  gap:var(--gap);
+  margin-inline:calc(-1 * var(--bleed));
+  padding:4px var(--bleed);
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:var(--bleed);
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+}
+.cards::-webkit-scrollbar { display:none; }
+/* Keep the snap targets stationary when homepage cards grow on hover. */
+.cards > * { scroll-snap-align: start; }
+.slot { display: grid; min-width: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cards:has(> .slot) { padding-block: 12px; margin-block: -8px; }
+  .slot > :is(a, article) { transition: transform .4s cubic-bezier(.22,.61,.36,1); }
+  .slot > :is(a, article):is(:hover, :focus-visible, :has(:focus-visible)) { transform: scale(1.015); }
+}
+.slot > :global(.shop-product-card):hover :global(.shop-product-image) > img { transform: none; }
+:where(.cards, .slot) > a { background: #fefefe; }
+.cards > a, .slot > :is(a, article) {
+  overflow: hidden;
+  border-radius: 8% / 6.4%;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .cards > a, .slot > :is(a, article) {
+    border-radius: 12% / 9.6%;
+    corner-shape: superellipse(1.5);
+  }
+}
+
+.action, :is(.cards, .slot) :global(.shop-product-view) {
+  position: absolute;
+  inset: auto 7% 6% auto;
+}
+.controls button, .action, :is(.cards, .slot) :global(.shop-product-view) {
+  display: grid;
+  place-items: center;
+  width: var(--action-size, 40px);
+  height: var(--action-size, 40px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--rail-action-bg, #e5e5e7);
+  color: var(--rail-action-color, #68686d);
+}
+:is(.cards, .slot) :global(.shop-product-view) {
+  bottom: 16px;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+:is(.cards, .slot) :global(.shop-product-image) {
+  background: transparent;
+  border-radius: 0;
+}
+@media (max-width:1050px) {
+  .cards { grid-auto-columns:calc(43% - var(--gap)); }
+}
+@media (max-width:760px) {
+  .cards { --gap:12px; --action-size:32px; }
+  .controls svg, .action svg, :is(.cards, .slot) :global(.shop-product-view) svg { transform: scale(.85); }
+  .footer { justify-content:center; margin-top:10px; }
+  .controls { justify-content:center; gap:4px; margin-top:10px; }
+  .controls button {
+    /* Match the 32px card action while keeping a 44px tap target. */
+    box-sizing:border-box;
+    width:44px;
+    height:44px;
+    border:6px solid transparent;
+    background-clip:padding-box;
+  }
+}
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .cards { grid-auto-columns: min(74vw, 325px); }
+}

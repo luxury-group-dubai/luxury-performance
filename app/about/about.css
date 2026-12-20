@@ -20,11 +20,8 @@
 
 .about-home-link { text-decoration: underline; text-underline-offset: .18em; }
 
-.about-why,
-.about-news {
-  padding: clamp(48px, 6vw, 96px) var(--gutter);
-}
 .about-why {
+  padding: clamp(48px, 6vw, 96px) var(--gutter);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center;
@@ -32,7 +29,7 @@
   background: #171717;
   color: white;
 }
-.about-why h2, .about-news h2 {
+.about-why h2 {
   font-size: clamp(40px, 5vw, 80px);
   line-height: 1;
 }
@@ -62,20 +59,14 @@
 .about-visit a { color: white; text-decoration: underline; text-underline-offset: .2em; }
 .about-why-image { position: relative; aspect-ratio: 1.08; }
 .about-why-image img { object-fit: cover; object-position: 50% 48%; }
-.about-news { background: #f7f7f4; color: var(--ink); }
-.about-news-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: clamp(24px, 3vw, 48px);
-}
-.about-news-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(20px, 2vw, 36px);
+.about-news {
+  --journal-padding: clamp(48px, 6vw, 96px) var(--gutter);
+  --upgrade-bg: #f7f7f4;
+  --upgrade-text: var(--ink);
+  --upgrade-muted: #565650;
+  --news-tag-background: #0001;
 }
 @media (max-width: 700px) {
-  .about-why, .about-news-grid { grid-template-columns: 1fr; gap: 32px; }
+  .about-why { grid-template-columns: 1fr; gap: 32px; }
   .about-why-image { aspect-ratio: 1.48; }
 }

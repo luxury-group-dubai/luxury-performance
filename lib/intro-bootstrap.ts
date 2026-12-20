@@ -4,7 +4,8 @@ export const introBootstrap = `(function(){try{
   var root=document.documentElement;
   var key='lxp:intro-played:v1';
   var path=location.pathname;
-  if(path==='/about'||path==='/about/'||path==='/shop'||path==='/shop/'||path==='/news'||path.startsWith('/news/')||path==='/upgrades'||path.startsWith('/upgrades/')||path==='/brands'||path.startsWith('/brands/')||path.startsWith('/products/')){history.scrollRestoration='auto';return;}
+  if(path==='/'||path==='/preview/finder'||path==='/preview/finder/'){history.scrollRestoration='auto';return;}
+  if(path==='/about'||path==='/about/'||path==='/shop'||path==='/shop/'||path==='/news'||path.startsWith('/news/')||path==='/brands'||path.startsWith('/brands/')||path==='/vehicles'||path.startsWith('/vehicles/')||path==='/in-stock'||path==='/categories'||path.startsWith('/categories/')||path.startsWith('/products/')){history.scrollRestoration='auto';return;}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){history.scrollRestoration='auto';return;}
   if(sessionStorage.getItem(key)==='1'){history.scrollRestoration='auto';return;}
   sessionStorage.setItem(key,'1');
@@ -16,7 +17,6 @@ export const introBootstrap = `(function(){try{
     scrollTo({top:0,left:0,behavior:'instant'});
     addEventListener('pageshow',function(){scrollTo({top:0,left:0,behavior:'instant'});},{once:true});
   }
-  if(location.pathname==='/')root.dataset.lxpIntroHome='true';
   root.dataset.lxpIntro='tracing';
   setTimeout(function(){
     delete root.dataset.lxpIntro;

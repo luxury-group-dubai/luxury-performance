@@ -10,7 +10,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from '@/components/icons';
 import { newsArticles } from '@/lib/news';
 import { nlargoAvailable } from '@/lib/nlargo-allocation';
 import styles from './story.module.css';
@@ -75,8 +75,8 @@ export default async function NewsArticlePage({ params }: Props) {
             <h2 id={`story-section-${index + 1}`}>{section.heading}</h2>
             <p>
               {section.text}
-              {novitecMarque && index === 0 && <> Explore <Link href={`/upgrades/novitec/${novitecMarque.toLowerCase()}`}>NOVITEC {novitecMarque} upgrades</Link> for other models in the range.</>}
-              {novitecMarque && index === story.sections.length - 1 && <> Browse <Link href="/upgrades/novitec">NOVITEC parts in Dubai</Link> for more upgrade options.</>}
+              {novitecMarque && index === 0 && <> Explore <Link href={`/brands/novitec/${novitecMarque.toLowerCase()}`}>NOVITEC {novitecMarque} upgrades</Link> for other models in the range.</>}
+              {novitecMarque && index === story.sections.length - 1 && <> Browse <Link href="/brands/novitec">NOVITEC parts in Dubai</Link> for more upgrade options.</>}
             </p>
             {section.image && <figure className={styles.inlinePhoto}>
               <div className={styles.inlinePhotoFrame}>

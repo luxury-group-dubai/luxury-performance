@@ -1,0 +1,25 @@
+.art {
+  position: relative;
+  width: min(40%, 540px);
+  height: clamp(140px, 13vw, 230px);
+  background: radial-gradient(ellipse, #ffffff14, transparent 70%);
+}
+.art img { object-fit: contain; }
+.selection, .selection a { display: flex; align-items: center; }
+.selection { gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.selection a {
+  min-height: 34px;
+  padding: 8px 14px;
+  background: white;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 24px;
+}
+@media (hover:hover) {
+  .selection a:hover { background: #171819; color: #fff; }
+}
+@media (max-width:700px) {
+  .art { order: -1; width: 70%; height: 108px; margin: 4px auto 16px; }
+  .selection { margin-bottom: 14px; }
+}

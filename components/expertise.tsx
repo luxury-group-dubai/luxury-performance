@@ -2,7 +2,7 @@
 import '@/app/home-sections.css';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 import Link from 'next/link';
 import { expertise } from '@/lib/content';
 import { Eyebrow } from './ui';
@@ -52,7 +52,7 @@ export function Expertise() {
         else if (event.key === 'End') next = expertise.length - 1;
         else return;
         event.preventDefault(); select(next); document.getElementById(`expertise-tab-${next}`)?.focus({ preventScroll: true });
-      }} className={`expertise-tab ${active === index ? 'selected' : ''}`}><span className="tab-number">0{index + 1}</span><span>{item.title}</span><ArrowUpRight size={22} strokeWidth={1.2} /></button>)}<p className="expertise-aside">One point of contact.<br />Every detail considered.</p><div className="chapter-track" aria-hidden="true"><span /></div><span className="chapter-scroll-note">Scroll to explore · or choose a chapter</span></div>
+      }} className={`expertise-tab ${active === index ? 'selected' : ''}`}><span className="tab-number">0{index + 1}</span><span>{item.title}</span><ArrowUpRight size={22} /></button>)}<p className="expertise-aside">One point of contact.<br />Every detail considered.</p><div className="chapter-track" aria-hidden="true"><span /></div><span className="chapter-scroll-note">Scroll to explore · or choose a chapter</span></div>
       <div className="expertise-panels">{expertise.map((item, index) => <div key={item.title} className="expertise-panel" id={`expertise-panel-${index}`} role="tabpanel" hidden={active !== index} tabIndex={0} aria-labelledby={`expertise-tab-${index}`}><div className="expertise-image"><Image src={`/images/${item.image}.webp`} alt={imageDescriptions[index]} fill sizes="(max-width: 700px) 90vw, 52vw" /><span className="image-caption">{item.short}</span></div><div className="expertise-detail"><div><p>{item.text}</p><span className="expertise-items">{item.items}</span></div><Link href={`/contact?interest=${encodeURIComponent(item.title)}`} aria-label={`Enquire about ${item.title}`} className="arrow-disc"><ArrowUpRight size={21} /></Link></div></div>)}</div></div>
       <span className="sr-only">Selected expertise: {selected.title}</span>
     </div>

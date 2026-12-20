@@ -21,13 +21,13 @@ type DraftProduct = Pick<Product, 'id' | 'title' | 'handle' | 'vendor' | 'produc
   variants: { nodes: DraftVariant[] };
 };
 const variantCounts = new Map(capristoProductGroups.map(group => [group.handle, group.variantCount]));
-const QUERY = `query CapristoDrafts($query: String!, $limit: Int!) {
+const QUERY = `query CapristoDrafts($query: String!, $limit: Int!, $variantLimit: Int!) {
   shop { currencyCode }
   products(first: $limit, query: $query) {
     nodes {
       id title handle vendor productType tags status description descriptionHtml seo { title description }
       media(first: 60) { nodes { ... on MediaImage { image { url altText } } } }
-      variants(first: 10) { nodes {
+      variants(first: $variantLimit) { nodes {
         id title sku price inventoryPolicy inventoryQuantity selectedOptions { name value }
         inventoryItem { requiresShipping }
         media(first: 1) { nodes { ... on MediaImage { image { url altText } } } }
@@ -36,13 +36,22 @@ const QUERY = `query CapristoDrafts($query: String!, $limit: Int!) {
   }
 }`;
 
-export const getCapristoDraftExhausts = cache(async (...draftHandles: string[]): Promise<Product[]> => {
+export const getCapristoDraftExhausts = cache((...handles: string[]) => draftExhausts(handles, false));
+
+export const getFiDraft = cache(async (handle: string) => {
+  if (!/^fi-exhaust-[a-z0-9-]+$/.test(handle)) return;
+  return (await draftExhausts([handle], true)).find(item => item.handle === handle);
+});
+
+async function draftExhausts(draftHandles: string[], fi: boolean): Promise<Product[]> {
   if (process.env.NODE_ENV !== 'development' || !draftHandles.length) return [];
   try {
     const { shop, products } = await shopifyAdmin<{ shop: { currencyCode: string }; products: { nodes: DraftProduct[] } }>(
-      QUERY, { query: draftHandles.map(handle => `handle:${handle}`).join(' OR '), limit: draftHandles.length }, { cache: 'no-store' },
+      QUERY, { query: draftHandles.map(handle => `handle:${handle}`).join(' OR '), limit: draftHandles.length, variantLimit: fi ? 16 : 10 }, { cache: 'no-store' },
     );
-    return products.nodes.filter(product => product.status === 'DRAFT' && product.variants.nodes.length === (variantCounts.get(product.handle) ?? r8DraftVariantCounts[product.handle] ?? (product.handle === jaguarValvedExhaustHandle ? 10 : 5))).map(draft => {
+    return products.nodes.filter(product => product.status === 'DRAFT' && (fi
+      ? product.vendor === 'FI Exhaust' && product.tags.includes('fi-2026') && product.variants.nodes.length > 0
+      : product.variants.nodes.length === (variantCounts.get(product.handle) ?? r8DraftVariantCounts[product.handle] ?? (product.handle === jaguarValvedExhaustHandle ? 10 : 5)))).map(draft => {
       const images = draft.media.nodes.flatMap(item => item.image ? [item.image] : []);
       const variants = draft.variants.nodes.map(({ price, inventoryQuantity, inventoryPolicy, inventoryItem, media, ...variant }) => ({
         ...variant,
@@ -65,4 +74,4 @@ export const getCapristoDraftExhausts = cache(async (...draftHandles: string[]):
   } catch {
     return [];
   }
-});
+}

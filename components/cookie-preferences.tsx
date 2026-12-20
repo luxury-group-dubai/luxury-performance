@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { EnquiryAnalytics } from '@/components/enquiry-analytics';
 import { analyticsUrl } from '@/lib/enquiry-analytics';

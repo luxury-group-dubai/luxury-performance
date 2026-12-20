@@ -1,10 +1,10 @@
 'use client';
 import { useShopParams as useSearchParams } from '@/components/shop/use-shop-params';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, X } from 'lucide-react';
+import { ArrowLeft } from '@/components/icons';
 import { previewShopBrands as brandMenu, previewShopTabs as shopTabs } from './navigation';
 import { lxpCategoryBySlug } from '@/lib/shop/lxp-categories';
 import { vehicleBrowseHref, withShopUpgrade } from '@/lib/shop/routes';
@@ -12,8 +12,6 @@ import { MenuLogo } from '@/components/shop-menu-cards';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { MoreFromBrands } from '@/components/shop/more-from-brands';
 import { VehicleModelCards } from '@/components/shop/vehicle-model-cards';
-import type { StockProduct } from './stock-data';
-import { StockPanel } from './stock-panel';
 import { vehicleManufacturers, vehicleStepHref, type VehicleChoices } from './vehicle-navigation';
 import { ShopSearchField } from './search-field';
 import logoSelection from '@/components/shop/logo-selection.module.css';
@@ -21,7 +19,7 @@ import styles from './shop-entry.module.css';
 
 const makeKey = (item: { key: string }) => item.key;
 
-export function ShopEntryPreview({ models, stockProducts, usedStockProducts, stockFailed }: { models: VehicleChoices; stockProducts: StockProduct[]; usedStockProducts: StockProduct[]; stockFailed: boolean }) {
+export function ShopEntryPreview({ models }: { models: VehicleChoices }) {
   const router = useRouter();
   const params = useSearchParams();
   const view = shopTabs.some(tab => tab.key === params.get('view')) ? params.get('view')! : 'brands';
@@ -30,24 +28,16 @@ export function ShopEntryPreview({ models, stockProducts, usedStockProducts, sto
   const model = selected ? models[makeKey(selected)]?.find(item => item.slug === params.get('model')) : undefined;
   const car = model?.variants?.length ? model.variants.find(item => item.body === params.get('body')) : model;
   const upgrade = lxpCategoryBySlug(params.get('upgrade'));
-  const [stockSearch, setStockSearch] = useState('');
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   function switchTab(href: string) { router.push(href, { scroll: false }); }
 
   return <div className={styles.page}>
     <header className={styles.intro}>
-      <div className={styles.headline}><h1 className={styles.overviewTitle}>Shop</h1><p>Browse upgrades, car brands, or what’s in stock.</p>
-        {view === 'stock' ? <div className={styles.searchWrap}>
-          <div className={styles.search}>
-            <Search size={18} aria-hidden="true" />
-            <input type="search" aria-label="Search in-stock parts" placeholder="Search in-stock parts…" value={stockSearch}
-              onChange={event => setStockSearch(event.target.value)} />
-            {stockSearch && <button type="button" aria-label="Clear stock search" onClick={() => setStockSearch('')}><X size={16} /></button>}
-          </div>
-        </div> : <ShopSearchField models={models} />}
+      <div className={styles.headline}><h1 className={styles.overviewTitle}>Shop</h1><p>Browse by brand, vehicle or what’s in stock.</p>
+        <ShopSearchField models={models} />
       </div>
       <div className={styles.browseBar}>
-        <div role="tablist" aria-label="Browse shop" className={styles.tabs}>{shopTabs.map((tab, index) => <button key={tab.key} ref={element => { tabs.current[index] = element; }} role="tab" id={`entry-tab-${tab.key}`} aria-controls={`entry-panel-${tab.key}`} aria-selected={view === tab.key} tabIndex={view === tab.key ? 0 : -1} onClick={() => switchTab(tab.href)} onKeyDown={event => {
+        <div role="tablist" aria-label="Browse shop" className={styles.tabs}>{shopTabs.map((tab, index) => <button key={tab.key} ref={element => { tabs.current[index] = element; }} role="tab" id={`entry-tab-${tab.key}`} aria-controls={tab.key === 'stock' ? undefined : `entry-panel-${tab.key}`} aria-selected={view === tab.key} tabIndex={view === tab.key ? 0 : -1} onClick={() => switchTab(tab.href)} onKeyDown={event => {
           if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
           event.preventDefault();
           const next = event.key === 'Home' ? 0 : event.key === 'End' ? shopTabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + shopTabs.length) % shopTabs.length;
@@ -66,9 +56,6 @@ export function ShopEntryPreview({ models, stockProducts, usedStockProducts, sto
         {!models[makeKey(selected)]?.length && <p className={styles.note}><Link href="/contact">Ask our team about your model</Link>.</p>}
         <MoreFromBrands dark className={styles.moreFrom} makes={[selected]} />
       </>}
-    </section>
-    <section id="entry-panel-stock" role="tabpanel" aria-labelledby="entry-tab-stock" hidden={view !== 'stock'}>
-      <StockPanel products={stockProducts} usedProducts={usedStockProducts} failed={stockFailed} search={stockSearch} onClearSearch={() => setStockSearch('')} />
     </section>
   </div>;
 }
