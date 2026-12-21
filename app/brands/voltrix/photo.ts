@@ -67,11 +67,11 @@ async function encodePhoto(canvas: HTMLCanvasElement, data: ImageData): Promise<
   return { original: data, blob };
 }
 
-export async function prepare(photo: Photo, signal: AbortSignal) {
+export async function prepare(photo: Photo, signal: AbortSignal, verification?: string) {
   signal.throwIfAborted();
   const response = await fetch('/api/voltrix', {
     method: 'POST', body: photo.blob, signal,
-    headers: { 'X-Voltrix-Preview': 'prepare' },
+    headers: { 'X-Voltrix-Preview': 'prepare', ...(verification && { 'X-Voltrix-Verification': verification }) },
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);

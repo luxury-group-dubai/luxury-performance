@@ -1181,3 +1181,18 @@
   .stealth strong, .palette .quote { font-size: 12px; }
   .palette .quote { padding: 0 8px; }
 }
+
+.verification {
+  width: min(370px, calc(100vw - 16px));
+  margin: auto;
+  padding: 24px clamp(6px, calc(50vw - 160px), 24px);
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  background: #191a1c;
+  color: white;
+  text-align: center;
+}
+.verification::backdrop { background: #0009; }
+.verification p { margin: 10px auto 16px; font-size: 13px; line-height: 1.5; color: #d1d2d3; }
+.verification > div { min-height: 65px; }
+.verification button { min-height: 44px; padding: 0 18px; margin-top: 12px; font-size: 13px; font-weight: 600; }

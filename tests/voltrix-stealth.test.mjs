@@ -77,7 +77,7 @@ test('repeated toggles restore standard colours and do not accumulate darkness',
 });
 
 test('one generation requests both material keys and the old paid Stealth mode is rejected', async t => {
-  const { POST } = await import('../app/api/voltrix/route.ts');
+  const { POST } = await import('./voltrix-route.mjs');
   const { default: sharp } = await import('sharp');
   const before = process.env;
   process.env = { ...before, NODE_ENV:'development', OPENAI_API_KEY:'test-only' };
