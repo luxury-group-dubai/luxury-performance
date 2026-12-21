@@ -9,7 +9,7 @@
 .hero { min-height:clamp(685px,86svh,1050px); position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:center; padding:130px var(--pad) clamp(38px,5.6svh,88px); background:#060709; }
 .art {position:absolute;inset:0;overflow:hidden;z-index:-1;}
 .art img.photo { width:78%!important;left:auto!important;object-fit:cover;object-position:center 65%;height:93%!important;top:-9%!important;mask-image:linear-gradient(black 78%,transparent 100%); }
-.art img[data-slide="1"] {object-position:center 66%; }
+.art img[data-brand="novitec"] {object-position:center 66%; }
 .art::after {content:'';position:absolute;inset:0; background:linear-gradient(90deg,#060709 0%,#060709 22%,#060709db 32%,#06070957 53%,transparent 72%),linear-gradient(180deg,#060709bc 0%,#06070920 33%,#06070910 51%,#060709e8 97%,#060709);}
 .copy { margin-block:auto; padding-block:30px; }
 .kicker { gap:11px; font-size:10px; font-weight:600; text-transform:uppercase;letter-spacing:.19em; margin-bottom:22px; }
@@ -130,7 +130,7 @@
   .home {--pad:5vw;}
   .hero {padding:94px var(--pad) 24px;min-height:max(710px,95svh);justify-content:space-between;}
   .art img.photo {width:100%!important;height:58%!important;top:6%!important;object-position:56% 52%;}
-  .art img[data-slide="1"] {object-position:54% 54%;}
+  .art img[data-brand="novitec"] {object-position:51% 63%;}
   .art::after {background:linear-gradient(180deg,#060709 0%,#060709 6%,#060709ae 21%,#0607090a 38%,#06070916 44%,#060709cb 61%,#060709 68%);}
   .copy {margin:0;padding:0;}
   .kicker {font-size:9px;gap:8px;margin-bottom:14px;}
@@ -151,12 +151,17 @@
   .tiles svg {flex:none;width:16px;height:16px;}
 }
 
-@media(max-width:1050px), (max-height:810px) {
-  :global(body):has(.hero[data-in-view],.finder[data-in-view]) :global([data-enquiry-source="floating_whatsapp"]),
-  :global(body):has(.hero[data-in-view],.finder[data-in-view]) :global(button[aria-label="Chat with Luper"]) { visibility:hidden; pointer-events:none; }
+.contactGuard { position:absolute; inset:0 0 auto; height:100%; pointer-events:none; }
+@media(max-width:760px) {
+  /* Reveal both launchers after a short scroll, once they clear the vehicle picker. */
+  .contactGuard { height:max(160px, calc(100% - 100svh + 170px + env(safe-area-inset-bottom, 0px))); }
 }
-@media(max-width:760px){
-  .art img[data-slide="1"] {object-position:51% 63%;}
+@media(max-width:1050px), (max-height:810px) {
+  :global(body):has(.contactGuard[data-in-view], .finder[data-in-view]:not(.hero .finder))
+    :global(:is([data-enquiry-source="floating_whatsapp"], button[aria-label="Chat with Luper"])) {
+    visibility:hidden;
+    pointer-events:none;
+  }
 }
 
 /* The homepage finder sits at the bottom of the hero, so open its menus upward. */
