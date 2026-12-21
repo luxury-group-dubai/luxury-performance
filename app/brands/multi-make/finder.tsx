@@ -3,7 +3,7 @@
 import type { MultiMakeBrand } from '@/lib/shop/multi-make-catalogue';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { FinderFields, useFinderVisibility } from '@/app/preview/finder/vehicle-form';
+import { FinderFields } from '@/app/preview/finder/vehicle-form';
 import s from '@/app/preview/finder/finder.module.css';
 
 type Option = { key: string; name: string };
@@ -22,7 +22,6 @@ export function BrandFinder({ makes, slug }: Props) {
 }
 
 function Fields({ makes, initial, slug }: Props & { initial: string[] }) {
-  const finder = useFinderVisibility();
   const [[make, model, version], setValues] = useState(initial);
   const models = makes.find(item => item.key === make)?.models ?? [];
   const versions = models.find(item => item.key === model)?.versions ?? [];
@@ -45,7 +44,7 @@ function Fields({ makes, initial, slug }: Props & { initial: string[] }) {
     return -1;
   }
 
-  return <div ref={finder} className={s.finder} data-catalogue="">
+  return <div className={s.finder} data-catalogue="">
     <div className={s.catalogueIntro}>
       <h2 className={s.catalogueTitle}>Find your car</h2>
       <p>{slug === 'capristo' ? 'See compatible parts.' : 'See compatible exhausts.'}</p>

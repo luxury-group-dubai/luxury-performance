@@ -151,13 +151,8 @@
   .tiles svg {flex:none;width:16px;height:16px;}
 }
 
-.contactGuard { position:absolute; inset:0 0 auto; height:100%; pointer-events:none; }
-@media(max-width:760px) {
-  /* Reveal both launchers after a short scroll, once they clear the vehicle picker. */
-  .contactGuard { height:max(160px, calc(100% - 100svh + 170px + env(safe-area-inset-bottom, 0px))); }
-}
 @media(max-width:1050px), (max-height:810px) {
-  :global(body):has(.contactGuard[data-in-view], .finder[data-in-view]:not(.hero .finder))
+  :global(body):has(.finder[data-in-view])
     :global(:is([data-enquiry-source="floating_whatsapp"], button[aria-label="Chat with Luper"])) {
     visibility:hidden;
     pointer-events:none;
