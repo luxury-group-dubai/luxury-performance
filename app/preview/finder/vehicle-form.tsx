@@ -14,26 +14,30 @@ type Props = {
   category?: string;
   supplier?: string;
   compactMobile?: boolean;
+  hideFloatingContacts?: boolean;
   onShowCurrent?: () => void;
 };
 
-export function useFinderVisibility() {
+export function useFinderVisibility(enabled = true) {
   const finder = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = finder.current;
-    if (!node) return;
+    if (!enabled || !node) return;
     const observer = new IntersectionObserver(([entry]) => {
       node.toggleAttribute('data-in-view', entry.isIntersecting);
     });
     observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      node.removeAttribute('data-in-view');
+    };
+  }, [enabled]);
 
   return finder;
 }
 
-export function VehicleFinder({ models, current, category, supplier, compactMobile, onShowCurrent }: Props) {
-  const finder = useFinderVisibility();
+export function VehicleFinder({ models, current, category, supplier, compactMobile, hideFloatingContacts = false, onShowCurrent }: Props) {
+  const finder = useFinderVisibility(hideFloatingContacts);
   return <div ref={finder} className={s.finder} data-catalogue={compactMobile ? "compact" : ""}>
     <div className={s.catalogueIntro}>
       <h2 className={s.catalogueTitle}>{supplier ? 'Find your car' : 'Shop by vehicle'}</h2>

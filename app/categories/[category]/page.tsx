@@ -58,7 +58,7 @@ export default async function CategoryPage({ params, searchParams }: Params) {
             : '/images/ferrari-upgrade-categories/' + category + '.webp'} alt="" fill sizes="(max-width: 700px) 65vw, 34vw" loading="eager" />
         </div>
       </div>
-      <VehicleFinder key={base} category={category} models={finder} current={{ make, model, body }} />
+      <VehicleFinder key={base} hideFloatingContacts category={category} models={finder} current={{ make, model, body }} />
     </header>
     <section id="parts" tabIndex={-1} className={shop.listing + ' ' + s.listing} aria-label={entry.name}>
       <CategoryControls key={JSON.stringify(query)} brands={brands} selected={selected} sort={sort}

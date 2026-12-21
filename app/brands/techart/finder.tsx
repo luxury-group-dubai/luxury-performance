@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { FinderFields, useFinderVisibility } from '@/app/preview/finder/vehicle-form';
+import { FinderFields } from '@/app/preview/finder/vehicle-form';
 import s from '@/app/preview/finder/finder.module.css';
 
 type Choice = { key: string; name: string };
@@ -24,7 +24,6 @@ export function TechartFinder({ models, current }: Props) {
 function PorscheFields({ models, current, initialGeneration, initialVersion }: Props & {
   initialGeneration?: string; initialVersion?: string;
 }) {
-  const finder = useFinderVisibility();
   const [model, setModel] = useState(current ?? '');
   const [generation, setGeneration] = useState(initialGeneration ?? '');
   const [version, setVersion] = useState(initialVersion ?? '');
@@ -51,7 +50,7 @@ function PorscheFields({ models, current, initialGeneration, initialVersion }: P
     return -1;
   }
 
-  return <div ref={finder} className={s.finder} data-catalogue="">
+  return <div className={s.finder} data-catalogue="">
     <div className={s.catalogueIntro}>
       <h2 className={s.catalogueTitle}>Find your Porsche</h2>
       <p>See compatible parts.</p>

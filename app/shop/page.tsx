@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: Props) {
   const { cards, statuses } = await catalogueCards(shopFeaturedOrder(catalog));
   return <article className={shop.page}>
     <CatalogueHeader searchField={<ShopSearchField models={models} />}>
-      <VehicleFinder compactMobile models={models} current={{ make: '', model: '' }} />
+      <VehicleFinder hideFloatingContacts compactMobile models={models} current={{ make: '', model: '' }} />
     </CatalogueHeader>
     {cards.length ? <ProductListing catalogue products={cards} availability={statuses} programme="Shop"
       featuredMakes={featuredMakes} />
