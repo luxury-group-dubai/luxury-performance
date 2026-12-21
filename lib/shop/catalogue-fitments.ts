@@ -1,6 +1,20 @@
 export type Application = { generation?: string; version?: string; body_style?: string };
 export type Choice = { slug: string; name: string };
 
+export type VehicleOption = Choice & { count: number; group?: string };
+
+// Legacy CAPRISTO links may carry a plain version or a model-qualified one.
+export function capristoVersionKey(value: string) {
+  return value.replace(/^(?:ferrari-308:)?308_gt[bs]_qv(?:_us_version)?$/, key =>
+    key.replace(/_gt[bs]_/, '_'));
+}
+
+export function searchVehicleOptions(options: VehicleOption[], query: string) {
+  const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  const term = normalize(query);
+  return term ? options.filter(({ name, group }) => normalize((group ?? '') + name).includes(term)) : options;
+}
+
 export type CatalogueFitments = {
   modelByGeneration?: Record<string, string>;
   options: Record<keyof Application, Choice[]>;

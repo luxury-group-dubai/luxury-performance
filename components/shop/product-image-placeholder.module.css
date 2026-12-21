@@ -1,9 +1,9 @@
 .placeholder {
   position: absolute;
-  inset: var(--shop-photo-inset, 0px);
+  inset: 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at 50% 44%, #363638, #1b1b1d 54%, #0d0d0e 100%);
+  background: var(--shop-card-background, #fff);
 }
 
 .placeholder > .logo {
@@ -13,8 +13,13 @@
 }
 
 /* The gallery positions product photos absolutely. Keep the wordmark in the centered layout. */
-.placeholder > .logo > img {
+.placeholder > .logo img {
   position: static;
   height: auto;
   padding: 0;
 }
+
+.placeholder .logo[data-brand-artwork="capristo"] > img { filter: none; }
+.placeholder .logo[data-brand-artwork="techart"],
+.placeholder .logo[data-brand-artwork="fi-exhaust"] img:last-child { filter: brightness(0); }
+.placeholder .logo[data-brand-artwork="gintani"] { filter: invert(1) hue-rotate(180deg); }

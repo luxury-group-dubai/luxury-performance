@@ -1,4 +1,9 @@
 import type { CatalogProduct } from './types';
+import { configuredGroups } from './capristo-product-groups';
+
+const capristoReferences = new Map(configuredGroups.map(group => [
+  group.handle, [...group.skus, ...group.sourceHandles.map(handle => handle.slice('capristo-'.length))],
+]));
 
 export const normalizeSearch = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -7,7 +12,7 @@ function searchScore(product: CatalogProduct, phrase: string, terms: string[]) {
   const number = phrase.replaceAll(' ', '');
   // Catalogue part references can contain spaces or punctuation, e.g. F6 012 21.
   if (number.length >= 5 && /\d/.test(number)) {
-    const fields = [product.title.split(/\s+[-–—]\s+/).at(-1)!, ...product.tags];
+    const fields = [product.title.split(/\s+[-–—]\s+/).at(-1)!, ...product.tags, ...(capristoReferences.get(product.handle) ?? [])];
     if (fields.some(field => normalizeSearch(field).replaceAll(' ', '') === number)) return 1000;
     if (title.replaceAll(' ', '').includes(number)) return 100;
   }

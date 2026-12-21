@@ -7,6 +7,9 @@ import { VehicleModelPicture } from '@/components/shop/vehicle-model-cards';
 import { ModelGrid } from '@/app/vehicles/[make]/model-grid';
 import { GintaniFilm } from '@/components/partners/gintani-film';
 import { CapristoSystem } from '@/components/partners/capristo-system';
+import { gintaniCard } from '@/lib/shop/gintani-range';
+import { getSystemGroups } from '@/lib/shop/capristo-catalogue';
+import { ferrariSystems } from '@/lib/shop/capristo-ferrari-builder';
 import { capristoSystemParts } from '@/lib/shop/capristo-system';
 import { UpgradeNews } from '@/components/partners/upgrade-news';
 import { PartnerFaq } from '@/components/partners/partner-faq';
@@ -25,7 +28,7 @@ import gintaniExhaust from '@/public/images/partners/gintani/gintani-ferrari-pur
 import capristoLineup from '@/public/images/partners/capristo-exhaust-trio.webp';
 import lineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
 import mobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
-import { BrandFinder } from './finder';
+import { BrandFinder, MakeLink } from './finder';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import grid from '@/app/vehicles/[make]/model-finder.module.css';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
@@ -93,10 +96,10 @@ export function VehicleGrid({ makes, slug }: {
     <h2 id="makes-title">Shop by vehicle</h2>
     <ModelGrid count={makes.length} versions={false} noun="makes" expandedOrder={alphabetical}>
       {cards.map(({ key, name, cover }) => <li key={key}>
-        <Link className={grid.car} href={'/brands/' + slug + '?make=' + key + '#parts'} prefetch={false}>
+        <MakeLink className={grid.car} href={'/brands/' + slug + '?make=' + key + '#parts'}>
           <VehicleModelPicture paper make={key} makeName={name} model={cover.slug} profile={profiles[key] ?? cover.profile} />
           <span className={grid.title + ' ' + shared.name}>{name}<ArrowUpRight size={17} aria-hidden /></span>
-        </Link>
+        </MakeLink>
       </li>)}
     </ModelGrid>
   </section>;
@@ -112,7 +115,8 @@ async function Parts({ data, slug }: Props) {
     item.featuredImage && tagsFor(item, 'make').includes(key)) ?? []);
   const cards = [...new Set([...featured, ...products])].map(product => {
     const { title, reference } = searchCardCopy(product, references[product.id]);
-    return { ...product, reference, cardTitle: title, fittedModels: tagsFor(product, 'make') };
+    const card = slug === 'gintani' ? gintaniCard(product.handle, title) : undefined;
+    return { ...product, reference, cardTitle: title, ...card, fittedModels: tagsFor(product, 'make') };
   });
   return <ProductListing brand="makes" products={cards} fitments={fitments}
     featuredMakes={featuredMakes}
@@ -125,8 +129,10 @@ async function SvjFilm({ data }: Pick<Props, 'data'>) {
 }
 
 async function SystemBuilder({ data }: Pick<Props, 'data'>) {
-  const parts = capristoSystemParts((await data).products);
-  return parts ? <CapristoSystem parts={parts} /> : null;
+  const { products } = await data;
+  const groups = await getSystemGroups(products);
+  const parts = capristoSystemParts(products, groups);
+  return parts ? <CapristoSystem parts={parts} systems={ferrariSystems(products, groups)} /> : null;
 }
 
 async function Guide({ data, brand, slug }: Props & { brand: Partner }) {

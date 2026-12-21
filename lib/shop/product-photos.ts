@@ -1,5 +1,15 @@
 import type { CatalogProduct, Photo, Product } from './types';
 
+// Combine existing configuration URLs with Shopify Files linked to this variant.
+export type GalleryReference = { image?: { url: string } | null };
+
+export function variantGalleryUrls(photos: unknown, references: GalleryReference[] = []) {
+  const urls = new Set<string>();
+  if (Array.isArray(photos)) for (const url of photos) if (typeof url === 'string' && url) urls.add(url);
+  for (const file of references) if (file.image?.url) urls.add(file.image.url);
+  return [...urls];
+}
+
 const techartStandInAlt = /^(?:generic )?techart (?:generic )?placeholder\b/i;
 // The manual cover was uploaded both under its original name and under a generic upload name.
 const techartStandInFile = /\/(?:csm_manuals_3000x1000px_acd7ddab10|upload-1790773406423|techart-(?:generic-placeholder|product-photo-pending))(?:_[a-f0-9-]+)?\.(?:jpe?g|png|webp)(?:$|[?#])/i;

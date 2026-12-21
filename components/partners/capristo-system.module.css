@@ -1,7 +1,7 @@
 .builder {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(365px, 1fr);
-  grid-template-areas: "stage heading" "stage controls";
+  grid-template-columns: minmax(365px, 1fr) minmax(0, 1.28fr);
+  grid-template-areas: "heading stage" "controls stage";
   grid-template-rows: auto auto;
   column-gap: clamp(28px, 5.5vw, 104px);
   padding-inline: var(--gutter);
@@ -20,48 +20,81 @@
   corner-shape: squircle;
   background: radial-gradient(ellipse at 50% 50%, #333336 0%, #1d1d1f 58%, #171719);
 }
+.studio {
+  background: none;
+  color: #eee;
+  justify-items: center;
+  border-radius: 0;
+}
 .assembly {
   width: 100%;
-  aspect-ratio: 1.42;
+  aspect-ratio: 1;
   position: relative;
   container-type: inline-size;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 48%, #353538, #202023 63%, #19191b);
+  border-radius: 8%;
 }
-.assembly img { position: absolute; height: auto; }
+@supports (corner-shape: superellipse(1.5)) {
+  .assembly { border-radius: 12%; corner-shape: superellipse(1.5); }
+}
+@media (min-width: 841px) {
+  /* Let the controls set the row height, even on wide screens. */
+  .studio { container-type: size; }
+  .assembly { width: min(100%, 100cqh); }
+}
+.assembly img {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  height: auto;
+  /* Clip the backdrop by outline so polished metal stays fully opaque. */
+  mask: var(--outline) center / contain no-repeat;
+}
+/* Match the visible pipe diameters at the joints. The square photos have
+   different amounts of white space, so their bounds intentionally overlap. */
+.downpipes {
+  --outline: url('/images/partners/capristo-12cilindri/sport-cats-mask.svg');
+  width: 42%;
+  top: 3cqw;
+}
+.cross, .pipes { width: 24.5%; top: 44cqw; }
+.cross {
+  --outline: url('/images/partners/capristo-12cilindri/x-pipe-mask.svg');
+  rotate: -38deg;
+}
+.pipes { --outline: url('/images/partners/capristo-12cilindri/straight-render-mask.svg'); }
 .rear {
-  width: 96%;
-  left: 2%;
-  bottom: -4%;
-  mask-composite: intersect;
-  mask-image: linear-gradient(transparent, #000 29%, #000 84%, transparent), linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  --outline: url('/images/partners/capristo-12cilindri/rear-exhaust-mask.svg');
+  width: 77%;
+  top: 43cqw;
 }
-.cross, .pipes {
-  width: 60%;
-  top: 2%;
-  left: 20%;
-  mask-image: radial-gradient(ellipse 21% 55%, #000 78%, transparent);
-}
-.assembly[data-mid="cross"] .pipes { transform: translateY(-10%); opacity: 0; }
-.assembly:not([data-mid="cross"]) .cross { transform: translateY(-10%); opacity: 0; }
-.assembly[data-mid="stock"] .pipes { opacity: .14; }
-.assembly[data-rear="false"] .rear { opacity: .16; transform: translateY(4%) scale(.96); }
-.annotation, .rearLabel {
+.assembly[data-mid]:not(:has(.downpipes)) > * { margin-top: -20cqw; }
+.assembly[data-mid="cross"] .pipes,
+.assembly:not([data-mid="cross"]) .cross { opacity: 0; }
+.assembly[data-mid="stock"] .pipes,
+.assembly[data-rear="false"] .rear,
+.assembly img[data-stock="true"] { opacity: .25; }
+.annotation, .catLabel, .rearLabel {
   position: absolute;
   font-size: clamp(9px, 1.7cqw, 13px);
   line-height: 1.4;
   font-weight: 600;
-  color: #eee;
 }
-.annotation { top: 21%; right: 72%; }
-.annotation small { display: block; color: #bababb; font-weight: 400; }
-.rearLabel { left: 50%; bottom: 13%; transform: translateX(-50%); }
-.annotation::before, .rearLabel::before {
+.annotation, .catLabel { translate: 0 -.7em; }
+.annotation { top: 56cqw; right: 70%; text-align: right; }
+.catLabel { top: 22cqw; left: 73%; max-width: 24%; }
+.annotation small, .catLabel small { display: block; color: #bababb; font-weight: 400; }
+.rearLabel { left: 50%; top: 90cqw; transform: translateX(-50%); }
+.annotation::before, .catLabel::before, .rearLabel::before {
   content: '';
   position: absolute;
   background: #fff6;
 }
 .annotation::before { height: 1px; width: 11cqw; left: calc(100% + 1.3cqw); top: .7em; }
+.catLabel::before { height: 1px; width: 11cqw; right: calc(100% + 1.3cqw); top: .7em; }
 .rearLabel::before { width: 1px; height: 10cqw; bottom: calc(100% + 1cqw); left: 50%; }
-.annotation::after, .rearLabel::after {
+.annotation::after, .catLabel::after, .rearLabel::after {
   content: '';
   position: absolute;
   width: 6px;
@@ -71,7 +104,94 @@
   box-shadow: 0 0 0 4px #ffffff15;
 }
 .annotation::after { left: calc(100% + 12.3cqw - 3px); top: calc(.7em - 3px); }
+.catLabel::after { right: calc(100% + 12.3cqw - 3px); top: calc(.7em - 3px); }
 .rearLabel::after { bottom: calc(100% + 11cqw - 3px); left: calc(50% - 3px); }
+/* Keep the Purosangue rear boxes fixed while the centre pipes crossfade. */
+.purosangue .downpipes {
+  --outline: url('/images/partners/capristo-purosangue/sport-cats-mask.svg');
+  width: 32%;
+  top: 3cqw;
+}
+.purosangue .cross {
+  --outline: url('/images/partners/capristo-purosangue/x-pipe-mask.svg');
+  rotate: none;
+  width: 61%;
+  top: 31cqw;
+}
+.purosangue .pipes {
+  --outline: url('/images/partners/capristo-purosangue/straight-mask.svg');
+  width: 74%;
+  top: 27cqw;
+}
+.purosangue .rear {
+  --outline: url('/images/partners/capristo-purosangue/rear-mask.svg');
+  width: 65%;
+  top: 30cqw;
+}
+.purosangue .catLabel { left: 71%; top: 18cqw; }
+.purosangue .annotation { right: 66%; top: 48cqw; }
+.purosangue .rearLabel { top: 92cqw; }
+.builder:has(.purosangue) .controls fieldset p { min-height: 1.55em; }
+.ferrariParts img { mask-size: contain; mask-repeat: no-repeat; }
+.ferrariParts [data-part="v12-downpipes"] { width: 40%; top: 2cqw; }
+.ferrariParts [data-part="v12-x-pipe"] { width: 25%; top: 42cqw; rotate: 90deg; }
+.ferrariParts [data-part="v12-rear-pair"] { width: 70%; top: 43cqw; }
+.ferrariParts[data-car="v12"] .annotation { right: 65%; top: 54cqw; }
+.ferrariParts[data-car="v12"] .catLabel { left: 71%; top: 16cqw; }
+.ferrariParts[data-car="v12"] .rearLabel { top: 91cqw; }
+.ferrariParts [data-part="f8-catalysts"] { width: 53%; top: 1cqw; left: 44%; }
+.ferrariParts [data-part="f8-replacement"] { width: 45%; top: 4cqw; left: 44%; }
+.ferrariParts [data-part="f8-complete"] { width: 92%; top: 23cqw; left: 39%; }
+.ferrariParts[data-car="f8"] .catLabel { top: 25cqw; left: 76%; max-width: 20%; }
+.ferrariParts[data-car="f8"] .annotation { top: 68cqw; right: 71%; max-width: 24%; }
+.ferrariParts [data-part="sf90-downpipes"] { width: 63%; top: -7cqw; left: 41%; }
+.ferrariParts [data-part="sf90-rear"] { width: 56%; top: 44cqw; left: 60%; }
+.ferrariParts[data-car="sf90"] .catLabel { top: 25cqw; left: 76%; max-width: 20%; }
+.ferrariParts[data-car="sf90"] .annotation { top: 70cqw; right: 71%; max-width: 24%; }
+.ferrariParts [data-part="roma-downpipes"] { width: 84%; top: 3cqw; }
+.ferrariParts[data-car="roma"] .rearLabel { top: 83cqw; }
+.ferrariParts[data-car="roma"] .rearLabel::before { height: 24cqw; }
+.ferrariParts[data-car="roma"] .rearLabel::after { bottom: calc(100% + 25cqw - 3px); }
+.purosangue .rearLabel::before, .ferrariParts[data-car="v12"] .rearLabel::before {
+  transform-origin: bottom;
+  height: 20cqw;
+  rotate: -55deg;
+}
+.purosangue .rearLabel::after, .ferrariParts[data-car="v12"] .rearLabel::after {
+  bottom: calc(100% + 12.5cqw - 3px);
+  left: calc(50% - 16.4cqw - 3px);
+}
+.complete296 {
+  position: absolute;
+  left: 8%;
+  top: 7cqw;
+  width: 84%;
+  mask: url('/images/partners/capristo-296/complete-exhaust-mask.svg') center / contain no-repeat;
+}
+.complete296 path { fill: black; opacity: 0; }
+.complete296 path[data-stock="true"] { opacity: .75; }
+.inserts296 { opacity: 0; }
+.inserts296[data-colour="Black"] { opacity: 1; filter: grayscale(1) brightness(.5); }
+.inserts296[data-colour="Silver / Grey"] { opacity: 1; filter: grayscale(1); }
+.ferrari296 .annotation { right: 66%; top: 30cqw; }
+.ferrari296 .catLabel { left: 55%; top: 75cqw; max-width: 40%; }
+.ferrari296 .gpfLabel { left: 77%; top: 55cqw; max-width: 20%; }
+@media (min-width: 841px) {
+  /* Keep the model picker anchored as the number of options changes. */
+  .builder:has(.ferrari296, .purosangue, .ferrariParts) {
+    grid-template-rows: max-content 1fr;
+    --preview-size: min(41vw, 560px);
+  }
+  .studio:has(.ferrari296, .purosangue, .ferrariParts) {
+    align-content: start;
+    min-height: var(--preview-size);
+  }
+  .ferrari296, .purosangue, .ferrariParts { width: min(100%, var(--preview-size)); }
+  .builder:has([data-car="roma"]) { --preview-size: min(34vw, 430px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .complete296 path, .inserts296 { transition: opacity .3s, filter .3s; }
+}
 .controls { grid-area: controls; align-self: start; }
 .controls fieldset { margin: clamp(18px, 1.65vw, 30px) 0 0; padding: 0; border: 0; min-width: 0; }
 .controls legend, .summary > div > span {
@@ -82,6 +202,7 @@
   text-transform: uppercase;
   letter-spacing: .05em;
 }
+.tailpipeNote { display: inline-block; }
 .choices { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
 .choices label {
   display: inline-flex;
@@ -99,9 +220,47 @@
   transition: color .2s, background-color .2s;
 }
 .choices label:hover { background: #333337; }
+.choices label:has(:disabled) { opacity: .45; }
+.choices input:disabled { cursor: default; }
 .choices label:has(:checked) { background: white; color: #121214; }
 .choices label:has(:focus-visible), .review :focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .choices input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.tailpipeFinishes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 1fr);
+  max-width: 460px;
+  column-gap: clamp(12px, 3vw, 32px);
+}
+.swatches { display: flex; gap: 4px; margin: 9px 0 5px; }
+.swatches label { display: grid; place-items: center; position: relative; width: 44px; height: 44px; }
+.swatches input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.swatches span {
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff35;
+  background: linear-gradient(135deg, #414246, #111114 55%, #08080a);
+  pointer-events: none;
+}
+.swatches [data-finish="Carbon"] {
+  /* Sample the woven panel between the two outlets on the 296 fascia. */
+  background:
+    linear-gradient(135deg, #0005, #ffffff12 35%, #0007 85%),
+    url('/images/partners/capristo-296/twin-tailpipes.webp') 50% 59.7% / 800px auto no-repeat;
+}
+.swatches [data-finish="Black chrome-plated aluminium"] {
+  background: linear-gradient(125deg, #090a0d 10%, #50535a 30%, #aaaeb5 39%, #323439 47%, #08090b 67%, #696d74);
+}
+.swatches [data-finish="Silver / Grey"] {
+  background: linear-gradient(130deg, #797d82, #f5f6f7 33%, #a5a8ae 62%, #dadde0);
+}
+.swatches [data-finish="Bronze"] {
+  background: linear-gradient(130deg, #83542e, #edc193 32%, #985f36 70%, #bd8857);
+}
+.swatches input:hover + span { outline: 1px solid #ffffff85; outline-offset: 3px; }
+.swatches input:checked + span { outline: 2px solid white; outline-offset: 3px; }
+.swatches input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; }
+.finishName { font-size: 12px; color: var(--upgrade-muted); }
 .controls fieldset p, .review p { font-size: 13px; line-height: 1.55; color: var(--upgrade-muted); }
 .controls fieldset p { min-height: 3.1em; max-width: 56ch; }
 .summary, .total { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
@@ -141,7 +300,7 @@
   .heading { display: flex; justify-content: space-between; gap: 5px; flex-wrap: wrap; align-items: baseline; margin-bottom: 16px; }
   .heading p { margin: 0; font-size: 12px; }
   .stage { max-height: 380px; justify-items: center; }
-  .assembly { max-width: 540px; }
+  .assembly { max-width: 380px; }
   .choices label { min-height: 44px; padding-inline: 15px; font-size: 12px; }
   .controls fieldset p { font-size: 12px; }
 }
@@ -154,7 +313,29 @@
   .choices label { padding-inline: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rear, .pipes, .cross { transition: opacity .35s, transform .55s cubic-bezier(.2,.75,.25,1); }
+  .assembly img { transition: opacity .35s; }
   .review[open] { animation: appear .23s ease-out; }
 }
 @keyframes appear { from { transform: translateY(10px); opacity: 0; } }
+
+.model {
+  --product-control-radius: 14px;
+  --product-control: #efeff0;
+  --product-muted: #555;
+  --product-action-ink: #18181b;
+  --ink: #161618;
+  --line: #dadadc;
+  margin-top: 20px;
+  width: 100%;
+}
+.model :global(.shop-field) { margin: 0; display: grid; gap: 8px; }
+.model :global(.shop-field) > span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--upgrade-muted); }
+.model button { background: #242426; color: #fff; border-radius: 14px; }
+.model button svg { color: currentColor; }
+.model [role="option"] { cursor: pointer; }
+.thumb { position: relative; display: grid; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; }
+.review small { overflow-wrap: anywhere; }
+@media (max-width: 840px) {
+  .model { margin-top: 10px; }
+}

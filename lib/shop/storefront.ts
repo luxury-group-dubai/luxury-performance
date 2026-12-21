@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { formatDescription } from './description';
+import { consolidatedCapristoCards } from './capristo-product-groups';
 import { normalizeCatalogPhoto, normalizeProductPhotos } from './product-photos';
 import { approvedWheelOffers, applyWheelOffer, wheelOfferCard } from './used-wheel-offers';
 import type { CatalogProduct, Product } from './types';
@@ -26,7 +27,8 @@ export const getCatalog = cache(async () => {
     products.push(...data.products.nodes);
     after = data.products.pageInfo.hasNextPage ? data.products.pageInfo.endCursor : null;
   } while (after);
-  return hydrateWheelCards(products.filter(p => p.productType !== 'Installation Service' && p.vendor !== 'Luxury Performance Parts' && !p.tags.includes('stockroom_set_components')).map(normalizeCatalogPhoto));
+  const listings = products.filter(p => p.productType !== 'Installation Service' && p.vendor !== 'Luxury Performance Parts' && !p.tags.includes('stockroom_set_components'));
+  return hydrateWheelCards(consolidatedCapristoCards(listings).map(normalizeCatalogPhoto));
 });
 export const getProduct = cache(async (handle: string, fresh = false) => {
   let { product } = await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, fresh);
@@ -52,7 +54,7 @@ export const getCollection = cache(async (handle: string) => {
     const { products: page, ...rest } = data.collection; info = rest;
     products.push(...page.nodes); after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
   } while (after);
-  return { ...info!, products: await hydrateWheelCards(products.map(normalizeCatalogPhoto)) };
+  return { ...info!, products: await hydrateWheelCards(consolidatedCapristoCards(products).map(normalizeCatalogPhoto)) };
 });
 export const getCollections = cache(async () => {
   const result: { handle: string; title: string }[] = []; let after: string | null = null;

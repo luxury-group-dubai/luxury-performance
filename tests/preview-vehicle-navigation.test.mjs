@@ -327,6 +327,26 @@ test('model aliases share a vehicle card while preserving supplier-specific fitm
   }
 });
 
+test('CAPRISTO 308 groups QV body styles by market and accepts the old version links', () => {
+  const { multiMakeCatalogue } = load(resolve(root, 'lib/shop/multi-make-catalogue.ts'));
+  const { capristoVersionKey, matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
+  const exhaust = (handle, ...fits) => listing(handle, 'Capristo', 'ferrari', '308', fits.map(f => 'fit_308_' + f));
+  const { makes, fitments, products } = multiMakeCatalogue([
+    exhaust('us', 'gtb_qv_us_version', 'gts_qv_us_version'),
+    exhaust('carb', 'gtb_carburatore'),
+    exhaust('qv', 'gtb_qv', 'gts_qv'),
+  ], 'capristo');
+  const model = makes[0].models[0];
+  assert.deepEqual(model.versions.map(v => v.name), ['GTB Carburettor', 'GTB / GTS QV', 'GTB / GTS QV (US Spec)']);
+  const results = (...version) => products.filter(item => matchesFitment(fitments, item.handle,
+    { generation: [model.key], version: version.map(capristoVersionKey), body_style: [] })).map(item => item.handle).sort();
+  assert.deepEqual(model.versions.map(v => results(v.key)), [['carb'], ['qv'], ['us']]);
+  assert.deepEqual(results('308_gts_qv', '308_gtb_qv_us_version'), ['qv', 'us']);
+  assert.deepEqual(results('ferrari-308:308_gts_qv_us_version'), ['us']);
+  assert.equal(fitments.byHandle.us.length, 1);
+  assert.equal(capristoVersionKey('328_gts_qv'), '328_gts_qv');
+});
+
 test('CAPRISTO merges equivalent Huracán LP tags and keeps unassigned controls out of vehicle results', () => {
   const { multiMakeCatalogue } = load(resolve(root, 'lib/shop/multi-make-catalogue.ts'));
   const { matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
@@ -775,4 +795,23 @@ test('FI, Valvetronic and CAPRISTO model aliases share a single vehicle destinat
     assert.deepEqual(choices.map(item => item.slug), [model]);
     assert.equal(vehicleParts(parts,make,model).length, 2);
   }
+});
+
+test('CAPRISTO Cayenne grouped systems keep E2 phases and E3 downpipe restrictions', () => {
+  const { porscheFitments, needsCayenneConfirmation } = load(resolve(root, 'lib/shop/porsche-fitments.ts'));
+  const product = (slug, ...tags) => listing('capristo-porsche-cayenne-' + slug, 'Capristo', 'porsche', 'cayenne', tags);
+  const parts = [
+    product('92a-turbo-rear-muffler', 'fit_92a_turbo', 'fit_92a_turbo_facelift', 'fit_92a_turbo_s_vor_facelift', 'fit_92a_turbo_s_facelift'),
+    product('92a-gts-rear-muffler', 'fit_92a_gts', 'fit_92a_gts_vor_facelift'),
+    product('po536-sport-downpipes', 'fit_po536_cayenne_cayenne'),
+    product('po536-single-pipe-exhaust', 'fit_po536_e_hybrid_singlepipe'),
+  ];
+  const fits = porscheFitments(parts, 'cayenne');
+  const rows = i => fits.byHandle[parts[i].handle];
+  assert.deepEqual(rows(0).map(r => r.generation + ':' + r.version).sort(),
+    ['e2-1:turbo', 'e2-1:turbo-s', 'e2-2:turbo', 'e2-2:turbo-s']);
+  assert.deepEqual(rows(1), [{ generation: 'e2-1', version: 'gts', body_style: 'suv' }]);
+  assert.deepEqual(rows(2).map(r => r.generation), ['e3-1', 'e3-2']);
+  assert.ok(needsCayenneConfirmation('cayenne', parts[2].handle));
+  assert.deepEqual(rows(3).map(r => r.generation), ['e3-1']);
 });

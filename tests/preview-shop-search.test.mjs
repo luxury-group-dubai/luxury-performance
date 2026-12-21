@@ -68,6 +68,17 @@ test('all-results links use the production search route and preserve special cha
 const { searchDirectory } = load(resolve(root, 'app/preview/shop/search.ts'));
 const { searchProducts } = load(resolve(root, 'lib/shop/search.ts'));
 
+test('Live CAPRISTO groups replace only their own sources and keep SKU search working', () => {
+  const { consolidatedCapristoCards } = load(resolve(root, 'lib/shop/capristo-product-groups.ts'));
+  const card = handle => ({ handle, title: 'Midpipes', vendor: 'Capristo', tags: [] });
+  const originals = ['capristo-02fe14903004', 'capristo-02fe14903005', 'capristo-02fe14903010'].map(card);
+  const group = card('capristo-ferrari-12cilindri-midpipes');
+  assert.deepEqual(consolidatedCapristoCards(originals), originals);
+  const visible = consolidatedCapristoCards([...originals, group]);
+  assert.deepEqual(visible, [originals[2], group]);
+  for (const sku of ['02FE14903004', '02FE14903005']) assert.deepEqual(searchProducts(visible, sku), [group]);
+});
+
 test('global search uses the main directories without duplicating model results by supplier', () => {
   assert.equal(searchDirectory(models, 'novitec').brands[0].href.split('#')[0], '/brands/novitec');
   assert.equal(searchDirectory(models, 'wheels').categories[0].href, '/categories/wheels');

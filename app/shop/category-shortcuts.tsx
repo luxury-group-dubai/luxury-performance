@@ -42,6 +42,9 @@ function examples(group: ListingProduct[], leading: Set<ListingProduct>) {
 export function CategoryShortcuts({ programme, products, categoryOf, renderCard }: Props) {
   const params = useSearchParams();
   const path = usePathname();
+  const heading = <h2 className={s.products}>{programme} products</h2>;
+  if (path === '/brands/capristo') return heading;
+
   const groups = new Map<string, ListingProduct[]>();
   for (const product of products) {
     const key = categoryOf(product);
@@ -50,7 +53,6 @@ export function CategoryShortcuts({ programme, products, categoryOf, renderCard 
     else groups.set(key, [product]);
   }
   const categories = lxpCategories.filter(({ slug }) => groups.has(slug));
-  const heading = <h2 className={s.products}>{programme} products</h2>;
   if (categories.length < 2) return heading;
 
   const leading = new Set(products.slice(0, 4));

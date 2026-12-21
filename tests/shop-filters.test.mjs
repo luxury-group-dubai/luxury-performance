@@ -72,6 +72,20 @@ test('All combines stock groups once per product and preserves fitment, variants
   assert.deepEqual(group.fitments.byHandle.c, [{ generation: 'lamborghini-urus' }]);
 });
 
+test('CAPRISTO dropdown search matches grouped vehicle names without changing selections or counts', () => {
+  const { searchVehicleOptions } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
+  const options = [
+    { name: 'Coupé', slug: 'ferrari-12cilindri:coupe', group: '12Cilindri', count: 2 },
+    { name: 'Coupé', slug: 'lamborghini-huracan:coupe', group: 'Huracán', count: 3 },
+    { name: 'SF90', slug: 'ferrari-sf90', count: 0 },
+  ];
+  assert.deepEqual(searchVehicleOptions(options, 'huracan coupe'), [options[1]]);
+  assert.deepEqual(searchVehicleOptions(options, 'COUPE'), options.slice(0, 2));
+  assert.deepEqual(searchVehicleOptions(options, 'SF-90'), [options[2]]);
+  assert.deepEqual(searchVehicleOptions(options, 'nothing'), []);
+  assert.equal(searchVehicleOptions(options, '  '), options);
+});
+
 test('changing stock condition retains selected vehicles without broadening an empty match', () => {
   const { matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
   const product = { id: 'a', handle: 'a', vendor: 'Valvetronic Designs', title: 'Exhaust',

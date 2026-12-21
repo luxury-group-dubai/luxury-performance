@@ -27,10 +27,12 @@ export function needs992Confirmation(model: string, handle: string) {
 const cayenneE31 = new Set(['009', '011', '012', '013', '017', '029', '030', '031', '032',
   '033', '034', '037', '038', '039', '040'].map(code => 'capristo-02po07703' + code));
 
+const groupedCayenneDownpipes = 'capristo-porsche-cayenne-po536-sport-downpipes';
+
 // These single-turbo downpipes are also listed by a dealer for E3 II.
 // https://www.wydechowe.pl/porsche-3-0-e3-ii-cayenne-e-hybrid-s-e-hybrid
 export function needsCayenneConfirmation(model: string, handle: string) {
-  return model === 'cayenne' && (handle === 'capristo-02po07703013' || handle === 'capristo-02po07703033');
+  return model === 'cayenne' && (handle === groupedCayenneDownpipes || handle === 'capristo-02po07703013' || handle === 'capristo-02po07703033');
 }
 
 export function porscheFitments(products: CatalogProduct[], model: string): PorscheFitments {
@@ -46,7 +48,10 @@ export function porscheFitments(products: CatalogProduct[], model: string): Pors
       application[field] = key;
       if (!options[field].some(item => item.slug === key)) options[field].push({ slug: key, name });
     }
-    (byHandle[product.handle] ??= []).push(application);
+    const rows = byHandle[product.handle] ??= [];
+    // Distinct factory exhaust layouts can resolve to the same catalogue trim.
+    if (!rows.some(row => row.generation === application.generation && row.version === application.version
+      && row.body_style === application.body_style)) rows.push(application);
   }
 
   // Use the TECHART picker's actual lineup and its body-specific approvals.
@@ -81,7 +86,9 @@ export function porscheFitments(products: CatalogProduct[], model: string): Pors
       if (model === 'cayenne' && fit.generation === '92a') {
         // CAPRISTO 017-series Turbo and GTS entries also have unsuffixed tags.
         const original = fit.key.endsWith('_vor_facelift') || product.handle === 'capristo-02po01703001'
-          || product.handle === 'capristo-02po01703003';
+          || product.handle === 'capristo-02po01703003'
+          || product.handle === 'capristo-porsche-cayenne-92a-gts-rear-muffler'
+          || (product.handle === 'capristo-porsche-cayenne-92a-turbo-rear-muffler' && fit.key === '92a_turbo');
         const facelift = !original && fit.key.endsWith('_facelift');
         if (original || facelift) {
           add(product, original ? 'E2.1' : 'E2.2', fit.version.replace(/ (Pre-facelift|Facelift)$/, ''), 'SUV');
@@ -98,7 +105,7 @@ export function porscheFitments(products: CatalogProduct[], model: string): Pors
       const style = /\bCoup[eé]\b/i.test(fit.version) ? 'Coupé' : /\bCabriolet\b/i.test(fit.version) ? 'Cabriolet'
         : /^Targa\b/.test(fit.version) ? 'Targa' : /\bSUV\b/i.test(fit.version) ? 'SUV' : undefined;
       if (model === 'cayenne' && fit.generation === 'po536') {
-        if (cayenneE31.has(product.handle)) {
+        if (cayenneE31.has(product.handle) || product.handle.startsWith('capristo-porsche-cayenne-po536-')) {
           if (name === 'Turbo Gt') name = 'Turbo GT';
           const body = name === 'Turbo GT' ? 'Coupé' : style ?? (fit.version === name + ' ' + name ? 'SUV' : undefined);
           add(product, 'E3.1', name, body);

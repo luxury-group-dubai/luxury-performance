@@ -15,6 +15,8 @@ const held = new Set(['review_fitment', 'fitment_pending', 'universal', 'fit_uni
 // application for each version rather than relying on the parent model tag.
 const capristoBodies: Record<string, string[]> = {
   '12cilindri/coupe': ['12cilindri_12cilindri'],
+  '488/spider': ['488_spider', '488_gts'],
+  '488/pista': ['488_pista', '488_pista_488'],
   'roma/coupe': ['roma_roma'],
   '812/superfast': ['812_superfast_with_opf', '812_superfast_without_opf'],
 };

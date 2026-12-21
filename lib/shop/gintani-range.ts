@@ -35,10 +35,23 @@ export function gintaniProductHandle(photo: string) {
   return `gintani-${photo.replace(/-cutout$/, '')}`;
 }
 
-const makeByHandle = new Map<string, string>(
-  gintaniRange.flatMap(({ make, systems }) => systems.map(([photo]) => [gintaniProductHandle(photo), make] as const)),
+const systemsByHandle = new Map(
+  gintaniRange.flatMap(({ make, systems }) => systems.map(([photo, model]) =>
+    [gintaniProductHandle(photo), { make, photo, model }] as const)),
 );
 
 export function gintaniRangeMake(handle: string) {
-  return makeByHandle.get(handle);
+  return systemsByHandle.get(handle)?.make;
+}
+
+export function gintaniCard(handle: string, title: string) {
+  const system = systemsByHandle.get(handle);
+  if (!system) return;
+  // Keep the model and version visible before the two-line title truncates.
+  const suffix = ` for ${system.make} ${system.model}`;
+  return {
+    cardTitle: title.toLowerCase().endsWith(suffix.toLowerCase())
+      ? `${system.model} ${title.slice(0, -suffix.length)}` : title,
+    featuredImage: { url: `/images/partners/gintani/gintani-${system.photo}.webp`, altText: null },
+  };
 }
