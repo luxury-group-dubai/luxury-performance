@@ -1,9 +1,12 @@
 import Image from 'next/image';
+import { ProductBadgeRibbon } from './product-badge-ribbon';
+import { CategoryIcon } from './category-icon';
+import { lxpCategoryOf } from '@/lib/shop/lxp-categories';
 import { ManufacturerLogo } from './manufacturer-logo';
 import { brandMenu, vehicleMenu } from '@/lib/shop-navigation';
 import { valvetronicVehicles as vehicleBrands } from '@/lib/valvetronic-vehicles';
 import { valvetronicVehicles as verifiedValvetronicVehicles } from '@/lib/shop/valvetronic-fitment';
-import { label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
+import { categoryOf, label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
 import { gintaniRangeMake } from '@/lib/shop/gintani-range';
 import { stockMakes } from '@/lib/shop/stock-makes';
 import type { CatalogProduct } from '@/lib/shop/types';
@@ -14,7 +17,7 @@ const menuVendors = new Map(brandMenu.map(brand => [compactKey(brand.name), bran
 const supplierNames = new Map(suppliers.map(brand => [brand.slug, brand.name]));
 const knownMakes = new Set([
   ...vehicleBrands.map(brand => brand.make ?? brand.mark.replaceAll('-', '_')),
-  ...vehicleMenu.map(brand => new URLSearchParams(brand.href.split('?')[1]).get('make')),
+  ...vehicleMenu.map(brand => brand.make),
   'alfa_romeo', 'alpina', 'bentley', 'jaguar',
 ]);
 const excludedFitment = new Set(['fitment_pending', 'fit_universal', 'universal']);
@@ -59,10 +62,11 @@ export function ShopProductCardBrands({ product, glass = false }: { product: Cat
   const name = mark?.label ?? vendorName;
   const makes = makeKeys(product, supplier);
   const showVendor = name && !makes.some(make => compactKey(label(make)) === compactKey(name));
-  if (!showVendor && !makes.length) return null;
+  const category = categoryOf(product);
+  const { slug } = lxpCategoryOf(product);
 
-  return <div className={styles.brands} data-glass={glass || undefined}>
-    {showVendor && <span className={styles.pill}>
+  return <ProductBadgeRibbon glass={glass}>
+    {showVendor && <span className={styles.pill} data-vendor={mark ? true : undefined}>
       {mark && <Image src={mark.src} alt="" width={64} height={24} sizes={mark.wordmark ? '56px' : key === 'valvetronic' ? '72px' : '24px'} data-supplier={key} data-ink={mark.ink || undefined} className={mark.wordmark ? styles.wordmark : styles.symbol} />}
       <span className={mark?.wordmark ? styles.screenReaderName : styles.name}>{name}</span>
     </span>}
@@ -70,5 +74,9 @@ export function ShopProductCardBrands({ product, glass = false }: { product: Cat
       <span className={styles.carLogo} aria-hidden="true"><ManufacturerLogo make={make} name={label(make)} preferEmblem paper={!glass} emblemSizes="24px" /></span>
       <span className={styles.name}>{label(make)}</span>
     </span>)}
-  </div>;
+    <span className={styles.pill} data-category={slug}>
+      <CategoryIcon slug={slug} />
+      <span className={styles.name}>{category}</span>
+    </span>
+  </ProductBadgeRibbon>;
 }

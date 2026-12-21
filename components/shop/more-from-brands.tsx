@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { LogoOnPaperFilter } from '@/components/logo-on-paper-filter';
 import { partners } from '@/lib/partners';
@@ -18,22 +18,25 @@ function BrandTile({ href, name, children }: { href: string; name: string; child
 }
 
 type Props = {
-  supplier?: string;
+  supplier?: string | readonly string[];
   makes: readonly { key: string; name: string }[];
   id?: string;
   className?: string;
   dark?: boolean;
+  compact?: boolean;
 };
 
-export function MoreFromBrands({ supplier, makes, id = 'model-brand-links', className, dark = false }: Props) {
-  const partner = supplier && partners.find(item => item.slug === supplier || item.supplier === supplier);
-  if (!partner && !makes.length) return null;
+export function MoreFromBrands({ supplier, makes, id = 'model-brand-links', className, dark = false, compact = false }: Props) {
+  const suppliers = new Set(typeof supplier === 'string' ? [supplier] : supplier);
+  const brands = partners.filter(item => suppliers.has(item.slug) || (item.supplier && suppliers.has(item.supplier)));
+  if (!brands.length && !makes.length) return null;
 
-  return <nav id={id} className={[styles.brands, className].filter(Boolean).join(' ')} data-surface={dark ? 'dark' : 'paper'} aria-label="More from these brands">
-    {partner && <BrandTile href={`/upgrades/${partner.slug}`} name={partner.name}>
-      {!dark && <LogoOnPaperFilter id="product-logo-on-paper" />}
+  return <nav id={id} className={[styles.brands, className].filter(Boolean).join(' ')} data-surface={dark ? 'dark' : 'paper'}
+    data-compact={compact || undefined} data-multiple={brands.length > 1 || undefined} aria-label="More from these brands">
+    {brands.map((partner, index) => <BrandTile key={partner.slug} href={`/brands/${partner.slug}`} name={compact && partner.slug === 'valvetronic' ? 'Valvetronic' : partner.name}>
+      {!dark && index === 0 && <LogoOnPaperFilter id="product-logo-on-paper" />}
       <BrandArtwork brand={partner.slug} labelled={false} sizes="(max-width: 700px) 150px, 220px" loading="lazy" />
-    </BrandTile>}
+    </BrandTile>)}
     {makes.length > 0 && <div className={styles.carBrands}>
       {makes.map(({ key, name }) => <BrandTile key={key} href={carBrandPath(key)} name={name}>
         <ManufacturerLogo make={key} name={name} preferEmblem paper={!dark} />

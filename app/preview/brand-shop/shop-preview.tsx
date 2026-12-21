@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { SearchDestinationLabel, SearchResultPhoto, VehicleSearchResultLabel } from '@/components/shop/search-destination-label';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Search, X, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Search, X } from '@/components/icons';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { BrandPartnerLink } from '@/components/shop/brand-partner-link';
 import { MoreFromBrands } from '@/components/shop/more-from-brands';

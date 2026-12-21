@@ -1,4 +1,5 @@
-import { Phone } from 'lucide-react';
+import { carMakes } from '@/lib/shop/car-makes';
+import { Phone } from '@/components/icons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { contact } from '@/lib/content';
@@ -15,14 +16,6 @@ import { WhatsAppIcon } from './whatsapp-icon';
 import styles from './footer.module.css';
 
 const businessName = 'Luxury Performance Auto Spare Parts Trading LLC';
-
-// Match /brands without loading the entire Shopify catalogue in the root layout.
-const carMakes = [
-  'alfa_romeo', 'alpina', 'aston_martin', 'audi', 'bentley', 'bmw', 'chevrolet',
-  'dodge', 'ferrari', 'ford', 'honda', 'jaguar', 'lamborghini', 'lexus', 'lotus',
-  'maserati', 'mclaren', 'mercedes', 'nissan', 'porsche', 'range_rover', 'rolls_royce',
-  'subaru', 'toyota', 'volkswagen',
-];
 
 // Mirrors the payment icons in LXP Forged’s Shopify footer.
 const paymentMethods = [
@@ -51,7 +44,7 @@ export function Footer() {
             <a className={styles.email} href={`mailto:${contact.email}`}>{contact.email}</a>
             <div className={styles.socials}>
               <a href={`tel:${contact.telephone}`} aria-label={`Call ${contact.phone}`} title="Call us">
-                <Phone size={18} strokeWidth={1.7} aria-hidden="true" />
+                <Phone size={18} aria-hidden="true" />
               </a>
               <SocialLinks includeWhatsApp={false} />
             </div>
@@ -70,23 +63,24 @@ export function Footer() {
           <div className={styles.sitemap}>
             <FooterGroup title="Discover" className={styles.navigation}>
               <Link href="/shop">Shop <ActionArrow size={15} /></Link>
-              <Link href="/shop/in-stock" prefetch={false}>In stock</Link>
+              <Link href="/categories">Categories</Link>
+              <Link href="/in-stock" prefetch={false}>In stock</Link>
               <Link href="/tuning">Tuning</Link>
               <Link href="/about">About</Link>
               <Link href="/news">News</Link>
               <Link href="/contact">Contact</Link>
             </FooterGroup>
-            <FooterGroup title="Upgrades">
+            <FooterGroup title="Brands">
               {partners.filter(partner => !partner.stockOnly).map(({ slug, name }) => (
-                <Link key={slug} href={`/upgrades/${slug}`} prefetch={false}>{name}</Link>
+                <Link key={slug} href={`/brands/${slug}`} prefetch={false}>{name}</Link>
               ))}
-              <Link href="/upgrades" className={styles.all}>All upgrades <ActionArrow size={14} /></Link>
+              <Link href="/brands" className={styles.all}>All brands <ActionArrow size={14} /></Link>
             </FooterGroup>
-            <FooterGroup title="Brands" className={styles.brands}>
+            <FooterGroup title="Vehicles" className={styles.brands}>
               {carMakes.map(make => (
                 <Link key={make} href={carBrandPath(make)} prefetch={false}>{label(make)}</Link>
               ))}
-              <Link href="/brands" className={styles.all}>All brands <ActionArrow size={14} /></Link>
+              <Link href="/vehicles" className={styles.all}>All vehicles <ActionArrow size={14} /></Link>
             </FooterGroup>
             <FooterGroup title="Store policies">
               {policyDefinitions.map(({ slug, label }) => (
@@ -97,19 +91,17 @@ export function Footer() {
           </div>
         </div>
 
-        <div className={`footer-bottom ${styles.bottom}`}>
-          <HomeLink className={styles.wordmark} aria-label="Luxury Performance home">
-            <Image src="/brand/lxp-white.svg" alt="Luxury Performance" width={1088} height={280} />
-          </HomeLink>
-          <div className={styles.credits} data-widget-obstacle>
-            <div className={styles.payments} role="group" aria-label="Accepted payment methods">
-              {paymentMethods.map(([icon, name]) => (
-                <Image key={icon} src={`/brand/payments/${icon}.svg`} alt={name} title={name} width={38} height={24} />
-              ))}
-            </div>
-            <span>The Performance Division of The Luxury Group Dubai</span>
-            <span>© {new Date().getFullYear()} {businessName}</span>
+        <HomeLink className={styles.wordmark} aria-label="Luxury Performance home">
+          <Image src="/brand/lxp-white.svg" alt="Luxury Performance" width={1088} height={280} />
+        </HomeLink>
+        <div className={`footer-bottom ${styles.bottom}`} data-widget-obstacle>
+          <span>The Performance Division of The Luxury Group Dubai</span>
+          <div className={styles.payments} role="group" aria-label="Accepted payment methods">
+            {paymentMethods.map(([icon, name]) => (
+              <Image key={icon} src={`/brand/payments/${icon}.svg`} alt={name} title={name} width={38} height={24} />
+            ))}
           </div>
+          <span>© {new Date().getFullYear()} {businessName}</span>
         </div>
       </div>
     </footer>

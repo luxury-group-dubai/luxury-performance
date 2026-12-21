@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/icons';
 import { ActionArrow } from '@/components/action-arrow';
 import type { ProductDetailsContent, ProductDetailsPanel } from '@/lib/shop/types';
 import { ProductDetailsTabs, type DetailTab } from './product-details-tabs';

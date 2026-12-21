@@ -1,7 +1,7 @@
 'use client';
 import '@/app/home-sections.css';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, Pause, Play } from 'lucide-react';
+import { ArrowDown, Pause, Play } from '@/components/icons';
 import { Reveal } from './reveal';
 
 export function SignatureFlow() {

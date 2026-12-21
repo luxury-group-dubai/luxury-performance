@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 
 export type CatalogChoiceOption = readonly [value: string, label: string, details?: { count: number; disabled?: boolean }];
 

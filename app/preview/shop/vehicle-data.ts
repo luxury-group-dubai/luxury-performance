@@ -1,14 +1,25 @@
 import { verifiedProductApplications } from '@/lib/shop/product-applications';
-import { shopBrandHref, shopPathFilters } from '@/lib/shop/routes';
+import { shopBrandHref, shopPathFilters, supplierVehicleHref } from '@/lib/shop/routes';
 import { brandMenu } from '@/lib/shop-navigation';
 import { filterProducts, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
-import { novitecModelFamily, novitecModelName } from '@/lib/shop/novitec-models';
-import { novitecListedVariants } from '@/lib/shop/novitec-variants';
+import { novitecModelFamily, novitecModelName, novitecModelPickerCover, novitecShopProfile } from '@/lib/shop/novitec-models';
+import { hasNovitecProgramme, novitecListedVariants } from '@/lib/shop/novitec-variants';
 import type { CatalogProduct } from '@/lib/shop/types';
-import { vehicleManufacturers, vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
+import { vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
 import { brandMakes, brandVehicleName, prepareBrandCatalogue } from './brand-catalogue';
 import { valvetronicVehicles } from '@/lib/shop/valvetronic-fitment';
 import { vehicleModelProfile } from './model-profile';
+import { matchesVehicleModel, matchesVehicleVersion, modelOnlyExhausts, vehicleParts } from '@/lib/shop/vehicle-parts';
+
+// Keep the full catalogue's model families when only one version matches a category.
+export function compatibleVehicles(make: string, models: VehicleChoice[], products: CatalogProduct[]) {
+  return models.flatMap(model => {
+    const matches = (choice: VehicleChoice) => vehicleParts(products, make, choice.slug, choice.body).length > 0;
+    if (!model.variants) return matches(model) ? [model] : [];
+    const variants = model.variants.filter(matches);
+    return variants.length || modelOnlyExhausts(products, make, model.slug).length ? [{ ...model, variants }] : [];
+  });
+}
 
 export function productFitmentNavigation(product: CatalogProduct, fitmentHtml = '') {
   if (product.tags.some(tag => ['review_fitment', 'fitment_pending', 'universal', 'fit_universal'].includes(tag)) ||
@@ -16,7 +27,8 @@ export function productFitmentNavigation(product: CatalogProduct, fitmentHtml = 
 
   const [prepared] = prepareBrandCatalogue([product]);
   const choices = buildVehicleChoices([prepared]);
-  const directoryMakes = vehicleManufacturers(choices);
+  // A shared part can establish both makes without establishing every make/model pair.
+  const directoryMakes = brandMakes([prepared]).filter(make => Object.hasOwn(choices, make.key));
   const isValvetronic = supplierOf(product) === 'valvetronic';
   const sourceVehicles = isValvetronic ? valvetronicVehicles(product) : undefined;
   const explicitMakes = tagsFor(product, 'make');
@@ -42,20 +54,24 @@ export function productFitmentNavigation(product: CatalogProduct, fitmentHtml = 
       if (!choice) return [];
       const scope = shopPathFilters(choice.href);
       if (!scope.make || !scope.model) return [];
-      const href = shopBrandHref(supplier, { make: scope.make, model: scope.model });
+      const href = supplier === 'novitec' && hasNovitecProgramme(scope.make, scope.model)
+        ? supplierVehicleHref(supplier, scope.make, scope.model)
+        : shopBrandHref(supplier, { make: scope.make, model: scope.model });
       return [{ href, name: `${make.name} ${(make.key === 'bmw' ? model.name.replace(/(\d)I$/, '$1i') : model.name)}` }];
     });
   });
   return { makes, models };
 }
 
-export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices {
+export function buildVehicleChoices(products: CatalogProduct[], artwork: 'factory' | 'novitec' = 'factory'): VehicleChoices {
   // Collectibles describe the model they depict, not a compatible vehicle.
   const parts = products.filter(product => supplierOf(product) !== 'collectibles');
   return Object.fromEntries(brandMakes(parts).map(({ key: make }) => {
     const inventory = parts.filter(product => tagsFor(product, 'make').includes(make));
     const modelTags = new Map<string, Set<string>>();
-    for (const tag of new Set(inventory.flatMap(product => tagsFor(product, 'model')))) {
+    const tags = inventory.flatMap(product => tagsFor(product, 'model').filter(tag =>
+      tagsFor(product, 'make').length === 1 || matchesVehicleModel(product, make, vehicleModelKey(make, tag))));
+    for (const tag of new Set(tags)) {
       const family = novitecModelFamily(make, tag) ?? tag;
       const model = vehicleModelKey(make, family);
       const aliases = modelTags.get(model) ?? new Set<string>();
@@ -66,9 +82,20 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
       return suppliers.filter(supplier => supplier.slug !== 'collectibles').flatMap(supplier => {
         const brandModel = supplier.slug === 'novitec' || model === '812' ? model : tag;
         let filters = { brand: supplier.slug, make, model: brandModel, ...(body ? { body } : {}) };
-        const originalLamborghini = make === 'lamborghini' && (model === 'aventador' && body === 'coupe' || model === 'huracan' && body === 'base');
-        if (supplier.slug !== 'novitec' && originalLamborghini && !filterProducts(inventory, filters).length) {
+        if (supplier.slug === 'fi-exhaust') {
+          const found = inventory.some(item => supplierOf(item) === supplier.slug && (body
+            ? matchesVehicleVersion(item, make, model, body) : matchesVehicleModel(item, make, model)));
+          if (!found) return [];
+          return [{ slug: supplier.slug, name: supplier.name, artwork: supplier.slug,
+            href: supplierVehicleHref(supplier.slug, make, model, body) }];
+        }
+        if (supplier.slug === 'gintani') {
           filters = { brand: supplier.slug, make, model };
+          if (!filterProducts(inventory, filters).some(item => body
+            ? matchesVehicleVersion(item, make, model, body) : matchesVehicleModel(item, make, model))) return [];
+        } else if (body && make !== 'ferrari' && supplier.slug !== 'novitec') {
+          filters = { brand: supplier.slug, make, model };
+          if (!filterProducts(inventory, filters).some(item => matchesVehicleVersion(item, make, model, body))) return [];
         }
         if (!filterProducts(inventory, filters).length) {
           const alias = !body && [...(modelTags.get(model) ?? [])].find(model =>
@@ -82,9 +109,16 @@ export function buildVehicleChoices(products: CatalogProduct[]): VehicleChoices 
     }
     const models: VehicleChoice[] = [...modelTags.keys()].map(slug => {
       const family = novitecListedVariants(make, slug);
-      const profile = vehicleModelProfile(make, slug);
-      const variants = family.map(variant => ({ slug, body: variant.key, name: variant.name, profile: vehicleModelProfile(make, slug, variant.key), brands: brandsFor(slug, variant.key, variant.tag) })).filter(variant => variant.brands.length);
-      return { slug, profile, name: family.length ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS'), brands: variants.length ? [] : brandsFor(slug), ...(variants.length ? { variants } : {}) };
+      // Only NOVITEC's own catalogue should illustrate the tuner builds and body variants.
+      const profile = artwork === 'novitec' ? novitecModelPickerCover(make, slug) : vehicleModelProfile(make, slug);
+      const variants = family.map(variant => ({
+        slug, body: variant.key, name: variant.name,
+        profile: artwork === 'novitec' ? novitecShopProfile(slug, variant.key)?.src : undefined,
+        brands: brandsFor(slug, variant.key, variant.tag),
+      })).filter(variant => variant.brands.length);
+      const displayName = family.length || (make === 'ferrari' && slug === 'daytona_sp3') || (make === 'mclaren' && slug === 'gt') ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS');
+      const name = make === 'bmw' ? displayName.replace(/(\d)I$/, '$1i').replace(/^I8$/, 'i8').replace(/^Xm$/, 'XM') : displayName;
+      return { slug, profile, name, brands: variants.length ? [] : brandsFor(slug), ...(variants.length ? { variants } : {}) };
     }).filter(model => model.variants?.length || model.brands.length).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
     return [make, models];
   }));

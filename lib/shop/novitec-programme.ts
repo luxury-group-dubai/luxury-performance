@@ -1,4 +1,5 @@
 import publishedOrder from './novitec-programme-order.json';
+import mclarenOrder from './novitec-mclaren-programme-order.json';
 import lamborghiniOrder from './novitec-lamborghini-programme-order.json';
 import rollsRoyceOrder from './novitec-rolls-royce-programme-order.json';
 import { categoryOf, supplierOf, tagsFor, type Filters } from './taxonomy';
@@ -27,9 +28,9 @@ export function novitecArticleNumbers(value: string) {
   return [...new Set(numbers)];
 }
 
-type Programme = { source: string; sections: { name: string; entries: { title: string; article: string }[] }[] };
-const programmes: Record<string, Programme> = { ...publishedOrder.models, ...lamborghiniOrder, ...rollsRoyceOrder };
-const aliases: Record<string, string> = { '12cilindri': '12cilindri_coupe', urus: 'urus_original', cullinan: 'cullinan_series_i' };
+type Programme = { source: string; sections: { name: string; entries: { title?: string; article: string }[] }[] };
+const programmes: Record<string, Programme> = { ...publishedOrder.models, ...mclarenOrder, ...lamborghiniOrder, ...rollsRoyceOrder };
+const aliases: Record<string, string> = { '750s_coupe': '750s', artura_coupe: 'artura', artura_spider: 'artura', '12cilindri': '12cilindri_coupe', urus: 'urus_original', cullinan: 'cullinan_series_i' };
 
 export function prepareNovitecProgramme(products: CatalogProduct[], model: string) {
   const programme = programmes[aliases[model] ?? model];

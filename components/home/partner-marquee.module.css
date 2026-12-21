@@ -1,7 +1,7 @@
 .section {
-  background: var(--home-intro-bg, #101112);
-  color: #f2f0eb;
-  padding-block: clamp(56px, 5vw, 80px) 24px;
+  margin-inline: calc(-1 * var(--pad));
+  margin-top: clamp(32px, 3vw, 52px);
+  scroll-margin-top: var(--site-header-height);
 }
 .heading {
   display: flex;
@@ -46,7 +46,7 @@
   justify-content: center;
   width: 210px;
   height: 64px;
-  opacity: .88;
+  opacity: .74;
 }
 .noscriptLogo { position: absolute; inset: 0; margin: auto; }
 .logo:focus-visible { opacity: 1; outline: 2px solid #b9a77f; outline-offset: -2px; }

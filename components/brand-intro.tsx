@@ -1,4 +1,5 @@
 'use client';
+import { ArrowUpRight } from '@/components/icons';
 import { useEffect, useRef } from 'react';
 
 const letters = {
@@ -55,7 +56,7 @@ export function BrandIntro() {
         // Automatic playback must not turn the logo into a focused control.
         const target = previousFocus?.isConnected && previousFocus !== document.body && !overlay.current?.contains(previousFocus)
           ? previousFocus
-          : keyboardInteraction ? document.querySelector<HTMLElement>('.site-header .brand') : null;
+          : keyboardInteraction ? document.querySelector<HTMLElement>('.site-header a[href="/"]') : null;
         if (target) target.focus({ preventScroll: true });
         else (document.activeElement as HTMLElement | null)?.blur();
       }
@@ -154,6 +155,6 @@ export function BrandIntro() {
       </svg>
     </div></div>
     <div className="intro-caption" aria-hidden="true"><span>LUXURY PERFORMANCE</span><span className="intro-caption-rule" /><span>BEYOND ORDINARY.</span></div>
-    <div className="intro-bottomline"><span aria-hidden="true">PRECISION IN EVERY DETAIL.</span><button type="button">Skip intro <span aria-hidden="true">↗</span></button></div>
+    <div className="intro-bottomline"><span aria-hidden="true">PRECISION IN EVERY DETAIL.</span><button type="button">Skip intro <ArrowUpRight size={18} /></button></div>
   </div>;
 }

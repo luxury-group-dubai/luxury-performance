@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/icons';
 import { NewsCard } from '@/components/news-card';
 import { newsArticles } from '@/lib/news';
 import { newsCategories, newsStoryTags, storyTypes } from '@/lib/news-taxonomy';
@@ -57,7 +57,7 @@ export default async function NewsArchive({ searchParams }: {
         <p className={styles.archiveCount} aria-live="polite">{results.length} {results.length === 1 ? 'story' : 'stories'}</p>
         {results.length ? (
           <div className={`${styles.grid} ${styles.archiveGrid}`}>
-            {results.map(({ article }) => <NewsCard key={article.slug} article={article} heading="h2" showReadingTime
+            {results.map(({ article }) => <NewsCard key={article.slug} article={article} heading="h2"
               sizes="(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 22vw" />)}
           </div>
         ) : <p>No stories match this combination.</p>}

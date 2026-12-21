@@ -1,7 +1,7 @@
 "use client";
 import { galleryImageSources } from '@/lib/shop/gallery-images';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/components/icons';
 import type { Photo } from '@/lib/shop/types';
 
 const thumbnailWidths = [160, 180, 240, 320, 360, 480, 540];

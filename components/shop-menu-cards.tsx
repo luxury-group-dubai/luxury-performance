@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { BrandArtwork } from './brand-artwork';
 import { SelectorLogo } from './selector-logo';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 import type { ShopMenuItem } from '@/lib/shop-navigation';
 import styles from './header-menus.module.css';
 export function MenuLogo({ item, reveal = false }: { item: ShopMenuItem; reveal?: boolean }) {

@@ -72,3 +72,8 @@
 @media(max-width:600px) {
   .widget[data-above-luper] { right:max(16px,env(safe-area-inset-right)); --widget-bottom:86px; --widget-size:56px; }
 }
+
+/* The studio has its own enquiry action. Leave every swatch accessible. */
+@media (max-width: 1200px) {
+  :global(body:has([data-colour-studio]) .site-header:not([data-at-footer])) ~ .widget { visibility: hidden; pointer-events: none; }
+}

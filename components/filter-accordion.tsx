@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/icons';
 import styles from './filter-accordion.module.css';
 
 export function FilterAccordion({ title, children, collapsible = true }: { title: string; children: ReactNode; collapsible?: boolean }) {

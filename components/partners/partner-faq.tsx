@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from '@/components/icons';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FaqEnquiryForm } from './faq-enquiry-form';
@@ -31,11 +31,11 @@ const questions = {
   gintani: [
     {
       question: 'Which cars does Gintani make exhausts for?',
-      answer: <>The range above covers selected <Link href={carBrandPath('lamborghini')}>Lamborghini</Link> Aventador, Huracán and Revuelto models, <Link href={carBrandPath('ferrari')}>Ferrari</Link> 812, F12, 488, Pista, F8 and Purosangue models, the <Link href={carBrandPath('mclaren')}>McLaren</Link> 765LT and the <Link href={carBrandPath('porsche')}>Porsche</Link> 992 GT3 and GT3 RS.</>,
+      answer: <>The range above covers selected <Link href={carBrandPath('lamborghini')}>Lamborghini</Link> Aventador, Huracán and Revuelto models, <Link href={carBrandPath('ferrari')}>Ferrari</Link> 812, F12, 488 Pista, F8 and Purosangue models, the <Link href={carBrandPath('mclaren')}>McLaren</Link> 765LT and the <Link href={carBrandPath('porsche')}>Porsche</Link> 992 GT3 and GT3 RS.</>,
     },
     {
       question: 'How do I confirm fitment?',
-      answer: <>Check the <Link href="/shop/gintani">Gintani product listing</Link> for your vehicle. Tell our Dubai team your model year, exact trim and any changes to your current exhaust so we can check fitment and what the system includes.</>,
+      answer: <>Check the <Link href="/brands/gintani#parts">Gintani product listing</Link> for your vehicle. Tell our Dubai team your model year, exact trim and any changes to your current exhaust so we can check fitment and what the system includes.</>,
     },
     {
       question: 'Can I choose a valved exhaust?',
@@ -43,7 +43,7 @@ const questions = {
     },
     {
       question: 'How do I get pricing and a lead time?',
-      answer: <>Check the <Link href="/shop/gintani">Gintani shop</Link> for the price, available configurations and stock status of your system. For supplier orders or a specific delivery date, ask our Dubai team to confirm the current lead time and installation options before ordering.</>,
+      answer: <>Check the <Link href="/brands/gintani#parts">Gintani shop</Link> for the price, available configurations and stock status of your system. For supplier orders or a specific delivery date, ask our Dubai team to confirm the current lead time and installation options before ordering.</>,
     },
     {
       question: 'Can I use a Gintani exhaust on the road?',
@@ -53,7 +53,7 @@ const questions = {
   capristo: [
     {
       question: 'Where can I buy CAPRISTO exhausts in Dubai?',
-      answer: <>Browse our <Link href="/shop/capristo">CAPRISTO catalogue</Link> to see exhaust systems and carbon fibre parts for your model. To compare brands, explore our <Link href={carBrandPath('audi')}>Audi upgrades</Link> or <Link href={carBrandPath('ferrari')}>Ferrari upgrades</Link>. Our Dubai team can confirm fitment, pricing and availability.</>,
+      answer: <>Browse our <Link href="/brands/capristo#parts">CAPRISTO catalogue</Link> to see exhaust systems and carbon fibre parts for your model. To compare brands, explore our <Link href={carBrandPath('audi')}>Audi upgrades</Link> or <Link href={carBrandPath('ferrari')}>Ferrari upgrades</Link>. Our Dubai team can confirm fitment, pricing and availability.</>,
     },
     {
       question: 'How do I find the right CAPRISTO system for my car?',
@@ -61,7 +61,7 @@ const questions = {
     },
     {
       question: 'Can I order carbon fibre parts as well as an exhaust?',
-      answer: <>Explore <Link href="/shop/capristo?category=Aerodynamics">CAPRISTO aerodynamic components</Link> alongside the <Link href="/shop/capristo?category=Exhaust">exhaust range</Link>. Carbon parts and finishes vary by model; check the supplied components and fitting requirements on each listing.</>,
+      answer: <>Explore <Link href="/brands/capristo?upgrade=body-kits-and-aero#parts">CAPRISTO aerodynamic components</Link> alongside the <Link href="/brands/capristo?upgrade=performance-and-exhausts#parts">exhaust range</Link>. Carbon parts and finishes vary by model; check the supplied components and fitting requirements on each listing.</>,
     },
     {
       question: 'Can you help with CAPRISTO installation in Dubai?',
@@ -75,11 +75,11 @@ const questions = {
   techart: [
     {
       question: 'Where can I buy TECHART Porsche parts in Dubai?',
-      answer: <>Explore the <Link href="/shop/techart">TECHART shop at Luxury Performance</Link> for Porsche bodywork, carbon fibre parts, wheels, exhausts, suspension and interior upgrades. Start with your 911 or Cayenne, then select its generation, body style and trim. Our Dubai team can help confirm part numbers, availability and installation options.</>,
+      answer: <>Explore the <Link href="/brands/techart#parts">TECHART shop at Luxury Performance</Link> for Porsche bodywork, carbon fibre parts, wheels, exhausts, suspension and interior upgrades. Start with your 911 or Cayenne, then select its generation, body style and trim. Our Dubai team can help confirm part numbers, availability and installation options.</>,
     },
     {
       question: 'Which Porsche models can I find TECHART parts for?',
-      answer: <>Browse TECHART parts for the <Link href="/shop/techart/porsche/911">Porsche 911</Link> and <Link href="/shop/techart/porsche/cayenne">Cayenne</Link>, then select the correct generation and body style. Availability varies by variant and the upgrade you’re considering.</>,
+      answer: <>Browse TECHART parts for the <Link href="/brands/techart/911">Porsche 911</Link> and <Link href="/brands/techart/cayenne">Cayenne</Link>, then select the correct generation and body style. Availability varies by variant and the upgrade you’re considering.</>,
     },
     {
       question: 'How do I confirm a TECHART part fits my Porsche?',
@@ -105,7 +105,7 @@ const questions = {
   novitec: [
     {
       question: 'Which cars does NOVITEC support?',
-      answer: <>Explore NOVITEC for <Link href="/upgrades/novitec/ferrari">Ferrari</Link>, <Link href="/upgrades/novitec/lamborghini">Lamborghini</Link>, <Link href="/upgrades/novitec/mclaren">McLaren</Link> and <Link href="/upgrades/novitec/rolls-royce">Rolls-Royce</Link>. Available parts depend on the model, generation and body style. Choose your exact vehicle before ordering.</>,
+      answer: <>Explore NOVITEC for <Link href="/brands/novitec/ferrari">Ferrari</Link>, <Link href="/brands/novitec/lamborghini">Lamborghini</Link>, <Link href="/brands/novitec/mclaren">McLaren</Link> and <Link href="/brands/novitec/rolls-royce">Rolls-Royce</Link>. Available parts depend on the model, generation and body style. Choose your exact vehicle before ordering.</>,
     },
     {
       question: 'How do I check whether a NOVITEC part fits my car?',
@@ -113,7 +113,7 @@ const questions = {
     },
     {
       question: 'Can I buy a single part or plan a complete build?',
-      answer: <>You can order individual NOVITEC <Link href="/shop/novitec?category=Aerodynamics">carbon fibre and body kit components</Link>, <Link href="/shop/novitec?category=Exhaust">exhausts</Link>, <Link href="/shop/novitec?category=Wheels">wheels</Link> or <Link href="/shop/novitec?category=Suspension">suspension</Link>. For a complete build, our Dubai team can check component compatibility and discuss the fitting requirements. Parts and finishes vary by vehicle.</>,
+      answer: <>You can order individual NOVITEC <Link href="/brands/novitec?upgrade=body-kits-and-aero#parts">carbon fibre and body kit components</Link>, <Link href="/brands/novitec?upgrade=performance-and-exhausts#parts">exhausts</Link>, <Link href="/brands/novitec?upgrade=wheels#parts">wheels</Link> or <Link href="/brands/novitec?upgrade=suspension#parts">suspension</Link>. For a complete build, our Dubai team can check component compatibility and discuss the fitting requirements. Parts and finishes vary by vehicle.</>,
     },
     {
       question: 'Can you help with NOVITEC installation in Dubai?',
@@ -127,7 +127,7 @@ const questions = {
   valvetronic: [
     {
       question: 'Which Valvetronic exhaust fits my car?',
-      answer: <>Start with the <Link href="/shop/valvetronic">Valvetronic Designs catalogue</Link> and select your vehicle make and model. Fitment depends on your exact year, engine and existing exhaust setup. Browse all <Link href={carBrandPath('bmw')}>BMW upgrades</Link> or <Link href={carBrandPath('lamborghini')}>Lamborghini upgrades</Link> to compare exhaust brands for those makes.</>,
+      answer: <>Start with the <Link href="/brands/valvetronic#parts">Valvetronic Designs catalogue</Link> and select your vehicle make and model. Fitment depends on your exact year, engine and existing exhaust setup. Browse all <Link href={carBrandPath('bmw')}>BMW upgrades</Link> or <Link href={carBrandPath('lamborghini')}>Lamborghini upgrades</Link> to compare exhaust brands for those makes.</>,
     },
     {
       question: 'How do I control the exhaust valves?',
@@ -155,7 +155,7 @@ const questions = {
 const homeQuestions = [
   {
     question: 'How do I find parts for my car?',
-    answer: <>Start with <Link href="/brands">your car brand</Link>, then choose your model. Where a model has several versions, select your generation and body style to narrow down the parts.</>,
+    answer: <>Start with <Link href="/vehicles">your car brand</Link>, then choose your model. Where a model has several versions, select your generation and body style to narrow down the parts.</>,
   },
   {
     question: 'How can I check that a part will fit?',
@@ -163,7 +163,11 @@ const homeQuestions = [
   },
   {
     question: 'Which parts are in stock, and what can I special order?',
-    answer: <>Browse <Link href="/shop/in-stock">in-stock parts</Link> for current availability. For a special order, tell us the part and finish you want so we can confirm the supplier’s price and estimated lead time.</>,
+    answer: <>Browse <Link href="/in-stock">in-stock parts</Link> for current availability. For a special order, tell us the part and finish you want so we can confirm the supplier’s price and estimated lead time.</>,
+  },
+  {
+    question: 'Can I order a complete upgrade package?',
+    answer: 'Yes. Tell us what you drive, what’s already fitted and what you’d like to change. We’ll check which parts work together and confirm pricing and lead times for the full package.',
   },
   {
     question: 'Can you help with installation in Dubai?',
@@ -180,11 +184,12 @@ type FaqSectionProps = {
   group: string;
   headingId: string;
   enquirySubject?: string;
+  quoteHref?: string;
 };
 
-export function FaqSection({ entries, group, headingId, enquirySubject }: FaqSectionProps) {
+export function FaqSection({ entries, group, headingId, enquirySubject, quoteHref }: FaqSectionProps) {
   return (
-    <section id="faq" className={styles.section} aria-labelledby={headingId}>
+    <section id="faq" className={styles.section} data-combined={quoteHref ? true : undefined} aria-labelledby={headingId}>
       <div className={styles.intro}>
         <h2 id={headingId}>Frequently asked questions</h2>
         <div className={styles.questions}>
@@ -192,22 +197,25 @@ export function FaqSection({ entries, group, headingId, enquirySubject }: FaqSec
             <details key={question} name={group} className={styles.item}>
               <summary>
                 <span>{question}</span>
-                <span className={styles.toggle} aria-hidden="true"><Plus size={16} strokeWidth={2} /></span>
+                <span className={styles.toggle} aria-hidden="true"><Plus size={16} /></span>
               </summary>
               <div className={styles.answer}><p>{answer}</p></div>
             </details>
           ))}
         </div>
       </div>
-      <FaqEnquiryForm subject={enquirySubject} />
+      <FaqEnquiryForm subject={enquirySubject} quoteHref={quoteHref} />
     </section>
   );
 }
 
-export function PartnerFaq({ brand, brandName }: { brand: keyof typeof questions; brandName: string }) {
-  return <FaqSection entries={questions[brand]} group={`${brand}-faq`} headingId="partner-faq-title" enquirySubject={brandName} />;
+export function PartnerFaq({ brand, brandName, quoteHref }: {
+  brand: keyof typeof questions; brandName: string; quoteHref: string;
+}) {
+  return <FaqSection entries={questions[brand]} group={`${brand}-faq`} headingId="partner-faq-title" enquirySubject={brandName}
+    quoteHref={quoteHref} />;
 }
 
 export function HomeFaq() {
-  return <FaqSection entries={homeQuestions} group="home-faq" headingId="home-faq-title" />;
+  return <FaqSection entries={homeQuestions} group="home-faq" headingId="home-faq-title" quoteHref="/shop" />;
 }

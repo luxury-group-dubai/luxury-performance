@@ -5,9 +5,10 @@ import { ActionArrow } from '@/components/action-arrow';
 import '@/app/shop-product.css';
 import { galleryImageSources } from '@/lib/shop/gallery-images';
 import { useEffect, useState, type ReactNode } from 'react';
-import { productReturnForEntry } from './product-navigation';
+import { vehicleBackLabel } from '@/lib/shop/routes';
+import { collectiblesReturnHref, featuredReturnHref, prepareCatalogueReturn, productReturnForEntry } from './product-navigation';
 import Link from 'next/link';
-import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Wrench } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Toolbox } from '@/components/icons';
 import type { Product, InstallationService, ProductDetailsContent, VariantConfiguration } from '@/lib/shop/types';
 import { MoneyAmount } from '@/components/shop/money-amount';
 import { jaguarDrivetrainLabels, jaguarExhaustApplications, jaguarExhaustHandles, jaguarValvedExhaustHandle } from '@/lib/shop/jaguar-exhausts';
@@ -42,9 +43,12 @@ const galleryImageSizes = [
 export function ProductDetail({children,fitmentLinks,product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{children?:ReactNode;fitmentLinks?:ReactNode;product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
  const [returnHref, setReturnHref] = useState<string>();
  useEffect(() => {
-  setReturnHref(productReturnForEntry(product.handle));
+  // Read the destination after navigation has committed the new history entry.
+  const frame = requestAnimationFrame(() => setReturnHref(productReturnForEntry(product.handle)));
+  return () => cancelAnimationFrame(frame);
  }, [product.handle]);
- const previewHome = previewPath ?? '/shop/in-stock';
+ const backLabel = returnHref === featuredReturnHref || returnHref === collectiblesReturnHref ? 'Back to home' : returnHref?.startsWith('/brands/fi-exhaust') ? 'Back to FI Exhaust' : returnHref?.startsWith('/brands/gintani') ? 'Back to Gintani' : returnHref?.startsWith('/brands/capristo') ? 'Back to CAPRISTO' : returnHref?.startsWith('/brands/valvetronic') ? 'Back to Valvetronic' : returnHref?.startsWith('/brands/techart') ? 'Back to TECHART' : returnHref?.startsWith('/brands/novitec/lamborghini') ? 'Back to NOVITEC Lamborghini' : returnHref?.startsWith('/brands/novitec/ferrari') ? 'Back to NOVITEC Ferrari' : returnHref?.startsWith('/brands/novitec') ? 'Back to NOVITEC' : returnHref?.startsWith('/in-stock') ? 'Back to in stock' : (returnHref?.startsWith('/categories/') || returnHref?.startsWith('/search?')) ? 'Back to results' : vehicleBackLabel(returnHref) ?? backLink?.label;
+ const previewHome = previewPath ?? '/in-stock';
  const productVariants = product.variants.nodes;
  const requiresVehicleSelection = !!configurations && jaguarExhaustHandles.includes(product.handle);
  const applications = requiresVehicleSelection ? jaguarExhaustApplications.filter(([key]) =>
@@ -84,7 +88,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   }
   if (!requiresVehicleSelection || nextFit) url.searchParams.set('variant', id.split('/').pop()!);
   else url.searchParams.delete('variant');
-  history.replaceState(null, '', url);
+  history.replaceState(history.state, '', url);
  }
  function chooseFitment(value: string) {
   const eligible = value ? productVariants.filter(item => configurations?.[item.id]?.fitment.includes(value)) : productVariants;
@@ -111,9 +115,9 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
  return <div className="shop-page shop-product-page">
   <div className="shop-product-layout">
    <div className="shop-topline shop-product-navigation">
-    {(!preview || configurations) && backLink ? (backLink.href && <Link className="shop-product-back" href={returnHref ?? backLink.href}><ArrowLeft size={14} aria-hidden="true" />{backLink.label}</Link>) : <>
+    {(!preview || configurations || (previewPath === '/brands/fi-exhaust' && returnHref)) && backLink ? (backLink.href && <Link className="shop-product-back" href={returnHref ?? backLink.href} onNavigate={() => { if (returnHref) prepareCatalogueReturn(returnHref); }}><ArrowLeft size={14} aria-hidden="true" />{backLabel}</Link>) : <>
      <Link href={preview ? previewHome : '/shop'}>{preview ? previewLabel : 'The collection'}</Link><span>/</span>
-     <Link href={preview ? previewHome : partnerForSupplier(supplierOf(product)) ? `/upgrades/${supplierOf(product)}` : `/shop?brand=${supplierOf(product)}`}>{product.vendor}</Link><span>/</span><span>{category}</span>
+     <Link href={preview ? previewHome : partnerForSupplier(supplierOf(product)) ? `/brands/${supplierOf(product)}` : `/shop?brand=${supplierOf(product)}`}>{product.vendor}</Link><span>/</span><span>{category}</span>
     </>}
    </div>
    <div className="shop-product-meta">
@@ -184,9 +188,9 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   {used && <ProductOffer key={variant.id + ':' + quantity} product={product} variant={variant} quantity={setOnly ? 1 : quantity} setSize={groupSize} />}
   <p className="shop-delivery-note">{preview?'Review only. Purchasing is disabled in this preview.':variant.currentlyNotInStock?'Supplier order. Additional delivery time applies; we’ll confirm the estimate after your order.':'Availability is checked again when you add to your cart.'}</p>
   {!previewPath && <div className="shop-product-assurance">
-   <span><BadgeCheck size={14} strokeWidth={1.5} aria-hidden="true" />Selected by Luxury Performance</span>
-   <span><Wrench size={14} strokeWidth={1.5} aria-hidden="true" />Installation support in Dubai</span>
-   <span><LockKeyhole size={14} strokeWidth={1.5} aria-hidden="true" />Secure Shopify checkout</span>
+   <span><BadgeCheck size={14} aria-hidden="true" />Selected by Luxury Performance</span>
+   <span><Toolbox size={14} aria-hidden="true" />Installation support in Dubai</span>
+   <span><LockKeyhole size={14} aria-hidden="true" />Secure Shopify checkout</span>
   </div>}
   {!!videos.length&&<a className="shop-video-jump action-secondary" href="#product-videos">Hear it in action <ActionArrow direction="right" size={16} /></a>}
   {!visibleDetails && <>

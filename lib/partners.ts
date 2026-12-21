@@ -23,7 +23,7 @@ export const partners: Partner[] = [
     intro: 'A more expressive drive, down to the details.',
     detail: 'Explore CAPRISTO exhaust systems, carbon components and performance parts for a wide range of vehicles. Our Dubai team can help you find the right components and confirm fitment for your car.',
     image: '/images/ferrari.webp', imageAlt: 'Rear detail of a Ferrari', focus: 'Exhaust / Carbon / Performance', vehicleHeading: 'Find your vehicle', supplier: 'capristo' },
-  { slug: 'fi-exhaust', name: 'FI Exhaust', label: 'A different kind of soundtrack', headline: 'Make every arrival felt.',
+  { slug: 'fi-exhaust', supplier: 'fi-exhaust', name: 'FI Exhaust', label: 'A different kind of soundtrack', headline: 'Make every arrival felt.',
     quoteHeading: 'Find your FI Exhaust system',
     intro: 'Explore a more expressive sound, specified around the way you drive.',
     detail: 'Start with your vehicle and the sound you have in mind. Our team will help identify the FI Exhaust options for your model, discuss finishes and confirm compatibility before preparing your specification.',

@@ -7,3 +7,9 @@ Manufacturer product photographs composited over a generated edge and shadow lay
 BMW G8X M3 / M4: https://valvetronic.com/cdn/shop/files/DSC04054_Shopify_Custom_Size.jpg?v=1770247056
 Porsche 992 GT3 / GT3 RS: https://cdn.shopify.com/s/files/1/0086/6998/6875/files/DSC00202_Shopify_Custom_Size.jpg?v=1787840262
 Lamborghini Huracán: https://cdn.shopify.com/s/files/1/0086/6998/6875/files/A7409150.jpg?v=1743210329
+
+Homepage brand hover photos (framed in CSS)
+novitec-12cilindri-gold-enhanced.webp (AI-enhanced portrait detail based on original product photo) https://lxpforged.com/cdn/shop/files/Screenshot_2026-02-18_at_12.41.34.png?v=1771404277
+capristo-720s-carbon-tips.webp https://capristo.de/media/products/endrohre-neu-6-acffc9.webp
+fi-revuelto-plaque.webp https://www.fi-exhaust.com/uploads/installation/en/lamborghini-revuelto-v12-fi-exhaust-17.jpg
+gintani-svj-badge.jpg https://www.tiktok.com/@deluxecars_sv/video/7634725251028405525 (user-selected Aventador SVJ still)

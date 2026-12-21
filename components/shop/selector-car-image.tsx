@@ -12,13 +12,14 @@ type Props = {
   height: number;
   sizes?: string;
   optimized?: boolean;
+  loading?: 'lazy' | 'eager';
 };
 
 export function SelectorCarImage(props: Props) {
   return <CarReveal key={props.src} {...props} />;
 }
 
-function CarReveal({ src, placeholder, width, height, sizes, optimized = true }: Props) {
+function CarReveal({ src, placeholder, width, height, sizes, loading = 'lazy', optimized = true }: Props) {
   const image = useRef<HTMLImageElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -37,9 +38,9 @@ function CarReveal({ src, placeholder, width, height, sizes, optimized = true }:
     return () => { active = false; element.removeEventListener('load', reveal); };
   }, []);
 
-  const attributes = { src, width, height, ref: image };
+  const attributes = { src, width, height, ref: image, loading };
   return <span className={styles.frame} data-ready={ready} aria-hidden="true">
     {placeholder && <span className={styles.placeholder}><img src={placeholder} width={width} height={height} alt="" /></span>}
-    <span className={styles.artwork}>{optimized ? <Image {...attributes} alt="" sizes={sizes} /> : <img {...attributes} alt="" loading="lazy" />}</span>
+    <span className={styles.artwork}>{optimized ? <Image {...attributes} alt="" sizes={sizes} /> : <img {...attributes} alt="" />}</span>
   </span>;
 }

@@ -13,7 +13,9 @@
 .arrow-link{font-size:12px}
 .page-intro-bottom p{font-size:13px;line-height:1.85}
 @media(max-width:700px){.page-intro-bottom p{font-size:12px}}
-:root{--site-header-height:100px;--page-heading-gap:30px}
+:root{--site-header-height:88px;--page-heading-gap:30px}
+@media(max-width:1050px){:root{--site-header-height:76px}}
+@media(max-width:760px){:root{--site-header-height:68px}}
 .site-header{height:var(--site-header-height);position:sticky;top:0}
 .company-logo{display:flex;flex-direction:column;align-items:center;gap:9px;width:180px;flex-shrink:0}
 .brand .company-emblem,.footer-brand .company-emblem{display:block;width:100%;height:auto;object-fit:contain;filter:none;mix-blend-mode:normal}
@@ -157,9 +159,10 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
 .site-header { transition:transform .24s ease-out,box-shadow .45s; }
 .site-header:is(.is-scroll-hidden, [data-at-footer]):not(.menu-is-open):not(:has(:focus-visible)) { transform:translateY(-100%); }
 .site-header[data-at-footer] { box-shadow:none; }
-@media (max-width: 480px) {
-  /* Leave the full width below the floating controls for both footer credit lines. */
-  .site-header[data-at-footer] ~ * { --footer-controls-shift: 0 -56px; }
+/* Keep the floating controls above the full-width credits and payment icons. */
+.site-header[data-at-footer] ~ * { --footer-controls-shift: 0 -64px; }
+@media (max-width: 700px) {
+  .site-header[data-at-footer] ~ * { --footer-controls-shift: 0 -92px; }
 }
 @media (prefers-reduced-motion:reduce) { .site-header { transition:none; } }
 

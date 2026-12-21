@@ -4,7 +4,7 @@ import { ActionArrow } from '@/components/action-arrow';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from '@/components/icons';
 import styles from './f8-stills.module.css';
 
 const carHoldMs = 2400;

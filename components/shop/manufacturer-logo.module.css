@@ -23,8 +23,8 @@
 }
 /* Crop the padding baked into the original navigation assets. */
 .emblem > [data-emblem="porsche"] {
-  clip-path: inset(0 0 10%);
-  transform: translateY(5.5%);
+  mask: url('/brand/crests/porsche-shield.svg') center / contain no-repeat;
+  transform: translateY(-.7%) scale(1.12);
 }
 .emblem > [data-emblem="mercedes"] {
   clip-path: inset(0 31% 35% 31%);

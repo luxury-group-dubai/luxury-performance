@@ -40,12 +40,12 @@ export function rankLuperCatalog(products: CatalogProduct[], messages: LuperMess
   const pathname = path.split('?')[0];
   const currentProduct = products.find(p => pathname === `/products/${p.handle}`);
   const brands: LuperCard[] = partners.map(p => ({ id: `brand:${p.slug}`, kind: 'brand', title: p.name,
-    href: `/upgrades/${p.slug}`, image: partnerCardImages[p.slug]?.image || p.image, subtitle: p.focus }));
+    href: `/brands/${p.slug}`, image: partnerCardImages[p.slug]?.image || p.image, subtitle: p.focus }));
   const shopCards: LuperCard[] = [
     ...partners.filter(p => p.supplier).map(p => ({ id: `shop:${p.supplier}`, kind: 'shop' as const,
       title: `Shop ${p.name}`, href: shopBrandHref(p.supplier!), image: partnerCardImages[p.slug]?.image || p.image, subtitle: p.focus })),
     ...vehicleMenu.map(item => {
-      const make = new URLSearchParams(item.href.split('?')[1]).get('make')!;
+      const make = item.make;
       return { id: `shop:vehicle:${make}`, kind: 'shop' as const, title: `Shop by vehicle · ${item.name}`, href: vehicleBrowseHref(make) };
     }),
   ];

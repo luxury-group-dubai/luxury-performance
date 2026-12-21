@@ -13,7 +13,7 @@ const compiled = ts.transpileModule(readFileSync(resolve(root, 'lib/intro-bootst
 const exported = {};
 runInNewContext(compiled, { exports: exported });
 
-function page({ storage = new Map(), reduced = false, reload = false, storageError, scrollError = false, hash = '#novitec', pathname = '/', history: sharedHistory } = {}) {
+function page({ storage = new Map(), reduced = false, reload = false, storageError, scrollError = false, hash = '#novitec', pathname = '/contact', history: sharedHistory } = {}) {
   const dataset = {};
   const timers = [];
   const scrolls = [];
@@ -41,7 +41,7 @@ function page({ storage = new Map(), reduced = false, reload = false, storageErr
 test('first visit starts the full intro while preserving fresh deep links', () => {
   const result = page();
   assert.equal(result.dataset.lxpIntro, 'tracing');
-  assert.equal(result.dataset.lxpIntroHome, 'true');
+  assert.equal(result.dataset.lxpIntroHome, undefined);
   assert.equal(result.storage.get('lxp:intro-played:v1'), '1');
   assert.equal(result.scrolls.length, 0);
   assert.equal(result.replacements.length, 0);
@@ -49,11 +49,7 @@ test('first visit starts the full intro while preserving fresh deep links', () =
   assert.equal(result.timers[0].delay, 5000);
 });
 
-test('homepage visibility context exists before hero markup and is released by the fallback', () => {
-  const home = page();
-  assert.equal(home.dataset.lxpIntroHome, 'true');
-  home.timers[0].callback();
-  assert.equal(home.dataset.lxpIntroHome, undefined);
+test('about opens immediately without the entrance overlay', () => {
   const about = page({ pathname: '/about' });
   assert.equal(about.dataset.lxpIntro, undefined);
   assert.equal(about.dataset.lxpIntroHome, undefined);
@@ -117,7 +113,7 @@ test('a first-session reload preserves the existing entrance-at-top behavior', (
   assert.equal(result.dataset.lxpIntro, 'tracing');
   assert.equal(result.dataset.lxpReload, 'true');
   assert.equal(result.history.scrollRestoration, 'manual');
-  assert.equal(result.replacements[0][2], '/?ref=test');
+  assert.equal(result.replacements[0][2], '/contact?ref=test');
   assert.equal(result.scrolls.length, 1);
   assert.equal(result.listeners[0][0], 'pageshow');
   result.listeners[0][1]();
@@ -132,9 +128,9 @@ test('bootstrap releases the page if hydration never arrives', () => {
   assert.equal(result.history.scrollRestoration, 'auto');
 });
 
-test('direct partner visits paint immediately and preserve anchors without consuming the homepage intro', () => {
+test('direct partner visits paint immediately and preserve anchors without consuming the intro on other pages', () => {
   const storage = new Map();
-  for (const pathname of ['/upgrades', '/upgrades/valvetronic', '/upgrades/techart', '/upgrades/novitec/ferrari']) {
+  for (const pathname of ['/brands', '/brands/valvetronic', '/brands/techart', '/brands/novitec/ferrari']) {
     const result = page({ pathname, storage, reload: true, hash: '#vehicles' });
     assert.equal(result.dataset.lxpIntro, undefined);
     assert.equal(result.scrolls.length, 0);
@@ -144,9 +140,9 @@ test('direct partner visits paint immediately and preserve anchors without consu
   assert.equal(page({ storage }).dataset.lxpIntro, 'tracing');
 });
 
-test('direct shop visits and reloads open the catalogue immediately and preserve the homepage entrance', () => {
+test('home, shop and finder visits and reloads open immediately and preserve anchors', () => {
   const storage = new Map();
-  for (const pathname of ['/shop', '/shop/']) {
+  for (const pathname of ['/', '/shop', '/shop/', '/preview/finder', '/preview/finder/']) {
     for (const reload of [false, true]) {
       const result = page({ pathname, storage, reload, hash: '#catalogue' });
       assert.deepEqual(result.dataset, {});
@@ -160,7 +156,7 @@ test('direct shop visits and reloads open the catalogue immediately and preserve
   assert.equal(page({ storage }).dataset.lxpIntro, 'tracing');
 });
 
-test('news pages open immediately without consuming the homepage entrance', () => {
+test('news pages open immediately without consuming the entrance on other pages', () => {
   const storage = new Map();
   for (const pathname of ['/news', '/news/', '/news/novitec-ferrari-12cilindri-n-largo']) {
     const result = page({ pathname, storage, reload: true });

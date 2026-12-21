@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
+import type Lenis from 'lenis';
 
 /** Keep touch and reduced-motion scrolling native. */
 export function SmoothScroll() {
   useEffect(() => {
     const preference = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    let instance: { destroy: () => void; stop: () => void; start: () => void; scrollTo: (top: number, options: { immediate: boolean }) => void } | undefined;
+    let instance: Lenis | undefined;
     let generation = 0;
     let locked = false;
     let initializing = false;
@@ -39,7 +40,10 @@ export function SmoothScroll() {
     const onScrollTo = (event: Event) => {
       if (!instance) return;
       event.preventDefault();
-      instance.scrollTo((event as CustomEvent<number>).detail, { immediate: true });
+      const target = (event as CustomEvent<number>).detail;
+      // A product return can precede Lenis measuring the taller catalogue.
+      if (target > instance.limit) instance.resize();
+      instance.scrollTo(target, { immediate: true });
     };
     window.addEventListener('lxp:scroll-to', onScrollTo);
     const reset = () => {

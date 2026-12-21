@@ -5,12 +5,13 @@ import { CurrencyMark } from './money-amount';
 import { money } from '@/lib/shop/types';
 import styles from './price-range.module.css';
 
-function PriceRangeField({ label, value, min, max, onCommit }: {
+function PriceRangeField({ label, value, min, max, onCommit, onSubmit }: {
   label: string;
   value: number;
   min: number;
   max: number;
   onCommit: (value: number) => void;
+  onSubmit: () => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -19,13 +20,19 @@ function PriceRangeField({ label, value, min, max, onCommit }: {
     <input type="text" inputMode="numeric" aria-label={label}
       value={draft ?? value.toLocaleString('en-AE')}
       onFocus={() => setDraft(String(value))}
-      onChange={event => setDraft(event.target.value.replace(/[^0-9]/g, ''))}
-      onBlur={() => {
-        if (draft) onCommit(Math.min(max, Math.max(min, Number(draft))));
-        setDraft(null);
+      onChange={event => {
+        const next = event.target.value.replace(/[^0-9]/g, '');
+        setDraft(next);
+        // Enable Apply while the field is still focused, before the popover can close.
+        if (next) onCommit(Math.min(max, Math.max(min, Number(next))));
       }}
+      onBlur={() => setDraft(null)}
       onKeyDown={event => {
-        if (event.key === 'Enter') event.currentTarget.blur();
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          onSubmit();
+          event.currentTarget.blur();
+        }
       }} />
   </label>;
 }
@@ -39,12 +46,35 @@ export function PriceRangeControls({ floor, ceiling, min, max, onApply }: {
 }) {
   const [low, setLow] = useState(min);
   const [high, setHigh] = useState(max);
-  const price = (amount: number) => ({ amount: String(amount), currencyCode: 'AED' });
 
+  const changed = low !== min || high !== max;
+  const apply = () => { if (changed) onApply(low, high); };
+  return <div className={styles.priceRange}>
+    <RangeInputs floor={floor} ceiling={ceiling} low={low} high={high} setLow={setLow} setHigh={setHigh} apply={apply} />
+    <button type="button" onMouseDown={event => event.preventDefault()} onClick={apply} disabled={!changed}>Apply price range</button>
+  </div>;
+}
+
+type RangeProps = {
+  floor: number;
+  ceiling: number;
+  low: number;
+  high: number;
+  setLow: (value: number) => void;
+  setHigh: (value: number) => void;
+  apply: () => void;
+};
+
+export function PriceRangeInputs(props: RangeProps) {
+  return <div className={styles.priceRange}><RangeInputs {...props} /></div>;
+}
+
+function RangeInputs({ floor, ceiling, low, high, setLow, setHigh, apply }: RangeProps) {
+  const price = (amount: number) => ({ amount: String(amount), currencyCode: 'AED' });
   const lowPercent = 100 * (low - floor) / (ceiling - floor);
   const highPercent = 100 * (high - floor) / (ceiling - floor);
 
-  return <div className={styles.priceRange}>
+  return <>
     <div className={styles.rangeSlider} role="group" aria-label="Price range">
       <div className={styles.rangeTrack} aria-hidden="true" onMouseDown={event => event.preventDefault()} onClick={event => {
         const track = event.currentTarget.getBoundingClientRect();
@@ -62,9 +92,8 @@ export function PriceRangeControls({ floor, ceiling, min, max, onApply }: {
         onChange={event => setHigh(Math.max(Number(event.target.value), low))} />
     </div>
     <div className={styles.priceLabels}>
-      <PriceRangeField label="Enter minimum price in dirhams" value={low} min={floor} max={high} onCommit={setLow} />
-      <PriceRangeField label="Enter maximum price in dirhams" value={high} min={low} max={ceiling} onCommit={setHigh} />
+      <PriceRangeField label="Enter minimum price in dirhams" value={low} min={floor} max={high} onCommit={setLow} onSubmit={apply} />
+      <PriceRangeField label="Enter maximum price in dirhams" value={high} min={low} max={ceiling} onCommit={setHigh} onSubmit={apply} />
     </div>
-    <button type="button" onClick={() => onApply(low, high)} disabled={low === min && high === max}>Apply price range</button>
-  </div>;
+  </>;
 }

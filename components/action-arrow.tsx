@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from '@/components/icons';
 
 export function ActionArrow({ direction = 'diagonal', size = 16, strokeWidth }: {
   direction?: 'diagonal' | 'right';

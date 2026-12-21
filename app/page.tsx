@@ -1,23 +1,16 @@
-import { ActionLabel } from '@/components/action-label';
-import './home-intro.css';
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
-import { ActionArrow } from '@/components/action-arrow';
-import { HomeHero } from '@/components/home/home-hero';
-import { PartnerMarquee } from '@/components/home/partner-marquee';
+import { HomeFinder } from './preview/finder/home-finder';
 import './home-tokens.css';
-import { Eyebrow } from '@/components/ui';
 import { PurosangueFilm } from '@/components/purosangue/film';
 import { NovitecModels } from '@/components/home/novitec-models';
 import { NovitecFeatureFilm } from '@/components/home/novitec-feature-film';
 import { ValvetronicVehicles } from '@/components/home/valvetronic-vehicles';
+import { AdditionalBrandVehicles } from '@/components/home/brand-vehicles';
+import { InstagramPosts } from '@/components/home/instagram-posts';
 import { HomeFaq } from '@/components/partners/partner-faq';
-import { HomeQuoteCard } from '@/components/partners/upgrade-quote-card';
-import upgradeTheme from './upgrades/theme.module.css';
-import { Reveal } from '@/components/reveal';
+import upgradeTheme from './brands/theme.module.css';
 import { defaultSocialImage } from '@/lib/social-images';
-import { contact, showHomeScrollFeatures, socialLinks } from '@/lib/content';
+import { contact, showHomeFeatureFilms, showHomeScrollFeatures, socialLinks } from '@/lib/content';
 
 const homeTitle = 'Luxury Performance | Auto Parts & Upgrades in Dubai';
 const homeDescription = 'Shop exhausts, body kits, wheels and suspension from leading brands, including NOVITEC. Expert fitment support in Dubai for customers across the UAE & GCC.';
@@ -74,34 +67,15 @@ export default function Home() {
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema).replace(/</g, '\\u003c') }} />
-    <HomeHero />
-    <PartnerMarquee />
-    <section className="intro intro-dark section-pad" aria-labelledby="home-welcome-title">
-      <Reveal className="intro-reveal" itemSelector=".eyebrow, #home-welcome-title, .intro-body p, .intro-emblem, .intro-story">
-        <div className="intro-grid">
-          <div>
-            <Eyebrow dark>Luxury Performance / Dubai</Eyebrow>
-            <h2 id="home-welcome-title">Built around<br /><span className="text-muted">your car.</span></h2>
-            <div className="intro-copy">
-              <div className="intro-body">
-                <p>Genuine auto parts and upgrades for supercars and luxury vehicles. Shop carbon-fibre body kits, exhausts, forged wheels and suspension from NOVITEC, TECHART, Valvetronic Designs and more, with fitment and installation guidance from our Dubai team.</p>
-              </div>
-            </div>
-          </div>
-          <div className="intro-brand">
-            <Image className="intro-emblem" src="/brand/lxp-winged-white.svg" alt="" aria-hidden="true" width={1868} height={728} />
-            <Link className="intro-story" href="/about"><ActionLabel>Our story</ActionLabel> <ActionArrow /></Link>
-          </div>
-        </div>
-      </Reveal>
-    </section>
+    <HomeFinder />
     <NovitecModels />
     {showHomeScrollFeatures && <PurosangueFilm />}
-    <NovitecFeatureFilm />
+    {showHomeFeatureFilms && <NovitecFeatureFilm />}
     <ValvetronicVehicles />
-    <div className={upgradeTheme.panels}>
+    <AdditionalBrandVehicles />
+    <InstagramPosts />
+    <div className={upgradeTheme.panels} data-home-faq>
       <HomeFaq />
-      <HomeQuoteCard />
     </div>
   </>;
 }

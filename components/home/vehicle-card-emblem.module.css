@@ -1,0 +1,49 @@
+/* Size the artwork by its visible area. The rail supplies a 40px / 32px reference. */
+.mark {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  font-size: max(36px, var(--action-size));
+  height: 1.1em;
+  filter: drop-shadow(0 1px 2px #0008);
+}
+.mark img {
+  position: absolute;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+/* Match the visible height of the round badges, allowing for artwork padding. */
+.mark:is([data-make="bmw"], [data-make="alfa_romeo"], [data-make="lotus"]) { width: 1.15em; height: 1.15em; }
+.mark:is([data-make="alpina"], [data-make="volkswagen"]) { width: 1.2em; height: 1.2em; }
+.mark:is([data-make="honda"], [data-make="nissan"]) { width: 1.35em; height: 1.15em; }
+.mark[data-make="toyota"] { width: 1.65em; }
+.mark[data-make="aston_martin"] { width: 2.3em; }
+.mark[data-make="mini"] { width: 2.25em; }
+.mark[data-make="bentley"] { width: 2em; }
+.mark[data-make="audi"] { width: 2em; }
+.mark[data-make="911"] { width: 2em; }
+.mark[data-make="cayenne"] { width: 3.5em; }
+.mark:is([data-make="audi"], [data-make="911"], [data-make="cayenne"]) img { filter: brightness(0) invert(1); }
+.mark[data-make="dodge"] { width: 2.95em; }
+.mark[data-make="ford"] { width: 2.15em; }
+.mark[data-make="range_rover"] { width: 3.85em; }
+
+/* Isolate the star, Corvette flags, Lexus oval and trident from the full lockups. */
+.mark[data-make="mercedes"] { width: 1.1em; }
+.mark[data-make="mercedes"] img { width: 263%; translate: -50% -32%; }
+.mark[data-make="chevrolet"] { width: 2.36em; }
+.mark[data-make="chevrolet"] img {
+  width: 140%;
+  translate: -50% -39.2%;
+  /* Crop in the PNG's transparent gap before the wordmark, even when the card scales. */
+  clip-path: inset(0 0 41.5%);
+}
+.mark[data-make="lexus"] { width: 1.5em; }
+.mark[data-make="lexus"] img { width: 435%; translate: -13.8% -50%; }
+.mark[data-make="maserati"] { width: .88em; height: 1.2em; }
+.mark[data-make="maserati"] img { width: 453%; translate: -50% -36%; }
+.mark[data-make="land_rover"] { width: 2em; }

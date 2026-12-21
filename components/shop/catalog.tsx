@@ -8,7 +8,7 @@ import { ferrariVersionMatch, is812Selection, isSF90Body, isSF90Selection, sf90B
 import Image from 'next/image';
 import Link from 'next/link';
 import { partnerForSupplier } from '@/lib/partners';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from '@/components/icons';
 import { CatalogProductToolbar, CatalogFilterPanel, CatalogAppliedFilters, CatalogMobileProvider } from './catalog-mobile-controls';
 import { CatalogTabs } from './catalog-tabs';
 import type { CatalogProduct } from '@/lib/shop/types';
@@ -56,7 +56,7 @@ export function Catalog({ products, filters: queryFilters, title, description, b
     ? novitecShopProfile(filters.model, filters.body)
     : undefined;
   const hasVehicleArtwork = !!(vehicle || novitecProfile);
-  const partnerHref = selected && partnerForSupplier(selected.slug) ? `/upgrades/${selected.slug}` : undefined;
+  const partnerHref = selected && partnerForSupplier(selected.slug) ? `/brands/${selected.slug}` : undefined;
   const f8Selection = isF8Selection(filters);
   const f8Body = f8Selection && isF8Body(filters.body) ? filters.body : undefined;
   const sf90Body = isSF90Selection(filters) && isSF90Body(filters.body) ? filters.body : undefined;
@@ -175,8 +175,8 @@ export function Catalog({ products, filters: queryFilters, title, description, b
             preview={preview}
             priceLabel={preview && Number(price.amount) === 0 ? 'Price pending' : undefined}
           />;
-        })}</div>:<div className="shop-empty"><h2>No matching parts.</h2><p>Try another vehicle or department, or ask our team about your car.</p><Link href={filterUrl(basePath, { brand: queryFilters.brand, stock: queryFilters.stock })} scroll={false}>Clear filters →</Link></div>}
-        {pages>1 && <nav className="shop-pagination" aria-label="Pagination">{page>1?<Link href={href({page:String(page-1)})}>← Previous</Link>:<span/>}<span>Page {page} of {pages}</span>{page<pages?<Link href={href({page:String(page+1)})}>Next →</Link>:<span/>}</nav>}
+        })}</div>:<div className="shop-empty"><h2>No matching parts.</h2><p>Try another vehicle or department, or ask our team about your car.</p><Link href={filterUrl(basePath, { brand: queryFilters.brand, stock: queryFilters.stock })} scroll={false}>Clear filters <ArrowRight size={15} style={{ verticalAlign: 'middle' }} /></Link></div>}
+        {pages>1 && <nav className="shop-pagination" aria-label="Pagination">{page>1?<Link href={href({page:String(page-1)})}><ArrowLeft size={15} style={{ verticalAlign: 'middle' }} /> Previous</Link>:<span/>}<span>Page {page} of {pages}</span>{page<pages?<Link href={href({page:String(page+1)})}>Next <ArrowRight size={15} style={{ verticalAlign: 'middle' }} /></Link>:<span/>}</nav>}
         {!!review.length && <details className={vehicleStyles.review}><summary>{review.length} more {review.length === 1 ? 'part needs' : 'parts need'} fitment confirmation</summary><p>{f8Body || sf90Body || version812 ? 'These listings do not clearly specify your version, or are for a special programme. Confirm compatibility with our team before ordering.' : 'Confirm fitment with our team before ordering these parts.'}</p><ul>{review.map(product => <li key={product.id}><Link href={`/products/${product.handle}`}>{product.title}</Link></li>)}</ul></details>}
       </section>
     </div>

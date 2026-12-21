@@ -27,21 +27,3 @@ export function UpgradeQuoteCard({
     </section>
   );
 }
-
-export function HomeQuoteCard() {
-  return <UpgradeQuoteCard id="home-quote" heading="Plan your next upgrade" shopHref="/shop" />;
-}
-
-export function CarBrandQuoteCard({ makeName, shopHref }: { makeName: string; shopHref: string }) {
-  return (
-    <UpgradeQuoteCard
-      id="car-brand-quote"
-      titleId="fitment-title"
-      heading={`Plan your ${makeName} upgrade`}
-      description={`Tell us your ${makeName} model, year and the parts you’re considering. Our Dubai team will confirm fitment, pricing and availability.`}
-      brandName={makeName}
-      shopHref={shopHref}
-      whatsappMessage={`Hi LXP, I’d like a quote for parts for my ${makeName}.`}
-    />
-  );
-}

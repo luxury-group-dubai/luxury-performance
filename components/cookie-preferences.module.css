@@ -11,11 +11,13 @@
   overflow: auto;
   padding: 20px 22px;
   border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: 34px;
-  corner-shape: squircle;
+  border-radius: 24px;
   background: #181818;
   color: #f6f6f4;
   box-shadow: 0 8px 36px #0004;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .panel { border-radius: 34px; corner-shape: superellipse(1.5); }
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .panel {
@@ -97,9 +99,14 @@
   color: var(--paper);
   background: var(--news-paper-ink);
 }
-@media (max-width: 700px) {
-  .panel { inset-inline: 12px; width: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 16px 18px; }
-}
-@media (max-width: 600px) {
-  .panel { border-radius: 28px; }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .panel {
+    inset: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    margin: auto;
+    width: auto;
+    max-width: 400px;
+    height: fit-content;
+    padding: 18px 20px;
+  }
 }

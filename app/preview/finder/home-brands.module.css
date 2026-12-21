@@ -1,0 +1,78 @@
+.section {
+  padding: clamp(52px, 5vw, 90px) var(--pad);
+  background: var(--home-intro-bg, #101112);
+  color: var(--home-white, #faf9f6);
+  scroll-margin-top: var(--site-header-height);
+}
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+.card .logo {
+  position: absolute;
+  top: 5%;
+  left: 7%;
+  width: 36%;
+  max-width: 160px;
+  height: 9%;
+  justify-content: flex-start;
+}
+.card .logo > img { max-height: 100%; object-position: left center; }
+.card[data-brand="techart"] .logo { width: 42%; }
+.card[data-brand="gintani"] .logo { width: 32%; }
+.product {
+  position: absolute;
+  inset: 19% 5% 21%;
+  filter: drop-shadow(0 9px 6px #0006);
+}
+.product img { object-fit: contain; }
+.card[data-brand="techart"] .product { inset: 14% 5% 16%; }
+.card[data-brand="techart"] .product img {
+  mask: url('/images/partners/techart-formula-ix-mask.svg') center / contain no-repeat;
+}
+.detail {
+  pointer-events: none;
+  object-fit: cover;
+  opacity: 0;
+}
+.card .product { z-index: -1; }
+.card[data-brand="novitec"] .detail { --crop: 35% 96%; transform: scale(1.28); }
+.card[data-brand="capristo"] .detail { --crop: 21% 8%; transform: scale(1.22); }
+.card[data-brand="fi-exhaust"] .detail { --crop: 55% 24%; transform: scale(1.31); }
+.card .detail {
+  object-position: var(--crop, center);
+  transform-origin: var(--crop, center);
+}
+.card:where(:not([data-brand="novitec"])) .logo {
+  filter: url('#home-brand-logo-on-paper');
+  --logo-shadow: drop-shadow(0 1px 2px #0009) drop-shadow(0 2px 6px #0004);
+}
+@media (min-width: 761px) and (hover: hover) {
+  .card:hover .detail { opacity: 1; }
+  .card:hover .product { opacity: 0; }
+  .card:hover .logo { filter: var(--logo-shadow, none); }
+}
+@media (min-width: 761px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .detail { transition: opacity .12s ease-out; }
+  .card:hover .detail { transition-duration: .2s; }
+  .card .logo { transition: filter .35s ease; }
+  .product { transition: opacity .15s ease-out .05s; }
+  .card:hover .product { transition: opacity .08s ease-out; }
+}
+@media (max-width:760px) {
+  .section { padding-block:40px 36px; }
+}
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .card[data-closeup] .detail { opacity: 1; }
+  .card[data-closeup] .product { opacity: 0; }
+  .card[data-closeup] .logo { filter: var(--logo-shadow, none); }
+  @media (prefers-reduced-motion: no-preference) {
+    .detail { transition: opacity .12s ease-out; }
+    .card[data-closeup] .detail { transition-duration: .18s; }
+    .product { transition: opacity .15s ease-out .05s; }
+    .card[data-closeup] .product { transition: opacity .08s ease-out; }
+    .card .logo { transition: filter .18s ease; }
+  }
+}

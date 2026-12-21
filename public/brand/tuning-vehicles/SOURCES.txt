@@ -1,0 +1,2 @@
+Manufacturer emblems from https://github.com/vehiclespecs/brand-logos (original files, see ../navigation/vehicle-logos-LICENSE).
+All trademarks belong to their respective owners.

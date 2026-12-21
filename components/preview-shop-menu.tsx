@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, X } from '@/components/icons';
 import { ActionArrow } from './action-arrow';
 import { ActionLabel } from './action-label';
 import { MenuLogo } from './shop-menu-cards';
 import { ManufacturerLogo } from './shop/manufacturer-logo';
-import { previewPopularVehicles, previewShopBrands, previewShopTabs, previewStockLinks, type PreviewShopTab } from '@/app/preview/shop/navigation';
+import { previewPopularVehicles, previewShopBrands, previewShopTabs, type PreviewShopTab } from '@/app/preview/shop/navigation';
+import { useStockMenu } from './use-stock-menu';
 import logoSelection from './shop/logo-selection.module.css';
 import styles from './preview-shop-menu.module.css';
 
@@ -40,8 +41,13 @@ export function PreviewShopMenu({ selected, select, close, dismiss, fullNavigati
       {previewShopTabs.map(tab => <div key={tab.key} role="tabpanel" id={`preview-menu-panel-${tab.key}`} aria-labelledby={`preview-menu-tab-${tab.key}`} hidden={selected !== tab.key}>
         {selected === tab.key && (tab.key === 'brands' ? <div className={`${styles.brandGrid} ${logoSelection.grid}`}>{previewShopBrands.map(item => <Link key={item.name} className={`${styles.logoLink} ${logoSelection.item}`} href={item.href} onClick={close} prefetch={false} aria-label={`${item.note ? 'Enquire about' : 'Shop'} ${item.name}`}><MenuLogo reveal item={item} /></Link>)}</div>
           : tab.key === 'vehicles' ? <><div className={`${styles.vehicleGrid} ${logoSelection.grid}`}>{previewPopularVehicles.map(item => <Link key={item.make} className={`${styles.logoLink} ${logoSelection.item}`} href={item.href} onClick={close} prefetch={false} aria-label={`Choose ${item.name} model`}><ManufacturerLogo make={item.make} name={item.name} paper={paper} /></Link>)}</div><Link className={`${styles.browseAll} button-squircle`} href={tab.href} onClick={close}><ActionLabel>VIEW ALL MANUFACTURERS</ActionLabel><ActionArrow size={15} /></Link></>
-            : <div className={styles.stockGrid}>{previewStockLinks.map(item => <Link key={item.name} href={item.href} onClick={close} className={styles.stockLink}><span><strong>{item.name}</strong><small>{item.description}</small></span><ArrowUpRight size={20} /></Link>)}</div>)}
+            : <StockLinks close={close} />)}
       </div>)}
     </div>
   </div>;
+}
+
+function StockLinks({ close }: Pick<Props, 'close'>) {
+  const { links } = useStockMenu();
+  return <div className={styles.stockGrid}>{links.map(item => <Link key={item.name} href={item.href} onClick={close} className={styles.stockLink}><span><strong>{item.label}</strong><small>{item.description}</small></span><ArrowUpRight size={20} /></Link>)}</div>;
 }

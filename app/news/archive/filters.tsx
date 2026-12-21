@@ -2,7 +2,7 @@
 
 import { useOptimistic, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Search } from '@/components/icons';
 import { PillFilter } from '@/components/filter-accordion';
 import styles from '../news.module.css';
 

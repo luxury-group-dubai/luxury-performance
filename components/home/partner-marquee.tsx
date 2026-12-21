@@ -14,9 +14,9 @@ const partners: PartnerLogo[] = [
   { name: 'Valvetronic Designs', slug: 'valvetronic' },
   { name: 'TECHART', slug: 'techart' },
   { name: 'FI Exhaust', slug: 'fi-exhaust' },
-  { name: 'Gintani', slug: 'gintani', href: '/upgrades/gintani', label: 'Explore Gintani' },
+  { name: 'Gintani', slug: 'gintani', href: '/brands/gintani', label: 'Explore Gintani' },
   { name: 'Liberty Walk', slug: 'liberty-walk', href: '/contact?programme=Liberty%20Walk', label: 'Enquire about Liberty Walk' },
-  { name: 'Voltrix', slug: 'voltrix', href: '/contact?programme=Voltrix', label: 'Enquire about Voltrix' },
+  { name: 'Voltrix', slug: 'voltrix', label: 'Preview Voltrix colours' },
 ];
 
 const ribbons = [
@@ -26,7 +26,7 @@ const ribbons = [
 ];
 
 export function PartnerMarquee() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [logosReady, setLogosReady] = useState(false);
   const ribbonsRef = useRef<HTMLDivElement>(null);
 
@@ -65,9 +65,9 @@ export function PartnerMarquee() {
   }, []);
 
   return (
-    <section ref={sectionRef} className={styles.section} id="brands" aria-label="Authorised partners" onFocusCapture={() => setLogosReady(true)}>
+    <div ref={sectionRef} className={styles.section} id="brands" role="group" aria-labelledby="partners-label" onFocusCapture={() => setLogosReady(true)}>
       <div className={styles.heading}>
-        <p>Authorised partners</p>
+        <p id="partners-label">Authorised partners</p>
       </div>
       <div className={`${styles.ribbons} ${logoSelection.grid}`} id="partner-logos" ref={ribbonsRef}>
         {ribbons.map(({ layout, logos }) => (
@@ -78,7 +78,7 @@ export function PartnerMarquee() {
                   {logos.map(partner => (
                     <Link
                       key={partner.slug}
-                      href={partner.href ?? `/upgrades/${partner.slug}`}
+                      href={partner.href ?? `/brands/${partner.slug}`}
                       prefetch={false}
                       tabIndex={duplicate ? -1 : undefined}
                       aria-label={duplicate ? undefined : partner.label ?? `Explore ${partner.name}`}
@@ -95,6 +95,6 @@ export function PartnerMarquee() {
           </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

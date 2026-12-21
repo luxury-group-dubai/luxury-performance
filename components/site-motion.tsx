@@ -1,15 +1,19 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 /** Small, event-driven enhancements. The document remains readable without JS. */
 export function SiteMotion() {
   const pathname = usePathname();
+  const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // The homepage has its own hero motion. Its reading line starts at zero,
     // so no document-wide layout measurement is needed before the first scroll.
     const root = document.documentElement;
+    // Keep per-frame style changes on the bar, outside the document-wide cascade.
+    const bar = progress.current;
+    if (!bar) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
     const hero = document.querySelector<HTMLElement>('.hero');
@@ -19,7 +23,7 @@ export function SiteMotion() {
       frame = 0;
       const height = document.documentElement.scrollHeight - innerHeight;
       const heroTop = hero && !motion.matches ? hero.getBoundingClientRect().top : null;
-      root.style.setProperty('--reading-progress', `${height > 0 ? scrollY / height : 0}`);
+      bar.style.setProperty('--reading-progress', `${height > 0 ? scrollY / height : 0}`);
       if (heroTop !== null) hero?.style.setProperty('--hero-drift', `${Math.min(28, Math.max(0, -heroTop * .05))}px`);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -39,7 +43,7 @@ export function SiteMotion() {
     // the wings reveal, so the finished hero never flashes before animating.
     if (root.dataset.lxpIntro) hero?.classList.add('hero-arrived');
     if (pathname !== '/' || scrollY > 0) update();
-    else root.style.setProperty('--reading-progress', '0');
+    else bar.style.setProperty('--reading-progress', '0');
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     const resetMotion = () => { if (motion.matches) hero?.style.setProperty('--hero-drift', '0px'); };
@@ -50,5 +54,5 @@ export function SiteMotion() {
       motion.removeEventListener('change', resetMotion);
     };
   }, [pathname]);
-  return <div className="reading-progress" aria-hidden="true" />;
+  return <div ref={progress} className="reading-progress" aria-hidden="true" />;
 }

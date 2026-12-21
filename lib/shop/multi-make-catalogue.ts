@@ -1,0 +1,116 @@
+import { buildVehicleChoices } from '@/app/preview/shop/vehicle-data';
+import { prepareBrandCatalogue } from '@/app/preview/shop/brand-catalogue';
+import { label, tagsFor } from './taxonomy';
+import { eligiblePart, matchesVehicleModel } from './vehicle-parts';
+import { valvetronicProductFitments } from './valvetronic-fitment';
+import { gintaniVersions } from './gintani-fitment';
+import { capristoProductFitments } from './capristo-fitment';
+import { porscheFitments } from './porsche-fitments';
+import { supersededProductHandles } from './related-products';
+import type { CatalogueFitments } from './catalogue-fitments';
+import type { CatalogProduct } from './types';
+
+export const featuredMakes = ['ferrari', 'lamborghini', 'porsche', 'mclaren', 'aston_martin', 'bmw', 'mercedes', 'audi'];
+
+const covers: Record<string, string> = {
+  bmw: 'm3', porsche: '911', lamborghini: 'huracan', ferrari: '458',
+  audi: 'r8', mercedes: 'gt', mclaren: '720s', nissan: 'gtr',
+};
+const modelNames: Record<string, string> = {
+  dbs: 'DBS', dbs_v12: 'DBS V12', gt: 'GT', g_class: 'G-Class', sls: 'SLS', xm: 'XM',
+  g63_4x42: 'G 63 4×4²', continental_gt: 'Continental GT', continental_gtc: 'Continental GTC',
+};
+
+export type MultiMakeBrand = 'capristo' | 'valvetronic' | 'gintani';
+
+const gintaniModels: Record<string, string> = {
+  '488': '488 Pista', '911': '911 (992 GT3 / GT3 RS)',
+};
+const gintaniTrims: Record<string, string> = {
+  sv: 'SV', svj: 'SVJ', s: 'S', sto: 'STO', evo: 'EVO',
+};
+
+function gintaniOptions(part: CatalogProduct, make: string, model: string) {
+  return (gintaniVersions(part, make, model) ?? []).map(trim => ({
+    key: model + '_' + trim, version: gintaniTrims[trim] ?? label(trim),
+  }));
+}
+
+function capristoVersions(part: CatalogProduct, make: string, model: string) {
+  return capristoProductFitments(part, make, model).map(fit => {
+    if (fit.key === '12cilindri_12cilindri' || fit.key === 'roma_roma') return { key: fit.key, version: 'Coupé' };
+    // Both LP tag spellings occur in the Huracán catalogue.
+    const lp = /^huracan_lp_?(580_2|610_4)$/.exec(fit.key);
+    if (lp) return { key: 'huracan_lp' + lp[1], version: 'LP ' + lp[1].replace('_', '-') };
+    const version = fit.version.replace(/\b(Sto|Evo|Gt|Svj|Lmx|Suv)\b/g, word => word.toUpperCase())
+      .replace(/\bCoupe\b/g, 'Coupé');
+    return { ...fit, version };
+  });
+}
+
+// Use the same phase and body restrictions as the By Vehicle Cayenne catalogue.
+function cayenneVersions(parts: CatalogProduct[]) {
+  const { options, byHandle } = porscheFitments(parts, 'cayenne');
+  return (part: CatalogProduct) => (byHandle[part.handle] ?? []).map(row => {
+    const fields = ['generation', 'version', 'body_style'] as const;
+    return {
+      key: fields.map(field => row[field]).filter(Boolean).join('_'),
+      version: fields.map(field => options[field].find(option => option.slug === row[field])?.name).filter(Boolean).join(' '),
+    };
+  });
+}
+
+export function multiMakeCatalogue(source: CatalogProduct[], brand: MultiMakeBrand) {
+  const superseded = brand === 'capristo' ? supersededProductHandles(source) : new Set<string>();
+  const products = prepareBrandCatalogue(source.filter(part => eligiblePart(part) && !superseded.has(part.handle)));
+  const choices = buildVehicleChoices(products);
+  const modelByGeneration: Record<string, string> = {};
+  const fitments: CatalogueFitments = {
+    options: { generation: [], version: [], body_style: [] }, byHandle: {}, modelByGeneration,
+  };
+  const makes = Object.entries(choices).flatMap(([make, cars]) => {
+    const inventory = products.filter(item => tagsFor(item, 'make').includes(make));
+    const models = cars.flatMap(car => {
+      const parts = inventory.filter(item => matchesVehicleModel(item, make, car.slug));
+      if (!parts.length) return [];
+      const key = make + '-' + car.slug;
+      const name = (brand === 'gintani' ? gintaniModels[car.slug] : undefined) ?? modelNames[car.slug] ?? car.name;
+      const options = new Map<string, string>();
+      const versionsFor = brand === 'gintani' ? gintaniOptions
+        : brand === 'valvetronic' ? valvetronicProductFitments
+        : make === 'porsche' && car.slug === 'cayenne' ? cayenneVersions(parts) : capristoVersions;
+      const matches = parts.map(product => {
+        const versions: { key: string; version: string; generationLabel?: string }[] = versionsFor(product, make, car.slug);
+        for (const choice of versions) {
+          options.set(choice.key, [choice.generationLabel, choice.version].filter(Boolean).join(' '));
+        }
+        return { handle: product.handle, versions };
+      });
+      // Don't ask for a trim when it can't distinguish two choices.
+      const distinct = new Set(matches.map(row => row.versions.map(item => item.key).sort().join(',')));
+      const refine = distinct.size > 1 && options.size > 1;
+      const versions = refine ? [...options].map(([slug, title]) => ({ key: slug, name: title })) : [];
+      if (brand !== 'valvetronic') versions.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+      modelByGeneration[key] = make;
+      fitments.options.generation.push({ slug: key, name });
+      for (const option of versions) {
+        if (!fitments.options.version.some(item => item.slug === option.key)) {
+          fitments.options.version.push({ slug: option.key, name: option.name });
+        }
+      }
+      for (const match of matches) {
+        const rows = fitments.byHandle[match.handle] ??= [];
+        if (!refine || !match.versions.length) rows.push({ generation: key });
+        else for (const option of match.versions) rows.push({ generation: key, version: option.key });
+      }
+      return [{ key, name, versions, car }];
+    });
+    if (!models.length) return [];
+    const cover = (models.find(item => item.car.slug === covers[make]) ?? models[0]).car;
+    return [{ key: make, name: label(make), cover, models: models.map(({ key, name, versions }) => ({ key, name, versions })) }];
+  });
+  const priority = Object.keys(covers);
+  const rank = (key: string) => priority.includes(key) ? priority.indexOf(key) : priority.length;
+  makes.sort((a, b) => rank(a.key) - rank(b.key) || a.name.localeCompare(b.name));
+  return { products, makes, fitments };
+}

@@ -1,0 +1,13 @@
+/* The six category illustrations share a single transparent 3 × 2 sheet. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: var(--category-icon-size, 26px);
+  aspect-ratio: 1;
+  background: url('/images/category-parts-3d.webp') 100% 100% / 300% 200% no-repeat;
+}
+.icon[data-part='performance-and-exhausts'] { background-position: 0 0; }
+.icon[data-part='body-kits-and-aero'] { background-position: 50% 0; }
+.icon[data-part='wheels'] { background-position: 100% 0; }
+.icon[data-part='suspension'] { background-position: 0 100%; }
+.icon[data-part='interior'] { background-position: 50% 100%; }

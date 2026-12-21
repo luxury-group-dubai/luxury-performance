@@ -82,6 +82,9 @@ export default async function PolicyPage({ params }: Props) {
               </>}
             </section>
           )}
+          {policy.slug === 'terms' && (
+            <p><small>Interface icons by <a href="/solar-icons-license.txt">480 Design · Solar Linear</a></small></p>
+          )}
         </div>
       </div>
     </article>

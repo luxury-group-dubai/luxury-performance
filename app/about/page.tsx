@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { ArrowLink } from '@/components/ui';
-import { NewsCard } from '@/components/news-card';
+import { NewsSection } from '@/components/news-section';
 import { Reveal } from '@/components/reveal';
 import { contact } from '@/lib/content';
 import { newsArticles } from '@/lib/news';
@@ -37,7 +37,7 @@ export default function About() {
       <span>Performance</span>
     </h1>
   </div>
-  <section className="about-manifesto section-pad" data-header-hero="end"><Image src="/brand/lxp-winged-black.svg" width={1868} height={728} sizes="185px" alt="Luxury Performance wing emblem" className="about-emblem" /><Reveal><h2>Built around cars.<br /><span className="text-muted">Driven by people.</span></h2><p><Link className="about-home-link" href="/">Luxury Performance</Link> is the automotive performance division of The Luxury Group Dubai. From our base in Al Quoz, we help owners, collectors and specialist workshops choose parts and upgrades for their vehicles.</p><p>Our <Link className="about-home-link" href="/shop">shop</Link> brings together exhaust systems, body kits, carbon fibre parts, wheels and suspension. Explore <Link className="about-home-link" href="/upgrades">our partner brands</Link>, including NOVITEC, TECHART, Valvetronic Designs, CAPRISTO, FI Exhaust and Gintani. Available components and configurations depend on your exact vehicle.</p><p>Whether you’re choosing one component or planning a wider build, we help check compatibility, supplied components and finishes, explain stock status and lead times, and discuss installation options. The starting point is your car and what you want to change.</p><ArrowLink href="/contact">Talk to our team</ArrowLink></Reveal></section>
+  <section className="about-manifesto section-pad" data-header-hero="end"><Image src="/brand/lxp-winged-black.svg" width={1868} height={728} sizes="185px" alt="Luxury Performance wing emblem" className="about-emblem" /><Reveal><h2>Built around cars.<br /><span className="text-muted">Driven by people.</span></h2><p><Link className="about-home-link" href="/">Luxury Performance</Link> is the automotive performance division of The Luxury Group Dubai. From our base in Al Quoz, we help owners, collectors and specialist workshops choose parts and upgrades for their vehicles.</p><p>Our <Link className="about-home-link" href="/shop">shop</Link> brings together exhaust systems, body kits, carbon fibre parts, wheels and suspension. Explore <Link className="about-home-link" href="/brands">our partner brands</Link>, including NOVITEC, TECHART, Valvetronic Designs, CAPRISTO, FI Exhaust and Gintani. Available components and configurations depend on your exact vehicle.</p><p>Whether you’re choosing one component or planning a wider build, we help check compatibility, supplied components and finishes, explain stock status and lead times, and discuss installation options. The starting point is your car and what you want to change.</p><ArrowLink href="/contact">Talk to our team</ArrowLink></Reveal></section>
   </div>
   <DivisionsTimeline /></div>
   <section className="about-why" id="why-lxp" aria-labelledby="about-why-title">
@@ -63,14 +63,7 @@ export default function About() {
         sizes="(max-width: 700px) calc(100vw - 48px), 45vw" />
     </div>
   </section>
-  <section className="about-news" id="news" aria-labelledby="about-news-title">
-    <div className="about-news-heading">
-      <h2 id="about-news-title">News.</h2>
-      <ArrowLink href="/news">All news</ArrowLink>
-    </div>
-    <div className="about-news-grid">
-      {newsArticles.slice(0, 2).map(article => <NewsCard key={article.slug} article={article} />)}
-    </div>
-  </section>
+  <NewsSection className="about-news" id="news" headingId="about-news-title" title="Latest news"
+    articles={newsArticles} href="/news" label="All news" />
   </>;
 }

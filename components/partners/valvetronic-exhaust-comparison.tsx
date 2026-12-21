@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import Image from 'next/image';
-import { MoveHorizontal } from 'lucide-react';
+import { MoveHorizontal } from '@/components/icons';
 import { Eyebrow } from '@/components/ui';
 import styles from './valvetronic-exhaust-comparison.module.css';
 
@@ -57,7 +57,7 @@ export function ValvetronicExhaustComparison() {
             onInput={event => setSplit(event.currentTarget.valueAsNumber)}
           />
           <span className={styles.divider} aria-hidden="true" />
-          <span className={styles.handle} aria-hidden="true"><MoveHorizontal size={20} strokeWidth={1.5} /></span>
+          <span className={styles.handle} aria-hidden="true"><MoveHorizontal size={20} /></span>
         </div>
       </figure>
     </section>

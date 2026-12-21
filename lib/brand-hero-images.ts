@@ -45,7 +45,7 @@ export const partnerHeroImages: Partial<Record<string, HeroImage>> = {
 };
 
 export function hasPartnerHeroOverlay(slug: string) {
-  return Object.hasOwn(partnerHeroImages, slug) || slug === 'fi-exhaust';
+  return slug !== 'novitec' && slug !== 'techart' && slug !== 'valvetronic' && slug !== 'capristo' && slug !== 'gintani' && Object.hasOwn(partnerHeroImages, slug);
 }
 
 /** Shared brand-card artwork for the partner directory and Luper suggestions. */

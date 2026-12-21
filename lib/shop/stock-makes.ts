@@ -1,4 +1,5 @@
-import { vehicleMenu } from '@/lib/shop-navigation';
+import { carMakes } from './car-makes';
+import { normalizeSearch } from './search';
 import { tagsFor } from './taxonomy';
 import type { CatalogProduct } from './types';
 import { isUsedPart } from './used-parts';
@@ -7,10 +8,7 @@ import { isUsedPart } from './used-parts';
 export function stockMakes(product: CatalogProduct): string[] {
   const tagged = tagsFor(product, 'make');
   if (tagged.length || !isUsedPart(product)) return tagged;
-  const title = product.title.toLowerCase().replace(/[-–—]/g, ' ');
-  return vehicleMenu.flatMap(item => {
-    const make = new URLSearchParams(item.href.split('?')[1]).get('make')!;
-    const name = (make === 'mercedes' ? 'Mercedes' : item.name).toLowerCase().replace(/[-–—]/g, ' ');
-    return title.includes(name) ? [make] : [];
-  });
+  const title = ' ' + normalizeSearch(product.title) + ' ';
+  const makes = title.startsWith(' land rover ') ? ['land_rover'] : carMakes;
+  return makes.filter(make => title.includes(' ' + make.replaceAll('_', ' ') + ' '));
 }

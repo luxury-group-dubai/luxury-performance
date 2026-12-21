@@ -27,7 +27,7 @@ import { filterProducts } from '@/lib/shop/taxonomy';
 import { normalizeTechartRoute } from '@/lib/shop/techart-routes';
 import { techartStep, techartUpgradeOptions } from '@/lib/shop/techart-steps';
 import { techartShopMetadata } from '@/lib/shop/techart-seo';
-import { carBrandPath } from '@/app/brands/catalogue';
+import { carBrandPath } from '@/app/vehicles/catalogue';
 type Props = { params: Promise<{ path: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { path } = await params;
@@ -38,7 +38,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const modelMetadata = novitecModelShopMetadata(scope, await searchParams, live && Boolean(hasListings));
   if (modelMetadata) return modelMetadata;
   if (scope.view === 'vehicles' && !scope.model) {
-    return { title: scope.make ? `Shop ${label(scope.make)} Parts` : 'Shop by Car Brand', alternates: { canonical: scope.make ? carBrandPath(scope.make) : '/brands' }, robots: { index: live && !(await searchParams).upgrade, follow: true } };
+    return { title: scope.make ? `Shop ${label(scope.make)} Parts` : 'Shop by Car Brand', alternates: { canonical: scope.make ? carBrandPath(scope.make) : '/vehicles' }, robots: { index: live && !(await searchParams).upgrade, follow: true } };
   }
   const brand = suppliers.find(item => item.slug === scope.brand);
   const name = [brand?.name, scope.make && label(scope.make), scope.model && label(scope.model), scope.body && label(scope.body)].filter(Boolean).join(' ');

@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowUpRight } from '@/components/icons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -28,7 +29,7 @@ export function SoundEffectsPreview() {
           <Image className={hero.logo} src="/brand/valvetronic.png" alt="Valvetronic Designs" width={1200} height={304} />
           <h1 className={styles.headline}><ValvetronicSoundHeadline effect={effect} /></h1>
           <p>Tap the speaker to hear the exhaust. You can switch styles while the sound plays.</p>
-          <Link className={`${hero.cta} button-primary`} href="/">Back to the homepage <span aria-hidden="true">↗</span></Link>
+          <Link className={`${hero.cta} button-primary`} href="/">Back to the homepage <ArrowUpRight size={18} /></Link>
         </div>
       </article>
     </div>

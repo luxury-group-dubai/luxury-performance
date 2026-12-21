@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useOptimistic, useRef, useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from '@/components/icons';
 import { filterUrl, fitLabel, techartFitmentLabel, label, updateFilters, type Filters } from '@/lib/shop/taxonomy';
 import { ShopSortMenu } from './shop-sort-menu';
 import { CatalogFilters, type CatalogFilterProps } from './catalog-filters';

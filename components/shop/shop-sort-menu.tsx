@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/icons';
 import { PillFilter, FilterAccordion } from '@/components/filter-accordion';
 import { PriceRangeControls } from './price-range';
 import styles from './shop-sort-menu.module.css';

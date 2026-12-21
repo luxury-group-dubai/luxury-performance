@@ -3,7 +3,7 @@ import { ActionLabel } from '@/components/action-label';
 
 import { ActionArrow } from '@/components/action-arrow';
 import { useEffect, useId, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 import { contact } from '@/lib/content';
 import { buildOfferMessage } from '@/lib/shop/offer';
 import { CurrencyMark, MoneyAmount } from '@/components/shop/money-amount';

@@ -24,6 +24,101 @@ const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment
 const { lamborghiniVariantFamilies } = load(resolve(root, 'lib/shop/novitec-lamborghini-range.ts'));
 const novitecPlaceholders = load(resolve(root, 'lib/generated/novitec-selector-placeholders.json'));
 
+const { stockCards, stockSelection } = load(resolve(root, 'lib/shop/stock-catalogue.ts'));
+test('stock thumbnails keep the original AMG silver-lip set and pair separate from featured artwork', () => {
+  const { stockThumbnail } = load(resolve(root, 'lib/shop/stock-thumbnails.ts'));
+  for (const [handle, file] of [
+    ['amg-22-inch-wheels-black-silver-lip-set-of-4', 'lxp06-002-001-dsc03294.jpg'],
+    ['amg-22-inch-wheels-black-silver-lip', 'lxp06-002-005-dsc03305.jpg'],
+  ]) {
+    const featuredImage = { url: 'https://cdn.shopify.com/files/' + file + '?v=123' };
+    const product = { handle, featuredImage };
+    const card = { ...product, ...stockThumbnail(product) };
+    assert.equal(card.featuredImage, featuredImage);
+    assert.ok(card.wheelFrame);
+    const changed = { handle, featuredImage: { url: '/replacement.jpg' } };
+    const replacement = { ...changed, ...stockThumbnail(changed) };
+    assert.equal(replacement.featuredImage, changed.featuredImage);
+    assert.equal(replacement.wheelFrame, undefined);
+  }
+  const product = { handle: 'mclaren-720s-valved-exhaust', featuredImage: { url: '/original.jpg' } };
+  const { featuredImage } = stockThumbnail(product);
+  assert.equal(product.featuredImage.url, '/original.jpg');
+  assert.ok(existsSync(resolve(root, 'public' + featuredImage.url)));
+});
+
+test('All combines stock groups once per product and preserves fitment, variants and OEM references', () => {
+  const product = { id: 'a', handle: 'a', vendor: 'Valvetronic Designs', title: 'Valvetronic Designs - Exhaust',
+    tags: ['car_make_lamborghini', 'car_model_urus'], productType: 'Exhaust', stockedVariantId: '412', stockedSku: 'VT-412' };
+  const available = stockCards([product, { ...product, id: 'b', handle: 'b', vendor: 'URBAN Automotive' }], {});
+  const used = stockCards([{ ...product, id: 'c', handle: 'c', vendor: 'Lamborghini', tags: ['LXP Used'],
+    title: 'Lamborghini Urus 23" Wheel - 4ML601025AE - Used' }], { lamborghini: [{ name: 'Urus', slug: 'urus' }] });
+  const all = stockSelection('all', available, used);
+  assert.deepEqual(all.products.map(item => item.id), ['a', 'b', 'c']);
+  assert.deepEqual(all.fitments.byHandle.c, [{ generation: 'lamborghini-urus' }]);
+  const overlap = stockSelection('all', [...available, { ...used[0] }], used);
+  assert.deepEqual(overlap.products.map(item => item.id), ['a', 'b', 'c']);
+  assert.deepEqual(stockSelection('all', [], used).products, used);
+  assert.deepEqual(all.counts, { all: 3, new: 2, used: 1, urban: 1 });
+  assert.deepEqual(overlap.counts, all.counts);
+  assert.deepEqual(stockSelection('new', [...available, ...used], used).products, available);
+  assert.deepEqual(stockSelection('new', [], used).products, []);
+  assert.deepEqual(stockSelection('urban', available, used).products.map(item => item.id), ['b']);
+  assert.equal(available[0].stockedVariantId, '412');
+  assert.equal(available[0].reference, 'VT-412');
+  const group = stockSelection('used', available, used);
+  assert.deepEqual(group.products.map(item => item.reference), ['4ML601025AE']);
+  assert.equal(group.fitments.modelByGeneration['lamborghini-urus'], 'lamborghini');
+  assert.deepEqual(group.fitments.byHandle.c, [{ generation: 'lamborghini-urus' }]);
+});
+
+test('changing stock condition retains selected vehicles without broadening an empty match', () => {
+  const { matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
+  const product = { id: 'a', handle: 'a', vendor: 'Valvetronic Designs', title: 'Exhaust',
+    tags: ['car_make_lamborghini', 'car_model_revuelto'], productType: 'Exhaust' };
+  const available = stockCards([product], {});
+  const used = stockCards([{ ...product, id: 'b', handle: 'b', vendor: 'OEM',
+    tags: ['condition_used', 'car_make_lamborghini', 'car_model_urus'] },
+    { ...product, id: 'c', handle: 'c', vendor: 'OEM', tags: ['condition_used', 'car_make_bentley'] }], {});
+  const params = new URLSearchParams('make=lamborghini&model=lamborghini-urus&make=bentley');
+  const fresh = stockSelection('new', available, used, params);
+  assert.deepEqual(fresh.vehicleMakes.sort(), ['bentley', 'lamborghini']);
+  assert.equal(fresh.fitments.modelByGeneration['lamborghini-urus'], 'lamborghini');
+  const filter = { vehicle: params.getAll('make'), generation: params.getAll('model'), version: [], body_style: [] };
+  assert.equal(matchesFitment(fresh.fitments, 'a', filter, ['lamborghini']), false);
+  const restored = stockSelection('used', available, used, params);
+  assert.equal(matchesFitment(restored.fitments, 'b', filter, ['lamborghini']), true);
+  assert.equal(matchesFitment(restored.fitments, 'c', filter, ['bentley']), true);
+  assert.deepEqual(stockSelection('new', available, used).vehicleMakes, ['lamborghini']);
+});
+
+test('used stock detects makes outside the eight menu shortcuts and avoids partial model matches', () => {
+  const used = { handle: 'used', vendor: 'OEM', tags: ['condition_used'], stockedVariantId: '443' };
+  const choices = { bentley: [{ name: 'Bentayga', slug: 'bentayga' }], mercedes: [{ name: 'GT', slug: 'gt' }] };
+  const cards = stockCards(['Bentley Bentayga wheels', 'Land Rover Range Rover wheels', 'Mercedes-AMG GT63 exhaust']
+    .map(title => ({ ...used, title })), choices);
+  assert.deepEqual(cards.map(card => card.fittedModels), [['bentley'], ['land_rover'], ['mercedes']]);
+  assert.deepEqual(cards[0].models.map(model => model.slug), ['bentley-bentayga']);
+  assert.deepEqual(cards[2].models, []);
+});
+
+const { availabilityFilters, combinedAvailability } = load(resolve(root, 'lib/shop/availability-filters.ts'));
+
+test('availability controls only appear when they can narrow the catalogue', () => {
+  const products = [{ id: 'a' }, { id: 'b' }];
+  const choices = (a, b) => availabilityFilters(products, { a, b, unrelated: 'In Stock' });
+  for (const status of ['In Stock', 'Special Order', 'Out of stock', undefined]) {
+    assert.deepEqual(choices(status, status), { stock: false, order: false });
+  }
+  assert.deepEqual(choices('Special Order', undefined), { stock: false, order: false });
+  assert.deepEqual(choices('In Stock', 'Special Order'), { stock: true, order: true });
+  assert.equal(combinedAvailability(new Set(['Special Order', 'In Stock'])), 'In Stock');
+  assert.equal(combinedAvailability(new Set(['Out of stock', 'Special Order'])), 'Special Order');
+  assert.equal(combinedAvailability(new Set([undefined, 'In Stock'])), 'In Stock');
+  assert.equal(combinedAvailability(new Set([undefined, 'Out of stock'])), undefined);
+  assert.deepEqual(choices('In Stock', 'Out of stock'), { stock: true, order: false });
+});
+
 const programmePart = (article, productType = 'Exhaust') => ({
   id: article, title: 'NOVITEC part ' + article, handle: 'part-' + article.replaceAll(' ', '-'),
   vendor: 'NOVITEC', productType, tags: ['car_ferrari', 'model_12cilindri'],
@@ -391,4 +486,82 @@ test('Valvetronic keeps unreviewed products visible broadly, without assuming ex
   const scope = { brand: 'valvetronic', make: 'porsche', model: '911' };
   assert.equal(filterProducts([raw], scope).length, 1);
   assert.equal(filterProducts([raw], { ...scope, generation: '991_1' }).length, 0);
+});
+
+test('750S roof scoop, intakes and shared parts follow the published references', () => {
+  const parts = ['63', '64', '84', '61', '00'].map(id => ({
+    ...programmePart(id), title: 'McLaren 750S - C6 750 ' + id,
+    tags: ['brand_novitec', 'car_mclaren', 'model_750s'],
+  }));
+  const forBody = body => novitecModelProducts(parts, 'mclaren', '750s_' + body).map(p => p.id);
+  assert.deepEqual(forBody('coupe'), ['63', '64', '61']);
+  assert.deepEqual(forBody('spider'), ['84', '61']);
+});
+
+test('720S module with shared tags stays off Artura pages until the SKU is confirmed', () => {
+  const part = { ...programmePart('module'), handle: 'novitec-mclaren-720s-c1-720-85',
+    tags: ['brand_novitec', 'car_mclaren', 'model_720s', 'model_artura', 'fit_artura_coupe', 'fit_720s_coupe'] };
+  assert.equal(novitecModelProducts([part], 'mclaren', '720s_coupe').length, 1);
+  assert.equal(novitecModelProducts([part], 'mclaren', 'artura_coupe').length, 0);
+});
+
+test('every NOVITEC McLaren catalogue opens an eight-photo local gallery', () => {
+  const { buildPhotos } = load(resolve(root, 'app/brands/novitec/mclaren/programmes.ts'));
+  const { mclarenModelOrder, mclarenVariantFamilies } = load(resolve(root, 'lib/shop/novitec-mclaren-range.ts'));
+  for (const model of mclarenModelOrder) {
+    for (const body of mclarenVariantFamilies[model] ?? [undefined]) {
+      const key = body ? model + '-' + body.key : model;
+      const build = buildPhotos(key);
+      assert.equal(new Set(build.photos).size, 8, key);
+      assert.ok(build.photos.includes(build.detail));
+      for (const src of build.photos) assert.ok(existsSync(resolve(root, 'public', '.' + src)), src);
+    }
+  }
+});
+
+test('only verified shared SPOFEC listings carry across to Cullinan Series I', () => {
+  const { sharedCullinanListings } = load(resolve(root, 'lib/shop/novitec-rolls-royce-range.ts'));
+  const parts = [...sharedCullinanListings, 'spofec-cullinan-series-ii-r5-333-02', 'new-part'].map(handle => ({
+    ...programmePart(handle), handle, tags: ['brand_novitec', 'car_rolls_royce', 'model_cullinan_series_ii'],
+  }));
+  const scope = { brand: 'novitec', make: 'rolls_royce', model: 'cullinan' };
+  const original = filterProducts(parts, { ...scope, body: 'series_i' });
+  assert.equal(original.length, 5);
+  assert.deepEqual(new Set(original.map(p => p.handle)), sharedCullinanListings);
+  assert.equal(filterProducts(parts, { ...scope, body: 'series_ii' }).length, parts.length);
+  assert.equal(filterProducts(parts, scope).length, parts.length);
+});
+
+test('all eleven Rolls-Royce catalogues have local eight-image SPOFEC galleries', () => {
+  const { buildPhotos } = load(resolve(root, 'app/brands/novitec/rolls-royce/programmes.ts'));
+  const { rollsRoyceModelOrder, rollsRoyceVariantFamilies } = load(resolve(root, 'lib/shop/novitec-rolls-royce-range.ts'));
+  const galleries = new Set();
+  for (const model of rollsRoyceModelOrder) {
+    for (const body of rollsRoyceVariantFamilies[model] ?? [undefined]) {
+      const key = body ? model + '-' + body.key.replaceAll('_', '-') : model;
+      const build = buildPhotos(key);
+      assert.equal(new Set(build.photos).size, 8, key);
+      assert.ok(build.photos.includes(build.hero) && build.photos.includes(build.detail));
+      for (const src of build.photos) assert.ok(existsSync(resolve(root, 'public', '.' + src)), src);
+      galleries.add(key);
+    }
+  }
+  assert.equal(galleries.size, 11);
+});
+
+test('Performante exhaust references stay the same on both roofs while the scoop is Coupé only', () => {
+  const { huracanProductSkus } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
+  const skus = (submodel, code) => huracanProductSkus({
+    brand: 'novitec', make: 'lamborghini', model: 'huracan', body: 'performante', submodel,
+  }, 'novitec-lamborghini-huracan-' + code);
+  for (const code of ['l1-222-52', 'l1-222-55', 'l1-222-90']) {
+    assert.ok(skus('coupe', code).length);
+    assert.deepEqual(skus('spyder', code), skus('coupe', code));
+  }
+  assert.deepEqual(skus('coupe', 'l6-222-65'), ['L6 222 65']);
+  assert.deepEqual(skus('spyder', 'l6-222-65'), []);
+  const { performanteRestriction } = load(resolve(root, 'app/vehicles/[make]/[...vehicle]/performante.ts'));
+  assert.equal(performanteRestriction('novitec-lamborghini-huracan-l6-222-65'), 'Coupé only');
+  assert.equal(performanteRestriction('novitec-lamborghini-huracan-l1-222-55'), undefined);
+  assert.equal(performanteRestriction('capristo-02la08203043'), undefined);
 });

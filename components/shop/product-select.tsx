@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from '@/components/icons';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import styles from './product-select.module.css';
 
@@ -100,7 +100,7 @@ export function ProductSelect({ label, value, choices, disabled, onChange }: Pro
       onBlur={() => setActive(null)}
     >
       <span id={`${id}-value`}>{choices[selected]?.label}</span>
-      <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
+      <ChevronDown size={16} aria-hidden="true" />
     </button>
     {open && <ul
       ref={list}
@@ -123,7 +123,7 @@ export function ProductSelect({ label, value, choices, disabled, onChange }: Pro
         onClick={() => choose(index)}
       >
         <span>{choice.label}</span>
-        {index === selected && <Check size={15} strokeWidth={1.6} aria-hidden="true" />}
+        {index === selected && <Check size={15} aria-hidden="true" />}
       </li>)}
     </ul>}
   </div>;

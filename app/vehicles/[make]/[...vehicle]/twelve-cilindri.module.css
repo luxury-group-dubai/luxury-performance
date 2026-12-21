@@ -1,0 +1,55 @@
+.versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--brand-card-gap);
+  padding: clamp(26px, 3vw, 54px) var(--gutter) clamp(8px, 1vw, 18px);
+  scroll-margin-top: var(--header-height, 80px);
+}
+
+.versions h2 {
+  font-size: var(--brand-heading);
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+
+.versions p {
+  max-width: min(44ch, 90%);
+  margin-top: 12px;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.6;
+  color: #56595d;
+  text-wrap: pretty;
+}
+
+.versions > div:first-child a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.versions > div:first-child a + a { margin-inline-start: 8px; }
+.versions:has(+ [data-vehicle-brands]) { padding-bottom: clamp(26px, 3vw, 54px); }
+.versions:where([data-count]:not([data-count="2"])) { grid-template-columns: 1fr; }
+.versions:where([data-count]:not([data-count="2"])) > div:last-child { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, 22%)), 1fr)); }
+.versions > div:last-child { gap: var(--brand-card-gap); }
+.versions a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (min-width: 761px) {
+  .versions:is([data-count="9"], [data-count="6"]) > div:last-child { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .versions[data-count="6"] > div:last-child { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .versions { grid-template-columns: 1fr; gap: 16px; padding-top: 22px; }
+  .versions p { display: none; }
+  .versions:where([data-count]:not([data-count="2"])) > div:last-child { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .versions:has(+ [id="parts"]) { padding-bottom: 22px; }
+}

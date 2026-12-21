@@ -1,3 +1,4 @@
+import { prepareFiVehicle } from '@/lib/shop/fi-vehicle-fitment';
 import type { CatalogProduct } from '@/lib/shop/types';
 import { label, supplierOf, tagsFor } from '@/lib/shop/taxonomy';
 import { valvetronicVehicles } from '@/lib/shop/valvetronic-fitment';
@@ -12,6 +13,7 @@ export function previewBrandPath(brand: string) {
 // Titles supply missing model names; Shopify data is left unchanged.
 export function prepareBrandCatalogue(products: CatalogProduct[]) {
   return products.map(product => {
+    if (supplierOf(product) === 'fi-exhaust') return prepareFiVehicle(product);
     if (supplierOf(product) !== 'valvetronic') return product;
     const makes = [...new Set(tagsFor(product, 'make').map(make => make === 'corvette' ? 'chevrolet' : make))];
     if (!makes.length) {
@@ -47,7 +49,7 @@ export function prepareBrandCatalogue(products: CatalogProduct[]) {
   });
 }
 
-const names: Record<string, string> = { '812': '812', '12cilindri': '12Cilindri', '575m': '575M', ff: 'FF', gtc4lusso: 'GTC4Lusso', gtc4_lusso: 'GTC4Lusso', huracan: 'Huracán', murcielago: 'Murciélago', granturismo: 'GranTurismo', rcf: 'RC F', gt_r: 'GT-R', gtr: 'GT-R', tt_rs: 'TT RS', ttrs: 'TT RS', rs_q3: 'RS Q3', rs_q8: 'RS Q8', rsq8: 'RS Q8', gr_supra: 'GR Supra', gti: 'Golf GTI', wrx: 'WRX', c8: 'Corvette C8', z06: 'Corvette Z06' };
+const names: Record<string, string> = { gt: 'GT', supra: 'GR Supra', dbx: 'DBX', gr86: 'GR86', brz: 'BRZ', gr_yaris: 'GR Yaris', gr_corolla: 'GR Corolla', golf_r: 'Golf R', f_type: 'F-Type', '812': '812', '12cilindri': '12Cilindri', '575m': '575M', ff: 'FF', gtc4lusso: 'GTC4Lusso', gtc4_lusso: 'GTC4Lusso', huracan: 'Huracán', murcielago: 'Murciélago', granturismo: 'GranTurismo', rcf: 'RC F', gt_r: 'GT-R', gtr: 'GT-R', tt_rs: 'TT RS', ttrs: 'TT RS', rs_q3: 'RS Q3', rs_q8: 'RS Q8', rsq8: 'RS Q8', gr_supra: 'GR Supra', gti: 'Golf GTI', wrx: 'WRX', c8: 'Corvette C8', z06: 'Corvette Z06' };
 export function brandVehicleName(key: string) {
   return names[key] ?? (/^(?:[a-z]{1,4}\d+[a-z\d]*|\d+[a-z]+)$/.test(key) ? key.toUpperCase() : label(key));
 }

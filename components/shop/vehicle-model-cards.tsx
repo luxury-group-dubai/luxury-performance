@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { vehicleChoiceHref, vehicleModelKey, type VehicleChoice } from '@/app/preview/shop/vehicle-navigation';
+import { ArrowUpRight } from '@/components/icons';
+import { vehicleChoiceHref, type VehicleChoice } from '@/app/preview/shop/vehicle-navigation';
 import { ManufacturerLogo } from './manufacturer-logo';
 import { SelectorCarCutout } from './selector-car-cutout';
 import styles from './vehicle-model-cards.module.css';
@@ -18,15 +18,14 @@ type PictureProps = {
   makeName: string;
   model: string;
   profile?: string;
+  paper?: boolean;
 };
 
-export function VehicleModelPicture({ make, makeName, model, profile }: PictureProps) {
-  const key = vehicleModelKey(make, model);
-  const flip = make === 'porsche' && (key === '911' || key === 'cayenne');
-  return <span className={styles.picture} data-flipped={flip || undefined} aria-hidden="true">
+export function VehicleModelPicture({ make, makeName, profile, paper }: PictureProps) {
+  return <span className={styles.picture} aria-hidden="true">
     {profile
       ? <SelectorCarCutout src={profile} sizes="(max-width: 700px) 45vw, (max-width: 1100px) 30vw, 24vw" />
-      : <ManufacturerLogo make={make} name={makeName} preferEmblem />}
+      : <ManufacturerLogo make={make} name={makeName} preferEmblem paper={paper} />}
   </span>;
 }
 

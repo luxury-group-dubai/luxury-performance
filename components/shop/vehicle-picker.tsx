@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { shopBrandHref } from '@/lib/shop/routes';
 import { useState, type ReactNode } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@/components/icons';
 import type { CayenneBody } from '@/lib/shop/techart-cayenne-body-fitment';
 import type { BodyStyle, VehicleGeneration } from '@/lib/shop/techart-fitment';
 import styles from './vehicle-selector.module.css';

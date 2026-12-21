@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
+import { TuningBreadcrumbs } from '../tuning-breadcrumbs';
+import { ChevronDown } from '@/components/icons';
 import { ActionArrow } from '@/components/action-arrow';
 import { getProduct } from '@/lib/shop/storefront';
 import { MoneyAmount } from '@/components/shop/money-amount';
@@ -56,11 +57,7 @@ export default async function ObdKillerPage() {
 
   return (
     <article className={styles.page}>
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/tuning">LXP Tuning</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">OBD Killer</span>
-      </nav>
+      <TuningBreadcrumbs current="OBD-Killer PRO" />
 
       <header className={styles.feature}>
         <div className={styles.featureCopy}>

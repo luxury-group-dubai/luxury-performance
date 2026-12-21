@@ -2,7 +2,7 @@
 
 import { ActionArrow } from '@/components/action-arrow';
 import Image from 'next/image';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight, Play } from '@/components/icons';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import styles from './valvetronic-sound-gallery.module.css';
@@ -93,7 +93,7 @@ export function ValvetronicSoundGallery() {
                       <source type="image/avif" srcSet={`/images/partners/valvetronic-mobile/${clip.id}.avif 320w, /images/partners/valvetronic-desktop/${clip.id}-640.avif 640w`} sizes="min(24vw, 400px)" />
                       <Image src={poster} alt="" fill quality={60} sizes="(max-width: 760px) min(72vw, 260px), min(24vw, 400px)" />
                     </picture>
-                    <span className={styles.play} aria-hidden="true"><Play size={18} fill="currentColor" /></span>
+                    <span className={styles.play} aria-hidden="true"><Play size={18} /></span>
                   </button>
                 )}
                 <div className={styles.caption}>

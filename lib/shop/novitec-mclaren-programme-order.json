@@ -1,0 +1,910 @@
+{
+  "750s_spider": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/750s-2/750s-spider/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 750 20 / 25 / 75"
+          },
+          {
+            "article": "C1 750 40 / 41"
+          },
+          {
+            "article": "C1 750 45 / 46"
+          },
+          {
+            "article": "C1 750 50 / 55"
+          },
+          {
+            "article": "C1 750 60 / 65"
+          },
+          {
+            "article": "C1 750 70"
+          },
+          {
+            "article": "C1 750 80 / 99"
+          },
+          {
+            "article": "C1 750 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 750 80 / 81 / 82 / 87 / 88"
+          },
+          {
+            "article": "C4 750 90 / 91 / 92 / 97 / 98"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 750 10"
+          },
+          {
+            "article": "C5 750 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 750 60"
+          },
+          {
+            "article": "C6 750 61"
+          },
+          {
+            "article": "C6 750 62"
+          },
+          {
+            "article": "C6 750 65"
+          },
+          {
+            "article": "C6 750 66"
+          },
+          {
+            "article": "C6 750 67"
+          },
+          {
+            "article": "C6 750 68"
+          },
+          {
+            "article": "C6 750 69"
+          },
+          {
+            "article": "C6 750 70 / 71 / 72"
+          },
+          {
+            "article": "C6 750 81"
+          },
+          {
+            "article": "C6 750 84"
+          }
+        ]
+      }
+    ]
+  },
+  "artura": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/artura/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 200 10 / 20 / 30"
+          },
+          {
+            "article": "C1 200 15 / 35"
+          },
+          {
+            "article": "C1 200 40 / 41 / 42 / 43"
+          },
+          {
+            "article": "C1 200 44 / 45"
+          },
+          {
+            "article": "C1 200 80 / 99"
+          },
+          {
+            "article": "C1 200 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 200 80 / 81 / 82 / 86 / 87"
+          },
+          {
+            "article": "C4 200 90 / 91 / 92 / 96 / 97"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 200 01"
+          },
+          {
+            "article": "C5 200 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 200 70"
+          },
+          {
+            "article": "C6 200 71"
+          },
+          {
+            "article": "C6 200 72"
+          },
+          {
+            "article": "C6 200 73"
+          },
+          {
+            "article": "C6 200 74"
+          },
+          {
+            "article": "C6 200 75"
+          },
+          {
+            "article": "C6 200 76"
+          },
+          {
+            "article": "C6 200 80"
+          },
+          {
+            "article": "C6 200 81"
+          },
+          {
+            "article": "C6 200 82"
+          },
+          {
+            "article": "C6 200 83"
+          },
+          {
+            "article": "C6 200 84"
+          },
+          {
+            "article": "C6 200 85"
+          },
+          {
+            "article": "C6 200 86"
+          },
+          {
+            "article": "C6 200 90"
+          }
+        ]
+      }
+    ]
+  },
+  "gt": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/gt/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 900 20"
+          },
+          {
+            "article": "C1 900 50"
+          },
+          {
+            "article": "C1 900 60"
+          },
+          {
+            "article": "C1 900 80 / 99"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 900 80 / 81 / 82 / 83 / 84 / 85"
+          },
+          {
+            "article": "C4 900 90 / 91 / 92 / 96 / 97"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 900 01"
+          },
+          {
+            "article": "C5 900 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 900 20"
+          },
+          {
+            "article": "C6 900 21"
+          },
+          {
+            "article": "C6 900 22"
+          },
+          {
+            "article": "C6 900 23"
+          },
+          {
+            "article": "C6 900 24"
+          },
+          {
+            "article": "C6 900 25"
+          }
+        ]
+      }
+    ]
+  },
+  "765lt_spider": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/765lt-2/765lt-spider/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 765 20 / 25 / 75"
+          },
+          {
+            "article": "C1 765 40 / 41"
+          },
+          {
+            "article": "C1 765 45 / 46"
+          },
+          {
+            "article": "C1 765 50 / 55"
+          },
+          {
+            "article": "C1 765 60 / 65"
+          },
+          {
+            "article": "C1 765 70"
+          },
+          {
+            "article": "C1 765 80 / 99"
+          },
+          {
+            "article": "C1 765 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 765 80 / 81 / 82 / 87 / 88"
+          },
+          {
+            "article": "C4 765 90 / 91 / 92 / 97 / 98"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 720 11 / 15"
+          },
+          {
+            "article": "C5 765 10"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 720 13"
+          },
+          {
+            "article": "C6 720 30 / 31 / 32"
+          },
+          {
+            "article": "C6 720 51"
+          },
+          {
+            "article": "C6 720 53"
+          },
+          {
+            "article": "C6 720 57"
+          }
+        ]
+      }
+    ]
+  },
+  "765lt_coupe": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/765lt-2/765lt/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 765 20 / 25 / 75"
+          },
+          {
+            "article": "C1 765 40 / 41"
+          },
+          {
+            "article": "C1 765 45 / 46"
+          },
+          {
+            "article": "C1 765 50 / 55"
+          },
+          {
+            "article": "C1 765 60 / 65"
+          },
+          {
+            "article": "C1 765 70"
+          },
+          {
+            "article": "C1 765 80 / 99"
+          },
+          {
+            "article": "C1 765 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 765 80 / 81 / 82 / 87 / 88"
+          },
+          {
+            "article": "C4 765 90 / 91 / 92 / 97 / 98"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 720 11 / 15"
+          },
+          {
+            "article": "C5 765 10"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 720 13"
+          },
+          {
+            "article": "C6 720 30 / 31 / 32"
+          },
+          {
+            "article": "C6 720 33"
+          },
+          {
+            "article": "C6 720 51"
+          },
+          {
+            "article": "C6 720 52"
+          },
+          {
+            "article": "C6 720 53"
+          }
+        ]
+      }
+    ]
+  },
+  "720s_spider": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/720-s/720-s-spider/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 720 20 / 25 / 75"
+          },
+          {
+            "article": "C1 720 22 / BL"
+          },
+          {
+            "article": "C1 720 50 / 55"
+          },
+          {
+            "article": "C1 720 60 / 65"
+          },
+          {
+            "article": "C1 720 70"
+          },
+          {
+            "article": "C1 720 80 / 99"
+          },
+          {
+            "article": "C1 720 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 720 82 / 83 / 84 / 85 / 86 / 87 / 80 / 81"
+          },
+          {
+            "article": "C4 720 90 / 91 / 92 / 97 / 98"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 720 01"
+          },
+          {
+            "article": "C5 720 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 720 10"
+          },
+          {
+            "article": "C6 720 11"
+          },
+          {
+            "article": "C6 720 12"
+          },
+          {
+            "article": "C6 720 13"
+          },
+          {
+            "article": "C6 720 14"
+          },
+          {
+            "article": "C6 720 15"
+          },
+          {
+            "article": "C6 720 17 / 23"
+          },
+          {
+            "article": "C6 720 18"
+          },
+          {
+            "article": "C6 720 19"
+          },
+          {
+            "article": "C6 720 20"
+          },
+          {
+            "article": "C6 720 21"
+          },
+          {
+            "article": "C6 720 22"
+          },
+          {
+            "article": "C6 720 30 / 31 / 32"
+          },
+          {
+            "article": "C6 720 40 / 41"
+          },
+          {
+            "article": "C6 720 51"
+          },
+          {
+            "article": "C6 720 53"
+          },
+          {
+            "article": "C6 720 54"
+          },
+          {
+            "article": "C6 720 55"
+          },
+          {
+            "article": "C6 720 56"
+          },
+          {
+            "article": "C6 720 57"
+          }
+        ]
+      }
+    ]
+  },
+  "720s_coupe": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/720-s/720-s/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 720 20 / 25 / 75"
+          },
+          {
+            "article": "C1 720 22 / BL"
+          },
+          {
+            "article": "C1 720 50 / 55"
+          },
+          {
+            "article": "C1 720 60 / 65"
+          },
+          {
+            "article": "C1 720 70"
+          },
+          {
+            "article": "C1 720 80 / 99"
+          },
+          {
+            "article": "C1 720 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 720 82 / 83 / 84 / 85 / 86 / 87 / 80 / 81"
+          },
+          {
+            "article": "C4 720 90 / 91 / 92 / 97 / 98"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 720 01"
+          },
+          {
+            "article": "C5 720 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 720 10"
+          },
+          {
+            "article": "C6 720 11"
+          },
+          {
+            "article": "C6 720 12"
+          },
+          {
+            "article": "C6 720 13"
+          },
+          {
+            "article": "C6 720 14"
+          },
+          {
+            "article": "C6 720 15"
+          },
+          {
+            "article": "C6 720 16"
+          },
+          {
+            "article": "C6 720 17"
+          },
+          {
+            "article": "C6 720 18"
+          },
+          {
+            "article": "C6 720 19"
+          },
+          {
+            "article": "C6 720 20"
+          },
+          {
+            "article": "C6 720 21"
+          },
+          {
+            "article": "C6 720 22"
+          },
+          {
+            "article": "C6 720 30 / 31 / 32"
+          },
+          {
+            "article": "C6 720 33"
+          },
+          {
+            "article": "C6 720 40 / 41"
+          },
+          {
+            "article": "C6 720 51"
+          },
+          {
+            "article": "C6 720 52"
+          },
+          {
+            "article": "C6 720 53"
+          },
+          {
+            "article": "C6 720 54"
+          },
+          {
+            "article": "C6 720 55"
+          },
+          {
+            "article": "C6 720 56"
+          }
+        ]
+      }
+    ]
+  },
+  "600lt_coupe": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/600-lt/600lt/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 600 20"
+          },
+          {
+            "article": "C1 600 50"
+          },
+          {
+            "article": "C1 600 60"
+          },
+          {
+            "article": "C1 600 80 / 99"
+          },
+          {
+            "article": "C1 600 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 600 82 / 83 / 84 / 85 / 86 / 87 / 80 / 81"
+          },
+          {
+            "article": "C4 600 90 / 91 / 92 / 96 / 97"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 600 01"
+          },
+          {
+            "article": "C5 600 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 600 10"
+          },
+          {
+            "article": "C6 600 30 / 31 / 32"
+          }
+        ]
+      }
+    ]
+  },
+  "600lt_spider": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/600-lt/600-lt-spider/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 600 20"
+          },
+          {
+            "article": "C1 600 50"
+          },
+          {
+            "article": "C1 600 60"
+          },
+          {
+            "article": "C1 600 80 / 99"
+          },
+          {
+            "article": "C1 600 85"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 600 82 / 83 / 84 / 85 / 86 / 87 / 80 / 81"
+          },
+          {
+            "article": "C4 600 90 / 91 / 92 / 96 / 97"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 600 01"
+          },
+          {
+            "article": "C5 600 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 600 30 / 31 / 32"
+          }
+        ]
+      }
+    ]
+  },
+  "570s_coupe": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/570/540c-570s-gt-spider/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 570 20 / 25"
+          },
+          {
+            "article": "C1 570 50"
+          },
+          {
+            "article": "C1 570 60"
+          },
+          {
+            "article": "C1 570 80 / 99"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 570 82 / 83 / 84 / 85 / 86 / 87 / 80 / 81"
+          },
+          {
+            "article": "C4 570 90 / 91 / 92 / 96 / 97"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 570 01"
+          },
+          {
+            "article": "C5 570 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 570 10"
+          },
+          {
+            "article": "C6 570 11 / 12"
+          },
+          {
+            "article": "C6 570 13 / 18"
+          },
+          {
+            "article": "C6 570 14"
+          },
+          {
+            "article": "C6 570 15 / 16"
+          },
+          {
+            "article": "C6 570 17"
+          },
+          {
+            "article": "C6 570 30 / 31 / 32"
+          }
+        ]
+      }
+    ]
+  },
+  "570s_spider": {
+    "source": "https://www.novitecgroup.com/en/brands/mclaren/570/570-s-spider/",
+    "sections": [
+      {
+        "name": "Performance & Exhaust",
+        "entries": [
+          {
+            "article": "C1 570 20 / 25"
+          },
+          {
+            "article": "C1 570 50"
+          },
+          {
+            "article": "C1 570 60"
+          },
+          {
+            "article": "C1 570 80 / 99"
+          }
+        ]
+      },
+      {
+        "name": "Wheels",
+        "entries": [
+          {
+            "article": "C4 570 82 / 83 / 84 / 85 / 86 / 87 / 80 / 81"
+          },
+          {
+            "article": "C4 570 90 / 91 / 92 / 96 / 97"
+          }
+        ]
+      },
+      {
+        "name": "Suspension",
+        "entries": [
+          {
+            "article": "C5 570 01"
+          },
+          {
+            "article": "C5 570 11 / 15"
+          }
+        ]
+      },
+      {
+        "name": "Aerodynamics",
+        "entries": [
+          {
+            "article": "C6 570 10"
+          },
+          {
+            "article": "C6 570 11 / 12"
+          },
+          {
+            "article": "C6 570 13 / 18"
+          },
+          {
+            "article": "C6 570 14"
+          },
+          {
+            "article": "C6 570 15 / 16"
+          },
+          {
+            "article": "C6 570 30 / 31 / 32"
+          }
+        ]
+      }
+    ]
+  }
+}

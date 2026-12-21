@@ -11,6 +11,7 @@ type Logo = Pick<ValvetronicVehicleBrand, 'logo' | 'monochrome' | 'lightLogo' | 
 const bmwRoundel = '/brand/crests/bmw-classic-roundel.webp';
 
 const manufacturerLogos: Record<string, Logo> = {
+  mini: { logo: '/brand/navigation/mini.svg' },
   audi: { logo: '/brand/navigation/audi.svg', monochrome: true },
   bmw: { logo: bmwRoundel },
   alfa_romeo: { logo: '/brand/capristo-vehicles/alfa-romeo-logo.svg' },
@@ -27,7 +28,7 @@ const emblems: Record<string, { src: string; lightSrc?: string; width: number; h
   lamborghini: { src: '/brand/crests/lamborghini-gold.png', width: 1116, height: 1280 },
   mclaren: { src: '/brand/navigation/wordmarks/mclaren.svg', lightSrc: '/brand/navigation/wordmarks/mclaren-dark.svg', width: 610, height: 60 },
   mercedes: { src: '/brand/navigation/mercedes.png', width: 2000, height: 1152 },
-  porsche: { src: '/brand/navigation/porsche.png', width: 1525, height: 2000 },
+  porsche: { src: '/brand/crests/porsche-gold.jpg', width: 1883, height: 1883 },
   rolls_royce: { src: '/brand/crests/rolls-royce-badge.webp', width: 369, height: 646 },
 };
 
@@ -37,7 +38,7 @@ export function ManufacturerLogo({ make, name, preferEmblem = false, paper = fal
   if (emblem) return <span className={styles.emblem}>
     <Image src={paper ? emblem.lightSrc ?? emblem.src : emblem.src} width={emblem.width} height={emblem.height} alt="" data-emblem={make} sizes={emblemSizes} />
   </span>;
-  const menu = manufacturerLogos[make] ? undefined : vehicleMenu.find(item => item.href.endsWith(`make=${make}`));
+  const menu = manufacturerLogos[make] ? undefined : vehicleMenu.find(item => item.make === make);
   const artwork = manufacturerLogos[make] ?? valvetronicVehicles.find(item => item.make === make || item.mark.replaceAll('-', '_') === make);
   const onLight = paper && preferEmblem;
   const monoClass = onLight && (artwork?.lightMonochrome || artwork?.monochrome)

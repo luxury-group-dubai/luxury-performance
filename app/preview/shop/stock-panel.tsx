@@ -1,113 +1,148 @@
 'use client';
-import { useShopParams as useSearchParams } from '@/components/shop/use-shop-params';
 
-import { PriceRangeControls } from '@/components/shop/price-range';
+import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ArrowUpRight, X } from 'lucide-react';
-import { FilterAccordion, PillFilter } from '@/components/filter-accordion';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { ArrowUpRight, Search, X } from '@/components/icons';
 import { MenuLogo } from '@/components/shop-menu-cards';
 import { limitedStock } from '@/lib/shop-navigation';
-import { ShopProductCard } from '@/components/shop/shop-product-card';
-import { categoryOf, label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
-import { stockMakes } from '@/lib/shop/stock-makes';
-import { stockBrowseHref } from '@/lib/shop/routes';
-import type { StockProduct } from './stock-data';
+import { CatalogueHeader } from '@/app/shop/catalogue-header';
+import { revealSelection } from '@/app/shop/category-preview';
+import listing from '@/app/shop/vehicle-results.module.css';
+import { ProductListing } from '@/app/shop/product-listing';
+import { FinderFields, useFinderVisibility } from '../finder/vehicle-form';
+import { label } from '@/lib/shop/taxonomy';
+import { lxpCategories, lxpCategoryOf } from '@/lib/shop/lxp-categories';
+import { previewStockLinks, stockLinks } from './navigation';
+import { stockSelection, type StockCard } from '@/lib/shop/stock-catalogue';
+import finder from '../finder/finder.module.css';
+import shop from '../novitec-shop/preview.module.css';
+import search from './shop-entry.module.css';
 import styles from './stock-panel.module.css';
 
-const groups = [{ key: 'all', name: 'ALL' }, { key: 'used', name: 'USED OEM PARTS' }, { key: 'urban', name: 'URBAN KITS' }];
-const unique = (values: string[]) => [...new Set(values)].sort((a, b) => label(a).localeCompare(label(b)));
-const brandName = (value: string) => suppliers.find(supplier => supplier.slug === value)?.name ?? label(value);
+type FinderHandle = { pending?: { make: string; model: string } };
+type Props = { featuredMakes: readonly string[]; stockProducts: StockCard[]; usedStockProducts: StockCard[]; stockFailed: boolean };
 
-export function StockPanel({ products, usedProducts, failed, search, onClearSearch }: { products: StockProduct[]; usedProducts: StockProduct[]; failed: boolean; search: string; onClearSearch: () => void }) {
+export function StockPanel({ featuredMakes, stockProducts, usedStockProducts, stockFailed }: Props) {
   const router = useRouter();
+  const finderRef = useRef<FinderHandle>(null);
   const params = useSearchParams();
-  const group = groups.some(item => item.key === params.get('stock_group')) ? params.get('stock_group')! : 'all';
-  const make = params.get('make') || '';
-  const model = params.get('model') || '';
-  const brand = params.get('brand') || '';
-  const category = params.get('category') || '';
-  const sort = params.get('sort') || '';
-  const scoped = group === 'used' ? usedProducts : group === 'urban' ? products.filter(product => supplierOf(product) === 'urban') : products;
-  const makes = unique(scoped.flatMap(stockMakes));
-  const byMake = scoped.filter(product => !make || stockMakes(product).includes(make));
-  const models = unique(byMake.flatMap(product => tagsFor(product, 'model')));
-  const byVehicle = byMake.filter(product => !model || tagsFor(product, 'model').includes(model));
-  const brands = unique(byVehicle.map(supplierOf));
-  const byBrand = byVehicle.filter(product => !brand || supplierOf(product) === brand);
-  const categories = unique(byBrand.map(categoryOf));
-  const prices = scoped.map(product => Number(product.priceRange.minVariantPrice.amount));
-  const floor = prices.length ? Math.floor(Math.min(...prices)) : 0;
-  const ceiling = prices.length ? Math.ceil(Math.max(...prices)) : floor;
-  const priceBound = (key: string, fallback: number) => {
-    const raw = params.get(key);
-    const value = raw ? Number(raw) : fallback;
-    return Number.isFinite(value) ? Math.min(ceiling, Math.max(floor, Math.round(value))) : fallback;
-  };
-  const minPrice = priceBound('min_price', floor);
-  const maxPrice = Math.max(minPrice, priceBound('max_price', ceiling));
-  const searchTerms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const hasFilters = !!(searchTerms.length || make || model || brand || category || minPrice > floor || maxPrice < ceiling);
-  const shown = byBrand.filter(product => {
-    const price = Number(product.priceRange.minVariantPrice.amount);
-    const searchable = [product.title, product.vendor, product.productType, ...product.tags].join(' ').toLowerCase();
-    return (!category || categoryOf(product) === category) && price >= minPrice && price <= maxPrice
-      && searchTerms.every(term => searchable.includes(term));
-  });
-  if (sort === 'price-up') shown.sort((a, b) => Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount));
-  if (sort === 'price-down') shown.sort((a, b) => Number(b.priceRange.minVariantPrice.amount) - Number(a.priceRange.minVariantPrice.amount));
-  if (sort === 'newest') shown.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  if (sort === 'oldest') shown.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-  if (sort === 'name') shown.sort((a, b) => a.title.localeCompare(b.title));
-  const visible = Math.max(24, Math.min(Number(params.get('show')) || 24, shown.length));
-  const from = stockBrowseHref(Object.fromEntries(params));
+  const path = usePathname();
+  const group = previewStockLinks.find(item => item.key === params.get('stock_group'))?.key ?? 'all';
+  const query = params.get('q') ?? '';
+  const selection = useMemo(() => stockSelection(group, stockProducts, usedStockProducts, params),
+    [group, stockProducts, usedStockProducts, params]);
+  const { products, fitments, vehicleMakes } = selection;
 
-  function update(changes: Record<string, string | undefined>) {
+  function change(values: Record<string, string>, replace = false) {
     const next = new URLSearchParams(params);
-    next.set('view', 'stock');
-    if (!changes.show) next.delete('show');
-    for (const [key, value] of Object.entries(changes)) {
+    next.delete('page');
+    next.delete('show');
+    for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    router.push(stockBrowseHref(Object.fromEntries(next)), { scroll: false });
+    const href = path + (next.size ? '?' + next : '');
+    if (replace) window.history.replaceState(null, '', href);
+    else window.history.pushState(null, '', href);
   }
-  function clear() { onClearSearch(); update({ make: undefined, model: undefined, brand: undefined, category: undefined, min_price: undefined, max_price: undefined }); }
-  const choice = (key: string, title: string, value: string, values: string[], onChange: (value: string) => void, display = label) => (
-    <PillFilter key={key} title={title} value={value} options={[["", "All"], ...values.map(item => [item, display(item)] as const)]} onChange={onChange} />
-  );
 
-  return <div className={styles.panel}>
-    <div className={styles.collections} role="group" aria-label="Stock collections">
-      {groups.map(item => <button key={item.key} aria-pressed={group === item.key} onClick={() => update({ stock_group: item.key === 'all' ? undefined : item.key, make: undefined, model: undefined, brand: undefined, category: undefined, min_price: undefined, max_price: undefined })}>{item.name}</button>)}
-    </div>
-    {failed ? <div className={styles.empty} role="status"><p>Stock availability couldn’t be loaded.</p><button onClick={() => router.refresh()}>Try again</button></div> : <div className={scoped.length ? styles.layout : undefined}>
-      {!!scoped.length && <aside className={styles.filters} aria-label="Stock filters">
-          {makes.length > 0 && choice('make', 'VEHICLE', make, makes, value => update({ make: value, model: undefined, brand: undefined, category: undefined }))}
-          {make && models.length > 0 && choice('model', 'MODEL', model, models, value => update({ model: value, brand: undefined, category: undefined }))}
-          {group === 'all' && choice('brand', 'BRAND', brand, brands, value => update({ brand: value, category: undefined }), brandName)}
-          {choice('category', 'CATEGORY', category, categories, value => update({ category: value }), value => value)}
-          <PillFilter title="SORT BY" value={sort} options={[["", "Default"], ["name", "A–Z"], ["price-up", "Low Price"], ["price-down", "High Price"], ["newest", "Newest"], ["oldest", "Oldest"]]} onChange={value => update({ sort: value })} />
-          {ceiling > floor && <FilterAccordion title="PRICE RANGE">
-            <PriceRangeControls key={`${floor}:${ceiling}:${minPrice}:${maxPrice}`} floor={floor} ceiling={ceiling} min={minPrice} max={maxPrice}
-              onApply={(min, max) => update({ min_price: min > floor ? String(min) : undefined, max_price: max < ceiling ? String(max) : undefined })} />
-          </FilterAccordion>}
-          {hasFilters && <button className={styles.clear} onClick={clear}><X size={13} />Clear</button>}
-      </aside>}
-      <div className={styles.results}>
-      {group === 'urban' && !scoped.length ? <div className={styles.urbanEnquiry}>
+  const single = (key: string) => params.getAll(key).length === 1 ? params.get(key) ?? '' : '';
+  const make = single('make');
+  const model = single('model');
+  const initial = [make, model && !fitments.modelByGeneration?.[model] ? make + '-' + model : model, single('upgrade')];
+  const filters = { supplier: '', brand: '', category: '', upgrade: '', min_price: '', max_price: '' };
+  function switchGroup(key: string) {
+    if (key === group) return;
+    change({ ...filters, ...finderRef.current?.pending, stock_group: key === 'all' ? '' : key });
+    const parts = document.getElementById('parts');
+    if (parts && parts.getBoundingClientRect().top < 0) {
+      parts.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+
+  const pills = <div className={listing.categoryPills} role="group" aria-label="Stock collections">
+    {stockLinks(stockFailed ? undefined : selection.counts).map(item => <button key={item.key} type="button"
+      aria-pressed={group === item.key} ref={group === item.key ? revealSelection : undefined}
+      onClick={() => switchGroup(item.key)}>{item.label}</button>)}
+  </div>;
+
+  const searchField = <div className={search.searchWrap}>
+    <form className={search.search} role="search" onSubmit={event => {
+      event.preventDefault();
+      document.getElementById('parts')?.scrollIntoView();
+    }}>
+      <Search size={18} aria-hidden />
+      <input type="search" aria-label="Search in-stock parts" placeholder="Search in-stock parts…" value={query}
+        onChange={event => change({ q: event.target.value }, true)} />
+      {query && <button type="button" aria-label="Clear stock search" onClick={() => change({ q: '' }, true)}><X size={16} /></button>}
+    </form>
+  </div>;
+
+  return <article className={shop.page}>
+    <CatalogueHeader inStock searchField={searchField}>
+      {!stockFailed && products.length > 0 && <StockFinder key={JSON.stringify([group, params.getAll('make'), params.getAll('model'), initial[2]])}
+        selection={selection} initial={initial} finderRef={finderRef}
+        onApply={(make, model, upgrade) => {
+          change({ ...filters, make, model, upgrade });
+          document.getElementById('parts')?.scrollIntoView();
+        }} />}
+    </CatalogueHeader>
+    {!products.length && <div className={styles.emptyTools}>{pills}</div>}
+    {stockFailed ? <div className={styles.empty} role="status">
+      <p>Stock availability couldn’t be loaded.</p><button onClick={() => router.refresh()}>Try again</button>
+    </div> : products.length ? <ProductListing key={group} stock={{ pills, vehicleMakes }} catalogue products={products}
+      fitments={fitments} availability={{}} programme="In Stock" featuredMakes={featuredMakes} />
+      : group === 'urban' ? <div className={styles.urbanEnquiry}>
         <div className={styles.urbanLogo}><MenuLogo item={limitedStock} /></div>
-        <h2>Two kits from our stock.</h2>
-        <p>Contact our team for vehicle compatibility, included components and photographs.</p>
-        <Link href="/contact?programme=URBAN%20Automotive">Enquire about the kits <ArrowUpRight size={16} aria-hidden="true" /></Link>
-      </div> : shown.length ? <>
-        <div className={styles.grid}>{shown.slice(0, visible).map(product => <ShopProductCard
-          key={product.id} product={product} from={from}
-          href={`/products/${product.handle}?variant=${product.stockedVariantId}`}
-          sizes="(max-width:700px) 44vw, (max-width:1100px) 29vw, 19vw" />)}</div>
-        {shown.length > visible && <button className={styles.more} onClick={() => update({ show: String(visible + 24) })}>Show more parts</button>}
-      </> : <div className={styles.empty} role="status"><p>{hasFilters ? 'No in-stock parts match this selection.' : group === 'urban' ? 'No URBAN kits are currently in stock.' : group === 'used' ? 'No used OEM parts are currently in stock.' : 'No parts are currently in stock.'}</p>{hasFilters && <button onClick={clear}>Clear filters</button>}</div>}
-      </div>
-    </div>}
+        <h2>URBAN kit enquiries</h2>
+        <p>Contact our team to check availability, vehicle compatibility and what’s included.</p>
+        <Link href="/contact?programme=URBAN%20Automotive">Enquire about the kits <ArrowUpRight size={16} aria-hidden /></Link>
+      </div> : <p className={styles.empty} role="status">
+        {group === 'used' ? 'No used OEM parts are currently in stock.' : group === 'new' ? 'No new parts are currently in stock.' : 'No parts are currently in stock.'}
+      </p>}
+  </article>;
+}
+
+function StockFinder({ selection, initial, finderRef, onApply }: {
+  selection: ReturnType<typeof stockSelection>;
+  initial: string[];
+  finderRef: Ref<FinderHandle>;
+  onApply: (make: string, model: string, category: string) => void;
+}) {
+  const ref = useFinderVisibility();
+  const [[make, model, category], setValues] = useState(initial);
+  const { products, vehicleMakes } = selection;
+  const makes = vehicleMakes.map(key => ({ key, name: label(key) })).sort((a, b) => a.name.localeCompare(b.name));
+  const models = selection.models.filter(car => car.make === make).map(car => ({ key: car.slug, name: car.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  const categories = lxpCategories.filter(option => products.some(item =>
+    (!make || item.fittedModels.includes(make)) && (!model || item.models.some(car => car.slug === model))
+    && lxpCategoryOf(item).slug === option.slug)).map(({ slug, name }) => ({ key: slug, name }));
+
+  function choose(index: number, key: string) {
+    if (index === 0) {
+      setValues([key, '', '']);
+      return selection.models.some(car => car.make === key) ? 1 : -1;
+    }
+    setValues(index === 1 ? [make, key, ''] : [make, model, key]);
+    return -1;
+  }
+
+  // A pending finder choice overrides the URL only if edited. Otherwise keep
+  // every make and model selected in the multi-select sidebar.
+  useImperativeHandle(finderRef, () => ({
+    pending: make !== initial[0] || model !== initial[1] ? { make, model } : undefined,
+  }), [make, model, initial]);
+  return <div ref={ref} className={finder.finder} data-catalogue="compact">
+    <div className={finder.catalogueIntro}>
+      <h2 className={finder.catalogueTitle}>Shop by vehicle</h2>
+      <p>Find parts in stock for your car.</p>
+    </div>
+    <FinderFields select={choose} onCurrent={() => onApply(make, model, category)} fields={[
+      { name: 'Make', key: make, options: makes, all: 'All makes', allowAll: true },
+      { name: 'Model', key: model, options: models, all: 'All models', allowAll: true },
+      { name: 'Category', key: category, options: categories, all: 'All categories', allowAll: true },
+    ]} />
   </div>;
 }

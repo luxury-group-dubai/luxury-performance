@@ -1,110 +1,207 @@
 'use client';
-/* eslint-disable @next/next/no-img-element */
-import { ActionArrow } from '@/components/action-arrow';
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
+
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock3, Search, X } from './icons';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
-import { BrandLogo } from './brand-logo';
-import { HomeLink } from './home-link';
-import { inStockShopPath } from '@/lib/shop/taxonomy';
-import { MoneyAmount } from '@/components/shop/money-amount';
-import type { Money, Photo } from '@/lib/shop/types';
-import { previewShopBrands } from '@/app/preview/shop/navigation';
-import type { ShopSearchDestinations } from '@/app/preview/shop/search';
+import { MoneyAmount } from './shop/money-amount';
+import { ShopProductLink } from './shop/shop-product-link';
+import { CatalogThumbnail } from './shop/catalog-thumbnail';
 import { SearchDestinationLabel } from './shop/search-destination-label';
+import type { FeaturedStockItem } from '@/lib/shop/featured-stock';
+import type { Money, Photo } from '@/lib/shop/types';
+import type { searchDirectory } from '@/app/preview/shop/search';
 import { previewSearchHref, previewSearchPath } from '@/app/preview/shop/search-navigation';
-import styles from './header-search-dialog.module.css';
+import s from './header-search-dialog.module.css';
 
-type SearchProduct = { id: string; title: string; handle: string; vendor: string; image: Photo | null; price: Money };
-type SearchReply = { products: SearchProduct[]; total: number } & Partial<ShopSearchDestinations>;
-const suggestions = [
-  { name: 'NOVITEC', href: '/shop?brand=novitec' },
-  { name: 'Valvetronic Designs', href: '/shop?brand=valvetronic' },
-  { name: 'TECHART', href: '/shop?brand=techart' },
-  { name: 'All in stock', href: inStockShopPath },
-];
+type Part = { title: string; handle: string; image: Photo | null; price: Money; available: boolean; used: boolean; unit?: string };
+type Reply = ReturnType<typeof searchDirectory> & { products: Part[]; total: number };
+const suggestions = ['Ferrari 12Cilindri', 'Porsche 911', 'NOVITEC', 'Huracán exhaust', 'Carbon fibre'];
+const historyKey = 'lxp:recent-searches';
 
-export function HeaderSearchDialog({ trigger, onClose, preview = true }: { trigger: RefObject<HTMLButtonElement | null>; onClose: () => void; preview?: boolean }) {
+function savedQueries(): string[] {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(historyKey) ?? '[]');
+    if (Array.isArray(saved)) return saved.filter(term => typeof term === 'string').slice(0, 3);
+  } catch { /* Storage is optional. */ }
+  return [];
+}
+
+export function HeaderSearchDialog({ onClose, onNavigate }: { onClose: () => void; onNavigate: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState('');
-  const [reply, setReply] = useState<SearchReply | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState('');
   const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [recent, setRecent] = useState(savedQueries);
+  const [stock, setStock] = useState<FeaturedStockItem[] | null>(null);
+  const [result, setResult] = useState<{ query: string; data?: Reply }>();
   const term = query.trim();
-  const resultsUrl = preview ? previewSearchHref(term) : `/shop?q=${encodeURIComponent(term)}`;
-  const discoveryLinks = preview ? [...previewShopBrands.filter(brand => ['novitec', 'valvetronic', 'techart'].includes(brand.artwork ?? '')), { name: 'All in stock', href: '/shop/in-stock' }] : suggestions;
-  const destinationGroups = [
-    { title: 'Brands', items: reply?.brands ?? [] },
-    { title: 'Vehicles', items: reply?.vehicles ?? [] },
-    { title: 'Vehicle collections', items: reply?.collections ?? [] },
-  ].filter(group => group.items.length);
+  const searching = term.length >= 2;
+  const current = searching && result?.query === term ? result : undefined;
+  const reply = current?.data;
+  const href = previewSearchHref(term);
 
-  useEffect(() => {
-    const modal = dialog.current;
-    const opener = trigger.current;
-    const unlockScroll = lockOverlayScroll();
-    modal?.showModal();
+  useLayoutEffect(() => {
+    const modal = dialog.current!;
+    const unlock = lockOverlayScroll();
+    modal.showModal();
     input.current?.focus({ preventScroll: true });
-    return () => { modal?.close(); unlockScroll(); opener?.focus({ preventScroll: true }); };
-  }, [trigger]);
+    // Mobile keyboards shrink the visual viewport without changing 100dvh on iOS.
+    const viewport = window.visualViewport;
+    function resize() {
+      if (viewport) modal.style.setProperty('--visible-height', viewport.height + 'px');
+    }
+    resize();
+    viewport?.addEventListener('resize', resize);
+    return () => {
+      viewport?.removeEventListener('resize', resize);
+      modal.close();
+      unlock();
+    };
+  }, []);
 
   useEffect(() => {
-    if (term.length < 2) return;
+    const controller = new AbortController();
+    fetch('/api/featured-stock', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : [])
+      .then(items => { if (!controller.signal.aborted) setStock(items); })
+      .catch(() => { if (!controller.signal.aborted) setStock([]); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!searching) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/search?q=${encodeURIComponent(term)}${preview ? '&preview=1' : ''}`, { signal: controller.signal });
-        if (!response.ok) throw new Error('Search unavailable');
-        const data: SearchReply = await response.json();
-        if (!controller.signal.aborted) { setReply(data); setPending(false); }
+        const response = await fetch('/api/search?q=' + encodeURIComponent(term), { signal: controller.signal });
+        if (!response.ok) throw new Error('Unavailable');
+        const data: Reply = await response.json();
+        if (!controller.signal.aborted) setResult({ query: term, data });
       } catch {
-        if (!controller.signal.aborted) { setError('Search is temporarily unavailable. Try again in a moment.'); setPending(false); }
+        if (!controller.signal.aborted) setResult({ query: term });
       }
-    }, 200);
+    }, 180);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [term, preview]);
+  }, [term, searching]);
 
-  function changeQuery(value: string) {
+  function persist(terms: string[]) {
+    try { sessionStorage.setItem(historyKey, JSON.stringify(terms)); } catch { /* Private browsing */ }
+  }
+  function visit() {
+    if (searching) persist([term, ...recent.filter(t => t.toLowerCase() !== term.toLowerCase())].slice(0, 3));
+    onNavigate();
+  }
+  function change(value: string) {
     setQuery(value);
-    if (value.trim() === term) return;
-    setReply(null); setError(''); setPending(value.trim().length >= 2);
+    input.current?.focus();
   }
-  function close() { onClose(); }
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!term) return;
-    close(); router.push(resultsUrl);
+  function navigate(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.nativeEvent.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const targets = [input.current!, ...event.currentTarget.querySelectorAll<HTMLElement>('[data-choice]')];
+      const index = targets.indexOf(document.activeElement as HTMLElement);
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      targets[(index + delta + targets.length) % targets.length].focus();
+    } else if (event.target !== input.current && event.key.length === 1 && event.key !== ' ') {
+      event.preventDefault();
+      change(query + event.key);
+    }
   }
 
-  return <dialog ref={dialog} className={styles.dialog} aria-labelledby="global-search-title" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } }} onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === dialog.current) close(); }}>
-      <div className={styles.content}>
-        <div className={styles.top}><HomeLink onClick={close} aria-label="Luxury Performance home"><BrandLogo wordmark={false}/></HomeLink><button type="button" className={styles.close} onClick={close} aria-label="Close search"><X size={24} strokeWidth={1.2}/></button></div>
-        <h2 id="global-search-title" className={styles.eyebrow}>Find your next detail.</h2>
-        <form action={preview ? previewSearchPath : '/shop'} role="search" onSubmit={submit} className={styles.form}>
-          <label htmlFor="global-search-input" className="sr-only">Search parts, brands or vehicles</label>
-          <Search size={25} strokeWidth={1.3} aria-hidden="true"/>
-          <input ref={input} id="global-search-input" name="q" type="search" maxLength={100} value={query} onChange={event => changeQuery(event.target.value)} placeholder="Parts, brands or vehicles" autoComplete="off" spellCheck={false}/>
-          <button type="submit" aria-label="View all search results" disabled={!term}><ArrowRight size={25} strokeWidth={1.3}/></button>
-        </form>
-        {term.length < 2 ? <div className={styles.discover}><p className={styles.eyebrow}>Explore the collection</p><nav aria-label="Search suggestions">{discoveryLinks.map(item => <Link key={item.name} href={item.href} onClick={close}>{preview ? <SearchDestinationLabel item={item}/> : item.name}<ArrowUpRight size={18} strokeWidth={1.3}/></Link>)}</nav></div> : <div className={styles.results} aria-busy={pending}>
-          <p className={styles.status} role="status">{pending ? 'Finding matches…' : error || (reply ? `${reply.total} matching ${reply.total === 1 ? 'part' : 'parts'} for “${term}”` : '')}</p>
-          {!!destinationGroups.length && <div className={styles.destinations}>{destinationGroups.map(group => <section key={group.title}>
-            <h3 className={styles.eyebrow}>{group.title}</h3>
-            <nav aria-label={`${group.title} search results`}>{group.items.map(item => <Link href={item.href} key={item.href} onClick={close} className="action-secondary"><SearchDestinationLabel item={item}/><ActionArrow size={16}/></Link>)}</nav>
-          </section>)}</div>}
-          {!!reply?.products.length && preview && <h3 className={styles.eyebrow}>Parts</h3>}
-          {!!reply?.products.length && <div className={styles.grid}>{reply.products.map(product => <Link className={styles.product} key={product.id} href={`/products/${product.handle}`} onClick={close}>
-            <span className={styles.image}>{product.image ? <img src={`${product.image.url}${product.image.url.includes('?') ? '&' : '?'}width=240`} alt=""/> : <Search size={22} strokeWidth={1}/>}</span>
-            <span className={styles.productCopy}><small>{product.vendor}</small><strong>{product.title}</strong><span>From <MoneyAmount price={product.price} /></span></span><ArrowUpRight size={16} strokeWidth={1.2}/>
-          </Link>)}</div>}
-          {reply?.total === 0 && !destinationGroups.length && <p className={styles.empty}>Try another part name, brand or vehicle.</p>}
-          {!!reply?.total && <Link className={`${styles.allResults} action-secondary`} href={resultsUrl} onClick={close}>View all {reply.total} parts <ActionArrow direction="right" size={18} strokeWidth={1.3} /></Link>}
-          {!!error && <button type="button" className={`${styles.allResults} action-secondary`} onClick={() => { changeQuery(''); input.current?.focus(); }}>Start a new search <ActionArrow direction="right" size={18} /></button>}
+  const groups = [
+    { label: 'Vehicles', items: reply?.vehicles.slice(0, 4) },
+    { label: 'Brands', items: reply?.brands },
+    { label: 'Categories', items: reply?.categories },
+  ].filter(group => group.items?.length);
+  const parts = reply?.products.slice(0, 4) ?? [];
+  const showSide = !searching || groups.length > 0;
+  const showParts = !searching || parts.length > 0;
+  const suggest = (value: string, past = false) => <button key={value} data-choice className={s.choice} onClick={() => change(value)}>
+    {past ? <Clock3 size={17}/> : <Search size={16}/>}<span>{value}</span><ArrowUpRight size={15}/>
+  </button>;
+
+  return <dialog ref={dialog} className={s.dialog} aria-label="Search Luxury Performance" data-lenis-prevent
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onClick={event => { if (event.target === event.currentTarget) onClose(); }} onKeyDown={navigate}>
+    <div className={s.frame}>
+      <form role="search" className={s.bar} action={previewSearchPath} onSubmit={event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!searching) return;
+        visit();
+        router.push(href);
+      }}>
+        <Search size={25} aria-hidden/>
+        <input ref={input} aria-label="Search vehicles, brands, parts or part numbers" placeholder="Search parts, cars or brands…"
+          type="search" name="q" autoComplete="off" enterKeyHint="search" spellCheck={false}
+          maxLength={100} value={query} onChange={event => setQuery(event.target.value)}/>
+        {query && <button type="button" aria-label="Clear search" className={s.clear} onClick={() => change('')}><X size={17}/></button>}
+        <button type="button" aria-label="Close search" className={s.close} onClick={onClose}><kbd>Esc</kbd><span>Cancel</span></button>
+      </form>
+      <div key={searching ? term : ''} className={s.body} data-split={showSide && showParts || undefined} data-compact={searching && !!current && !showSide && parts.length < 3 || undefined}>
+        {!searching ? <aside>
+          {recent.length > 0 && <section>
+            <div className={s.label}>Recent searches<button onClick={() => { persist([]); setRecent([]); }}>Clear</button></div>
+            {recent.map(value => suggest(value, true))}
+          </section>}
+          <section><h2 className={s.label}>Suggested searches</h2>
+            {suggestions.filter(value => !recent.includes(value)).slice(0, recent.length ? 3 : 5).map(value => suggest(value))}
+          </section>
+        </aside> : showSide && <aside>
+          {groups.map(group => <section key={group.label}>
+            <h2 className={s.label}>{group.label}</h2>
+            {group.items?.map(item => <Link key={item.href} href={item.href} prefetch={false} data-choice onClick={visit} className={s.destination}>
+              <SearchDestinationLabel item={item} preferEmblem/><ArrowUpRight size={16}/>
+            </Link>)}
+          </section>)}
+        </aside>}
+        {showParts && <section>
+          <div className={s.label}>{searching ? 'Parts' : 'Featured in stock'}
+            {!searching && <Link href="/in-stock" onClick={visit} data-choice>View all <ArrowUpRight size={13}/></Link>}
+          </div>
+          {!searching && !stock && <div className={s.loading} role="status">Loading available parts…</div>}
+          {!searching && stock?.length === 0 && <p className={s.loading}>Browse available parts in the stock catalogue.</p>}
+          {(searching ? parts : stock ?? []).map(part => {
+            const featured = 'variant' in part;
+            const photo = featured ? part.image : part.image?.url;
+            return <ShopProductLink key={part.handle} handle={part.handle} data-choice className={s.part}
+              prefetch={false} onClick={visit} href={featured ? '/products/' + part.handle + '?variant=' + part.variant : undefined}
+              from={featured ? (part.used ? '/in-stock?stock_group=used' : '/in-stock') : href}>
+              <span className={s.photo}>{photo ? <CatalogThumbnail src={photo} sizes="76px" alt=""/> : <Search size={20}/>}</span>
+              <span className={s.details}>
+                <span>{part.title}</span>
+                <span className={s.price}>
+                  {!featured && !part.available ? 'Sold out' : <>
+                    {!featured && !part.used && 'From '}<MoneyAmount price={part.price}/>{part.unit && ' / ' + part.unit}
+                  </>}
+                  {part.used && <small>Used</small>}
+                </span>
+              </span>
+              <ArrowUpRight size={17}/>
+            </ShopProductLink>;
+          })}
+        </section>}
+        {searching && !showSide && !showParts && <div className={s.status} role="status">
+          {!current ? 'Searching…' : !reply ? 'Search is temporarily unavailable. Please try again.' : <>
+            <strong>No matches for “{term}”</strong>Try a vehicle, brand or part number.
+          </>}
         </div>}
+        {reply && <span className="sr-only" role="status">{reply.total} matching {reply.total === 1 ? 'part' : 'parts'}</span>}
       </div>
-    </dialog>;
+      <div className={s.footer} data-results={!!reply?.total || undefined}>
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>↵</kbd> Select</span>
+        {reply?.total ? <Link href={href} onClick={visit} data-choice>{reply.total === 1 ? 'View search results' : 'View all ' + reply.total + ' parts'} <ArrowRight size={16}/></Link>
+          : <span>Luxury Performance</span>}
+      </div>
+    </div>
+  </dialog>;
 }
