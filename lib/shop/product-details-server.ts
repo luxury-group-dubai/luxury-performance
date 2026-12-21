@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { shopifyAdmin } from './admin';
 import { formatDescription } from './description';
+import { variantGalleryUrls, type GalleryReference } from './product-photos';
 import type { ProductDetailsContent, ProductDetailsPanel, Variant, VariantConfiguration } from './types';
 
 const DETAILS_QUERY = `query ProductDetailsContent($id: ID!) {
@@ -173,13 +174,20 @@ const VARIANT_CONFIGURATION_QUERY = `query VariantConfigurations($ids: [ID!]!) {
     ... on ProductVariant {
       id
       configuration: metafield(namespace: "lxp_details", key: "configuration") { value }
+      gallery: metafield(namespace: "lxp_details", key: "additional_photos") {
+        references(first: 5) { nodes { ... on MediaImage { image { url } } } }
+      }
     }
   }
 }`;
 
 export const getVariantConfigurations = cache(async (ids: string[]): Promise<Record<string, VariantConfiguration>> => {
   try {
-    const { nodes } = await shopifyAdmin<{ nodes: ({ id: string; configuration: { value: string } | null } | null)[] }>(
+    const { nodes } = await shopifyAdmin<{ nodes: ({
+      id: string;
+      configuration: { value: string } | null;
+      gallery: { references: { nodes: GalleryReference[] } | null } | null;
+    } | null)[] }>(
       VARIANT_CONFIGURATION_QUERY, { ids },
       process.env.NODE_ENV === 'development' ? { cache: 'no-store' } : { next: { revalidate: 300 } },
     );
@@ -201,7 +209,7 @@ export const getVariantConfigurations = cache(async (ids: string[]): Promise<Rec
           installation: field('installation'), faq: field('faq'), fitmentNote: field('fitmentNote'),
         });
         const fitment = Array.isArray(data.fitment) ? data.fitment.filter((value): value is string => typeof value === 'string') : [];
-        const photos = Array.isArray(data.photos) ? data.photos.filter((value): value is string => typeof value === 'string') : [];
+        const photos = variantGalleryUrls(data.photos, node.gallery?.references?.nodes);
         return details ? [[node.id, { fitment, photos, motorsport: data.motorsport === true, details }]] : [];
       } catch {
         return [];

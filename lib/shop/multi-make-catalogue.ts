@@ -7,7 +7,7 @@ import { gintaniVersions } from './gintani-fitment';
 import { capristoProductFitments } from './capristo-fitment';
 import { porscheFitments } from './porsche-fitments';
 import { supersededProductHandles } from './related-products';
-import type { CatalogueFitments } from './catalogue-fitments';
+import { capristoVersionKey, type CatalogueFitments } from './catalogue-fitments';
 import type { CatalogProduct } from './types';
 
 export const featuredMakes = ['ferrari', 'lamborghini', 'porsche', 'mclaren', 'aston_martin', 'bmw', 'mercedes', 'audi'];
@@ -36,13 +36,28 @@ function gintaniOptions(part: CatalogProduct, make: string, model: string) {
   }));
 }
 
+const ferrari308Versions = new Map([
+  ['308_gtb_carburatore', 'GTB Carburettor'],
+  ['308_qv', 'GTB / GTS QV'],
+  ['308_qv_us_version', 'GTB / GTS QV (US Spec)'],
+]);
+
 function capristoVersions(part: CatalogProduct, make: string, model: string) {
-  return capristoProductFitments(part, make, model).map(fit => {
+  const fits = capristoProductFitments(part, make, model);
+  if (make === 'ferrari' && model === '308') {
+    // Both QV body styles use the same exhaust within each market.
+    const choices = new Map(fits.map(fit => [capristoVersionKey(fit.key), fit.version]));
+    return Array.from(choices, ([key, name]) => ({ key, version: ferrari308Versions.get(key) ?? name }));
+  }
+  return fits.map(fit => {
+    if (make === 'ferrari' && fit.key === '488_gts') return { key: '488_spider', version: 'Spider' };
+    if (make === 'ferrari' && fit.key === '488_pista_488') return { key: '488_pista', version: 'Pista' };
     if (fit.key === '12cilindri_12cilindri' || fit.key === 'roma_roma') return { key: fit.key, version: 'Coupé' };
     // Both LP tag spellings occur in the Huracán catalogue.
     const lp = /^huracan_lp_?(580_2|610_4)$/.exec(fit.key);
     if (lp) return { key: 'huracan_lp' + lp[1], version: 'LP ' + lp[1].replace('_', '-') };
-    const version = fit.version.replace(/\b(Sto|Evo|Gt|Svj|Lmx|Suv)\b/g, word => word.toUpperCase())
+    const version = fit.version.replace(/^(.+) \1$/i, '$1').replace(/\b(Sto|Evo|Gt|Svj|Sv|Lp|Lmx|Suv)\b/g, word => word.toUpperCase())
+      .replace('LP 700 4', 'LP 700-4')
       .replace(/\bCoupe\b/g, 'Coupé');
     return { ...fit, version };
   });
@@ -90,7 +105,10 @@ export function multiMakeCatalogue(source: CatalogProduct[], brand: MultiMakeBra
       const distinct = new Set(matches.map(row => row.versions.map(item => item.key).sort().join(',')));
       const refine = distinct.size > 1 && options.size > 1;
       const versions = refine ? [...options].map(([slug, title]) => ({ key: slug, name: title })) : [];
-      if (brand !== 'valvetronic') versions.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+      if (brand === 'capristo' && key === 'ferrari-308') {
+        const order = [...ferrari308Versions.keys()];
+        versions.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+      } else if (brand !== 'valvetronic') versions.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
       modelByGeneration[key] = make;
       fitments.options.generation.push({ slug: key, name });
       for (const option of versions) {

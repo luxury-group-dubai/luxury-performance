@@ -28,8 +28,15 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const live = await getProduct(handle);
   const groupedCapristo = configurableCapristoHandles.includes(handle);
   const draft = live ? undefined : groupedCapristo ? (await getCapristoDraftExhausts(handle)).find(item => item.handle === handle) : await getFiDraft(handle);
-  const listing = live ?? draft;
-  if (!listing) notFound();
+  const found = live ?? draft;
+  if (!found) notFound();
+  // Shopify may fall back to the X-pipe photo when the straight pipes have no media.
+  const listing = handle === 'capristo-ferrari-12cilindri-midpipes' ? {
+    ...found, variants: { ...found.variants, nodes: found.variants.nodes.map(item =>
+      item.sku === '02FE14903005' && (!item.image || item.image.url === found.featuredImage?.url)
+        ? { ...item, image: { url: '/images/capristo-stories/12cilindri-straight-render.webp',
+          altText: 'CAPRISTO Ferrari 12Cilindri straight pipes · illustrative render' } } : item) },
+  } : found;
   const p = process.env.NODE_ENV === 'development' && handle === r8ReplacementPipesHandle
     ? { ...listing, title: r8ReplacementPipesTitle } : listing;
   const { variant, from, fit, fitment } = await searchParams;
@@ -71,7 +78,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}
       configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}
-      previewLabel={draft?.vendor === 'FI Exhaust' ? 'Catalogue preview' : undefined}>
+      previewLabel={draft ? 'Catalogue preview' : undefined}>
       {live && <ProductRelated product={p} makes={makes} />}
     </ProductDetail>
   </>;

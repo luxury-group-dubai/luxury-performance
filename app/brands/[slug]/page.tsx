@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowUpRight } from '@/components/icons';
 import { partners, type Partner } from '@/lib/partners';
+import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
 import { getCatalog } from '@/lib/shop/storefront';
 import { shopBrandHref, supplierVehicleHref } from '@/lib/shop/routes';
 import { categoryOf, label, supplierOf, tagsFor, suppliers } from '@/lib/shop/taxonomy';
@@ -73,7 +74,7 @@ export default async function PartnerPage({ params, searchParams }: Props) {
   }
 
   const productsPromise = p.supplier
-    ? getCatalog().then(products => products.filter(item => supplierOf(item) === p.supplier))
+    ? (p.slug === 'capristo' ? getBrowseCatalog() : getCatalog()).then(products => products.filter(item => supplierOf(item) === p.supplier))
     : Promise.resolve([]);
   if (p.slug === 'valvetronic' || p.slug === 'capristo' || p.slug === 'gintani') {
     return <MultiMakeCatalogue productsPromise={productsPromise} brand={p} slug={p.slug} />;

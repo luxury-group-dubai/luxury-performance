@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { shopifyAdmin } from './admin';
 import { formatDescription } from './description';
-import { capristoProductGroups } from './capristo-product-groups';
+import { completeCapristoGroup, configuredGroups } from './capristo-product-groups';
 import { r8DraftVariantCounts } from './capristo-r8';
 import { jaguarValvedExhaustHandle } from './jaguar-exhausts';
 import type { Photo, Product, Variant } from './types';
@@ -20,13 +20,14 @@ type DraftProduct = Pick<Product, 'id' | 'title' | 'handle' | 'vendor' | 'produc
   media: { nodes: Media[] };
   variants: { nodes: DraftVariant[] };
 };
-const variantCounts = new Map(capristoProductGroups.map(group => [group.handle, group.variantCount]));
-const QUERY = `query CapristoDrafts($query: String!, $limit: Int!, $variantLimit: Int!) {
+const variantCounts = new Map(configuredGroups.map(group => [group.handle, group.variantCount]));
+const configuredHandles = new Set(configuredGroups.map(group => group.handle));
+const QUERY = `query CapristoDrafts($query: String!, $limit: Int!, $variantLimit: Int!, $photoLimit: Int!) {
   shop { currencyCode }
   products(first: $limit, query: $query) {
     nodes {
       id title handle vendor productType tags status description descriptionHtml seo { title description }
-      media(first: 60) { nodes { ... on MediaImage { image { url altText } } } }
+      media(first: $photoLimit) { nodes { ... on MediaImage { image { url altText } } } }
       variants(first: $variantLimit) { nodes {
         id title sku price inventoryPolicy inventoryQuantity selectedOptions { name value }
         inventoryItem { requiresShipping }
@@ -36,22 +37,49 @@ const QUERY = `query CapristoDrafts($query: String!, $limit: Int!, $variantLimit
   }
 }`;
 
-export const getCapristoDraftExhausts = cache((...handles: string[]) => draftExhausts(handles, false));
+export const getCapristoDraftExhausts = cache(async (...handles: string[]) => {
+  if (process.env.NODE_ENV !== 'development') return [];
+  // Shopify charges every product in the batch for the highest variant limit.
+  const batches: string[][] = [];
+  for (const large of [false, true]) {
+    const size = large ? 3 : 8;
+    const group = handles.filter(handle => ((variantCounts.get(handle) ?? 0) > 12) === large)
+      .sort((a, b) => (variantCounts.get(a) ?? 0) - (variantCounts.get(b) ?? 0));
+    for (let start = 0; start < group.length; start += size) {
+      batches.push(group.slice(start, start + size));
+    }
+  }
+  // Limit concurrent Admin requests when browsing all makes. Only a detail
+  // page needs the full gallery. The catalogue still loads each variant photo.
+  const result: Product[] = [];
+  for (let start = 0; start < batches.length; start += 4) {
+    const rows = await Promise.all(batches.slice(start, start + 4).map(batch =>
+      draftExhausts(batch, false, handles.length === 1 ? 60 : 1)));
+    result.push(...rows.flat());
+  }
+  return result;
+});
 
 export const getFiDraft = cache(async (handle: string) => {
   if (!/^fi-exhaust-[a-z0-9-]+$/.test(handle)) return;
   return (await draftExhausts([handle], true)).find(item => item.handle === handle);
 });
 
-async function draftExhausts(draftHandles: string[], fi: boolean): Promise<Product[]> {
+async function draftExhausts(draftHandles: string[], fi: boolean, photoLimit = 60): Promise<Product[]> {
   if (process.env.NODE_ENV !== 'development' || !draftHandles.length) return [];
   try {
     const { shop, products } = await shopifyAdmin<{ shop: { currencyCode: string }; products: { nodes: DraftProduct[] } }>(
-      QUERY, { query: draftHandles.map(handle => `handle:${handle}`).join(' OR '), limit: draftHandles.length, variantLimit: fi ? 16 : 10 }, { cache: 'no-store' },
+      QUERY, {
+        query: draftHandles.map(handle => 'handle:' + handle).join(' OR '),
+        limit: draftHandles.length, photoLimit,
+        variantLimit: fi ? 16 : 1 + Math.max(...draftHandles.map(h => variantCounts.get(h) ?? r8DraftVariantCounts[h] ?? 10)),
+      }, { cache: 'no-store' },
     );
-    return products.nodes.filter(product => product.status === 'DRAFT' && (fi
+    return products.nodes.filter(product => draftHandles.includes(product.handle) && product.status === 'DRAFT' && (fi
       ? product.vendor === 'FI Exhaust' && product.tags.includes('fi-2026') && product.variants.nodes.length > 0
-      : product.variants.nodes.length === (variantCounts.get(product.handle) ?? r8DraftVariantCounts[product.handle] ?? (product.handle === jaguarValvedExhaustHandle ? 10 : 5)))).map(draft => {
+      : configuredHandles.has(product.handle)
+        ? product.vendor === 'Capristo' && completeCapristoGroup(product.handle, product.variants.nodes)
+        : product.variants.nodes.length === (variantCounts.get(product.handle) ?? r8DraftVariantCounts[product.handle] ?? (product.handle === jaguarValvedExhaustHandle ? 10 : 5)))).map(draft => {
       const images = draft.media.nodes.flatMap(item => item.image ? [item.image] : []);
       const variants = draft.variants.nodes.map(({ price, inventoryQuantity, inventoryPolicy, inventoryItem, media, ...variant }) => ({
         ...variant,
@@ -71,7 +99,8 @@ async function draftExhausts(draftHandles: string[], fi: boolean): Promise<Produ
         variants: { nodes: variants, pageInfo: { hasNextPage: false } },
       };
     });
-  } catch {
+  } catch (error) {
+    console.warn("CAPRISTO / FI draft preview request failed", error);
     return [];
   }
 }

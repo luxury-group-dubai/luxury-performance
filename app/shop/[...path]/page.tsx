@@ -70,7 +70,7 @@ export default async function Page({ params, searchParams }: Props) {
   const combinedHandle = jaguarFType ? jaguarValvedExhaustHandle : audiC8ExhaustHandle;
   const existingGroupHandles = jaguarFType ? jaguarExhaustHandles : audiR8 ? r8DraftHandles : audiC8 ? [audiC8ExhaustHandle] : [];
   const groups = scope.brand === 'capristo' ? capristoProductGroups.filter(group =>
-    (!scope.make || scope.make === group.make) && (!scope.model || scope.model === group.model)) : [];
+    (!scope.make || scope.make === group.make) && (!scope.model || group.models.includes(scope.model))) : [];
   const liveHandles = new Set(catalogProducts.map(product => product.handle));
   const previewHandles = [...(existingGroupHandles.some(handle => liveHandles.has(handle)) ? [] : existingGroupHandles),
     ...groups.filter(group => !liveHandles.has(group.handle)).map(group => group.handle)];

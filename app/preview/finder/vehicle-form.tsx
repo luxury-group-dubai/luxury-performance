@@ -91,11 +91,12 @@ type FinderField = {
   all: string; allowAll: boolean; showAll?: boolean;
 };
 
-export function FinderFields({ fields, select, href, prefetch, onCurrent, requiredField = 0 }: {
+export function FinderFields({ fields, select, href, prefetch, onCurrent, onNavigate, requiredField = 0 }: {
   fields: FinderField[];
   select: (index: number, key: string) => number;
   href?: string;
   prefetch?: boolean;
+  onNavigate?: (event: { preventDefault(): void }, href: string) => void;
   onCurrent?: () => void;
   requiredField?: number;
 }) {
@@ -162,7 +163,8 @@ export function FinderFields({ fields, select, href, prefetch, onCurrent, requir
       </div>;
     })}
     {href
-      ? <Link className={s.primary} prefetch={prefetch} href={href}>Find parts <ArrowRight size={19}/></Link>
+      ? <Link className={s.primary} prefetch={prefetch} href={href}
+          onNavigate={onNavigate ? event => onNavigate(event, href) : undefined}>Find parts <ArrowRight size={19}/></Link>
       : <button type="button" className={s.primary} onClick={onCurrent ?? (() => setField(requiredField))}>
           Find parts <ArrowRight size={19}/>
         </button>}

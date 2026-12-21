@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { getCatalog } from './storefront';
+import { getBrowseCatalog } from './capristo-catalogue';
 import { shopifyAdmin } from './admin';
 import type { CatalogProduct, Photo } from './types';
 
@@ -43,7 +43,7 @@ export const getFiDraftCards = cache(async (): Promise<Card[]> => {
 // Vehicle browsing and one homepage feature opt into local FI previews. Do not mix draft inventory into
 // Storefront search, checkout, sitemaps, stock or any public environment.
 export const getVehicleCatalog = cache(async (): Promise<CatalogProduct[]> => {
-  const [live, drafts] = await Promise.all([getCatalog(), getFiDraftCards().catch(error => {
+  const [live, drafts] = await Promise.all([getBrowseCatalog(), getFiDraftCards().catch(error => {
     console.error('Could not load local FI vehicle drafts', error);
     return [];
   })]);

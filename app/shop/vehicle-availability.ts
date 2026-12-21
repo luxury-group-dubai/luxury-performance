@@ -48,7 +48,12 @@ export async function vehicleCardDetails(products: CatalogProduct[], includeRefe
   const references: Record<string, string> = {};
   const ids: string[] = [];
   for (const product of products) {
-    if ('draftReference' in product && typeof product.draftReference === 'string' && product.vendor === 'FI Exhaust') {
+    if ('draftReference' in product && typeof product.draftReference === 'string' &&
+        'draftAvailability' in product && (product.draftAvailability === 'Special Order' ||
+        product.draftAvailability === 'In Stock' || product.draftAvailability === 'Out of stock')) {
+      statuses[product.id] = product.draftAvailability;
+      if (includeReferences) references[product.id] = product.draftReference;
+    } else if ('draftReference' in product && typeof product.draftReference === 'string' && product.vendor === 'FI Exhaust') {
       statuses[product.id] = 'Special Order';
       if (includeReferences) references[product.id] = product.draftReference.split(' + ')[0];
     } else ids.push(product.id);

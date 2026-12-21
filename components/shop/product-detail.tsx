@@ -12,7 +12,7 @@ import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Toolbox } from '@/comp
 import type { Product, InstallationService, ProductDetailsContent, VariantConfiguration } from '@/lib/shop/types';
 import { MoneyAmount } from '@/components/shop/money-amount';
 import { jaguarDrivetrainLabels, jaguarExhaustApplications, jaguarExhaustHandles, jaguarValvedExhaustHandle } from '@/lib/shop/jaguar-exhausts';
-import { capristoProductGroups } from '@/lib/shop/capristo-product-groups';
+import { capristoProductGroups, ferrari296EcuNote } from '@/lib/shop/capristo-product-groups';
 import { productOptionFields, productOptionChoices, selectProductOption, productOptionLabel } from '@/lib/shop/product-options';
 import { supplierOf, categoryOf, tagsFor, fitLabel } from '@/lib/shop/taxonomy';
 import { partnerForSupplier } from '@/lib/partners';
@@ -54,6 +54,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
  const applications = requiresVehicleSelection ? jaguarExhaustApplications.filter(([key]) =>
   productVariants.some(variant => configurations[variant.id]?.fitment.includes(key))) : [];
  const [fitment, setFitment] = useState(initialFit && applications.some(([key]) => key === initialFit) ? initialFit : '');
+ const hideFixedOptions = capristoProductGroups.some(group => group.handle === product.handle);
  const combinedJaguar = product.handle === jaguarValvedExhaustHandle;
  const [jaguarVersion, setJaguarVersion] = useState(fitment.split('_')[2] || '');
  const jaguarDrivetrains = Object.entries(jaguarDrivetrainLabels).filter(([drive]) =>
@@ -98,17 +99,18 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   select(next.id, value);
  }
  const installation=installations[variant.id];
- const optionFields=productOptionFields(variants, capristoProductGroups.some(group => group.handle === product.handle)).filter(name => !combinedJaguar || name !== 'Drivetrain');
+ const optionFields=productOptionFields(variants, hideFixedOptions).filter(name => !combinedJaguar || name !== 'Drivetrain');
  const category = categoryOf(product);
  const exhaust = /exhaust/i.test(`${category} ${product.productType}`);
  const fits=tagsFor(product,'fit');
  const mobileGallery = displayedPhoto ? galleryImageSources(displayedPhoto, mobileGalleryWidths, 576, 65).srcSet : undefined;
  const stockStatus = previewPath ? 'draft' : !variant.availableForSale ? 'unavailable' : variant.currentlyNotInStock ? 'special' : 'in-stock';
  const stockLabels = { draft: 'Draft', unavailable: 'Out of stock', special: 'Special Order', 'in-stock': 'In stock' };
- const variantNotes = !fitmentRequired && (visibleDetails || vehicleFitment) && (variant.sku || visibleDetails?.fitmentNote) ? (
+ const fitmentNote = visibleDetails?.fitmentNote || (selectedConfiguration && variant.sku ? ferrari296EcuNote(variant.sku) : undefined);
+ const variantNotes = !fitmentRequired && (visibleDetails || vehicleFitment) && (variant.sku || fitmentNote) ? (
   <div className={detailsStyles.variantNotes}>
    {variant.sku && <p className={detailsStyles.partNumber} role="status">Part number <strong>{variant.sku}</strong></p>}
-   {visibleDetails?.fitmentNote && <p className={detailsStyles.fitment}>{visibleDetails.fitmentNote}</p>}
+   {fitmentNote && <p className={detailsStyles.fitment}>{fitmentNote}</p>}
    {selectedConfiguration?.motorsport && <p className={detailsStyles.fitment}>CAPRISTO lists this configuration for motorsport use only.</p>}
   </div>
  ) : null;
@@ -155,7 +157,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   {!fitmentRequired && variants.length > 1 && <div className="shop-product-options">
    {optionFields.length ? optionFields.map((name, index) => {
     const choices = productOptionChoices(variants, variant, optionFields, index);
-    if (combinedJaguar && choices.length <= 1) return null;
+    if ((combinedJaguar || hideFixedOptions) && choices.length <= 1) return null;
     return <ProductSelect
      key={name}
      label={productOptionLabel(name, exhaust)}

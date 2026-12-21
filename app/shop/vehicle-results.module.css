@@ -548,7 +548,7 @@
 @media (max-width:760px) { .versionFit { font-size:11px; } }
 
 
-/* In Stock and NOVITEC use the featured card in a denser grid, with room for OEM references and set prices. */
+/* In Stock and selected brand catalogues use the featured card with room for references and set prices. */
 .gridCard { --action-size: clamp(32px, 2.5vw, 40px); }
 .gridCard > a { position:relative; }
 .gridCard :global(.shop-product-image) { background:#fff; }

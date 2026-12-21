@@ -5,7 +5,7 @@ import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import { featuredMakes } from '@/lib/shop/multi-make-catalogue';
 import { shopFeaturedOrder } from '@/lib/shop/vehicle-parts';
 import { legacyShopHref } from '@/lib/shop/routes';
-import { getCatalog } from '@/lib/shop/storefront';
+import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
 import { VehicleFinder } from '../preview/finder/vehicle-form';
 import { buildVehicleChoices } from '../preview/shop/vehicle-data';
 import { prepareBrandCatalogue } from '../preview/shop/brand-catalogue';
@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: Props) {
   const target = legacyShopHref(query);
   if (target !== '/shop') permanentRedirect(target);
 
-  const catalog = prepareBrandCatalogue(await getCatalog());
+  const catalog = prepareBrandCatalogue(await getBrowseCatalog());
   const models = buildVehicleChoices(catalog);
   const { cards, statuses } = await catalogueCards(shopFeaturedOrder(catalog));
   return <article className={shop.page}>
