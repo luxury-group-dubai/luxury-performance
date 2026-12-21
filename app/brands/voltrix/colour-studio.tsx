@@ -20,6 +20,7 @@ import { filmFinish } from './finish';
 import { ripplePreview } from './ripple-preview';
 import { bindPhotoZoom } from './photo-zoom';
 import { bindSheetGestures } from './sheet-gestures';
+import { VerifyPhoto, type Verification } from './verification';
 import s from './studio.module.css';
 // RUI https://ruippf.store/collections/all — median sRGB from the film area
 // of each roll photo. TPU-0467 appeared twice with the same colour.
@@ -28,8 +29,6 @@ import s from './studio.module.css';
 // Shift stops are visual estimates from the films, ordered from shade to light.
 import films from './films.json';
 
-// Match the local-only generation policy in /api/voltrix.
-const photoUploads = process.env.NODE_ENV === 'development';
 const finishes = ['All', 'Gloss', 'Satin', 'Matte', 'Metallic', 'Shift'];
 const normalize = (text: string) => text.toLowerCase().replace(/gray/g, 'grey').replace(/[^a-z0-9]/g, '');
 const catalogue = films.map(film => ({ film, search: normalize(film.code + film.name) }));
@@ -365,7 +364,9 @@ function CarPhoto({ photo, paint, film, compare, canvas, busy, demo, stealth, ch
   </>;
 }
 
-export function ColourStudio() {
+export function ColourStudio({ siteKey }: { siteKey?: string }) {
+  const photoUploads = process.env.NODE_ENV === 'development' || !!siteKey;
+  const [challenge, setChallenge] = useState<Verification | null>(null);
   const studioRoot = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const root = studioRoot.current;
@@ -431,7 +432,7 @@ export function ColourStudio() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const replay = photoUploads &&
+    const replay = process.env.NODE_ENV === 'development' &&
       ['#preview-processing', '#preview-ripple', '#preview-edit', '#preview-replace'].includes(location.hash);
     const saved = photoUploads && !replay ? storedPhoto() : null;
     async function restore() {
@@ -512,7 +513,7 @@ export function ColourStudio() {
       controller.abort();
       request.current?.abort();
     };
-  }, []);
+  }, [photoUploads]);
 
   function select(next: number, selected = film, showStudio = studio) {
     setFilm(selected);
@@ -608,6 +609,20 @@ export function ColourStudio() {
           return;
         }
       }
+      let verification: string | undefined;
+      if (siteKey) {
+        setReview({ original: next.original, retry: next });
+        verification = await new Promise<string>((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+          setChallenge({ accept: resolve, cancel: (reason) => reason ? reject(reason) : resolve('') });
+        });
+        signal.throwIfAborted();
+        setChallenge(null);
+        if (!verification) {
+          setReview(null);
+          return;
+        }
+      }
       setReview(null);
       setChecking(false);
       setBusy(true);
@@ -620,7 +635,7 @@ export function ColourStudio() {
       const saved = await rememberPhoto(next.blob, signal);
       signal.throwIfAborted();
       setStorageWarning(!saved);
-      const { layer, blob } = await prepare(next, signal);
+      const { layer, blob } = await prepare(next, signal, verification);
       signal.throwIfAborted();
       const complete = await rememberPhoto(blob, signal, 'dual');
       signal.throwIfAborted();
@@ -632,6 +647,7 @@ export function ColourStudio() {
     } finally {
       if (request.current === controller) {
         request.current = null;
+        setChallenge(null);
         setChecking(false);
         setBusy(false);
       }
@@ -679,6 +695,7 @@ export function ColourStudio() {
     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false); }}
     onDrop={event => { event.preventDefault(); setDragging(false); if (photoUploads && !studio) void upload(event.dataTransfer.files[0]); }}
     data-dragging={dragging} style={{ '--tone': '#' + hex } as CSSProperties}>
+    {challenge && siteKey && <VerifyPhoto siteKey={siteKey} challenge={challenge} />}
     <div className={s.workspace}>
       <div className={s.preview}>
         <div className={s.top}>
@@ -796,7 +813,7 @@ export function ColourStudio() {
                 Remove photo
               </button>
             </> : <p className={s.hint}>
-              <span className={s.dropHint}>Or drag and drop a photo here. </span>Use a clear exterior photo. If we find several cars, you can pick one. OpenAI generates a preview from your photo. Details may vary. The photo and preview stay in this tab until removed or closed.
+              <span className={s.dropHint}>Or drag and drop a photo here. </span>Use a clear exterior photo. If we find several cars, you can pick one. OpenAI generates a preview from your photo. Details may vary. This browser keeps a copy in this tab until you remove it or close the tab.
             </p>}
           </>}
         </section>}
