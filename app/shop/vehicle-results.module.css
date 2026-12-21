@@ -548,17 +548,17 @@
 @media (max-width:760px) { .versionFit { font-size:11px; } }
 
 
-/* In Stock uses the featured card in a denser grid, with room for OEM references and set prices. */
-.stockCard { --action-size: clamp(32px, 2.5vw, 40px); }
-.stockCard > a { position:relative; }
-.stockCard :global(.shop-product-image) { background:#fff; }
-.stockCard :global(.shop-product-image) > img {
+/* In Stock and NOVITEC use the featured card in a denser grid, with room for OEM references and set prices. */
+.gridCard { --action-size: clamp(32px, 2.5vw, 40px); }
+.gridCard > a { position:relative; }
+.gridCard :global(.shop-product-image) { background:#fff; }
+.gridCard :global(.shop-product-image) > img {
   width:86%;
   height:min(80%, calc(96% - 33px));
   align-self:start;
   margin-top:4%;
 }
-.stockCard[data-wheel] :global(.shop-product-image) > img {
+.gridCard[data-wheel] :global(.shop-product-image) > img {
   position:absolute;
   width:var(--wheel-width);
   max-width:none;
@@ -568,10 +568,10 @@
   left:var(--wheel-left);
   filter:brightness(1.11) contrast(1.04);
 }
-.results .stockCard :global(.shop-product-card) > :is(h3, .reference, p) { margin-inline:6%; }
-.results .stockCard :global(.shop-product-card) h3 { margin-top:0; }
-.stockCard .reference { margin-top:0; line-height:1.45; }
-.results .stockCard :global(.shop-product-card) :global(.shop-price) {
+.results .gridCard :global(.shop-product-card) > :is(h3, .versionFit, .restriction, .reference, p) { margin-inline:6%; }
+.results .gridCard :global(.shop-product-card) h3 { margin-top:0; }
+.gridCard .reference { margin-top:0; line-height:1.45; }
+.results .gridCard :global(.shop-product-card) :global(.shop-price) {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
@@ -581,18 +581,18 @@
   padding:10px calc(var(--action-size) + 8px) 16px 0;
 }
 @media(max-width:700px) {
-  .listing .grid:has(> .stockCard) { row-gap:14px; }
-  .stockCard :global(.shop-price) small { font-size:11px; }
+  .listing .grid:has(> .gridCard) { row-gap:14px; }
+  .gridCard :global(.shop-price) small { font-size:11px; }
 }
 
 @container range-card (max-width: 172px) {
-  .results .stockCard :global(.shop-product-card) :global(.shop-price) {
+  .results .gridCard :global(.shop-product-card) :global(.shop-price) {
     font-size:12px;
     padding-inline-end:calc(var(--action-size) + 5px);
   }
 }
 @container range-card (max-width: 145px) {
-  .results .stockCard :global(.shop-product-card) :global(.shop-price) {
+  .results .gridCard :global(.shop-product-card) :global(.shop-price) {
     flex-direction:column;
     align-items:flex-start;
     justify-content:center;

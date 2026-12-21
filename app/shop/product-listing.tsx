@@ -93,6 +93,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const listing = sectionRef ?? fallbackRef;
   const params = useSearchParams();
   const path = usePathname();
+  const framedGrid = stockOnly || path === '/brands/novitec' || path.startsWith('/brands/novitec/');
   const from = path + (params.size ? '?' + params.toString() : '');
   const { floor, ceiling } = useMemo(() => {
     const bounds = catalogPriceBounds(products);
@@ -522,7 +523,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     const framing = frame ? {
       '--wheel-width': frame[0] + '%', '--wheel-left': frame[1] + '%', '--wheel-top': frame[2] + '%',
     } as CSSProperties : undefined;
-    const card = <ShopProductCard key={item.id} featured={featured || stockOnly}
+    const card = <ShopProductCard key={item.id} featured={featured || framedGrid}
       product={featured && !stockOnly ? withFeaturedPhoto(item) : item} from={item.fitmentPath ?? from}
       href={item.stockedVariantId ? `/products/${item.handle}?variant=${item.stockedVariantId}` : undefined}
       sizes={frame ? '(max-width: 700px) 88vw, (max-width: 1050px) 60vw, (max-width: 1279px) 48vw, 36vw'
@@ -538,7 +539,7 @@ export function ProductListing({ products, availability, programme, versions, ra
         {item.fitment && <span className={s.restriction}>{item.fitment}</span>}
         {!featured && item.reference && <span className={s.reference}>Ref. {item.reference}</span>}
       </>} />;
-    return stockOnly ? <div key={item.id} className={rail.slot + ' ' + s.stockCard} data-wheel={frame ? true : undefined} style={framing}>{card}</div> : card;
+    return framedGrid && !featured ? <div key={item.id} className={rail.slot + ' ' + s.gridCard} data-wheel={frame ? true : undefined} style={framing}>{card}</div> : card;
   }
 
   return <>
