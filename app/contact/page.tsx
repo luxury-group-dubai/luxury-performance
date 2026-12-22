@@ -9,6 +9,8 @@ import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { EnquiryForm } from '@/components/enquiry-form';
 import { contact, instagram } from '@/lib/content';
 import { resolveEnquiryInterests } from '@/lib/enquiry-interests';
+import { getProduct } from '@/lib/shop/storefront';
+import { enquiryVehicle, partEnquiry, partMessage } from '@/lib/shop/part-enquiry';
 const title = 'Contact Luxury Performance | Dubai';
 const description = 'Contact Luxury Performance in Al Quoz, Dubai for auto parts, vehicle fitment, stock and installation enquiries. Call, email, WhatsApp or get directions.';
 export const metadata: Metadata = {
@@ -16,20 +18,25 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: '/contact', type: 'website', images: [defaultSocialImage] },
   twitter: { card: 'summary_large_image', title, description, images: [defaultSocialImage.url] },
 };
-export default async function Contact({ searchParams }: { searchParams: Promise<{ interest?: string; vehicle?: string; programme?: string }> }) {
+export default async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
+  const handle = typeof query.part === 'string' && /^[a-z0-9-]{1,255}$/.test(query.part) ? query.part : '';
+  const product = handle ? await getProduct(handle).catch(() => null) : null;
+  const part = product ? partEnquiry(product, query) : undefined;
+  const vehicle = typeof query.vehicle === 'string' ? query.vehicle.replace(/[\r\n]/g, ' ').slice(0, 150) : product ? enquiryVehicle(product) : '';
+  const whatsapp = part ? contact.whatsapp + '?text=' + encodeURIComponent(partMessage(part, vehicle, '')) : contact.whatsapp;
   const interest = typeof query.interest === 'string' && resolveEnquiryInterests(query.interest).length ? query.interest : '';
   return <section className="contact-layout" aria-label="Contact Luxury Performance">
     <header className="contact-intro">
       <h1>Contact</h1>
-      <p>Tell our Dubai team what you drive and which parts you’re looking for. We’ll check fitment and availability.</p>
+      <p>{part ? 'Check fitment and delivery timing with our Dubai team before you order.' : 'Tell our Dubai team what you drive and which parts you’re looking for. We’ll check fitment and availability.'}</p>
       <div className="contact-methods">
         <a href={`tel:${contact.telephone}`}>
           <Phone size={16} aria-hidden="true" />
           <span className="contact-number">{contact.phone}</span>
           <span className="contact-call-label">Call</span>
         </a>
-        <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer">
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon size={16} />WhatsApp
         </a>
         <a className="contact-directions" href={contact.maps} target="_blank" rel="noopener noreferrer">
@@ -46,7 +53,9 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         </div>
       </div>
     </header>
-    <EnquiryForm initialInterest={interest} initialVehicle={typeof query.vehicle==='string'?query.vehicle.slice(0,150):''} programme={typeof query.programme==='string'?query.programme.slice(0,100):''} />
+    <EnquiryForm key={part?.url ?? handle} part={part} initialInterest={interest} initialVehicle={vehicle}
+      initialDetails={handle && !part ? 'I’m asking about https://www.luxuryperformance.com/products/' + handle : ''}
+      programme={!part && typeof query.programme==='string'?query.programme.slice(0,100):''} />
     <div className="contact-details">
       <section className="contact-address" aria-labelledby="contact-location-title">
         <h2 id="contact-location-title">Find us in Dubai</h2>

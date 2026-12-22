@@ -267,7 +267,10 @@
   line-height: 1.5;
 }
 
+.summary .timing { font-size: 13px; }
 .drawer .primary {
+  inline-size: 100%;
+  text-decoration: none;
   min-block-size: 50px;
   padding: 13px 17px;
   font-size: 11px;

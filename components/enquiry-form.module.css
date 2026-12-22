@@ -29,6 +29,24 @@
 .programme { margin: 6px 0 0; }
 .disclaimer { margin: 12px 0 0; }
 
+.part {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  corner-shape: squircle;
+  background: #ffffff0c;
+  color: var(--upgrade-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.part a, .part strong { color: var(--upgrade-text); font-weight: 600; }
+.part a { font-size: 15px; }
+.part a:hover { text-decoration: underline; }
+
 .options {
   display: flex;
   flex-wrap: wrap;

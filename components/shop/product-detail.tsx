@@ -6,6 +6,7 @@ import '@/app/shop-product.css';
 import { galleryImageSources } from '@/lib/shop/gallery-images';
 import { useEffect, useState, type ReactNode } from 'react';
 import { vehicleBackLabel } from '@/lib/shop/routes';
+import { enquiryHref, enquiryVehicle } from '@/lib/shop/part-enquiry';
 import { collectiblesReturnHref, featuredReturnHref, prepareCatalogueReturn, productReturnForEntry } from './product-navigation';
 import Link from 'next/link';
 import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Toolbox } from '@/components/icons';
@@ -99,6 +100,9 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   select(next.id, value);
  }
  const installation=installations[variant.id];
+ const askHref = enquiryHref(product, fitmentRequired ? undefined : variant,
+  enquiryVehicle(product, returnHref ?? backLink?.href, fitment, vehicleFitment),
+  withInstallation && !!installation, quantity, fitment);
  const optionFields=productOptionFields(variants, hideFixedOptions).filter(name => !combinedJaguar || name !== 'Drivetrain');
  const category = categoryOf(product);
  const exhaust = /exhaust/i.test(`${category} ${product.productType}`);
@@ -188,7 +192,9 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   {installation && <label className="shop-installation-option"><input type="checkbox" checked={withInstallation} disabled={cart.busy || !variant.availableForSale} onChange={e=>setWithInstallation(e.target.checked)}/><span><strong>Add installation in Dubai <span>+ <MoneyAmount price={{ ...installation.price, amount: String(Number(installation.price.amount) * quantity) }} /></span></strong><small>{installation.title}{quantity>1?` · ${quantity} units`:''}</small><small>We’ll contact you to arrange the appointment.</small></span></label>}
   {product.variants.pageInfo.hasNextPage?<p>Please <a href={`https://lxpforged.com/products/${product.handle}`}>view all configurations in our existing store</a>.</p>:<div className="shop-purchase-row">{!setOnly && !previewPath && <div className="shop-quantity"><button disabled={quantity<=1||cart.busy} aria-label="Decrease quantity" onClick={()=>setQuantity(q=>q-1)}><Minus size={16}/></button><input aria-label="Quantity" type="number" min={1} max={99} value={quantity} onChange={e=>setQuantity(Math.max(1,Math.min(99,Number(e.target.value)||1)))}/><button disabled={quantity>=99||cart.busy} aria-label="Increase quantity" onClick={()=>setQuantity(q=>q+1)}><Plus size={16}/></button></div>}<button className="shop-button" disabled={preview||fitmentRequired||!variant.availableForSale||cart.busy} onClick={()=>!preview&&!fitmentRequired&&cart.add({handle:product.handle,variantId:variant.id,quantity,title:product.title,variantTitle:variant.title,installation:withInstallation && !!installation})}><ActionLabel>{preview?'Preview only':fitmentRequired?'Select your vehicle':cart.busy?'Adding…':variant.availableForSale?'Add to cart':'Out of stock'}</ActionLabel><ActionArrow direction="right" size={18} /></button></div>}
   {used && <ProductOffer key={variant.id + ':' + quantity} product={product} variant={variant} quantity={setOnly ? 1 : quantity} setSize={groupSize} />}
-  <p className="shop-delivery-note">{preview?'Review only. Purchasing is disabled in this preview.':variant.currentlyNotInStock?'Supplier order. Additional delivery time applies; we’ll confirm the estimate after your order.':'Availability is checked again when you add to your cart.'}</p>
+  <p className="shop-delivery-note">{preview?'Review only. Purchasing is disabled in this preview.':variant.currentlyNotInStock?
+   <>We’ll check supplier availability, preparation and delivery time before payment. <Link href={askHref} prefetch={false}>Check availability</Link></>
+   :'Availability is checked again when you add to your cart.'}</p>
   {!previewPath && <div className="shop-product-assurance">
    <span><BadgeCheck size={14} aria-hidden="true" />Selected by Luxury Performance</span>
    <span><Toolbox size={14} aria-hidden="true" />Installation support in Dubai</span>
@@ -198,11 +204,11 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   {!visibleDetails && <>
    <details open className="shop-detail"><summary>The details <Plus size={16}/></summary><div className="shop-description shop-description-rich" dangerouslySetInnerHTML={{__html:product.descriptionHtml}}/>{variant.sku&&<p className="shop-sku">Part number: {variant.sku}</p>}</details>
    {(fits.length > 0 || fitmentLinks) && <details className="shop-detail"><summary>Vehicle fitment <Plus size={16}/></summary><div className="shop-fit-tags">{fits.map(f=><span key={f}>{fitLabel(f)}</span>)}</div><p>Check your exact model and year before ordering.</p>{fitmentLinks}</details>}
-   <div className="shop-product-help"><p>Every specification starts with a conversation.</p><Link className="action-secondary" href="/contact">Ask our team about this part <ActionArrow size={16} /></Link></div>
+   <div className="shop-product-help"><p>Every specification starts with a conversation.</p><Link className="action-secondary" href={askHref} prefetch={false}>Ask our team about this part <ActionArrow size={16} /></Link></div>
   </>}
   </section>
   </div>
-  {visibleDetails && <ProductDetails content={visibleDetails} fitmentLinks={fitmentLinks} />}
+  {visibleDetails && <ProductDetails content={visibleDetails} fitmentLinks={fitmentLinks} enquiryHref={askHref} />}
   <ProductVideos ids={videos} title={product.title}/>
   {children}
  </div>;

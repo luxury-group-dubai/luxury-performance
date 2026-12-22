@@ -86,6 +86,8 @@
 }
 
 .shop-product-page .shop-quantity input { color: inherit; }
+.shop-product-page .shop-delivery-note:has(a) { font-size: 13px; line-height: 1.55; }
+.shop-delivery-note a { color: var(--product-action-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .shop-purchase-row > .shop-button {
   border: 0;
   font-weight: 700;
