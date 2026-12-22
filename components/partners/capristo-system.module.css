@@ -5,7 +5,7 @@
   grid-template-rows: auto auto;
   column-gap: clamp(28px, 5.5vw, 104px);
   padding-inline: var(--gutter);
-  scroll-margin-top: var(--site-header-height);
+  scroll-margin-top: var(--finder-offset, var(--site-header-height));
   color: var(--upgrade-text);
 }
 .heading { grid-area: heading; align-self: end; }

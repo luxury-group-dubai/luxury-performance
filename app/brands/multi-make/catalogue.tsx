@@ -11,6 +11,7 @@ import { gintaniCard } from '@/lib/shop/gintani-range';
 import { getCatalogueSystems, getSystemGroups } from '@/lib/shop/capristo-catalogue';
 import { ferrariSystems } from '@/lib/shop/capristo-ferrari-builder';
 import { capristoSystemParts } from '@/lib/shop/capristo-system';
+import { capristoFeatured } from '@/lib/shop/capristo-featured';
 import { UpgradeNews } from '@/components/partners/upgrade-news';
 import { PartnerFaq } from '@/components/partners/partner-faq';
 import { ValvetronicExhaustComparison } from '@/components/partners/valvetronic-exhaust-comparison';
@@ -30,6 +31,7 @@ import lineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
 import mobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
 import { BrandFinder, MakeLink } from './finder';
 import { FinderSkeleton, PartsSkeleton, VehicleGridSkeleton } from '../catalogue-skeletons';
+import picker from '@/app/shop/vehicle-filter-select.module.css';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import grid from '@/app/vehicles/[make]/model-finder.module.css';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
@@ -59,7 +61,7 @@ const copy = {
   capristo: {
     name: 'CAPRISTO',
     heading: 'CAPRISTO exhausts and carbon fibre parts in Dubai',
-    intro: 'Shop CAPRISTO valved exhausts, sport catalysts and carbon fibre bodywork for Ferrari, Lamborghini, Porsche and more. Choose your car to see matching parts.',
+    intro: 'Explore CAPRISTO valved exhausts, sport catalysts and carbon fibre upgrades for Ferrari, Lamborghini, Porsche and more.',
   },
   valvetronic: {
     name: 'Valvetronic',
@@ -112,9 +114,11 @@ async function Parts({ data, slug }: Props) {
     No parts are currently listed online. <Link href={'/contact?programme=' + copy[slug].name}>Ask our team about availability</Link>
   </p>;
   const { statuses, references } = await vehicleCardDetails(products, true);
-  const featured = makes.flatMap(({ key }) => products.find(item =>
-    item.featuredImage && tagsFor(item, 'make').includes(key)) ?? []);
-  const cards = [...new Set([...featured, ...products])].map(product => {
+  const ordered = slug === 'capristo' ? capristoFeatured(products) : [...new Set([
+    ...makes.flatMap(({ key }) => products.find(item => item.featuredImage && tagsFor(item, 'make').includes(key)) ?? []),
+    ...products,
+  ])];
+  const cards = ordered.map(product => {
     const { title, reference } = searchCardCopy(product, references[product.id]);
     const card = slug === 'gintani' ? gintaniCard(product.handle, title) : undefined;
     return { ...product, reference, cardTitle: title, ...card, fittedModels: catalogueMakes(product, slug) };
@@ -185,7 +189,7 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
   name: string; intro: string; children: React.ReactNode;
 }) {
   return (<header className={landing.hero}>
-    <div className={landing.heroVisual}>
+    <div className={slug === 'capristo' ? landing.heroVisual + ' ' + s.capristoHero : landing.heroVisual}>
       <div className={landing.heroCar + ' ' + s.heroPhoto}>
         <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
       </div>
@@ -194,17 +198,15 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
         <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
         <span aria-current="page">{name}</span>
       </nav>
-      <div className={landing.heroCopy}>
+      <div className={landing.heroCopy + ' ' + s.heroCopy}>
         <h1 id="partner-title"><span className="sr-only">{heading}</span>
           <BrandArtwork brand={slug} labelled={false} className={s.mark} variant="hero" sizes="(max-width:700px) 185px, 24vw" />
         </h1>
         <p>{intro}</p>
-        <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>
+        {slug !== 'capristo' && <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>}
       </div>
     </div>
-    <div className={landing.heroPicker}>
-      {children}
-    </div>
+    {children && <div className={landing.heroPicker}>{children}</div>}
   </header>);
 }
 
@@ -218,17 +220,25 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
     <article id="top" className={landing.page}>
       <CatalogueHero slug={slug} name={name} heading={heading} intro={intro}
         image={slug === 'capristo' ? '/images/partners/capristo-hero/f40-1672.webp' : hero.image} alt={hero.alt}>
-        <Suspense fallback={<FinderSkeleton exhausts={slug !== 'capristo'} />}>
+        {slug !== 'capristo' && <Suspense fallback={<FinderSkeleton exhausts />}>
           <Finder data={data} slug={slug} />
-        </Suspense>
+        </Suspense>}
       </CatalogueHero>
-      <div className={shop.page + ' ' + shared.catalogue}>
+      <div className={shop.page + ' ' + shared.catalogue} data-vehicle-finder={slug === 'capristo' || undefined}>
         {slug !== 'capristo' && <Suspense fallback={<VehicleGridSkeleton expandable={slug !== 'gintani'} />}>
           <Vehicles data={data} slug={slug} />
         </Suspense>}
-        <Suspense fallback={<PartsSkeleton programme={name} />}>
+        <Suspense fallback={<>
+          {slug === 'capristo' && <div className={picker.placeholder}><FinderSkeleton showButton={false} /></div>}
+          <PartsSkeleton programme={name} fullWidth={slug === 'capristo'} />
+        </>}>
           <Parts data={data} slug={slug} />
         </Suspense>
+        {slug === 'capristo' && <Suspense fallback={null}>
+          <div className={partner.page + ' ' + s.editorial} data-partner={slug}>
+            <SystemBuilder data={data} />
+          </div>
+        </Suspense>}
       </div>
     </article>
     <div className={partner.page + ' ' + landing.page + ' ' + s.editorial} data-partner={brand.slug}>
@@ -236,7 +246,6 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
         <ValvetronicSoundGallery />
         <ValvetronicExhaustComparison />
       </>}
-      {slug === 'capristo' && <Suspense fallback={null}><SystemBuilder data={data} /></Suspense>}
       {slug === 'gintani' && <Suspense fallback={null}><SvjFilm data={data} /></Suspense>}
       <UpgradeNews partner={brand} />
       <Suspense fallback={null}><Guide data={data} slug={slug} brand={brand} /></Suspense>

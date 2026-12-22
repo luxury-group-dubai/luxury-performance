@@ -8,19 +8,19 @@ import multi from './multi-make/catalogue.module.css';
 import shared from './novitec/catalogue.module.css';
 import s from './catalogue-skeletons.module.css';
 
-export function FinderSkeleton({ title = 'Find your car', exhausts = false }: {
-  title?: string; exhausts?: boolean;
+export function FinderSkeleton({ title = 'Find your car', exhausts = false, showButton = true }: {
+  title?: string; exhausts?: boolean; showButton?: boolean;
 } = {}) {
   return <div className={finder.finder} data-catalogue="" aria-busy="true">
-    <div className={finder.catalogueIntro}>
+    {showButton && <div className={finder.catalogueIntro}>
       <h2 className={finder.catalogueTitle}>{title}</h2>
       <p>{exhausts ? 'See compatible exhausts.' : 'See compatible parts.'}</p>
-    </div>
+    </div>}
     <div className={finder.fields + ' ' + s.fields} aria-hidden="true">
-      {['make', 'model', 'version'].map(key => <div key={key} className={finder.field}>
+      {(showButton ? ['make', 'model', 'version'] : ['make', 'model', 'version', 'category']).map(key => <div key={key} className={finder.field}>
         <div className={finder.select}><span /></div>
       </div>)}
-      <div className={finder.primary} />
+      {showButton && <div className={finder.primary} />}
     </div>
   </div>;
 }
@@ -53,23 +53,25 @@ function CategorySkeleton() {
   </section>;
 }
 
-export function PartsSkeleton({ programme, showCategories }: {
-  programme?: string; showCategories?: boolean;
+export function PartsSkeleton({ programme, showCategories, fullWidth }: {
+  programme?: string; showCategories?: boolean; fullWidth?: boolean;
 }) {
   return <>
     {showCategories && <CategorySkeleton />}
-    {programme && <h2 className={categories.products}>{programme} products</h2>}
+    {programme && !fullWidth && <h2 className={categories.products}>{programme} products</h2>}
     <div id="parts" className={shop.listing + ' ' + results.listing} aria-busy="true">
-      <div className={results.sidebar + ' ' + s.filters} aria-hidden="true">
+      {!fullWidth && <div className={results.sidebar + ' ' + s.filters} aria-hidden="true">
         <span /><span /><span /><span />
-      </div>
-      <div className={results.toolbar + ' ' + s.tools} aria-hidden="true">
+      </div>}
+      {fullWidth ? <div className={results.catalogueHeading}>
+        <h2>{programme} products</h2>
+      </div> : <div className={results.toolbar + ' ' + s.tools} aria-hidden="true">
         <span /><span /><span />
         <div className={results.categoryPills}><span /><span /><span /></div>
-      </div>
+      </div>}
       <div className={results.results} aria-hidden="true">
         <div className={shop.productGrid + ' ' + results.grid}>
-          <ProductCards count={8} />
+          <ProductCards count={fullWidth ? 10 : 8} />
         </div>
       </div>
     </div>

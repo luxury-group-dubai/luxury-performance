@@ -6,7 +6,9 @@
   background: #d8dbe0;
 }
 .fields span { width: 44%; background: #ffffff26; }
-.fields.fields > div:last-child { background: #ffffff24; }
+.fields.fields > div:nth-child(4):empty { background: #ffffff24; }
+[data-vehicle-finder] .fields.fields { grid-template-columns: repeat(4,minmax(0,1fr)); }
+[data-vehicle-finder] .fields > div > div { background: #ffffff12; border-color: transparent; }
 .filters span { height: 42px; margin-bottom: 40px; border-radius: 12px; }
 .filters span:first-child { width: 38%; height: 13px; margin: 30px 0 40px; }
 .tools > span { width: 72px; }

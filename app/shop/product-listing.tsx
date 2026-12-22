@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Fragment, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { ArrowUpRight, ChevronDown, SlidersHorizontal, X } from '@/components/icons';
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { ArrowUpRight, ChevronDown, GearSolid, SlidersHorizontal, X } from '@/components/icons';
 import { revealSelection } from './category-preview';
 import { CategoryShortcuts } from './category-shortcuts';
 import { ProductPages } from './product-pages';
@@ -13,6 +13,7 @@ import { PriceRangeInputs } from '@/components/shop/price-range';
 import { ActionLabel } from '@/components/action-label';
 import { matchesSearch } from '@/lib/shop/search';
 import { capristoVariantForFilter, type CapristoCardOptions } from '@/lib/shop/capristo-variant-cards';
+import { capristoCardTitle } from '@/lib/shop/capristo-card-title';
 import type { WheelFrame } from '@/lib/shop/stock-thumbnails';
 import { withFeaturedPhoto } from '@/lib/shop/featured-photos';
 import rail from '@/components/home/home-rail.module.css';
@@ -28,7 +29,7 @@ import { capristoVersionKey, catalogueVersionGroups, matchesFitment, scopedVersi
 import { cayenneFilters, expand992Filters } from '@/lib/shop/matches-porsche';
 import { availabilityFilters, combinedAvailability } from '@/lib/shop/availability-filters';
 import type { Availability } from '@/lib/shop/vehicle-parts';
-import { VehicleFilterFields } from './vehicle-filter-select';
+import { StickyFilters, VehicleFilterFields, type FinderField } from './vehicle-filter-select';
 import shop from '../preview/novitec-shop/preview.module.css';
 import { FilterSidebar } from '@/app/shop/filter-sidebar';
 import s from './vehicle-results.module.css';
@@ -70,6 +71,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const vehicleMakes = stock?.vehicleMakes;
   const multiple = products.length > 1;
   const filterId = useId();
+  const filterHeadingId = filterId + '-heading';
   const modelByGeneration = fitments?.modelByGeneration;
   const nestedModels = useMemo(() => new Set(Object.values(modelByGeneration ?? {})), [modelByGeneration]);
   const versionGroups = useMemo(() => catalogueVersionGroups(fitments), [fitments]);
@@ -96,6 +98,28 @@ export function ProductListing({ products, availability, programme, versions, ra
   const params = useSearchParams();
   const path = usePathname();
   const compactCapristo = path === '/brands/capristo';
+  const [singleColumn, setSingleColumn] = useState(false);
+  const layoutAnchor = useRef<Element | null>(null);
+  function changeColumns(single: boolean) {
+    if (single === singleColumn) return;
+    const section = listing.current;
+    if (section) {
+      // Skip rows mostly hidden behind the sticky controls.
+      const top = parseFloat(getComputedStyle(section).scrollMarginTop);
+      const cards = section.querySelectorAll('[data-catalogue-end] > *');
+      if (cards[0]?.getBoundingClientRect().top < top) {
+        layoutAnchor.current = Array.from(cards).find(card => {
+          const rect = card.getBoundingClientRect();
+          return rect.bottom - rect.height / 2 > top;
+        }) ?? cards[cards.length - 1];
+      }
+    }
+    setSingleColumn(single);
+  }
+  useLayoutEffect(() => {
+    layoutAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    layoutAnchor.current = null;
+  }, [singleColumn]);
   const framedGrid = stockOnly || /^\/brands\/(novitec|gintani|capristo)(?:\/|$)/.test(path);
   const from = path + (params.size ? '?' + params.toString() : '');
   const { floor, ceiling } = useMemo(() => {
@@ -126,7 +150,7 @@ export function ProductListing({ products, availability, programme, versions, ra
 
   // Only shorten the visible controls. URL validation, counts and chips need the full list.
   function visibleControls(selection: Selection) {
-    if (compactCapristo && modelByGeneration) return controls.filter(group => group.key !== 'vehicle');
+    if (compactCapristo && modelByGeneration) return controls.filter(group => group.key !== 'vehicle' && group.key !== 'upgrade');
     if (!featuredMakes || !limitMakes) return controls;
     const priority = new Map(featuredMakes.map((slug, index) => [slug, index]));
     const rank = (slug: string) => priority.get(slug) ?? featuredMakes.length;
@@ -210,8 +234,9 @@ export function ProductListing({ products, availability, programme, versions, ra
     return group?.options.filter(option => values.includes(option.slug)).map(option => option.slug) ?? [];
   }
   const sort = params.get('sort') || '';
-  const low = Math.max(floor, Math.min(ceiling, Number(params.get('min_price')) || floor));
-  const high = Math.max(low, Math.min(ceiling, Number(params.get('max_price')) || ceiling));
+  // Old CAPRISTO links can still contain price limits that shoppers can no longer edit.
+  const low = compactCapristo ? floor : Math.max(floor, Math.min(ceiling, Number(params.get('min_price')) || floor));
+  const high = compactCapristo ? ceiling : Math.max(low, Math.min(ceiling, Number(params.get('max_price')) || ceiling));
   function update(selection: Selection, key: Facet, slug: string, mobile = false) {
     if ((key === 'version' || key === 'generation' || key === 'vehicle') && panels[slug] !== undefined) {
       setPanels(current => {
@@ -280,7 +305,12 @@ export function ProductListing({ products, availability, programme, versions, ra
     availability: selected('availability'), low, high,
   };
   const panel = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState(applied);
+  const [pendingFilters, setDraft] = useState<Selection | null>(null);
+  const draft = pendingFilters ?? applied;
+  function openFilters() {
+    setDraft(applied);
+    panel.current?.showModal();
+  }
 
   // Counts for price, category, brand and stock all reuse the same fitted cards.
   const configurations = new Map<string, ListingProduct[]>();
@@ -331,12 +361,18 @@ export function ProductListing({ products, availability, programme, versions, ra
     return fitted;
   }
 
+  const selectedMake = compactCapristo && vehicles[0] ? label(vehicles[0]) : undefined;
+  const selectedModel = selectedMake && fitments?.options.generation.find(option => option.slug === generations[0])?.name;
+  function displayTitle(item: ListingProduct) {
+    return selectedMake ? capristoCardTitle(item.cardTitle, selectedMake, selectedModel) : item.cardTitle;
+  }
+
   function matching(selection: Selection, order?: string) {
     const filtered = configuredProducts(selection).filter(item => {
       const state = item.stock ?? availability[item.id];
       const data = attributes.get(item.id)!;
       const price = Number(item.priceRange.minVariantPrice.amount);
-      return (!searchMatches || searchMatches.has(item.id)) && price >= selection.low && price <= selection.high
+      return (!searchMatches || searchMatches.has(item.id)) && (compactCapristo || (price >= selection.low && price <= selection.high))
         && (fitments ? matchesFitment(fitments, item.handle, selection, item.fittedModels)
           : !selection.version.length || selection.version.some(version => item.versions?.includes(version)))
         && (!selection.range.length || selection.range.some(id => item.rangeIds?.includes(id)))
@@ -347,7 +383,7 @@ export function ProductListing({ products, availability, programme, versions, ra
           || (selection.availability.includes('stock') && state === 'In Stock')
           || (selection.availability.includes('order') && state === 'Special Order'));
     });
-    if (order === 'name') return filtered.sort((a, b) => a.cardTitle.localeCompare(b.cardTitle, 'en', { numeric: true }));
+    if (order === 'name') return filtered.sort((a, b) => displayTitle(a).localeCompare(displayTitle(b), 'en', { numeric: true }));
     return order ? filterProducts(filtered, { sort: order }) : filtered;
   }
 
@@ -361,8 +397,9 @@ export function ProductListing({ products, availability, programme, versions, ra
       return [{ version, key, slug: option.slug, label: selectedVersions.length > 1 ? name + ' ' + option.name : option.name }];
     }));
   const active = choices.length + facets.reduce((total, group) => total + applied[group.key].length, Number(withPrice));
-  const draftCount = matching(draft).length;
-  const reset: Selection = { low: floor, high: ceiling, configs: {}, generation: [], version: [], body_style: [], make: [], vehicle: [], range: [], supplier: [], upgrade: [], availability: [] };
+  const draftCount = pendingFilters ? matching(draft).length : shown.length;
+  const reset: Selection = { low: floor, high: ceiling, configs: {}, generation: [], version: [],
+    body_style: [], make: [], vehicle: [], range: [], supplier: [], upgrade: [], availability: [] };
 
   function apply(selection: Selection, order = sort, replace = false) {
     if (selection === reset) setPanels({});
@@ -395,7 +432,8 @@ export function ProductListing({ products, availability, programme, versions, ra
     // A slider drag should not create a history entry for every tick.
     if (replace) window.history.replaceState(null, '', href);
     else window.history.pushState(null, '', href);
-    if (listing.current && listing.current.getBoundingClientRect().top < 0) {
+    if (listing.current && listing.current.getBoundingClientRect().top <
+        (compactCapristo ? parseFloat(getComputedStyle(listing.current).scrollMarginTop) : 0)) {
       listing.current.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }
@@ -444,7 +482,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     return counts;
   }
   const appliedCounts = versionCounts(applied);
-  const draftCounts = versionCounts(draft);
+  const draftCounts = pendingFilters ? versionCounts(draft) : appliedCounts;
 
   function generationChoices(selection: Selection, generation: string, name: string, mobile = false) {
     const options = versionGroups.get(generation);
@@ -522,7 +560,9 @@ export function ProductListing({ products, availability, programme, versions, ra
     return matching({ ...selection, [key]: [slug] }).length;
   }
 
-  function vehicleSelectors(selection: Selection, mobile = false) {
+  const sortMenu = multiple && <VehicleSort defaultLabel={search ? 'Relevance' : 'Featured'}
+    fixedMobileLabel={compactCapristo} sort={sort} onSort={value => apply(applied, value)} />;
+  function vehicleFinder(selection: Selection, mobile = false) {
     if (!compactCapristo || !modelByGeneration || !fitments) return null;
     const makes = alphabetical.map(make => ({ ...make, count: optionCount(selection, 'vehicle', make.slug) }))
       .sort((a, b) => Number(a.slug === 'universal') - Number(b.slug === 'universal'));
@@ -536,21 +576,26 @@ export function ProductListing({ products, availability, programme, versions, ra
       return { slug, name: version.name, count: (mobile ? draftCounts : appliedCounts).get(slug) ?? 0 };
     });
 
-    function change(next: Selection) {
-      if (mobile) setDraft(next);
-      else apply(next);
-    }
-    return <VehicleFilterFields mobile={mobile} selection={selection} makes={makes} models={models} versions={versions}
-      onSelect={(key, slug) => {
+    const fields = {
+      selection, makes, models, versions,
+      categories: categories.map(({ slug, name }) => ({
+        slug, name, count: mobile ? optionCount(selection, 'upgrade', slug) : categoryCounts.get(slug) ?? 0,
+      })),
+      onSelect(key: FinderField, slug?: string) {
         const value = slug ? [slug] : [];
-        if (key === 'vehicle') change({ ...selection, vehicle: value, generation: [], version: [] });
-        else if (key === 'generation') change({ ...selection, generation: value, version: [] });
-        else change(slug ? update(selection, 'version', slug, mobile) : { ...selection, version: [] });
-      }} />;
+        const select = mobile ? setDraft : apply;
+        if (key === 'vehicle') select({ ...selection, vehicle: value, generation: [], version: [] });
+        else if (key === 'generation') select({ ...selection, generation: value, version: [] });
+        else select(slug ? update(selection, key, slug) : { ...selection, [key]: [] });
+      },
+    };
+    return mobile ? <VehicleFilterFields {...fields} mobile />
+      : <StickyFilters {...fields} openFilters={openFilters} sortMenu={sortMenu}
+          singleColumn={singleColumn} onColumnChange={changeColumns} />;
   }
 
   const categoryCounts = new Map(categories.map(({ slug }) => [slug, optionCount(applied, 'upgrade', slug)]));
-  const showCategories = !stockOnly && categories.length > 1;
+  const showCategories = !compactCapristo && !stockOnly && categories.length > 1;
   const chipFacets = facets.filter(group => !showCategories || group.key !== 'upgrade').map(group => {
     if (group.key !== 'version' || !versionGroups.size || !generations.length) return group;
     return { ...group, options: selectedVersions.map(slug => {
@@ -560,12 +605,22 @@ export function ProductListing({ products, availability, programme, versions, ra
       return { slug, name: generations.length > 1 ? prefix + ' ' + title : title };
     }) };
   });
+  if (compactCapristo) chipFacets.sort((a, b) => Number(b.key === 'vehicle') - Number(a.key === 'vehicle'));
   const showChips = active > (showCategories ? applied.upgrade.length : 0);
+  const builderLink = compactCapristo && applied.generation.length === 1 && applied.vehicle.length === 1 && (
+    <a className={s.builderLink} href="#build-your-system">
+      <GearSolid size={17} aria-hidden /> Build your system
+    </a>
+  );
 
   function showResults() {
     if (!draftCount) return;
     apply(draft);
     panel.current?.close();
+    if (compactCapristo) {
+      listing.current?.focus({ preventScroll: true });
+      listing.current?.scrollIntoView({ block: 'start' });
+    }
   }
 
   function productCard(item: ListingProduct, featured = false) {
@@ -580,9 +635,10 @@ export function ProductListing({ products, availability, programme, versions, ra
       href={item.stockedVariantId ? `/products/${item.handle}?variant=${item.stockedVariantId}` : undefined}
       sizes={frame ? '(max-width: 700px) 88vw, (max-width: 1050px) 60vw, (max-width: 1279px) 48vw, 36vw'
         : featured ? '(max-width: 760px) 74vw, (max-width: 1050px) 40vw, (min-width: 1800px) 480px, 27vw'
+        : compactCapristo && singleColumn ? '(max-width: 700px) 90vw, (max-width: 1050px) 30vw, 18vw'
         : '(max-width: 700px) 44vw, (max-width: 1050px) 30vw, (max-width: 1279px) 24vw, 18vw'}
       heading="h3"
-      title={item.cardTitle}
+      title={displayTitle(item)}
       badge={state && <span data-state={state}>{state}</span>}
       detail={<>
         {matches && matches.length > 0 && <span className={s.versionFit}>
@@ -595,16 +651,16 @@ export function ProductListing({ products, availability, programme, versions, ra
   }
 
   return <>
-    {(brand === true || brand === 'models' || brand === 'makes') && <CategoryShortcuts key={params.get('upgrade')} programme={programme} products={matching({ ...applied, upgrade: [] })}
+    {vehicleFinder(applied)}
+    {!compactCapristo && (brand === true || brand === 'models' || brand === 'makes') && <CategoryShortcuts key={params.get('upgrade')} programme={programme} products={matching({ ...applied, upgrade: [] })}
       categoryOf={item => attributes.get(item.id)!.category} renderCard={item => productCard(item, true)} />}
     <section id="parts" ref={listing} tabIndex={-1} className={`${shop.listing} ${s.listing}`} aria-label={stockOnly ? 'In-stock parts' : search ? 'Matching parts' : catalogue ? 'All parts' : brand ? programme + ' parts' : 'Products for your car'} data-single={!multiple || undefined}>
-      {multiple && <FilterSidebar>
+      {multiple && !compactCapristo && <FilterSidebar>
         <div className={s.sideHead}>
           <h2><SlidersHorizontal size={15} aria-hidden /> Filters</h2>
           <button disabled={!active} onClick={() => apply(reset)}>Clear filters</button>
         </div>
-        {vehicleSelectors(applied)}
-        {visibleControls(applied).filter(({ key }) => !compactCapristo || key !== 'upgrade').map(({ key, title, options }) => <details key={key} open>
+        {visibleControls(applied).map(({ key, title, options }) => <details key={key} open>
           <summary>{title} <ChevronDown size={15} aria-hidden /></summary>
           {options.map(({ slug, name }) => {
             const checked = applied[key].includes(slug);
@@ -633,7 +689,11 @@ export function ProductListing({ products, availability, programme, versions, ra
             apply={() => apply(applied)} />
         </details>}
       </FilterSidebar>}
-      <div className={s.toolbar}>
+      {compactCapristo ? <div className={s.catalogueHeading}>
+        <h2>{programme} products <span aria-live="polite">({shown.length})</span></h2>
+        {builderLink}
+        {sortMenu}
+      </div> : <div className={s.toolbar}>
         <div className={s.browseTools}>
           <h2 className={s.count} aria-live="polite">{partCount(shown.length)}</h2>
           {stock?.pills}
@@ -649,24 +709,23 @@ export function ProductListing({ products, availability, programme, versions, ra
             })}
           </div>}
         </div>
-        {multiple && <button className={s.filters} aria-haspopup="dialog" onClick={() => {
-          setDraft(applied);
-          panel.current?.showModal();
-        }}>
+        {multiple && <button className={s.filters} aria-haspopup="dialog" onClick={openFilters}>
           <SlidersHorizontal size={15} aria-hidden /> Filters
           {active > 0 && <span>{active}</span>}
         </button>}
-        {multiple && <VehicleSort defaultLabel={search ? 'Relevance' : 'Featured'} sort={sort} onSort={value => apply(applied, value)} />}
-      </div>
-      <dialog ref={panel} className={s.panel} aria-label="Filters" onClick={event => {
+        {sortMenu}
+      </div>}
+      <dialog ref={panel} className={s.panel} aria-labelledby={filterHeadingId} onClose={event => {
+        if (event.target === event.currentTarget) setDraft(null);
+      }} onClick={event => {
         if (event.target === event.currentTarget) panel.current?.close();
       }}>
         <div className={s.panelHead}>
-          <h2>Filters</h2>
+          <h2 id={filterHeadingId}>{compactCapristo ? 'Find your part' : 'Filters'}</h2>
           <button aria-label="Close filters" onClick={() => panel.current?.close()}><X size={20} /></button>
         </div>
-        <div className={s.options}>
-          {vehicleSelectors(draft, true)}
+        <div className={s.options} data-lenis-prevent={compactCapristo || undefined}>
+          {compactCapristo && pendingFilters && vehicleFinder(draft, true)}
           {visibleControls(draft).map(({ key, title, options }) => {
             if (key === 'availability' && !applied.availability.includes('order')) return null;
             return <div key={key} role="group" aria-label={title}>
@@ -697,7 +756,7 @@ export function ProductListing({ products, availability, programme, versions, ra
               </div>}
             </div>;
           })}
-          {ceiling > floor && <div>
+          {!compactCapristo && ceiling > floor && <div>
             <h3>Price range</h3>
             <PriceRangeInputs floor={floor} ceiling={ceiling} low={draft.low} high={draft.high}
               setLow={value => setDraft({ ...draft, low: value })} setHigh={value => setDraft({ ...draft, high: value })}
@@ -714,10 +773,11 @@ export function ProductListing({ products, availability, programme, versions, ra
           </button>
         </div>
       </dialog>
-      <div className={s.results}>
+      <div className={s.results} data-single-column={compactCapristo && singleColumn || undefined}>
         {showChips && <div className={s.chips} data-range={applied.range.length || undefined}>
           {chipFacets.map(({ key, options }) => options.filter(option => applied[key].includes(option.slug)).map(option =>
-            <button key={key + ':' + option.slug} onClick={() => apply(update(applied, key, option.slug))}>
+            <button key={key + ':' + option.slug} data-finder-chip={compactCapristo && ['vehicle', 'generation', 'version', 'upgrade'].includes(key) || undefined}
+              onClick={() => apply(update(applied, key, option.slug))}>
               {option.name} <X size={13} />
             </button>))}
           {choices.map(({ version, key, slug, label }) =>
@@ -729,6 +789,7 @@ export function ProductListing({ products, availability, programme, versions, ra
           </button>}
           {active > 1 && <button className={s.clear} onClick={() => apply(reset)}>Clear all</button>}
         </div>}
+        {builderLink}
         {shown.length ? <ProductPages total={shown.length}>
           {(start, end) => shown.slice(start, end).map(item => productCard(item))}
         </ProductPages> : <div className={s.empty}>No parts match these filters. <button onClick={() => apply(reset)}>Show all parts</button></div>}

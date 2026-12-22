@@ -1,25 +1,75 @@
-import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Check, ChevronDown, Search, X } from '@/components/icons';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Check, ChevronDown, GridSolid, Search, SlidersHorizontal, SquareSolid, X } from '@/components/icons';
 import { searchVehicleOptions, type VehicleOption } from '@/lib/shop/catalogue-fitments';
 import { useCatalogueDropdown } from './use-catalogue-dropdown';
 import s from './vehicle-filter-select.module.css';
 
-type Field = 'vehicle' | 'generation' | 'version';
+export type FinderField = 'vehicle' | 'generation' | 'version' | 'upgrade';
 type FieldsProps = {
-  mobile: boolean;
-  selection: Record<Field, string[]>;
+  selection: Record<FinderField, string[]>;
   makes: VehicleOption[];
   models: VehicleOption[];
   versions: VehicleOption[];
-  onSelect: (field: Field, slug?: string) => void;
+  categories: VehicleOption[];
+  onSelect: (field: FinderField, slug?: string) => void;
 };
 
-export function VehicleFilterFields({ mobile, selection, makes, models, versions, onSelect }: FieldsProps) {
+export function StickyFilters({ openFilters, sortMenu, singleColumn, onColumnChange, ...props }: FieldsProps & {
+  openFilters: () => void; sortMenu: ReactNode;
+  singleColumn: boolean; onColumnChange: (single: boolean) => void;
+}) {
+  const finder = useRef<HTMLDivElement>(null);
+
+  // Compact the desktop controls when they reach the navbar.
+  useLayoutEffect(() => {
+    const element = finder.current;
+    if (!element) return;
+    let observer: IntersectionObserver;
+    function observe(bar: HTMLDivElement) {
+      observer?.disconnect();
+      const top = parseFloat(getComputedStyle(bar).top);
+      // Exclude the first pixel of the pinned bar from the observation area.
+      observer = new IntersectionObserver(([entry]) => {
+        bar.toggleAttribute('data-pinned', entry.isIntersecting && entry.boundingClientRect.top < top + 1);
+      }, { rootMargin: `-${top + 1}px 0px 0px`, threshold: [0, 1] });
+      observer.observe(bar);
+    }
+    const resize = new ResizeObserver(() => observe(element));
+    resize.observe(element);
+    return () => {
+      resize.disconnect();
+      observer?.disconnect();
+    };
+  }, []);
+
+  return <div ref={finder} className={s.sticky} role="region" aria-label="Catalogue filters">
+    <div className={s.bar} data-sticky-finder="">
+      <VehicleFilterFields {...props} mobile={false} />
+      <div className={s.mobileTools}>
+        <button type="button" className={s.summary} aria-haspopup="dialog" onClick={openFilters}>
+          <SlidersHorizontal size={16} aria-hidden /> Find your part
+        </button>
+        {sortMenu}
+        <div className={s.columnPicker} role="group" aria-label="Product layout">
+          <button type="button" aria-label="One column" aria-pressed={singleColumn} onClick={() => onColumnChange(true)}>
+            <SquareSolid size={22} aria-hidden />
+          </button>
+          <button type="button" aria-label="Two columns" aria-pressed={!singleColumn} onClick={() => onColumnChange(false)}>
+            <GridSolid size={22} aria-hidden />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect }: FieldsProps & { mobile: boolean }) {
   const make = useRef<HTMLButtonElement>(null);
   const model = useRef<HTMLButtonElement>(null);
   const version = useRef<HTMLButtonElement>(null);
+  const category = useRef<HTMLButtonElement>(null);
 
-  function advance(field: Field) {
+  function advance(field: FinderField) {
     const next = field === 'vehicle' ? model.current : version.current;
     const available = field === 'vehicle' ? models : versions;
     if (!next || available.filter(option => option.count > 0).length < (field === 'vehicle' ? 1 : 2)) return;
@@ -30,17 +80,18 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
     next.click();
   }
 
-  function field(key: Field, title: string, plural: string, options: VehicleOption[], trigger: Props['trigger']) {
+  function field(key: FinderField, title: string, plural: string, options: VehicleOption[], trigger: Props['trigger']) {
     return <VehicleFilterSelect title={title} plural={plural} options={options} selected={selection[key]}
       mobile={mobile} trigger={trigger} onSelect={slug => onSelect(key, slug)}
-      onAdvance={key === 'version' ? undefined : () => advance(key)} />;
+      searchable={key !== 'upgrade'} onAdvance={key === 'vehicle' || key === 'generation' ? () => advance(key) : undefined} />;
   }
   return <div className={s.fields}>
-    {field('vehicle', 'Vehicle make', 'makes', makes, make)}
+    {field('vehicle', 'Make', 'makes', makes, make)}
     {!selection.vehicle.includes('universal') && <>
       {field('generation', 'Model', 'models', models, model)}
       {field('version', 'Version', 'versions', versions, version)}
     </>}
+    {field('upgrade', 'Category', 'categories', categories, category)}
   </div>;
 }
 
@@ -50,12 +101,13 @@ type Props = {
   options: VehicleOption[];
   selected: string[];
   mobile: boolean;
+  searchable: boolean;
   trigger: RefObject<HTMLButtonElement | null>;
   onAdvance?: () => void;
   onSelect: (slug?: string) => void;
 };
 
-function VehicleFilterSelect({ title, plural, options, selected, mobile, trigger, onAdvance, onSelect }: Props) {
+function VehicleFilterSelect({ title, plural, options, selected, mobile, searchable, trigger, onAdvance, onSelect }: Props) {
   const id = useId();
   const anchor = '--vehicle-' + plural;
   const dropdown = useRef<HTMLDivElement>(null);
@@ -99,12 +151,12 @@ function VehicleFilterSelect({ title, plural, options, selected, mobile, trigger
       <button type="button" disabled={!chosen.length} onClick={() => onSelect()}>Clear</button>
       {mobile && !multiple && <button type="button" aria-label={'Close ' + title} onClick={close}><X size={18} /></button>}
     </div>
-    <label className={s.search}>
+    {searchable && <label className={s.search}>
       <Search size={16} aria-hidden />
       <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={query}
         onChange={event => setQuery(event.target.value)} />
-    </label>
-    <div className={s.list} key={query} role="group" aria-label={title}>
+    </label>}
+    <div className={s.list} data-lenis-prevent key={query} role="group" aria-label={title}>
       {!filtered.length && <p role="status">No matching {plural}</p>}
       {filtered.map(({ slug, name, group, count }, index) => {
         const checked = selected.includes(slug);
@@ -143,8 +195,9 @@ function VehicleFilterSelect({ title, plural, options, selected, mobile, trigger
         if (event.newState !== 'open' || !trigger.current) return;
         const rect = trigger.current.getBoundingClientRect();
         const style = event.currentTarget.style;
-        style.left = rect.left + 'px';
-        style.width = Math.max(280, rect.width) + 'px';
+        const width = Math.max(280, rect.width);
+        style.left = Math.min(rect.left, window.innerWidth - width - 12) + 'px';
+        style.width = width + 'px';
         const below = window.innerHeight - rect.bottom;
         const above = below < 300 && rect.top - 90 > below;
         style.maxHeight = Math.min(402, above ? rect.top - 102 : below - 14) + 'px';

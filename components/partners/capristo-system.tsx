@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ProductSelect } from '@/components/shop/product-select';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
-import { activeSections, ferrari296Controls, purosangueAssembly, selectedParts, versionLayout, type SystemBuild, type Layout, type Section } from '@/lib/shop/capristo-ferrari-builder';
+import { activeSections, ferrari296Controls, purosangueAssembly, selectedParts, matchingSystem, type SystemBuild, type Layout, type Section } from '@/lib/shop/capristo-ferrari-builder';
 import Image from 'next/image';
 import { ActionLabel } from '@/components/action-label';
 import { ActionArrow } from '@/components/action-arrow';
@@ -427,11 +427,11 @@ function SystemOptions({ system, initial, filter, preset }: { system: SystemBuil
   return <>
     {system.catalogue ? <CatalogueAssembly sections={sections} selected={selected} />
       : controls296 ? <Ferrari296Assembly controls={controls296} /> : puro ? <PurosangueAssembly build={puro} />
-      : layout.versions ? <V8Assembly model={system.model} layout={layout} selected={selected} />
+      : layout.versions && system.model !== '812' ? <V8Assembly model={system.model} layout={layout} selected={selected} />
       : <FerrariAssembly model={system.model} selected={selected} />}
     <div className={s.controls}>
       {controls296 ? <Ferrari296Options controls={controls296} onChange={update296} /> : <>
-      {system.layouts.length > 1 && <fieldset>
+      {!preset && system.layouts.length > 1 && <fieldset>
         <legend>{layout.versions || system.model === '812' ? 'Vehicle version' : 'System type'}</legend>
         <div className={s.choices}>
           {system.layouts.map(item => <label key={item.name}>
@@ -466,16 +466,13 @@ function SystemOptions({ system, initial, filter, preset }: { system: SystemBuil
 export function CapristoSystem({ parts, systems }: { parts: SystemParts; systems: SystemBuild[] }) {
   const params = useSearchParams();
   const make = params.get('make');
-  const requested = params.get('model')?.replace(/^ferrari-/, '');
-  const modelFilter = requested
-    ? systems.find(item => item.model === make + '-' + requested)?.model ?? requested
-    : make ? systems.find(item => item.model.startsWith(make + '-'))?.model : undefined;
+  const match = make ? matchingSystem(systems, make, params.get('model') ?? '', params.getAll('version')) : null;
+  const modelFilter = match?.model;
+  const preset = match?.preset;
   const [saved, setSaved] = useState<SavedBuild>();
-  const [picked, setPicked] = useState<{ filter?: string; model: string }>();
-  const override = picked?.filter === modelFilter ? picked?.model : undefined;
-  const restored = saved?.filter === modelFilter ? saved : undefined;
-  const current = systems.find(item => item.model === (override ?? restored?.model ?? modelFilter));
-  const preset = current && current.model === modelFilter ? versionLayout(current, params.getAll('version')) : undefined;
+  const [picked, setPicked] = useState<string>();
+  const restored = saved?.filter === modelFilter && (!preset || preset.name === saved?.layout) ? saved : undefined;
+  const current = systems.find(item => item.model === (modelFilter ?? picked ?? restored?.model));
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(modelKey);
@@ -491,14 +488,16 @@ export function CapristoSystem({ parts, systems }: { parts: SystemParts; systems
     } catch { /* Storage is optional. */ }
   }, []);
 
+  if (make && !match) return null;
   return <section id="build-your-system" className={s.builder} aria-labelledby="system-title">
     <div className={s.heading}>
       <h2 id="system-title">Build your system</h2>
-      {systems.length ? <div className={s.model}>
+      {current && modelFilter ? <p>{current.catalogue ? '' : 'Ferrari '}{current.name}{preset && ' · ' + preset.name}</p>
+        : !modelFilter && systems.length ? <div className={s.model}>
         <ProductSelect label="Vehicle" value={current?.model ?? '12cilindri'}
           choices={[{ value: '12cilindri', label: 'Ferrari 12Cilindri' },
             ...systems.map(item => ({ value: item.model, label: item.catalogue ? item.name : 'Ferrari ' + item.name }))]}
-          onChange={value => { setSaved(undefined); setPicked({ filter: modelFilter, model: value }); }} />
+          onChange={value => { setSaved(undefined); setPicked(value); }} />
       </div> : <p>Ferrari 12Cilindri</p>}
     </div>
     {current ? <SystemOptions key={current.model + (preset?.name ?? '') + (restored ? '-restored' : '')}

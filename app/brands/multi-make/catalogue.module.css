@@ -1,5 +1,22 @@
 .mark[data-brand-artwork] { width: clamp(185px, 22vw, 340px); max-width: 100%; height: auto; justify-content: flex-start; }
 .mark[data-brand-artwork] img { width: 100%; height: auto; }
+:global(body):has(.capristoHero) :global(.site-header) { box-shadow: none; }
+header > .capristoHero {
+  background: #111214;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  min-height: min(25vw, 444px);
+}
+.capristoHero .heroPhoto {
+  mask-image: linear-gradient(90deg, transparent 2%, #0002 11%, #000a 24%, #000 38%);
+}
+.capristoHero .heroPhoto::after {
+  background: linear-gradient(transparent 76%, #111214);
+}
+@media (min-width: 701px) {
+  .capristoHero .heroCopy { width: 43%; }
+}
 .vehicles { scroll-margin-top: var(--site-header-height); --brand-card-height: clamp(150px, 14vw, 265px); }
 .vehicles > h2 { margin-bottom: clamp(16px, 1.5vw, 28px); }
 .vehicles li a > span:last-child { font-size: clamp(13px, 1.05vw, 19px); }
@@ -12,4 +29,12 @@
 }
 @media (max-width: 700px) {
   .heroPhoto.heroPhoto:not([data-cutout]) img { transform: none; }
+  .capristoHero { --photo-height: clamp(172px, 54vw, 300px); }
+  .capristoHero .heroPhoto {
+    height: var(--photo-height);
+    mask-image: linear-gradient(transparent, #000 24%);
+  }
+  .capristoHero .heroCopy {
+    padding-bottom: var(--photo-height);
+  }
 }

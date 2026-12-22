@@ -138,7 +138,8 @@ export function ferrariSystems(products: CatalogProduct[], groups: Product[]) {
       layout('Roma', grouped('Sport cat downpipes', downpipes('roma'), true)),
     ] },
     { model: '812', name: '812', layouts: [
-      v12('812-opf', 'GTS / Superfast with OPF'), v12('812-f12', 'Superfast without OPF'),
+      { ...v12('812-opf', 'GTS / Superfast with OPF'), versions: ['gts', 'superfast_with_opf'] },
+      { ...v12('812-f12', 'Superfast without OPF'), versions: ['superfast_without_opf'] },
     ] },
     { model: 'f12', name: 'F12', layouts: [v12('812-f12', 'F12')] },
     { model: '488', name: '488', layouts: [
@@ -177,6 +178,18 @@ export function versionLayout(system: SystemBuild, versions: string[]) {
     return key.startsWith(system.model + '_') ? key.slice(system.model.length + 1) : key;
   });
   return system.layouts.find(layout => keys.every(key => layout.versions?.includes(key)));
+}
+
+// The finder uses make-prefixed model IDs. Only the Ferrari builders use short IDs.
+export function matchingSystem(systems: SystemBuild[], make: string, model: string, versions: string[]) {
+  if (!model.startsWith(make + '-')) return null;
+  if (model === 'ferrari-12cilindri') return { model: '12cilindri' };
+  const key = make === 'ferrari' ? model.slice(make.length + 1) : model;
+  const system = systems.find(item => item.model === key);
+  if (!system || (key === '296' && versions.some(value => value.endsWith('speciale')))) return null;
+  const preset = versionLayout(system, versions);
+  if (versions.length && !preset && system.layouts.some(layout => layout.versions)) return null;
+  return { model: key, preset };
 }
 
 export function activeSections(layout: Layout, choices: Record<string, string>) {

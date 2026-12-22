@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import sharp from 'sharp';
 import { capristoPartPhoto, productCardPhoto } from '../lib/shop/product-card-photo.ts';
 import { variantGalleryUrls } from '../lib/shop/product-photos.ts';
 
@@ -203,6 +204,13 @@ test('308 exhausts and Purosangue parts each have dedicated card art and the dow
   for (const path of paths) assert.ok(existsSync(new URL('../public' + path, import.meta.url)), path);
   const featuredImage = { url: 'shopify-original.webp' };
   assert.equal(productCardPhoto({ handle: 'capristo-ferrari-purosangue-sport-cat-downpipes', featuredImage }), featuredImage);
+});
+
+test('12Cilindri downpipe mask renders both pipes with clear space between them', async () => {
+  const pixels = await sharp('public/images/partners/capristo-12cilindri/sport-cats-mask.svg')
+    .resize(960, 960).extractChannel('alpha').raw().toBuffer();
+  const alpha = x => pixels[224 * 960 + x];
+  assert.deepEqual([alpha(295), alpha(480), alpha(660)], [255, 0, 255]);
 });
 
 test('12Cilindri card art preserves the gallery and never substitutes an X-pipe for straight pipes', () => {
