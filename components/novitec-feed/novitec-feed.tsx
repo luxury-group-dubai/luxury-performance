@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import { openDialog } from '@/lib/open-dialog';
 import { ActionLabel } from '@/components/action-label';
 import { ActionArrow } from '@/components/action-arrow';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -59,7 +60,6 @@ export function NovitecFeed({ looks }: { looks: FeedLook[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const photos = useRef<HTMLDivElement>(null);
   const photoWidth = useRef(0);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const initialView = useRef<{ photo: number; scroll: number; trigger?: HTMLButtonElement }>({ photo: 0, scroll: 0 });
   const images = selected ? lookPhotos(selected) : [];
@@ -71,7 +71,6 @@ export function NovitecFeed({ looks }: { looks: FeedLook[] }) {
     const root = document.documentElement;
     const previous = root.style.overflow;
     root.style.overflow = 'hidden';
-    closeButton.current?.focus({ preventScroll: true });
     if (list.current) list.current.scrollTop = initialView.current.scroll;
     const track = photos.current;
     // Align every slide with physical pixels so fractional widths cannot reveal an edge.
@@ -106,7 +105,7 @@ export function NovitecFeed({ looks }: { looks: FeedLook[] }) {
     setPhotoIndex(photo);
     photoWidth.current = 0;
     setSelected(look);
-    dialog.current?.showModal();
+    openDialog(dialog.current);
   }
 
   async function dismiss() {
@@ -164,7 +163,7 @@ export function NovitecFeed({ looks }: { looks: FeedLook[] }) {
       onCancel={event => { event.preventDefault(); void dismiss(); }}
       onClick={event => { if (event.target === event.currentTarget) void dismiss(); }}>
       {selected && <>
-        <button ref={closeButton} type="button" className={styles.close} onClick={dismiss} aria-label="Close"><X size={20} /></button>
+        <button type="button" className={styles.close} onClick={dismiss} aria-label="Close"><X size={20} /></button>
         <div className={styles.dialogContent}>
           <div className={styles.gallery} role="region" aria-roledescription="carousel" aria-label={`${selected.name} photos`}>
             <div ref={photos} className={styles.photos} data-lenis-prevent tabIndex={0} aria-label="Photos. Swipe or use the left and right arrow keys." onScroll={event => { const track = event.currentTarget; const width = photoWidth.current || track.clientWidth; if (width) setPhotoIndex(Math.max(0, Math.min(images.length - 1, Math.round(track.scrollLeft / width)))); }} onKeyDown={event => {

@@ -1,3 +1,4 @@
+import { openDialog } from '@/lib/open-dialog';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Check, ChevronDown, GridSolid, Search, SlidersHorizontal, SquareSolid, X } from '@/components/icons';
 import { searchVehicleOptions, type VehicleOption } from '@/lib/shop/catalogue-fitments';
@@ -179,7 +180,7 @@ function VehicleFilterSelect({ title, plural, options, selected, mobile, searcha
       aria-labelledby={id + '-label ' + id + '-value'} title={names.join(', ')}
       style={mobile ? undefined : { anchorName: anchor }}
       popoverTarget={mobile ? undefined : id} aria-haspopup={mobile ? 'dialog' : undefined}
-      onClick={mobile ? () => sheet.current?.showModal() : undefined}>
+      onClick={mobile ? () => openDialog(sheet.current) : undefined}>
       <span id={id + '-value'}>{summary}</span>
       {names.length > 2 && <b>+{names.length - 2}</b>}
       <ChevronDown size={15} aria-hidden />

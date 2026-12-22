@@ -151,6 +151,8 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
   box-shadow: 0 0 0 4px #111 !important;
 }
 
+dialog button[aria-label^="Close"]:focus-visible { border-radius:999px; }
+
 /* Keep the winged emblem the same size as it is at the top of the page. */
 .site-header .company-logo { transform:scale(1.2); transform-origin:center top; }
 @media(max-width:700px) { .site-header .company-logo { transform:scale(1.08); } }

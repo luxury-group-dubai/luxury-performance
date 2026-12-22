@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import { useRef, useId } from 'react';
 import { Check, ChevronDown, X } from '@/components/icons';
 import { useCatalogueDropdown } from './use-catalogue-dropdown';
@@ -47,7 +48,7 @@ export function VehicleSort({ sort, onSort, defaultLabel = 'Featured', fixedMobi
     </button>
     <button type="button" className={`${s.sortTrigger} ${s.shortSort}`} aria-haspopup="dialog"
       aria-describedby={fixedMobileLabel ? id + '-current' : undefined}
-      onClick={() => sheet.current?.showModal()}>
+      onClick={() => openDialog(sheet.current)}>
       {fixedMobileLabel || !current.value ? 'Sort by' : current.short ?? current.name} <ChevronDown size={13} aria-hidden />
     </button>
     {fixedMobileLabel && <span id={id + '-current'} hidden>Current order is {current.value ? current.name : defaultLabel}</span>}

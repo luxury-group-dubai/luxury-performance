@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import Link from 'next/link';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { X } from '@/components/icons';
@@ -32,7 +33,7 @@ export function VersionPicker({ make, makeName, model, modelName, href, versions
       onNavigate={event => {
         if (!dialog.current?.showModal) return;
         event.preventDefault();
-        dialog.current.showModal();
+        openDialog(dialog.current);
         setPhase('open');
       }}>{children}</Link>
     <dialog ref={dialog} className={s.chooser} aria-labelledby={title} aria-describedby={title + '-hint'}

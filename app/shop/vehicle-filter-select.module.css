@@ -40,6 +40,7 @@
   position:fixed;
 }
 .dropdown {
+  color-scheme:light;
   inset:auto;
   top:calc(anchor(bottom) + 6px);
   padding:14px;
@@ -69,6 +70,8 @@
   box-shadow:none !important;
 }
 .list { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.dropdown .list { scrollbar-color:#a2a5a9 transparent; }
+.sheet .list { scrollbar-color:#ffffff66 transparent; }
 .list p { margin:10px 0; font-size:12px; opacity:.7; }
 .list strong { margin:12px 0 4px; opacity:.65; }
 .field .list .row {

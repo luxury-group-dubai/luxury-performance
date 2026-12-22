@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { ActionArrow } from '@/components/action-arrow';
@@ -28,7 +29,7 @@ export function GintaniFilm({ system }: { system?: { handle: string; price: Mone
         <button type="button" className={s.play} aria-haspopup="dialog"
           aria-label="Play Gintani’s Aventador SVJ clip, 18 seconds"
           onClick={() => {
-            dialog.current?.showModal();
+            openDialog(dialog.current);
             setPlaying(true);
           }}>
           <span className={s.disc}><Play size={22} aria-hidden /></span>

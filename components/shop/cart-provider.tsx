@@ -1,4 +1,5 @@
 'use client';
+import { openDialog } from '@/lib/open-dialog';
 import { ActionLabel } from '@/components/action-label';
 /* eslint-disable @next/next/no-img-element */
 import { ActionArrow } from '@/components/action-arrow';
@@ -130,7 +131,7 @@ export function CartProvider({children}:{children:ReactNode}){
  const lock=useRef<{overflow:string;paddingRight:string}|null>(null);
  function lockScroll(){if(lock.current)return;lock.current={overflow:document.documentElement.style.overflow,paddingRight:document.body.style.paddingRight};const gap=getComputedStyle(document.documentElement).scrollbarGutter.includes('stable')?0:innerWidth-document.documentElement.clientWidth;document.documentElement.style.overflow='hidden';if(gap)document.body.style.paddingRight=`${gap}px`;}
  function unlockScroll(){if(drawer.current?.open||prompt.current?.open||!lock.current)return;document.documentElement.style.overflow=lock.current.overflow;document.body.style.paddingRight=lock.current.paddingRight;lock.current=null;}
- function show(el:HTMLDialogElement|null){if(el&&!el.open){lockScroll();el.showModal();}}
+ function show(el:HTMLDialogElement|null){if(el&&!el.open){lockScroll();openDialog(el);}}
  function close(el:HTMLDialogElement|null){if(!el)return;el.classList.add('shop-closing');setTimeout(()=>{el.close();el.classList.remove('shop-closing');unlockScroll();},220);}
  useEffect(()=>{fetch('/api/cart').then(r=>r.json()).then((d:CartReply)=>{if(d.cart)setCart(d.cart);}).catch(()=>{});return ()=>{if(lock.current){document.documentElement.style.overflow=lock.current.overflow;document.body.style.paddingRight=lock.current.paddingRight;}};},[]);
  async function call(body:Record<string,unknown>){const r=await fetch('/api/cart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d:CartReply=await r.json();if(d.cart!==undefined)setCart(d.cart);if(d.message)throw new Error(d.message);if(!r.ok&&!d.confirmation)throw new Error('Please try again.');if(d.warnings?.length)setError(d.warnings.map(w=>w.message).join(' '));return d;}

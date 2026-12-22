@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ProductSelect } from '@/components/shop/product-select';
@@ -136,7 +137,7 @@ function Summary({ model, selected, total, rememberSelection, complete = false }
           <strong>{selected.length ? <MoneyAmount price={total} /> : 'No parts selected'}</strong>
         </div>
         <button type="button" className={'button-primary ' + cta.enquiryCta} disabled={!selected.length}
-          aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+          aria-haspopup="dialog" onClick={() => openDialog(dialog.current)}>
           <ActionLabel>View selected parts</ActionLabel><ActionArrow direction="right" />
         </button>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -309,7 +310,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const draft = pendingFilters ?? applied;
   function openFilters() {
     setDraft(applied);
-    panel.current?.showModal();
+    openDialog(panel.current);
   }
 
   // Counts for price, category, brand and stock all reuse the same fitted cards.

@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import { useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, SlidersHorizontal, X } from '@/components/icons';
@@ -63,7 +64,7 @@ export function CategoryControls({ brands, sort, count, floor, ceiling, selected
       <h2 className={s.count} aria-live="polite">{pending ? 'Updating…' : count + (count === 1 ? ' part' : ' parts')}</h2>
       <button className={s.filters} aria-haspopup="dialog" onClick={() => {
         setDraft(current);
-        sheet.current?.showModal();
+        openDialog(sheet.current);
       }}><SlidersHorizontal size={15} aria-hidden /> Filters {active > 0 && <span>{active}</span>}</button>
       <VehicleSort sort={sort} onSort={order => apply(current, order)} />
     </div>
