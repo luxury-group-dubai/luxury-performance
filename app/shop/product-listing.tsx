@@ -524,7 +524,8 @@ export function ProductListing({ products, availability, programme, versions, ra
 
   function vehicleSelectors(selection: Selection, mobile = false) {
     if (!compactCapristo || !modelByGeneration || !fitments) return null;
-    const makes = alphabetical.map(make => ({ ...make, count: optionCount(selection, 'vehicle', make.slug) }));
+    const makes = alphabetical.map(make => ({ ...make, count: optionCount(selection, 'vehicle', make.slug) }))
+      .sort((a, b) => Number(a.slug === 'universal') - Number(b.slug === 'universal'));
     const [make] = selection.vehicle;
     const [model] = selection.generation;
     const models = fitments.options.generation

@@ -2,7 +2,7 @@ import { novitecModelShopMetadata } from '@/lib/shop/novitec-model-seo';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { r8DraftHandles, r8GroupedSourceHandles, r8ReplacementPipesHandle, r8ReplacementPipesTitle } from '@/lib/shop/capristo-r8';
-import { capristoProductGroups } from '@/lib/shop/capristo-product-groups';
+import { capristoProductGroups, capristoSourceHandles } from '@/lib/shop/capristo-product-groups';
 import { audiC8ExhaustHandle, audiC8ExhaustSourceHandles } from '@/lib/shop/capristo-audi-exhaust';
 import { jaguarExhaustHandles, jaguarExhaustSourceHandles, jaguarValvedExhaustHandle } from '@/lib/shop/jaguar-exhausts';
 import { getCapristoDraftExhausts } from '@/lib/shop/capristo-exhausts-preview';
@@ -93,7 +93,7 @@ export default async function Page({ params, searchParams }: Props) {
   for (const group of groups) {
     const product = draftByHandle.get(group.handle);
     if (!product) continue;
-    for (const handle of group.sourceHandles) replacedHandles.add(handle);
+    for (const handle of capristoSourceHandles(group)) replacedHandles.add(handle);
     previewProducts.push(product);
   }
   const fullCatalog = prepareBrandCatalogue([

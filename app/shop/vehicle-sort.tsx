@@ -2,6 +2,7 @@
 
 import { useRef, useId } from 'react';
 import { Check, ChevronDown, X } from '@/components/icons';
+import { useCatalogueDropdown } from './use-catalogue-dropdown';
 import s from './vehicle-results.module.css';
 
 const sortOptions = [
@@ -16,6 +17,7 @@ const sortOptions = [
 export function VehicleSort({ sort, onSort, defaultLabel = 'Featured' }: { defaultLabel?: string; sort: string; onSort: (value: string) => void }) {
   const current = sortOptions.find(option => option.value === sort) ?? sortOptions[0];
   const dropdown = useRef<HTMLDivElement>(null);
+  useCatalogueDropdown(dropdown);
   const trigger = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const id = useId();

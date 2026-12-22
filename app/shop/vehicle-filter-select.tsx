@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Check, ChevronDown, Search, X } from '@/components/icons';
 import { searchVehicleOptions, type VehicleOption } from '@/lib/shop/catalogue-fitments';
+import { useCatalogueDropdown } from './use-catalogue-dropdown';
 import s from './vehicle-filter-select.module.css';
 
 type Field = 'vehicle' | 'generation' | 'version';
@@ -36,8 +37,10 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
   }
   return <div className={s.fields}>
     {field('vehicle', 'Vehicle make', 'makes', makes, make)}
-    {field('generation', 'Model', 'models', models, model)}
-    {field('version', 'Version', 'versions', versions, version)}
+    {!selection.vehicle.includes('universal') && <>
+      {field('generation', 'Model', 'models', models, model)}
+      {field('version', 'Version', 'versions', versions, version)}
+    </>}
   </div>;
 }
 
@@ -56,6 +59,7 @@ function VehicleFilterSelect({ title, plural, options, selected, mobile, trigger
   const id = useId();
   const anchor = '--vehicle-' + plural;
   const dropdown = useRef<HTMLDivElement>(null);
+  useCatalogueDropdown(dropdown);
   const pending = useRef<string | null>(null);
   const multiple = !onAdvance;
   const sheet = useRef<HTMLDialogElement>(null);

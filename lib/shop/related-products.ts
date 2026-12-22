@@ -1,6 +1,6 @@
 import { verifiedProductApplications, type Application } from './product-applications';
 import { audiC8ExhaustHandle, audiC8ExhaustSourceHandles } from './capristo-audi-exhaust';
-import { capristoProductGroups } from './capristo-product-groups';
+import { capristoProductGroups, capristoSourceHandles } from './capristo-product-groups';
 import { r8DraftHandles, r8GroupedSourceHandles } from './capristo-r8';
 import { jaguarExhaustHandles, jaguarExhaustSourceHandles, jaguarValvedExhaustHandle } from './jaguar-exhausts';
 import { categoryOf, supplierOf } from './taxonomy';
@@ -9,7 +9,7 @@ import { valvetronicVehicles } from './valvetronic-fitment';
 
 type Selection = { products: CatalogProduct[]; sameModel: boolean; makeKey?: string };
 const replacements = [
-  ...capristoProductGroups.map(group => ({ required: [group.handle], superseded: group.sourceHandles })),
+  ...capristoProductGroups.map(group => ({ required: [group.handle], superseded: capristoSourceHandles(group) })),
   { required: [jaguarValvedExhaustHandle], superseded: [...jaguarExhaustSourceHandles, ...jaguarExhaustHandles.slice(1)] },
   { required: jaguarExhaustHandles.slice(1), superseded: jaguarExhaustSourceHandles },
   { required: [audiC8ExhaustHandle], superseded: audiC8ExhaustSourceHandles },

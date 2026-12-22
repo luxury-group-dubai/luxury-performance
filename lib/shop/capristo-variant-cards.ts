@@ -204,6 +204,10 @@ const versions: Record<string, Record<string, string[]>> = {
     '488_gtb': ['02FE08703005'], '488_spider': ['02FE08703005'],
     '488_pista': ['02FE08703020'], '488_pista_spider': ['02FE08703020'],
   },
+  'capristo-ferrari-f430-and-430-scuderia-sport-catalysts': {
+    f430_f430: ['02FE02303021', '02FE02303020'],
+    f430_scuderia: ['02FE02303014', '02FE02303010', '02FE02303023', '02FE02303022'],
+  },
   'capristo-ferrari-f430-exhaust-manifolds': {
     f430_f430: ['02FE02303002'], f430_scuderia: ['02FE02303013'],
   },

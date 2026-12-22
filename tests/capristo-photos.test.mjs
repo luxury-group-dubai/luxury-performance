@@ -6,8 +6,174 @@ import { variantGalleryUrls } from '../lib/shop/product-photos.ts';
 
 const file = url => ({ image: { url } });
 
+test('Mercedes cards cover the empty galleries and distinguish centre pipes from rear mufflers', () => {
+  const photo = part => productCardPhoto({ handle: 'capristo-' + part, featuredImage: null }).url;
+  for (const [part, artwork] of [
+    ['mercedes-amg-a45-and-cla45-sport-cat-downpipe', 'a45-cla45-sport-cat'],
+    ['mercedes-amg-e63-212-sport-catalysts', 'e-cls-sport-cats'],
+    ['02mb07503004', 'ml63-centre-pipes'],
+    ['02mb02003007', 'c63-centre-pipes'],
+    ['02mb02003006', 'c63-centre-pipes'],
+    ['mercedes-amg-ml63-w164-rear-muffler', 'ml63-w164'],
+    ['mercedes-amg-c63-204-rear-muffler-set', 'c63-w204'],
+  ]) {
+    const url = photo(part);
+    assert.equal(url, '/images/partners/capristo-catalogue/mercedes-' + artwork + '.webp');
+    assert.ok(existsSync(new URL('../public' + url, import.meta.url)));
+  }
+});
+
+test('Aston Martin cards fill the two missing galleries and separate the V12 exhaust from its downpipes', () => {
+  const cards = [
+    ['02am05003004', 'vantage-100-cell'],
+    ['02am05003022', 'vanquish-250-cell'],
+    ['02am05003017', 'vantage-v12-electronic'],
+    ['aston-martin-vantage-v12-sport-cat-downpipes', 'vantage-v12-sport-downpipes'],
+    ['aston-martin-vantage-v8-downpipes', 'vantage-v8-downpipes'],
+  ];
+  for (const [part, artwork] of cards) {
+    const photo = productCardPhoto({ handle: 'capristo-' + part, featuredImage: null });
+    assert.equal(photo.url, '/images/partners/capristo-catalogue/aston-martin-' + artwork + '.webp');
+    assert.ok(existsSync(new URL('../public' + photo.url, import.meta.url)));
+  }
+});
+
+test('Maserati cards use distinct product artwork, including both MC20 catalyst options', () => {
+  const parts = [
+    '02ma12203001', '02ma09203011', '02ma09303001', '02ma09203015', '02ma07003003', '02ma07103003',
+    'maserati-ghibli-and-quattroporte-sport-catalysts', 'maserati-4200-centre-muffler-replacement',
+    'maserati-granturismo-s-rear-muffler', 'maserati-quattroporte-m139-rear-muffler', 'maserati-mc20-valved-exhaust',
+  ];
+  const featuredImage = { url: 'original-gallery-photo.webp' };
+  const urls = parts.map(part => productCardPhoto({ handle: 'capristo-' + part, featuredImage }).url);
+  assert.equal(new Set(urls).size, parts.length);
+  for (const url of urls) assert.ok(existsSync(new URL('../public' + url, import.meta.url)), url);
+  assert.match(capristoPartPhoto('capristo-02ma09203011', '02MA09203011'), /mc20-opf-200-cell/);
+  assert.match(capristoPartPhoto('capristo-02ma09203015', '02MA09203015'), /mc20-250-cell/);
+});
+
+test('the nine universal accessories have distinct card photos and the actuator yields to its own gallery', () => {
+  const parts = [
+    '04az00703003', '04az00703002', '04az00703009', '04az00703011', 'exhaust-valves',
+    '04az00703021', '04az00703020', '04az00703001', '02az00103001',
+  ];
+  const urls = parts.map(part => productCardPhoto({ handle: 'capristo-' + part, featuredImage: null }).url);
+  assert.equal(new Set(urls).size, parts.length);
+  for (const url of urls) assert.ok(existsSync(new URL('../public' + url, import.meta.url)), url);
+  const featuredImage = { url: 'actuator.webp' };
+  assert.equal(productCardPhoto({ handle: 'capristo-02az00103001', featuredImage }), featuredImage);
+});
+
+test('Porsche 718 and Macan cards have distinct supplier artwork without a Shopify gallery', () => {
+  const parts = [
+    '02po01003021',
+    'porsche-718-sport-cat-manifolds',
+    'porsche-718-opf-sport-catalysts',
+    '02po06603001',
+    'porsche-macan-s-facelift-downpipe',
+  ];
+  const urls = parts.map(part => productCardPhoto({ handle: 'capristo-' + part, featuredImage: null }).url);
+  assert.equal(new Set(urls).size, parts.length);
+  for (const url of urls) assert.ok(existsSync(new URL('../public' + url, import.meta.url)), url);
+});
+
+test('Porsche cards distinguish complete exhausts from rear mufflers and straight from twin tips', () => {
+  for (const [a, b] of [
+    ['02po08603017', '02po08603018'],
+    ['porsche-911-992-gt3-complete-exhaust', 'porsche-911-992-gt3-rear-muffler'],
+    ['porsche-911-992-1-valved-exhaust', 'porsche-911-992-1-rear-muffler'],
+    ['02po01003007', '02po08603010'],
+  ]) {
+    const url = part => productCardPhoto({ handle: 'capristo-' + part }).url;
+    assert.notEqual(url(a), url(b));
+  }
+});
+
+test('Lamborghini cards distinguish model-specific tailpipes and the three Temerario components', () => {
+  const featuredImage = { url: 'shared-supplier-photo.webp' };
+  for (const handles of [
+    ['02la01303018', '02la06903009', '02la11203020', 'lamborghini-huracan-tailpipes'],
+    ['02la14303011', '02la14303007', 'lamborghini-temerario-sport-catalysts'],
+  ]) {
+    const urls = handles.map(part => productCardPhoto({ handle: 'capristo-' + part, featuredImage }).url);
+    assert.equal(new Set(urls).size, handles.length);
+    for (const url of urls) assert.ok(existsSync(new URL('../public' + url, import.meta.url)), url);
+  }
+});
+
+test('Audi S5 downpipe illustration yields to a dedicated Shopify photo', () => {
+  const handle = 'capristo-02au03103032';
+  const fallback = productCardPhoto({ handle, featuredImage: null });
+  assert.match(fallback.altText, /Representative/);
+  assert.ok(existsSync(new URL('../public' + fallback.url, import.meta.url)));
+  assert.notEqual(fallback.url, productCardPhoto({ handle: 'capristo-02au01903039' }).url);
+  const featuredImage = { url: 'shopify-s5.webp' };
+  assert.equal(productCardPhoto({ handle, featuredImage }), featuredImage);
+});
+
+test('Audi exhaust cards distinguish generations, pipe positions and catalyst types', () => {
+  for (const pair of [
+    ['audi-r8-type-42-valved-exhaust', 'audi-r8-type-4s-valved-exhaust'],
+    ['02au03103007', '02au03103009'],
+    ['02au11903007', '02au11903015'],
+  ]) {
+    const urls = pair.map(part => productCardPhoto({ handle: 'capristo-' + part }).url);
+    assert.notEqual(urls[0], urls[1]);
+    for (const url of urls) assert.ok(existsSync(new URL('../public' + url, import.meta.url)), url);
+  }
+});
+
+test('BMW pipe thumbnails stay separate from exhaust systems and the M8 fallback yields to Shopify', () => {
+  const featuredImage = { url: 'shopify-original.webp' };
+  for (const [pipes, system] of [
+    ['02bm11603002', '02bm11603001'],
+    ['02bm07403014', 'bmw-m3-and-m4-g8x-valved-exhaust'],
+    ['bmw-m8-sport-cat-downpipes', 'bmw-m8-f93-valved-exhaust'],
+  ]) {
+    const pipePhoto = productCardPhoto({ handle: 'capristo-' + pipes, featuredImage: null });
+    const systemPhoto = productCardPhoto({ handle: 'capristo-' + system, featuredImage });
+    assert.notEqual(pipePhoto.url, systemPhoto.url);
+    for (const { url } of [pipePhoto, systemPhoto]) {
+      assert.ok(existsSync(new URL('../public' + url, import.meta.url)), url);
+    }
+  }
+  const handle = 'capristo-bmw-m8-sport-cat-downpipes';
+  assert.match(productCardPhoto({ handle }).altText, /Representative/);
+  assert.equal(productCardPhoto({ handle, featuredImage }), featuredImage);
+});
+
+test('Bentayga secondary pipes use their own illustration until a dedicated photo is available', () => {
+  const handle = 'capristo-02be09803006';
+  const fallback = productCardPhoto({ handle, featuredImage: null });
+  assert.match(fallback.altText, /Illustration/);
+  assert.notEqual(fallback.url, productCardPhoto({ handle: 'capristo-02be09803001' }).url);
+  assert.ok(existsSync(new URL('../public' + fallback.url, import.meta.url)));
+  const featuredImage = { url: 'shopify-pipes.webp' };
+  assert.equal(productCardPhoto({ handle, featuredImage }), featuredImage);
+});
+
+test('488, 458 and F430 variant cards follow the filtered SKU and leave the gallery alone', () => {
+  const featuredImage = { url: 'original-shopify-photo.jpg' };
+  for (const [group, sku, name] of [
+    ['488-valved-exhaust', '02FE08703020', '488-pista-rear'],
+    ['458-valved-exhaust', '02FE00403001', '458-speciale-rear'],
+    ['458-carbon-engine-lock-cover', '03FE00410003LG / 03FE00410003LM', '458-spider-lock'],
+    ['f430-exhaust-manifolds', '02FE02303013', '430-scuderia-manifolds'],
+    ['f430-and-430-scuderia-sport-catalysts', '02FE02303014 / 02FE02303010 …', '430-scuderia-cats'],
+  ]) {
+    const product = { handle: 'capristo-ferrari-' + group, featuredImage };
+    const filtered = productCardPhoto({ ...product, reference: sku, stockedVariantId: '5' });
+    assert.ok(filtered.url.endsWith('/' + name + '.webp'));
+    assert.notEqual(filtered.url, productCardPhoto(product).url);
+    assert.ok(existsSync(new URL('../public' + filtered.url, import.meta.url)));
+  }
+  assert.equal(featuredImage.url, 'original-shopify-photo.jpg');
+});
+
 test('Ferrari diagrams and selected-part thumbnails use the matching SKU and local image', () => {
   const pairs = [
+    ['488-sport-catalysts', '02FE08703028', '488-cats'],
+    ['488-sport-catalysts', '02FE08703027', '488-cats'],
     ['f8-sport-catalysts', '02FE12303017', 'f8-catalysts'],
     ['f8-complete-exhaust', '02FE12303022', 'f8-complete'],
     ['roma-sport-cat-downpipes', '02FE13003003', 'roma-downpipes'],
