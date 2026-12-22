@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Menu, Search, ShoppingBag, X } from '@/components/icons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -54,7 +55,7 @@ function Navigation({ pathname }: { pathname: string }) {
     const dialog = drawer.current;
     if (!mobile || !dialog) return;
     const unlock = lockOverlayScroll();
-    dialog.showModal();
+    openDialog(dialog);
     dialog.scrollTop = 0;
     return () => {
       dialog.close();

@@ -1,5 +1,6 @@
 'use client';
 
+import { openDialog } from '@/lib/open-dialog';
 import Image from 'next/image';
 import { type ReactNode, useRef, useState } from 'react';
 import { ChevronRight, X } from '@/components/icons';
@@ -41,7 +42,7 @@ export function VersionGallery({ photos, name, detail, detailAlt, children, port
     const large = featured >= 0 && index === 0;
     return <button key={src} className={large ? s.detailPhoto : grid.galleryFrame}
       aria-label={`Enlarge ${name} photo ${index + 1}`} aria-haspopup="dialog"
-      onClick={() => { setCurrent(index); viewer.current?.showModal(); }}>
+      onClick={() => { setCurrent(index); openDialog(viewer.current); }}>
       <Image src={src} fill data-product={productNames ? true : undefined}
         alt={alt ?? (large ? detailAlt : `${name}, view ${index + 1}`)}
         sizes={large ? '(max-width: 760px) 100vw, 42vw' : '(max-width: 700px) 66vw, 25vw'} />

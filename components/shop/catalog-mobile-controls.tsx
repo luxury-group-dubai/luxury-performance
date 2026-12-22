@@ -1,5 +1,6 @@
 "use client";
 
+import { openDialog } from '@/lib/open-dialog';
 import { createContext, useCallback, useContext, useEffect, useId, useOptimistic, useRef, useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, SlidersHorizontal, X } from '@/components/icons';
@@ -106,7 +107,7 @@ export function CatalogFilterPanel({ children, resultCount, priceBounds, ...prop
     if (pending || !modal.current || modal.current.open) return;
     scrollLock.current = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
-    modal.current.showModal();
+    openDialog(modal.current);
     setOpen(true);
   }
   function done() {
