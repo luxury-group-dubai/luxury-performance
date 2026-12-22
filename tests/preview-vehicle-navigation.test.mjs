@@ -347,6 +347,22 @@ test('CAPRISTO 308 groups QV body styles by market and accepts the old version l
   assert.equal(capristoVersionKey('328_gts_qv'), '328_gts_qv');
 });
 
+test('CAPRISTO Universal filters verified accessories without adding a vehicle or guessing fitment', () => {
+  const { catalogueMakes, multiMakeCatalogue } = load(resolve(root, 'lib/shop/multi-make-catalogue.ts'));
+  const { matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
+  const accessory = { ...listing('capristo-04az00703001', 'CAPRISTO', '', ''), tags: [] };
+  const exhaust = listing('capristo-exhaust', 'CAPRISTO', 'ferrari', '488');
+  const { makes, fitments } = multiMakeCatalogue([accessory, exhaust], 'capristo');
+  assert.deepEqual(makes.map(make => make.key), ['ferrari']);
+  const selected = { vehicle: ['universal'], generation: [], version: [], body_style: [] };
+  const matches = part => matchesFitment(fitments, part.handle, selected, catalogueMakes(part, 'capristo'));
+  assert.equal(matches(accessory), true);
+  assert.equal(matches(exhaust), false);
+  assert.equal(matches({ ...accessory, handle: 'capristo-untagged' }), false);
+  assert.deepEqual(catalogueMakes(accessory, 'gintani'), []);
+  assert.deepEqual(catalogueMakes({ ...accessory, tags: exhaust.tags }, 'capristo'), ['ferrari']);
+});
+
 test('CAPRISTO merges equivalent Huracán LP tags and keeps unassigned controls out of vehicle results', () => {
   const { multiMakeCatalogue } = load(resolve(root, 'lib/shop/multi-make-catalogue.ts'));
   const { matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));

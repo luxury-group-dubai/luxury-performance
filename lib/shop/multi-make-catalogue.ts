@@ -23,6 +23,24 @@ const modelNames: Record<string, string> = {
 
 export type MultiMakeBrand = 'capristo' | 'valvetronic' | 'gintani';
 
+// Only verified accessories belong in this filter. Missing fitment alone is insufficient.
+const capristoUniversal = new Set([
+  'capristo-04az00703003',
+  'capristo-04az00703002',
+  'capristo-04az00703009',
+  'capristo-04az00703011',
+  'capristo-exhaust-valves',
+  'capristo-04az00703021',
+  'capristo-04az00703020',
+  'capristo-04az00703001',
+  'capristo-02az00103001',
+]);
+
+export function catalogueMakes(product: CatalogProduct, brand: MultiMakeBrand) {
+  const makes = tagsFor(product, 'make');
+  return brand === 'capristo' && !makes.length && capristoUniversal.has(product.handle) ? ['universal'] : makes;
+}
+
 const gintaniModels: Record<string, string> = {
   '488': '488 Pista', '911': '911 (992 GT3 / GT3 RS)',
 };

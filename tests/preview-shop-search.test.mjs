@@ -79,6 +79,35 @@ test('Live CAPRISTO groups replace only their own sources and keep SKU search wo
   for (const sku of ['02FE14903004', '02FE14903005']) assert.deepEqual(searchProducts(visible, sku), [group]);
 });
 
+test('Ferrari groups replace earlier listings and keep original references searchable', () => {
+  const { consolidatedCapristoCards, completeCapristoGroup } = load(resolve(root, 'lib/shop/capristo-product-groups.ts'));
+  const card = slug => ({ handle: 'capristo-' + slug, title: 'Ferrari', vendor: 'Capristo', tags: [] });
+  const early = card('ferrari-testarossa-1985-1987-exhaust');
+  for (const [slug, previous, refs, skus] of [
+    ['f430-and-430-scuderia-sport-catalysts', ['ferrari-f430-sport-catalysts', 'ferrari-430-scuderia-sport-catalysts'],
+      ['02FE02303010', '02FE02303020'], ['02FE02303021', '02FE02303020', '02FE02303014', '02FE02303010', '02FE02303023', '02FE02303022']],
+    ['360-exhaust', ['ferrari-360-valved-exhaust', '02fe02203001'], ['02FE02203001', '02FE02203002'],
+      ['02FE02203002', '02FE02203010', 'LP-02FE02203001-S1', 'LP-02FE02203001-S2', 'LP-02FE02203001-S3']],
+    ['512-testarossa-exhaust', ['ferrari-512-testarossa-valved-exhaust', 'ferrari-512-testarossa-non-valved-exhaust'],
+      ['02FE05903001', '02FE05903014'], ['02FE05903002', '02FE05903010', '02FE05903014',
+        'LP-02FE05903001-S1', 'LP-02FE05903001-S2', 'LP-02FE05903001-S3']],
+    ['488-f8-carbon-fuel-filler-cap', ['03fe08710005', '03fe08710043'], ['03FE08710005', '03FE08710043'],
+      ['03FE08710005LG', '03FE08710005LM', '03FE08710043LG', '03FE08710043LM']],
+    ['488-spider-rear-lid', ['03fe08710012', '03fe08710013'], ['03FE08710012', '03FE08710013'],
+      ['03FE08710012', '03FE08710013LG', '03FE08710013LM']],
+  ]) {
+    const combined = card('ferrari-' + slug);
+    const fallback = previous.map(card);
+    assert.deepEqual(consolidatedCapristoCards(fallback), fallback);
+    assert.ok(completeCapristoGroup(combined.handle, skus.map(sku => ({ sku }))));
+    for (const sources of [fallback, refs.map(ref => card(ref.toLowerCase()))]) {
+      const visible = consolidatedCapristoCards([early, ...sources, combined]);
+      assert.deepEqual(visible, [early, combined]);
+      for (const ref of [...refs, ...skus]) assert.deepEqual(searchProducts(visible, ref), [combined]);
+    }
+  }
+});
+
 test('global search uses the main directories without duplicating model results by supplier', () => {
   assert.equal(searchDirectory(models, 'novitec').brands[0].href.split('#')[0], '/brands/novitec');
   assert.equal(searchDirectory(models, 'wheels').categories[0].href, '/categories/wheels');
@@ -204,6 +233,12 @@ test('shop mixes parts brands and leaves collectibles available in the original 
 });
 
 const { searchCardCopy } = load(resolve(root, 'lib/shop/vehicle-parts.ts'));
+test('the combined F430 card uses the shorter title without changing the product name', () => {
+  const part = { handle: 'capristo-ferrari-f430-and-430-scuderia-sport-catalysts', tags: [],
+    title: 'Ferrari F430 & 430 Scuderia Sport Catalytic Converters' };
+  assert.equal(searchCardCopy(part).title, 'Ferrari F430 Sport Catalytic Converters');
+  assert.equal(searchCardCopy({ ...part, handle: 'other' }).title, part.title);
+});
 test('search cards retain fitment and separate part references from titles', () => {
   assert.deepEqual(searchCardCopy({ tags: [], title: 'NOVITEC - Front Spoiler for Ferrari 12Cilindri - F6 012 21' }, 'F601221'),
     { title: 'Front Spoiler for Ferrari 12Cilindri', reference: 'F6 012 21' });

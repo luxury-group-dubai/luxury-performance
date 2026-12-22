@@ -26,6 +26,37 @@
   justify-items: center;
   border-radius: 0;
 }
+.catalogueAssembly {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.catalogueAssembly figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--brand-card-radius);
+  corner-shape: squircle;
+  background: white;
+  color: #171719;
+}
+.catalogueAssembly figure:only-child, .catalogueAssembly figure:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.catalogueAssembly img { width: 100%; height: auto; object-fit: contain; max-height: 230px; }
+.catalogueAssembly figure:first-child:nth-last-child(3) img { max-height: 180px; }
+.catalogueAssembly figure:only-child img { max-height: 400px; }
+.catalogueAssembly figure[data-stock="true"] img { opacity: .25; }
+.catalogueAssembly figcaption { padding: 6px 12px 20px; font-size: 13px; font-weight: 600; text-align: center; }
+@media (min-width: 841px) {
+  .builder:has(.catalogueAssembly) { grid-template-rows: max-content 1fr; }
+  .studio:has(.catalogueAssembly) { min-height: min(39vw, 480px); align-content: start; }
+}
+@media (max-width: 840px) {
+  .catalogueAssembly { max-width: 380px; }
+  .catalogueAssembly figure:only-child img { max-height: 244px; }
+}
 .assembly {
   width: 100%;
   aspect-ratio: 1;
@@ -133,6 +164,38 @@
 .purosangue .rearLabel { top: 92cqw; }
 .builder:has(.purosangue) .controls fieldset p { min-height: 1.55em; }
 .ferrariParts img { mask-size: contain; mask-repeat: no-repeat; }
+.v8 .annotation { top: 17cqw; right: 71%; max-width: 25%; }
+.v8 .catLabel { top: 44cqw; left: 73%; }
+.v8 .rearLabel { top: 91cqw; white-space: nowrap; }
+.v8 [data-part$="-manifolds"] { width: 34%; top: 0; left: 54%; }
+.v8 [data-part$="-cats"] { width: 25%; top: 32cqw; }
+.v8 [data-part="458-rear"] { width: 63%; top: 39cqw; }
+.v8 [data-part="458-speciale-rear"] { width: 56%; top: 43cqw; }
+.v8 [data-part="f430-cats"] { width: 34%; top: 25cqw; }
+.v8 [data-part="f430-rear"], .v8 [data-part="f430-fixed"] { width: 54%; top: 41cqw; }
+.v8[data-car="f430"] .catLabel { top: 41cqw; }
+.v8 [data-part="488-cats"] { width: 33%; top: 3cqw; }
+.v8 [data-part="488-rear"] { width: 82%; top: 3cqw; }
+.v8 [data-region="upper"] { clip-path: inset(0 0 40%); }
+.v8 [data-region="lower"] { clip-path: inset(60% 0 0); }
+.v8 [data-part="488-pista-rear"] { width: 57%; top: 31cqw; left: 57%; }
+.v8 [data-part="488-tips"] { width: 23%; top: 48cqw; left: 17%; }
+/* The three inserts share a single photo, with joins at x=317 and 581 of 900. */
+.v8 [data-region="Bronze"] { clip-path: inset(0 64.8% 0 0); }
+.v8 [data-region="Silver / Grey"] { clip-path: inset(0 35.4% 0 35.2%); }
+.v8 [data-region="Black"] { clip-path: inset(0 0 0 64.6%); }
+.v8[data-car="488"] .catLabel { top: 19cqw; left: 71%; }
+.v8[data-car="488"] .annotation { top: 70cqw; right: 72%; width: 22%; text-align: center; }
+.v8[data-car="488"] .annotation::before, .v8[data-car="488"] .annotation::after { display: none; }
+/* Keep the Scuderia's connected pipework registered while each section fades. */
+.v8 [data-part="430-scuderia-kit"] { width: 86%; top: 1cqw; }
+.v8 [data-region="headers"] { clip-path: inset(0 0 62%); }
+.v8 [data-region="cats"] { clip-path: inset(38% 0 39%); }
+.v8 [data-region="silencer"] { clip-path: inset(61% 0 0); }
+.v8[data-car="scuderia"] .annotation { top: 17cqw; right: 39%; max-width: 23%; }
+.v8[data-car="scuderia"] .catLabel { left: 77%; top: 44cqw; max-width: 20%; }
+.v8[data-car="scuderia"] .annotation::before { left: auto; right: calc(100% + 1cqw); width: 9cqw; }
+.v8[data-car="scuderia"] .annotation::after { left: auto; right: calc(100% + 10cqw - 3px); }
 .ferrariParts [data-part="v12-downpipes"] { width: 40%; top: 2cqw; }
 .ferrariParts [data-part="v12-x-pipe"] { width: 25%; top: 42cqw; rotate: 90deg; }
 .ferrariParts [data-part="v12-rear-pair"] { width: 70%; top: 43cqw; }

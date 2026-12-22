@@ -1,8 +1,8 @@
 import type { CatalogProduct } from './types';
-import { configuredGroups } from './capristo-product-groups';
+import { capristoSourceHandles, configuredGroups } from './capristo-product-groups';
 
 const capristoReferences = new Map(configuredGroups.map(group => [
-  group.handle, [...group.skus, ...group.sourceHandles.map(handle => handle.slice('capristo-'.length))],
+  group.handle, [...group.skus, ...capristoSourceHandles(group).map(handle => handle.slice('capristo-'.length))],
 ]));
 
 export const normalizeSearch = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

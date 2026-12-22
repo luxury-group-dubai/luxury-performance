@@ -75,7 +75,7 @@ test('The builder supports staged publication without guessing missing variants'
 });
 
 import { configuredGroups, otherMakeGroups, selectorGroups, ferrariGroups, ferrari296EcuNote, lamborghiniGroups, porscheGroups, completeCapristoGroup } from '../lib/shop/capristo-product-groups.ts';
-import { ferrari296Controls, ferrariSystems, purosangueAssembly, selectedParts, builderHandles } from '../lib/shop/capristo-ferrari-builder.ts';
+import { ferrari296Controls, ferrariSystems, purosangueAssembly, selectedParts, builderHandles, versionLayout } from '../lib/shop/capristo-ferrari-builder.ts';
 import { partsTotal } from '../lib/shop/capristo-system.ts';
 
 test('Every grouped CAPRISTO source is replaced once and only by the exact SKU set', () => {
@@ -100,8 +100,141 @@ const builtGroups = ferrariGroups.filter(group => builderHandles.has(group.handl
 }));
 const builds = ferrariSystems(ferrariCards, builtGroups);
 
+const v8Cards = ['02fe08703027', '02fe08703028', '02fe00405006', '02fe00405006-r', '02fe02303006']
+  .map(sku => ({ ...product(sku, '1250'), availableForSale: true }));
+const v8 = ferrariSystems(v8Cards, builtGroups);
+
+test('V8 builder follows the filtered Ferrari version when it identifies one layout', () => {
+  for (const [model, values] of [
+    ['488', ['ferrari-488:488_pista', '488_pista_spider']], ['458', ['458_speciale']], ['f430', ['scuderia']],
+  ]) {
+    const system = v8.find(b => b.model === model);
+    assert.equal(versionLayout(system, values), system.layouts[1]);
+    assert.equal(versionLayout(system, []), undefined);
+    assert.equal(versionLayout(system, [...values,system.layouts[0].versions[0]]), undefined);
+  }
+});
+
+test('488 and 458 select the exact exhaust and manifold for each version', () => {
+  const [gtb, pista] = v8.find(b => b.model === '488').layouts;
+  const [italia, speciale] = v8.find(b => b.model === '458').layouts;
+  for (const [layout, sku, extra] of [
+    [gtb, '02FE08703005', '02FE08703027'], [pista, '02FE08703020', '02FE08703027'],
+    [italia, '02FE00403006', '02FE00405006'], [speciale, '02FE00403001', '02FE00405006-R'],
+  ]) {
+    const addon = layout.sections.at(-1);
+    const parts = selectedParts(layout, { [addon.name]: extra });
+    assert.deepEqual(parts.map(p => p.sku), [sku, extra]);
+    assert.ok(parts[0].href.endsWith('?variant=' + ([gtb,italia].includes(layout) ? '100' : '101')));
+    assert.deepEqual(selectedParts(layout, { 'Valved exhaust': 'stock' }), []);
+  }
+  const missing = structuredClone(builtGroups);
+  missing.find(g => g.handle.endsWith('488-valved-exhaust')).variants.nodes[1].availableForSale = false;
+  assert.ok(!ferrariSystems(v8Cards, missing).some(system => system.model === '488'));
+});
+
+test('both 488 layouts link the selected catalyst to its variant on the same product', () => {
+  const groups = structuredClone(builtGroups);
+  const handle = 'capristo-ferrari-488-sport-catalysts';
+  const variants = groups.find(g => g.handle === handle).variants.nodes;
+  for (const variant of variants) variant.selectedOptions = [
+    { name: 'Catalyst', value: variant.sku === '02FE08703028' ? '100-cell' : '250-cell' },
+  ];
+  const layouts = ferrariSystems([], groups).find(b => b.model === '488').layouts;
+  for (const layout of layouts) {
+    for (const variant of variants) {
+      const choices = { 'Valved exhaust': 'stock', 'Sport catalysts': variant.sku };
+      const parts = selectedParts(layout, choices);
+      assert.deepEqual(parts.map(p => p.sku), [variant.sku]);
+      assert.equal(parts[0].href, '/products/' + handle + '?variant=' + variant.id.split('/').pop());
+      assert.equal(parts[0].detail, variant.selectedOptions[0].value);
+      assert.equal(partsTotal(parts).amount, variant.price.amount);
+    }
+  }
+});
+
+test('488 standalone catalysts still work until the grouped listing is available', () => {
+  const originals = builtGroups.filter(group => !group.handle.endsWith('488-sport-catalysts'));
+  const cards = v8Cards.map(card => card.handle === 'capristo-02fe08703028'
+    ? { ...product('02fe08703028', '1380'), availableForSale: true } : card);
+  const layouts = ferrariSystems(cards, originals).find(b => b.model === '488').layouts;
+  for (const layout of layouts) {
+    const choices = { 'Valved exhaust': 'stock', 'Sport catalysts': 'stock' };
+    assert.deepEqual(selectedParts(layout, choices), []);
+    for (const [sku, label, price] of [
+      ['02FE08703028', '100-cell', '1380'], ['02FE08703027', '250-cell', '1250'],
+    ]) {
+      choices['Sport catalysts'] = sku;
+      const parts = selectedParts(layout, choices);
+      assert.deepEqual(parts.map(p => p.sku), [sku]);
+      assert.equal(parts[0].detail, label);
+      assert.equal(parts[0].href, '/products/capristo-' + sku.toLowerCase());
+      assert.equal(partsTotal(parts).amount, price);
+    }
+  }
+  const available = cards.filter(card => card.handle !== 'capristo-02fe08703028');
+  const [gtb] = ferrariSystems(available, originals).find(b => b.model === '488').layouts;
+  assert.deepEqual(selectedParts(gtb, { 'Valved exhaust': 'stock', 'Sport catalysts': '02FE08703028' }), []);
+});
+
+test('F430 exhaust choices, Scuderia catalysts and manifolds cannot cross versions or double charge', () => {
+  const [base, scuderia] = v8.find(b => b.model === 'f430').layouts;
+  const choices = { Exhaust: 'LP-02FE02303008-S3', Manifolds: '02FE02303002', 'Sport catalysts': '02FE02303022' };
+  const fixed = selectedParts(base, choices);
+  assert.deepEqual(fixed.map(p => p.sku), ['LP-02FE02303008-S3','02FE02303002']);
+  assert.ok(fixed[0].href.endsWith('?variant=103'));
+  const kit = selectedParts(scuderia, choices);
+  assert.deepEqual(kit.map(p => p.sku), ['02FE02303006', '02FE02303013']);
+  assert.equal(partsTotal(kit).amount, '4251');
+  const separate = selectedParts(scuderia, { ...choices, [scuderia.sections[0].name]: 'stock' });
+  assert.deepEqual(separate.map(p => p.sku), ['02FE02303022','02FE02303013']);
+  assert.equal(partsTotal(separate).amount, '6006');
+});
+
+test('F430 builder scopes the combined catalysts by version and retains the live fallback', () => {
+  const handle = 'capristo-ferrari-f430-and-430-scuderia-sport-catalysts';
+  const groups = structuredClone(builtGroups);
+  const combined = groups.find(g => g.handle === handle);
+  const base = ['02FE02303021', '02FE02303020'];
+  const scuderia = ['02FE02303014', '02FE02303010', '02FE02303023', '02FE02303022'];
+  const hundred = scuderia.slice(0, 2);
+  for (const variant of combined.variants.nodes) {
+    const protectedPart = ['02FE02303021', '02FE02303014', '02FE02303023'].includes(variant.sku);
+    variant.price.amount = protectedPart ? '24700' : '20100';
+    variant.selectedOptions = [
+      { name: 'Version', value: base.includes(variant.sku) ? 'F430' : '430 Scuderia' },
+      { name: 'Cell count', value: hundred.includes(variant.sku) ? '100-cell' : '250-cell' },
+      { name: 'Heat protection', value: protectedPart ? 'With heat protection' : 'Without heat protection' },
+    ];
+  }
+  const layouts = list => ferrariSystems(v8Cards, list).find(s => s.model === 'f430').layouts;
+  const variants = capristoVariantCards(combined);
+  const fallback = layouts(groups.filter(group => group !== combined));
+  for (const [i, layout] of layouts(groups).entries()) {
+    const section = layout.sections[1];
+    const expected = i ? scuderia : base;
+    assert.deepEqual(section.options.map(o => o.sku), expected);
+    assert.deepEqual(fallback[i].sections[1].options.map(o => o.sku), expected);
+    assert.ok(fallback[i].sections[1].options.every(o => o.handle !== handle));
+    const card = capristoVariantForFilter(variants, [i ? 'ferrari-f430:f430_scuderia' : 'f430']);
+    assert.equal(card.price.amount, '20100');
+    assert.equal(card.variantId, section.options[1].href.split('variant=')[1]);
+    for (const sku of expected) {
+      const selected = selectedParts(layout, { [layout.sections[0].name]: 'stock', [section.name]: sku });
+      assert.equal(selected.length, 1);
+      const part = selected[0];
+      const variant = combined.variants.nodes.find(v => v.sku === sku);
+      assert.equal(part.href, '/products/' + handle + '?variant=' + variant.id.split('/').pop());
+      assert.deepEqual(part.selectedOptions.map(o => o.name), i ? ['Catalyst', 'Heat protection'] : ['Heat protection']);
+      assert.equal(part.detail, variant.selectedOptions.slice(i ? 1 : 2).map(o => o.value).join(' · '));
+    }
+    const wrong = i ? base[0] : scuderia[0];
+    assert.deepEqual(selectedParts(layout, { [layout.sections[0].name]: 'stock', [section.name]: wrong }), []);
+  }
+});
+
 test('Ferrari builder keeps complete systems separate from add-ons and prices only the chosen SKU', () => {
-  assert.equal(builds.length, 7);
+  assert.deepEqual(builds.map(system => system.model).sort(), ['296', '488', '812', 'f12', 'f8', 'purosangue', 'roma', 'sf90']);
   const [complete, modular] = builds.find(b => b.model === '296').layouts;
   assert.equal(complete.sections[0].options.length, 12);
   const choices = { 'Complete exhaust': 'LP-02FE13803026-BCA-BRZ', 'Valved GPF replacement pipes': '02FE13803012' };

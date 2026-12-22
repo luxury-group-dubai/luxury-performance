@@ -28,6 +28,17 @@ export function ferrari296EcuNote(sku: string) {
     return 'ECU programming may be required.';
 }
 
+// Keep the published groups as fallbacks until their combined listing is available.
+const f430Cats = ferrariGroup('f430-sport-catalysts', ['f430'], ['02FE02303021', '02FE02303020']);
+const scuderiaCats = ferrariGroup('430-scuderia-sport-catalysts', ['f430'], ['02FE02303014', '02FE02303010', '02FE02303023', '02FE02303022']);
+const valved360 = ferrariGroup('360-valved-exhaust', ['360'], ['02FE02203002', '02FE02203010']);
+const valved512 = ferrariGroup('512-testarossa-valved-exhaust', ['512', 'testarossa'], ['02FE05903002', '02FE05903010']);
+const fixed512 = ferrariGroup('512-testarossa-non-valved-exhaust', ['512', 'testarossa'], ['02FE05903014', ['02FE05903001', 'LP-02FE05903001-S1', 'LP-02FE05903001-S2', 'LP-02FE05903001-S3']]);
+
+function groupSource(group: ReturnType<typeof configuredGroup>): [string, ...string[]] {
+  return [group.handle.slice('capristo-'.length), ...group.skus];
+}
+
 export const ferrariGroups = [
   ferrariGroup('12cilindri-sport-cat-downpipes', ['12cilindri'], ['02FE14903007', '02FE14903001']),
   ferrariGroup('12cilindri-midpipes', ['12cilindri'], ['02FE14903004', '02FE14903005']),
@@ -50,22 +61,29 @@ export const ferrariGroups = [
   ferrariGroup('roma-carbon-side-skirts', ['roma'], [['03FE13010004', '03FE13010004LG', '03FE13010004LM'], ['03FE13010003', '03FE13010003LG', '03FE13010003LM']]),
   ferrariGroup('458-sport-catalysts', ['458'], [['02FE00403004', '02FE00403004', '02FE00403026'], ['02FE00403025', '02FE00403025', '02FE00403024']]),
   ferrariGroup('488-valved-exhaust', ['488'], ['02FE08703005', '02FE08703020']),
+  ferrariGroup('488-sport-catalysts', ['488'], ['02FE08703028', '02FE08703027']),
   ferrariGroup('458-valved-exhaust', ['458'], ['02FE00403006', '02FE00403001']),
   ferrariGroup('458-carbon-rear-diffuser', ['458'], [['03FE00410021', '03FE00410021LG', '03FE00410021LM'], ['03FE00410020', '03FE00410020LG', '03FE00410020LM']]),
-  ferrariGroup('430-scuderia-sport-catalysts', ['f430'], ['02FE02303014', '02FE02303010', '02FE02303023', '02FE02303022']),
-  ferrariGroup('f430-sport-catalysts', ['f430'], ['02FE02303021', '02FE02303020']),
+  f430Cats, scuderiaCats,
+  ferrariGroup('f430-and-430-scuderia-sport-catalysts', ['f430'], [groupSource(f430Cats), groupSource(scuderiaCats)]),
   ferrariGroup('f430-muffler-mounting-kit', ['f430'], ['02FE02303017', '02FE02303003']),
   ferrariGroup('california-sport-catalysts', ['california'], ['02FE06303009', '02FE06303008', '02FE06303011', '02FE06303010']),
   ferrariGroup('348-sport-catalysts', ['348'], ['02FE06003009', '02FE06003008']),
-  ferrariGroup('360-valved-exhaust', ['360'], ['02FE02203002', '02FE02203010']),
-  ferrariGroup('512-testarossa-valved-exhaust', ['512', 'testarossa'], ['02FE05903002', '02FE05903010']),
+  valved360, valved512, fixed512,
+  ferrariGroup('360-exhaust', ['360'], [
+    groupSource(valved360), ['02FE02203001', 'LP-02FE02203001-S1', 'LP-02FE02203001-S2', 'LP-02FE02203001-S3'],
+  ]),
+  ferrariGroup('512-testarossa-exhaust', ['512', 'testarossa'], [groupSource(valved512), groupSource(fixed512)]),
+  ferrariGroup('488-f8-carbon-fuel-filler-cap', ['488', 'f8'], [
+    ['03FE08710043', '03FE08710043LG', '03FE08710043LM'], ['03FE08710005', '03FE08710005LG', '03FE08710005LM'],
+  ]),
+  ferrariGroup('488-spider-rear-lid', ['488'], ['03FE08710012', ['03FE08710013', '03FE08710013LG', '03FE08710013LM']]),
   ferrariGroup('308-328-us-valved-exhaust', ['308', '328'], ['02FE05803005', '02FE05803007']),
   ferrariGroup('348-exhaust', ['348'], ['02FE06003001', ['02FE06003002', 'LP-02FE06003002-S1', 'LP-02FE06003002-S2', 'LP-02FE06003002-S3']]),
   ferrariGroup('550-575m-exhaust', ['550', '575m'], ['02FE06203002', ['02FE06203001', 'LP-02FE06203001-S1', 'LP-02FE06203001-S2', 'LP-02FE06203001-S3']]),
   ferrariGroup('308-328-mondial-exhaust', ['308', '328', 'mondial'], ['02FE05803002', ['02FE05803001', 'LP-02FE05803001-S1', 'LP-02FE05803001-S2', 'LP-02FE05803001-S3']]),
   ferrariGroup('testarossa-1985-1987-exhaust', ['testarossa'], ['02FE05903011', ['02FE05903006', 'LP-02FE05903006-S1', 'LP-02FE05903006-S2', 'LP-02FE05903006-S3']]),
   ferrariGroup('f430-exhaust', ['f430'], ['02FE02303001', ['02FE02303008', 'LP-02FE02303008-S1', 'LP-02FE02303008-S2', 'LP-02FE02303008-S3']]),
-  ferrariGroup('512-testarossa-non-valved-exhaust', ['512', 'testarossa'], ['02FE05903014', ['02FE05903001', 'LP-02FE05903001-S1', 'LP-02FE05903001-S2', 'LP-02FE05903001-S3']]),
   ferrariGroup('f430-exhaust-manifolds', ['f430'], ['02FE02303002', '02FE02303013']),
 ];
 
@@ -226,18 +244,27 @@ export const selectorGroups = [
 
 export const capristoProductGroups = [...ferrariGroups, ...lamborghiniGroups, ...porscheGroups, ...otherMakeGroups];
 export const configuredGroups = [...capristoProductGroups, ...selectorGroups];
+const groupsByHandle = new Map(configuredGroups.map(group => [group.handle, group]));
+
+// Collections can contain an original SKU and the newest listing but omit the intermediate group.
+export function capristoSourceHandles(group: typeof configuredGroups[number]): string[] {
+  return group.sourceHandles.flatMap(handle => {
+    const previous = groupsByHandle.get(handle);
+    return previous ? [handle, ...capristoSourceHandles(previous)] : [handle];
+  });
+}
 
 // Only suppress a source if its replacement is present in this catalogue.
 // Direct links and existing cart lines still resolve against the original product.
 export function consolidatedCapristoCards<T extends { handle: string }>(cards: T[]): T[] {
   const handles = new Set(cards.map(card => card.handle));
   const replaced = new Set(configuredGroups.filter(group => handles.has(group.handle))
-    .flatMap(group => group.sourceHandles));
+    .flatMap(capristoSourceHandles));
   return replaced.size ? cards.filter(card => !replaced.has(card.handle)) : cards;
 }
 
 export function completeCapristoGroup(handle: string, variants: { sku: string | null }[]) {
-  const group = configuredGroups.find(item => item.handle === handle);
+  const group = groupsByHandle.get(handle);
   return !!group && group.skus.length === variants.length &&
     group.skus.every(sku => variants.some(variant => variant.sku === sku));
 }

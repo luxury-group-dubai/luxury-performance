@@ -143,12 +143,17 @@ export function vehicleParts(products: CatalogProduct[], make: string, model: st
   return interleave(groups);
 }
 
+function cardProductTitle(product: CatalogProduct) {
+  return product.handle === 'capristo-ferrari-f430-and-430-scuderia-sport-catalysts'
+    ? 'Ferrari F430 Sport Catalytic Converters' : product.title;
+}
+
 // Search spans vehicles. Keep the model and version in the title while moving
 // recognisable part numbers onto the same reference line as the vehicle grid.
 export function searchCardCopy(product: CatalogProduct, sku?: string) {
   const used = usedPartCopy(product);
   if (used) return used;
-  const cleaned = product.title.replace(/^(?:NOVITEC|CAPRISTO|TECHART|Valvetronic Designs|GINTANI|FI Exhaust)\s+(?:[-–—]\s*)?/i, '');
+  const cleaned = cardProductTitle(product).replace(/^(?:NOVITEC|CAPRISTO|TECHART|Valvetronic Designs|GINTANI|FI Exhaust)\s+(?:[-–—]\s*)?/i, '');
   const ref = / - ((?:[CFLMR]\d[ -][A-Z0-9]{3}[ -]\d{2}|\d{2}[A-Z]{2}\d{8}|\d{3}\.\d{3}\.\d{3}\.\d{3}).*)$/i.exec(cleaned);
   const title = ref ? cleaned.slice(0, ref.index) : cleaned;
   const reference = ref?.[1] ?? sku;
@@ -173,7 +178,7 @@ export function coupeParts(products: CatalogProduct[]) {
 
 export function ferrariCardCopy(product: CatalogProduct, name: string) {
   const supplier = supplierOf(product);
-  const cleaned = product.title.replace(/^(?:NOVITEC|CAPRISTO|Valvetronic Designs|GINTANI|FI Exhaust)\s*(?:-\s*)?/i, '');
+  const cleaned = cardProductTitle(product).replace(/^(?:NOVITEC|CAPRISTO|Valvetronic Designs|GINTANI|FI Exhaust)\s*(?:-\s*)?/i, '');
   const reference = / - ((?:F\d[ -]\d{3}[ -]\d{2}|\d{2}FE\d{8})[^]*)$/i.exec(cleaned);
   let title = reference ? cleaned.slice(0, reference.index) : cleaned;
   // Retain restrictions and version names whenever the title covers more than this car.

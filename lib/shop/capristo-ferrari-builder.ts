@@ -2,21 +2,28 @@ import type { CatalogProduct, Product, Variant } from './types';
 import type { Part } from './capristo-system';
 
 type Option = Part & { selectedOptions: Variant['selectedOptions']; note?: string };
-export type Section = { name: string; options: Option[]; optional: boolean };
-export type Layout = { name: string; sections: Section[] };
-export type FerrariSystem = { model: string; name: string; layouts: Layout[] };
+export type Section = { name: string; options: Option[]; optional: boolean; requireExactSku?: boolean; includedWith?: string[] };
+export type Layout = { name: string; sections: Section[]; versions?: string[] };
+export type SystemBuild = { model: string; name: string; layouts: Layout[]; catalogue?: boolean };
 
 const downpipes = (slug: string) => 'capristo-ferrari-' + slug + '-sport-cat-downpipes';
 const catalysts = (slug: string) => 'capristo-ferrari-' + slug + '-sport-catalysts';
 const complete = (slug: string) => 'capristo-ferrari-' + slug + '-complete-exhaust';
 const purosangue = 'capristo-ferrari-purosangue-valved-exhaust';
+export const pistaTips = 'capristo-02fe08703023';
+const scuderiaKit = '02FE02303006';
+const combined430 = catalysts('f430-and-430-scuderia');
 
 export const builderHandles = new Set([
   purosangue, downpipes('purosangue'), downpipes('812-opf'), downpipes('812-f12'),
   downpipes('roma'), downpipes('sf90'), complete('296'), catalysts('296'), complete('f8'), catalysts('f8'),
+  'capristo-ferrari-488-valved-exhaust', catalysts('488'), 'capristo-ferrari-458-valved-exhaust', catalysts('458'),
+  'capristo-ferrari-f430-exhaust', 'capristo-ferrari-f430-exhaust-manifolds',
+  combined430, catalysts('f430'), catalysts('430-scuderia'),
 ]);
 
 function note(sku: string) {
+  if (sku === scuderiaKit) return 'Includes heat-shielded 250-cell catalysts and remote control.';
   if (sku === '02FE14403006' || sku === '02FE14403007') return 'Includes the CAPRISTO CAN module.';
   if (sku === '02FE14403009' || sku === '02FE14403010') return 'Motorsport package without the CAN module.';
 }
@@ -66,7 +73,50 @@ export function ferrariSystems(products: CatalogProduct[], groups: Product[]) {
         slug === '812-opf' ? '02FE03703016' : '02FE03703005'));
   }
 
-  const systems: FerrariSystem[] = [
+  function version(name: string, versions: string[], ...sections: Section[]): Layout {
+    return { name, versions, sections };
+  }
+
+  // A car-specific listing can hold multiple incompatible variants. Only the
+  // exact SKU for this version may appear, even if the other one is available.
+  function specific(name: string, handle: string, sku: string): Section {
+    const section = grouped(name, 'capristo-ferrari-' + handle, true);
+    return { ...section, options: section.options.filter(o => o.sku === sku)
+      .map(o => ({ ...o, selectedOptions: [] })) };
+  }
+
+  // The layout already selects the vehicle. Only Scuderia buyers have a cell-count choice.
+  function cats430(scuderia: boolean): Section {
+    const name = scuderia ? 'Sport catalysts' : '250-cell sport catalysts';
+    const handle = groups.some(group => group.handle === combined430)
+      ? combined430 : catalysts(scuderia ? '430-scuderia' : 'f430');
+    const section = grouped(name, handle, true);
+    const allowed = scuderia ? ['02FE02303014', '02FE02303010', '02FE02303023', '02FE02303022']
+      : ['02FE02303021', '02FE02303020'];
+    const options = section.options.filter(item => allowed.includes(item.sku)).map(item => ({
+      ...item,
+      selectedOptions: item.selectedOptions
+        .filter(field => field.name !== 'Version' && (scuderia || field.name !== 'Cell count'))
+        .map(field => field.name === 'Cell count' ? { ...field, name: 'Catalyst' } : field),
+    }));
+    return { ...section, options, requireExactSku: true };
+  }
+
+  // Keep the individual links working while the grouped product awaits publication.
+  const grouped488 = grouped('Sport catalysts', catalysts('488'), true);
+  const cats488: Section = grouped488.options.length ? { ...grouped488, requireExactSku: true } : {
+    name: 'Sport catalysts',
+    optional: true,
+    requireExactSku: true,
+    options: [
+      ['02FE08703028', '100-cell'],
+      ['02FE08703027', '250-cell'],
+    ].flatMap(([sku, value]) => single('Sport catalysts', sku).options.map(item => ({
+      ...item, selectedOptions: [{ name: 'Catalyst', value }],
+    }))),
+  };
+  const tips = grouped('Tailpipes', pistaTips, true);
+  const systems: SystemBuild[] = [
     { model: 'purosangue', name: 'Purosangue', layouts: [
       layout('Purosangue', grouped('Valved exhaust', purosangue, true),
         grouped('Sport cat downpipes', downpipes('purosangue'), true)),
@@ -91,15 +141,63 @@ export function ferrariSystems(products: CatalogProduct[], groups: Product[]) {
       v12('812-opf', 'GTS / Superfast with OPF'), v12('812-f12', 'Superfast without OPF'),
     ] },
     { model: 'f12', name: 'F12', layouts: [v12('812-f12', 'F12')] },
+    { model: '488', name: '488', layouts: [
+      version('GTB / Spider', ['gtb', 'spider', 'gts'],
+        specific('Valved exhaust', '488-valved-exhaust', '02FE08703005'), cats488),
+      version('Pista / Pista Spider', ['pista', 'pista_spider', 'pista_488'],
+        specific('Valved exhaust', '488-valved-exhaust', '02FE08703020'), cats488,
+        ...(tips.options.length ? [tips] : [])),
+    ] },
+    { model: '458', name: '458', layouts: [
+      version('Italia / Spider', ['italia', 'spider'],
+        specific('Valved exhaust', '458-valved-exhaust', '02FE00403006'),
+        grouped('Sport catalysts', catalysts('458'), true), single('Manifolds', '02FE00405006')),
+      version('Speciale', ['speciale'],
+        specific('Valved exhaust', '458-valved-exhaust', '02FE00403001'),
+        grouped('Sport catalysts', catalysts('458'), true), single('Manifolds', '02FE00405006-R')),
+    ] },
+    { model: 'f430', name: 'F430', layouts: [
+      version('F430', ['f430'],
+        grouped('Exhaust', 'capristo-ferrari-f430-exhaust', true),
+        cats430(false),
+        specific('Manifolds', 'f430-exhaust-manifolds', '02FE02303002')),
+      version('430 Scuderia', ['scuderia'],
+        single('Valved exhaust with catalysts', scuderiaKit),
+        cats430(true),
+        specific('Manifolds', 'f430-exhaust-manifolds', '02FE02303013')),
+    ] },
   ];
   return systems.filter(system => system.layouts.every(l => l.sections.every(section => section.options.length)));
 }
 
+export function versionLayout(system: SystemBuild, versions: string[]) {
+  if (!versions.length) return;
+  const keys = versions.map(value => {
+    const key = value.split(':').at(-1)!.replaceAll('-', '_');
+    return key.startsWith(system.model + '_') ? key.slice(system.model.length + 1) : key;
+  });
+  return system.layouts.find(layout => keys.every(key => layout.versions?.includes(key)));
+}
+
+export function activeSections(layout: Layout, choices: Record<string, string>) {
+  const [rear] = layout.sections;
+  // This kit already contains the cats. Keep the separate choice only for the stock rear.
+  if (rear.options[0]?.sku === scuderiaKit && choices[rear.name] !== 'stock')
+    return layout.sections.filter(section => section.name !== 'Sport catalysts');
+  const chosen = choices[rear.name];
+  const active = chosen === 'stock' ? undefined
+    : (rear.options.find(option => option.sku === chosen) ?? rear.options[0])?.sku;
+  return layout.sections.filter(section => !section.includedWith?.some(prefix => active?.startsWith(prefix)));
+}
+
 export function selectedParts(layout: Layout, choices: Record<string, string>) {
-  return layout.sections.flatMap(({ name, options, optional }, index) => {
+  return activeSections(layout, choices).flatMap(({ name, options, optional, requireExactSku }, index) => {
     const choice = choices[name];
     if (optional && (choice === 'stock' || (!choice && index > 0))) return [];
-    const option = options.find(item => item.sku === choice) ?? options[0];
+    const match = options.find(item => item.sku === choice);
+    // A saved catalyst may be unavailable. Don't substitute another cell count.
+    if (requireExactSku && !match) return [];
+    const option = match ?? options[0];
     const detail = option.selectedOptions.map(o => o.value).join(' · ');
     return [{ ...option, title: name, detail }];
   });
@@ -116,7 +214,7 @@ export function purosangueAssembly(parts: Part[]) {
 
 // Twin tailpipes are sold only in the complete system. Keep the standalone
 // selections alongside the kit SKU so switching back never adds duplicate parts.
-export function ferrari296Controls(system: FerrariSystem, layout: Layout, choices: Record<string, string>) {
+export function ferrari296Controls(system: SystemBuild, layout: Layout, choices: Record<string, string>) {
   const [kit, separate] = system.layouts;
   const [exhaust] = kit.sections;
   const [cats, pipes] = separate.sections;

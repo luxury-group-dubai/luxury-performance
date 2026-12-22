@@ -8,7 +8,7 @@ import { ModelGrid } from '@/app/vehicles/[make]/model-grid';
 import { GintaniFilm } from '@/components/partners/gintani-film';
 import { CapristoSystem } from '@/components/partners/capristo-system';
 import { gintaniCard } from '@/lib/shop/gintani-range';
-import { getSystemGroups } from '@/lib/shop/capristo-catalogue';
+import { getCatalogueSystems, getSystemGroups } from '@/lib/shop/capristo-catalogue';
 import { ferrariSystems } from '@/lib/shop/capristo-ferrari-builder';
 import { capristoSystemParts } from '@/lib/shop/capristo-system';
 import { UpgradeNews } from '@/components/partners/upgrade-news';
@@ -18,7 +18,7 @@ import { ValvetronicSoundGallery } from '@/components/partners/valvetronic-sound
 import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
 import { searchCardCopy } from '@/lib/shop/vehicle-parts';
-import { featuredMakes, multiMakeCatalogue, type MultiMakeBrand } from '@/lib/shop/multi-make-catalogue';
+import { catalogueMakes, featuredMakes, multiMakeCatalogue, type MultiMakeBrand } from '@/lib/shop/multi-make-catalogue';
 import { vehicleModelProfile } from '@/app/preview/shop/model-profile';
 import { tagsFor } from '@/lib/shop/taxonomy';
 import type { CatalogProduct } from '@/lib/shop/types';
@@ -116,7 +116,7 @@ async function Parts({ data, slug }: Props) {
   const cards = [...new Set([...featured, ...products])].map(product => {
     const { title, reference } = searchCardCopy(product, references[product.id]);
     const card = slug === 'gintani' ? gintaniCard(product.handle, title) : undefined;
-    return { ...product, reference, cardTitle: title, ...card, fittedModels: tagsFor(product, 'make') };
+    return { ...product, reference, cardTitle: title, ...card, fittedModels: catalogueMakes(product, slug) };
   });
   return <ProductListing brand="makes" products={cards} fitments={fitments}
     featuredMakes={featuredMakes}
@@ -130,9 +130,9 @@ async function SvjFilm({ data }: Pick<Props, 'data'>) {
 
 async function SystemBuilder({ data }: Pick<Props, 'data'>) {
   const { products } = await data;
-  const groups = await getSystemGroups(products);
+  const [groups, models] = await Promise.all([getSystemGroups(products), getCatalogueSystems(products)]);
   const parts = capristoSystemParts(products, groups);
-  return parts ? <CapristoSystem parts={parts} systems={ferrariSystems(products, groups)} /> : null;
+  return parts ? <CapristoSystem parts={parts} systems={[...ferrariSystems(products, groups), ...models]} /> : null;
 }
 
 async function Guide({ data, brand, slug }: Props & { brand: Partner }) {

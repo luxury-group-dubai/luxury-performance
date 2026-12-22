@@ -3,9 +3,10 @@ import { cache } from 'react';
 import { after } from 'next/server';
 import { getCapristoDraftExhausts } from './capristo-exhausts-preview';
 import { capristoVariantCards, versionedCapristoHandles } from './capristo-variant-cards';
-import { builderHandles } from './capristo-ferrari-builder';
+import { builderHandles, pistaTips } from './capristo-ferrari-builder';
 import { configuredGroups, consolidatedCapristoCards, ferrariGroups } from './capristo-product-groups';
-import { getCatalog, getProduct } from './storefront';
+import { getCatalog, getProduct, storefront } from './storefront';
+import { catalogueSystemHandles, catalogueSystems, type SystemProduct } from './capristo-catalogue-builder';
 import { variantAvailability } from './vehicle-parts';
 import type { CatalogProduct, Product } from './types';
 
@@ -15,10 +16,10 @@ const handles = configuredGroups.map(group => group.handle);
 const preview = globalThis as typeof globalThis & {
   capristoSnapshot?: { key: string; expires: number; products: Promise<Product[]>; staleUntil?: number; refreshing?: boolean };
 };
-function loadDrafts(key: string) {
-  const snapshot = { key, expires: Infinity, staleUntil: 0, products: getCapristoDraftExhausts(...handles) };
+function loadDrafts(key: string, pending: string[]) {
+  const snapshot = { key, expires: Infinity, staleUntil: 0, products: getCapristoDraftExhausts(...pending) };
   snapshot.products = snapshot.products.then(products => {
-    const complete = products.length === handles.length;
+    const complete = products.length === pending.length;
     snapshot.expires = Date.now() + (complete ? 60_000 : 5_000);
     if (complete) snapshot.staleUntil = Date.now() + 300_000;
     return products;
@@ -32,8 +33,9 @@ function loadDrafts(key: string) {
 const getDrafts = cache(async () => {
   if (process.env.NODE_ENV !== 'development') return [];
   const published = new Set((await getCatalog()).map(product => product.handle));
-  if (handles.every(handle => published.has(handle))) return [];
-  const key = handles.join(',');
+  const pending = handles.filter(handle => !published.has(handle));
+  if (!pending.length) return [];
+  const key = pending.join(',');
   const previous = preview.capristoSnapshot;
   if (previous?.key === key && previous.expires > Date.now()) return previous.products;
   // Only serve a complete snapshot during refresh. Never hide a missing group
@@ -43,7 +45,7 @@ const getDrafts = cache(async () => {
       previous.refreshing = true;
       after(async () => {
         try {
-          const fresh = loadDrafts(key);
+          const fresh = loadDrafts(key, pending);
           await fresh.products;
           if (fresh.staleUntil && preview.capristoSnapshot === previous) preview.capristoSnapshot = fresh;
         } finally {
@@ -54,7 +56,7 @@ const getDrafts = cache(async () => {
     }
     return previous.products;
   }
-  preview.capristoSnapshot = loadDrafts(key);
+  preview.capristoSnapshot = loadDrafts(key, pending);
   return preview.capristoSnapshot.products;
 });
 
@@ -84,14 +86,35 @@ export const getBrowseCatalog = cache(async (): Promise<CatalogProduct[]> => {
   return visible;
 });
 
+// Fetch the additional builders in one request, without product descriptions or galleries.
+const systemQuery = `query CapristoOptions($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on Product {
+      handle
+      variants(first: 32) {
+        nodes { id sku availableForSale price { amount currencyCode } selectedOptions { name value } }
+        pageInfo { hasNextPage }
+      }
+    }
+  }
+}`;
+
+export async function getCatalogueSystems(products: CatalogProduct[]) {
+  const ids = products.filter(card => catalogueSystemHandles.has(card.handle)).map(card => card.id);
+  if (!ids.length) return [];
+  const data = await storefront<{ nodes: (SystemProduct | null)[] }>(systemQuery, { ids }).catch(() => null);
+  return catalogueSystems(data?.nodes.filter((item): item is SystemProduct => !!item) ?? []);
+}
+
 export async function getSystemGroups(products: CatalogProduct[]) {
   const drafts = await getDrafts();
-  const results = await Promise.all(ferrariGroups
-    .filter(group => group.model === '12cilindri' || builderHandles.has(group.handle))
-    .map(({ handle }) => {
-      const card = products.find(item => item.handle === handle);
-      if (!card) return;
-      return drafts.find(item => item.id === card.id) ?? getProduct(handle).catch(() => null);
-    }));
+  const handles = ferrariGroups.filter(group => group.model === '12cilindri' || builderHandles.has(group.handle))
+    .map(group => group.handle);
+  // The Pista tailpipes are one original product with six finishes.
+  const results = await Promise.all([...handles, pistaTips].map(handle => {
+    const card = products.find(item => item.handle === handle);
+    if (!card) return;
+    return drafts.find(item => item.id === card.id) ?? getProduct(handle).catch(() => null);
+  }));
   return results.filter((item): item is Product => !!item);
 }
