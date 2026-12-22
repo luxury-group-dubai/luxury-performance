@@ -43,7 +43,6 @@ export function CategoryShortcuts({ programme, products, categoryOf, renderCard 
   const params = useSearchParams();
   const path = usePathname();
   const heading = <h2 className={s.products}>{programme} products</h2>;
-  if (path === '/brands/capristo') return heading;
 
   const groups = new Map<string, ListingProduct[]>();
   for (const product of products) {

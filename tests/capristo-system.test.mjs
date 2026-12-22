@@ -442,3 +442,22 @@ test('CAPRISTO filters preserve body, production and OPF restrictions in the rem
   assert.equal(match('mercedes-amg-c63-205-sport-cat-downpipes', 'c63_w205_without_opf'), '02MB02003030');
   assert.equal(match('audi-r8-type-4s-valved-exhaust', 'r8_4s_facelift_with_opf'), '02AU00803033');
 });
+
+import { matchingSystem } from '../lib/shop/capristo-ferrari-builder.ts';
+
+test('The CAPRISTO finder never substitutes a different car or a conflicting layout', () => {
+  const pista = { name: 'Pista', versions: ['pista', 'pista_spider'] };
+  const systems = [
+    { model: '488', layouts: [{ name: 'GTB', versions: ['gtb'] }, pista] },
+    { model: 'toyota-supra', layouts: [{ name: 'Supra' }] },
+    { model: '296', layouts: [{ name: 'GTB / GTS' }] },
+  ];
+  assert.equal(matchingSystem(systems, 'ferrari', 'ferrari-488', ['488_pista', '488_pista_spider']).preset, pista);
+  assert.equal(matchingSystem(systems, 'toyota', 'toyota-supra', []).model, 'toyota-supra');
+  assert.equal(matchingSystem(systems, 'ferrari', 'ferrari-12cilindri', []).model, '12cilindri');
+  assert.equal(matchingSystem(systems, 'ferrari', 'ferrari-488', ['488_gtb', '488_pista']), null);
+  assert.equal(matchingSystem(systems, 'ferrari', 'ferrari-296', ['296_speciale']), null);
+  assert.equal(matchingSystem(systems, 'audi', 'audi-r8', []), null);
+  assert.equal(matchingSystem(systems, 'audi', 'ferrari-488', []), null);
+  assert.equal(matchingSystem(systems, 'universal', '', []), null);
+});

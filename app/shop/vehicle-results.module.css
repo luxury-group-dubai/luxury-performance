@@ -310,10 +310,10 @@
 .options { overflow:auto; overscroll-behavior:contain; padding:28px; display:grid; gap:30px; font-size:13px; }
 .options > [role=group] { gap:7px; flex-wrap:wrap; }
 .options h3 { width:100%; margin:0 0 6px; font-size:12px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; }
-.options button { border:1px solid #ffffff4a; border-radius:40px; padding:0 15px; min-height:39px; font-weight:500; font-size:12px; gap:8px; }
-.options button:hover { border-color:#fff; }
-.options button[aria-pressed=true] { color:#161718; background:#fff; }
-.options button span { opacity:.66; font-size:11px; font-variant-numeric:tabular-nums; }
+.options > :where([role=group]) button { border:1px solid #ffffff4a; border-radius:40px; padding:0 15px; min-height:39px; font-weight:500; font-size:12px; gap:8px; }
+.options > :where([role=group]) button:hover { border-color:#fff; }
+.options > :where([role=group]) button[aria-pressed=true] { color:#161718; background:#fff; }
+.options > :where([role=group]) button span { opacity:.66; font-size:11px; font-variant-numeric:tabular-nums; }
 .sidebar .makeToggle, .options .makeToggle {
   display:flex;
   align-items:center;
@@ -457,7 +457,7 @@
   text-transform:uppercase;
   white-space:nowrap;
 }
-.sortMenu:has(.dropdown:popover-open) .longSort svg { transform:rotate(180deg); }
+.sortMenu:has(.dropdown:popover-open) .sortTrigger svg { transform:rotate(180deg); }
 .shortSort { display:none; }
 .dropdown {
   position:fixed;
@@ -598,3 +598,95 @@
     justify-content:center;
   }
 }
+
+/* The listing already includes the header in its scroll margin. */
+:global(html):has([data-vehicle-finder] .listing) {
+  scroll-padding-top:0;
+  --finder-offset:calc(var(--site-header-height) + 72px);
+}
+[data-vehicle-finder] .listing {
+  scroll-margin-top:var(--finder-offset);
+  padding-top:clamp(32px,3.4vw,64px);
+}
+.catalogueHeading {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 22px;
+  min-height:44px;
+  margin-bottom:20px;
+  font-size:12px;
+}
+.catalogueHeading h2 { font-size:var(--brand-heading); line-height:1.1; letter-spacing:-.035em; }
+.catalogueHeading h2 span { color:#65686c; font-size:.68em; font-weight:500; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.catalogueHeading h2 { margin-inline-end:auto; }
+/* Only show the shortcut once the matching builder has actually streamed in. */
+.builderLink {
+  display:none;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:38px;
+  padding:0 17px;
+  border-radius:999px;
+  background:#171819;
+  color:white;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+@media(hover:hover) {
+  .builderLink:hover { background:#323436; }
+}
+@media(min-width:1051px) {
+  [data-vehicle-finder]:has(:global(#build-your-system)) .catalogueHeading .builderLink { display:inline-flex; }
+  [data-vehicle-finder] .listing { grid-template-columns:minmax(0,1fr); }
+  [data-vehicle-finder] .listing .results { grid-column:1; }
+  [data-vehicle-finder] .listing:not([data-single]) .grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  /* The four selections are already visible in the desktop bar. */
+  [data-vehicle-finder] .listing .chips:has(button:not([data-finder-chip], .clear)) { display:flex; }
+  [data-vehicle-finder] .chips [data-finder-chip] { display:none; }
+}
+@media(max-width:1050px) {
+  :global(html):has([data-vehicle-finder] .listing) { --finder-offset:calc(var(--site-header-height) + 60px); }
+  /* Keep the finder, its choice lists and sorting in the same frame as the parts review. */
+  [data-vehicle-finder] :is(.panel, .panel dialog) {
+    inset:0;
+    margin:auto;
+    width:min(460px, calc(100vw - 32px));
+    height:fit-content;
+    max-height:calc(100dvh - 32px);
+    border:1px solid #ffffff1c;
+    border-radius:24px;
+    corner-shape:squircle;
+    background:#1c1c1e;
+    color:white;
+  }
+  [data-vehicle-finder] .panel::backdrop { background:#000a; backdrop-filter:blur(6px); }
+  /* Only the active picker is visible. Keep a single backdrop behind it. */
+  [data-vehicle-finder] .panel:has(dialog[open]) { opacity:0; }
+  [data-vehicle-finder] .panel dialog::backdrop { background:transparent; }
+  [data-vehicle-finder] .panelHead { flex:none; padding:6px 6px 0 20px; border:0; }
+  [data-vehicle-finder] .panelHead h2 { font-size:19px; text-transform:uppercase; }
+  [data-vehicle-finder] .options { min-height:0; padding:12px 20px 20px; }
+  [data-vehicle-finder] .actions { flex:none; padding:14px 20px; }
+  [data-vehicle-finder] .sortSheet .sortChoices { padding:6px 20px 14px; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-vehicle-finder] .panel[open] { animation:openPanel .23s ease-out; }
+  }
+  .catalogueHeading { padding-inline:var(--gutter); min-height:0; }
+  [data-vehicle-finder]:has(:global(#build-your-system)) .results .builderLink {
+    display:flex;
+    min-height:44px;
+    margin-bottom:16px;
+    font-size:12px;
+  }
+  .catalogueHeading .sortMenu { display:none; }
+  [data-vehicle-finder] .listing .results { padding-top:0; }
+}
+@media(max-width:700px) {
+  [data-vehicle-finder] .gridCard { scroll-margin-top:calc(var(--finder-offset) + 12px); }
+  .results[data-single-column] .grid { grid-template-columns:minmax(0,1fr); }
+}
+@keyframes openPanel { from { opacity:0; transform:translateY(10px); } }

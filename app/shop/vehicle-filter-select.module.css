@@ -96,6 +96,8 @@
 }
 .sheet::backdrop { background:#0009; }
 .contents { max-height:85dvh; padding:16px 20px max(16px, env(safe-area-inset-bottom)); }
+[data-vehicle-finder] .contents { max-height:min(85dvh, calc(100dvh - 34px)); padding:16px 20px; }
+[data-vehicle-finder] .sheet .header strong { font-size:19px; font-weight:700; text-transform:uppercase; }
 .sheet .list { font-size:14px; }
 .sheet .list .row { min-height:44px; }
 .sheet .list .row:is([aria-current=true],[aria-pressed=true]) { background:#ffffff12; color:white; }
@@ -103,7 +105,7 @@
 .sheet .header button { min-height:40px; }
 .sheet .header button[aria-label] { width:40px; justify-content:center; }
 .sheet .search { font-size:16px; }
-.field .done { justify-content:center; background:#fff; color:#171819; border:0; font-weight:600; min-height:46px; }
+.field .done { display:flex; align-items:center; justify-content:center; background:#fff; color:#171819; border:0; font-weight:600; min-height:46px; border-radius:999px; }
 @media(max-width:1050px) {
   .fields { margin:0; }
   .field .trigger, .field .search { background:#ffffff0a; border-color:#ffffff40; color:#fff; min-height:46px; }
@@ -114,3 +116,79 @@
   .sheet[open] { animation:slideUp .22s ease-out; }
 }
 @keyframes slideUp { from { transform:translateY(24px); opacity:0; } }
+
+/* Only the CAPRISTO catalogue puts its vehicle controls above the listing. */
+.sticky, .placeholder {
+  position:sticky;
+  top:var(--site-header-height);
+  z-index:36;
+  color-scheme:dark;
+  color:#fff;
+}
+.bar, .placeholder {
+  padding:22px var(--gutter);
+  background:#111214;
+  /* Cover the catalogue background at fractional hero heights. */
+  box-shadow:0 -1px #111214, 0 6px 16px #0002;
+}
+.bar > .fields { grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; margin:0; }
+.bar > .fields .field { position:relative; }
+.bar > .fields .field > span {
+  position:absolute; top:9px; left:16px; pointer-events:none;
+  color:#bdc0c4; font-size:10px; margin:0;
+}
+.bar > .fields .trigger {
+  background:#ffffff12; border-color:transparent; color:white; padding:0 15px; height:54px;
+}
+.bar > .fields .trigger > span { margin-top:15px; }
+.bar > .fields .trigger:enabled:hover, .bar > .fields .field:has(:popover-open) .trigger { border-color:transparent; background:#ffffff1c; }
+.bar button { cursor:pointer; }
+@media(prefers-reduced-motion:no-preference) {
+  .bar { transition:padding-block .18s ease; }
+  .bar > .fields .trigger { transition:background-color .18s ease; }
+}
+.bar button:disabled { cursor:default; }
+.mobileTools, .columnPicker { display:none; }
+.placeholder > div[data-catalogue] { display:block; background:none; border:none; box-shadow:none; padding:0; backdrop-filter:none; }
+@media(min-width:1051px) {
+  /* Reserve the expanded height so compacting the bar doesn't pull the page upward. */
+  .sticky { height:98px; pointer-events:none; }
+  .bar { pointer-events:auto; }
+  .sticky[data-pinned] .bar { padding-block:9px; }
+}
+@media(max-width:1050px) {
+  .bar, .placeholder { padding-block:8px; }
+  .bar > .fields, .placeholder > div[data-catalogue] { display:none; }
+  .mobileTools {
+    display:flex; align-items:center;
+    min-height:44px; font-size:clamp(10px,2.9vw,12px);
+  }
+  .mobileTools .summary {
+    display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px;
+    flex:1; margin-inline-end:16px; padding:0 clamp(10px,3vw,18px); border:0; border-radius:13px;
+    background:#ffffff12; color:#fff; text-transform:uppercase; font-size:inherit; font-weight:700; white-space:nowrap;
+  }
+  .placeholder::before {
+    content:""; display:block; height:44px; margin-inline-end:96px;
+    border-radius:13px; background:#ffffff12;
+  }
+}
+@media(max-width:700px) {
+  .placeholder::before { margin-inline-end:clamp(160px,44vw,192px); }
+  .columnPicker { display:flex; margin-inline:clamp(6px, 2.5vw, 16px) -8px; }
+  .columnPicker button {
+    display:grid;
+    place-items:center;
+    width:clamp(36px,11vw,44px);
+    height:44px;
+    padding:0;
+    border:0;
+    border-radius:12px;
+    background:none;
+    color:#84868b;
+  }
+  .columnPicker button[aria-pressed="true"] { color:#fff; }
+}
+@media(max-width:359px) {
+  .mobileTools .summary svg { display:none; }
+}

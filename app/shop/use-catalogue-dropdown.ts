@@ -7,9 +7,11 @@ export function useCatalogueDropdown(ref: RefObject<HTMLDivElement | null>) {
     const header = document.querySelector('.site-header');
     if (!menu || !header) return;
 
+    const finder = menu.closest('#parts')?.parentElement?.querySelector('[data-sticky-finder]');
     const checkPosition = () => {
+      const bottom = Math.max(header.getBoundingClientRect().bottom, finder?.getBoundingClientRect().bottom ?? 0);
       if (header.classList.contains('menu-is-open') ||
-          menu.getBoundingClientRect().top < header.getBoundingClientRect().bottom) {
+          menu.getBoundingClientRect().top < bottom) {
         menu.hidePopover();
       }
     };

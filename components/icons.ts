@@ -35,3 +35,7 @@ export { ToolboxIcon as Toolbox } from '@solar-icons/react/linear/toolbox';
 export { VolumeLoudIcon as Volume2 } from '@solar-icons/react/linear/volume-loud';
 export { VolumeCrossIcon as VolumeX } from '@solar-icons/react/linear/volume-cross';
 export { CloseIcon as X } from '@solar-icons/react/linear/close';
+
+export { SettingsIcon as GearSolid } from '@solar-icons/react/bold/settings';
+export { StopIcon as SquareSolid } from '@solar-icons/react/bold/stop';
+export { WidgetIcon as GridSolid } from '@solar-icons/react/bold/widget';
