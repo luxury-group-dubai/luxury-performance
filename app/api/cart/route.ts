@@ -2,14 +2,20 @@ import { cookies } from 'next/headers';
 import { storefront, getProduct } from '@/lib/shop/storefront';
 import { CART_QUERY, CART_CREATE, CART_ADD, CART_UPDATE } from '@/lib/shop/queries';
 import { getVariantStock } from '@/lib/shop/inventory';
-import { allocateOrder, isSpecial } from '@/lib/shop/order-policy';
+import { allocateOrder, checkoutLines, isSpecial, needsTiming } from '@/lib/shop/order-policy';
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
 import type { Cart } from '@/lib/shop/types';
 const cookieName='lxp_shop_cart';
 const locks = new Map<string, Promise<void>>();
 async function exclusive<T>(key:string,work:()=>Promise<T>) { const previous=locks.get(key)||Promise.resolve(); let release!:()=>void;const next=new Promise<void>(r=>{release=r;});locks.set(key,next);await previous;try{return await work();}finally{release();if(locks.get(key)===next)locks.delete(key);} }
-async function visible(cart:Cart|null){if(!cart)return null;const decorated=await cartWithInstallations(cart).catch(()=>cart);const {id: _id,...safe}=decorated!;void _id;return safe;}
+async function visible(cart: Cart | null, checked = false) {
+  if (!cart) return null;
+  const decorated = await cartWithInstallations(cart).catch(() => cart);
+  if (!decorated) return null;
+  const { totalQuantity, cost, lines } = decorated;
+  return { totalQuantity, cost, lines, checkoutUrl: checked && !lines.nodes.some(needsTiming) ? cart.checkoutUrl : undefined };
+}
 async function readCart(){const id=(await cookies()).get(cookieName)?.value;if(!id)return null;return (await storefront<{cart:Cart|null}>(CART_QUERY,{id},true)).cart;}
 export async function GET(){try{return Response.json({cart:await visible(await readCart())},{headers:{'Cache-Control':'no-store'}});}catch{return Response.json({message:'Your cart could not load. Please try again.'},{status:503});}}
 type MutationResult={cart:Cart|null;userErrors:{message:string}[];warnings:{message:string}[]};
@@ -24,7 +30,20 @@ export async function POST(request:Request){
       if(cart?.lines.pageInfo.hasNextPage)return Response.json({message:'Please complete your current order before adding more items.'},{status:400});
       if(body.action==='checkout'){
         if(cart?.lines.nodes.some(l=>installationFor(l) && l.quantity!==parentQuantity(cart!.lines.nodes,installationFor(l)!))) return Response.json({message:'Please remove and re-add installation so it matches your exhaust quantity.'},{status:409});
-        return Response.json({cart:await visible(cart)});
+        if (!cart?.totalQuantity) return Response.json({cart: null});
+        const nodes = await checkoutLines(cart.lines.nodes, async line => {
+          const product = await getProduct(line.merchandise.product.handle, true);
+          const variant = product?.variants.nodes.find(item => item.id === line.merchandise.id);
+          if (!product || !variant?.availableForSale || variant.currentlyNotInStock) return 0;
+          const stock = await getVariantStock(product, variant);
+          if (!stock) throw new Error('Could not verify stock. Please try again.');
+          return stock.tracked ? stock.quantity : 0;
+        });
+        const checkedCart = { ...cart, lines: { ...cart.lines, nodes } };
+        if (nodes.some(needsTiming)) {
+          return Response.json({cart: await visible(checkedCart), message: 'Please confirm availability and delivery timing on WhatsApp before payment.'}, {status: 409});
+        }
+        return Response.json({cart:await visible(checkedCart, true)});
       }
       if(body.action==='installation'){
         const parent=cart?.lines.nodes.find(l=>l.id===body.lineId);

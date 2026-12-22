@@ -13,7 +13,7 @@ function PanelContent({ panel, afterPrimary }: { panel: ProductDetailsPanel; aft
   </>;
 }
 
-export function ProductDetails({ content, fitmentLinks }: { content: ProductDetailsContent; fitmentLinks?: ReactNode }) {
+export function ProductDetails({ content, fitmentLinks, enquiryHref }: { content: ProductDetailsContent; fitmentLinks?: ReactNode; enquiryHref: string }) {
   const panelTabs = [
     { key: 'fitment', label: 'Fitment', panel: content.fitment ?? (fitmentLinks ? { primaryHtml: '<h3>Vehicle fitment</h3><p>Check your exact model and year before ordering.</p>', secondaryHtml: '' } : undefined) },
     { key: 'included', label: 'What’s included', panel: content.included },
@@ -53,7 +53,7 @@ export function ProductDetails({ content, fitmentLinks }: { content: ProductDeta
     <section className={styles.details} aria-labelledby="product-details">
       <h2 id="product-details">Product details</h2>
       <ProductDetailsTabs label="Product details" tabs={tabs} />
-      <Link className={`${styles.help} action-secondary`} href="/contact">
+      <Link className={`${styles.help} action-secondary`} href={enquiryHref} prefetch={false}>
         Ask our team about this part <ActionArrow size={16} />
       </Link>
     </section>

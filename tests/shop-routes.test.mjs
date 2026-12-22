@@ -17,6 +17,34 @@ function load(path) {
   return compiled.exports;
 }
 const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref } = load(resolve(root, 'lib/shop/routes.ts'));
+const { enquiryHref, enquiryVehicle, partEnquiry, partMessage } = load(resolve(root, 'lib/shop/part-enquiry.ts'));
+
+test('Product enquiry keeps a selected 812 trim and the exact option, without guessing on shared listings', () => {
+  const variant = { id: 'gid://shopify/ProductVariant/44932185948213', sku: 'F1 812 21', selectedOptions: [{name:'Variant',value:'Stainless steel'}] };
+  const other = { ...variant, id: 'gid://shopify/ProductVariant/46', sku: 'F1 812 41', selectedOptions: [{name:'Variant',value:'Inconel'}] };
+  const product = { handle: 'novitec-exhaust-with-flap-stainless-812', title: 'NOVITEC - Exhaust for Ferrari 812 Superfast & GTS - F1 812 21/ 41/ 71',
+    tags: ['car_ferrari', 'model_812_superfast', 'model_812_gts'], variants: {nodes:[variant,other]} };
+  assert.equal(enquiryVehicle(product), 'Ferrari 812');
+  assert.equal(enquiryVehicle(product, '/vehicles/ferrari/812?version=gts&version=superfast'), 'Ferrari 812');
+  assert.equal(enquiryVehicle(product, '/brands/novitec/ferrari/812/superfast'), 'Ferrari 812 Superfast');
+  const car = enquiryVehicle(product, '/vehicles/ferrari/812?version=gts');
+  assert.equal(car, 'Ferrari 812 GTS');
+  const path = enquiryHref(product, variant, car, true, 2);
+  const params = Object.fromEntries(new URL(path, 'https://example.test').searchParams);
+  const part = partEnquiry(product, params);
+  assert.equal(part.title,'NOVITEC - Exhaust for Ferrari 812 Superfast & GTS');
+  const message = partMessage(part, params.vehicle, 'United Arab Emirates');
+  assert.match(message, /^Vehicle: Ferrari 812 GTS$/m);
+  const descriptive = { ...product, title: 'Sports catalyst - 200 cell' };
+  assert.equal(partEnquiry(descriptive, params).title, descriptive.title);
+  for (const value of ['Ferrari 812 GTS', variant.sku, 'Stainless steel', 'Requested in Dubai', 'Quantity: 2', 'United Arab Emirates',
+    'https://www.luxuryperformance.com/products/novitec-exhaust-with-flap-stainless-812?variant=44932185948213']) assert.ok(message.includes(value));
+  const changed = partMessage(partEnquiry(product, {variant:'46'}), car, 'Oman');
+  assert.match(changed, /Inconel/);
+  assert.match(changed, /Parts only/);
+  assert.doesNotMatch(changed, /F1 812 21/);
+  assert.equal(partEnquiry(product, {variant:'1234'}).sku, undefined);
+});
 test('shop catalogue filters stay on shop and preserve legacy make links', () => {
   const query = { vehicle: 'ferrari', supplier: 'capristo', page: '2' };
   assert.equal(legacyShopHref(query), '/shop');
