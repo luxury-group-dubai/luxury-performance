@@ -29,6 +29,7 @@ import capristoLineup from '@/public/images/partners/capristo-exhaust-trio.webp'
 import lineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
 import mobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
 import { BrandFinder, MakeLink } from './finder';
+import { FinderSkeleton, PartsSkeleton, VehicleGridSkeleton } from '../catalogue-skeletons';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import grid from '@/app/vehicles/[make]/model-finder.module.css';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
@@ -217,13 +218,15 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
     <article id="top" className={landing.page}>
       <CatalogueHero slug={slug} name={name} heading={heading} intro={intro}
         image={slug === 'capristo' ? '/images/partners/capristo-hero/f40-1672.webp' : hero.image} alt={hero.alt}>
-        <Suspense fallback={<div className={shared.loading} aria-busy="true">Loading vehicles…</div>}>
+        <Suspense fallback={<FinderSkeleton exhausts={slug !== 'capristo'} />}>
           <Finder data={data} slug={slug} />
         </Suspense>
       </CatalogueHero>
       <div className={shop.page + ' ' + shared.catalogue}>
-        <Suspense fallback={null}><Vehicles data={data} slug={slug} /></Suspense>
-        <Suspense fallback={<div id="parts" className={shared.empty} aria-busy="true">Loading {name} parts…</div>}>
+        {slug !== 'capristo' && <Suspense fallback={<VehicleGridSkeleton expandable={slug !== 'gintani'} />}>
+          <Vehicles data={data} slug={slug} />
+        </Suspense>}
+        <Suspense fallback={<PartsSkeleton programme={name} />}>
           <Parts data={data} slug={slug} />
         </Suspense>
       </div>

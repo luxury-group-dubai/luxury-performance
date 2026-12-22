@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { FinderSkeleton, PartsSkeleton, VehicleGridSkeleton } from '../catalogue-skeletons';
 import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
 import { searchCardCopy, type Availability } from '@/lib/shop/vehicle-parts';
@@ -91,10 +92,10 @@ export function FiCatalogue({ brand }: { brand: Partner }) {
       <CatalogueHero slug="fi-exhaust" name={brand.name} image={brand.image} alt={brand.imageAlt}
         heading="FI Exhaust systems in Dubai"
         intro="Find valved exhaust systems, downpipes and tip finishes for your car. Compare prices and confirm fitment with our Dubai team.">
-        <Suspense fallback={null}><Finder data={data} /></Suspense>
+        <Suspense fallback={<FinderSkeleton exhausts />}><Finder data={data} /></Suspense>
       </CatalogueHero>
       <div className={shop.page + ' ' + shared.catalogue}>
-        <Suspense fallback={<div id="parts" className={shared.empty} aria-busy="true">Loading FI Exhaust parts…</div>}>
+        <Suspense fallback={<><VehicleGridSkeleton /><PartsSkeleton programme="FI Exhaust" /></>}>
           <Parts data={data} />
         </Suspense>
       </div>

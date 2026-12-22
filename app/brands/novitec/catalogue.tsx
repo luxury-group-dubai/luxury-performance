@@ -1,5 +1,6 @@
 import lineup from '@/public/images/partners/novitec-296-speciale-revuelto-ghost-ii.webp';
 import { Suspense } from 'react';
+import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
@@ -71,7 +72,7 @@ export function NovitecCatalogue({ productsPromise }: Props) {
         </div>
       </div>
       <div className={landing.heroPicker}>
-        <Suspense fallback={<div className={s.loading} aria-busy="true">Loading vehicles…</div>}>
+        <Suspense fallback={<FinderSkeleton />}>
           <Finder productsPromise={productsPromise} />
         </Suspense>
       </div>
@@ -89,7 +90,7 @@ export function NovitecCatalogue({ productsPromise }: Props) {
           })}
         </nav>
       </section>
-      <Suspense fallback={<div className={s.empty} id="parts" aria-busy="true">Loading NOVITEC parts…</div>}>
+      <Suspense fallback={<PartsSkeleton programme="NOVITEC" showCategories />}>
         <Parts productsPromise={productsPromise} />
       </Suspense>
     </div>
