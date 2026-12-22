@@ -1,6 +1,5 @@
 .mark[data-brand-artwork] { width: clamp(190px, 21vw, 360px); height: auto; justify-content: flex-start; }
 .mark[data-brand-artwork] img { width: 100%; height: auto; }
-.loading { display: grid; align-items: center; min-height: 92px; color: #ccc; font-size: 14px; }
 .catalogue { color-scheme: light; }
 .group { padding: clamp(32px, 3.4vw, 64px) var(--gutter) 0; }
 .group h2 {
@@ -46,7 +45,6 @@
   .makes a { height: var(--brand-card-height); padding: 8px 12px 12px; }
   .name { font-size: clamp(10px, 2.9vw, 14px); }
   .name svg { width: 14px; }
-  .loading { min-height: 168px; }
 }
 
 .guide {

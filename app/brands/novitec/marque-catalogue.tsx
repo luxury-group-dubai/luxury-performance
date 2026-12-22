@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { VehicleFinder } from '@/app/preview/finder/vehicle-form';
@@ -152,7 +153,7 @@ export function MarqueCatalogue({ catalog, make }: { catalog: CatalogProduct[]; 
     <div className={shop.page + ' ' + s.catalogue + ' ' + s.marque}>
       {models.length > 0 && <ModelFinder make={make} name={name} models={models} products={products} supplier="novitec" />}
       <h2 className={shortcuts.products}>NOVITEC {name} parts</h2>
-      <Suspense fallback={<div className={s.empty} id="parts" aria-busy="true">Loading {name} parts…</div>}>
+      <Suspense fallback={<PartsSkeleton />}>
         <NovitecParts products={products} marque={name} />
       </Suspense>
     </div>

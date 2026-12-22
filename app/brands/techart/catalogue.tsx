@@ -1,4 +1,5 @@
 import { cache, Suspense } from 'react';
+import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BrandArtwork } from '@/components/brand-artwork';
@@ -168,14 +169,14 @@ export function TechartCatalogue({ model }: Props) {
           </div>
         </div>
         <div className={landing.heroPicker}>
-          <Suspense fallback={<div className={shared.loading} aria-busy="true">Loading vehicles…</div>}>
+          <Suspense fallback={<FinderSkeleton title="Find your Porsche" />}>
             <Finder model={model} />
           </Suspense>
         </div>
       </header>
       <div className={shop.page + ' ' + shared.catalogue}>
         {!model && <ModelCards />}
-        <Suspense fallback={<div id="parts" className={shared.empty} aria-busy="true">Loading TECHART parts…</div>}>
+        <Suspense fallback={<PartsSkeleton programme={model ? undefined : "TECHART"} showCategories={!model} />}>
           <Parts model={model} />
         </Suspense>
       </div>
