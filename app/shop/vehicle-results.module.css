@@ -654,11 +654,11 @@
     --builder-offset:calc(var(--site-header-height) + var(--vehicle-row-height));
     --finder-offset:calc(var(--builder-offset) + 44px);
   }
-  [data-catalogue-brand="capristo"] .chips { gap:6px; margin-bottom:16px; }
-  [data-catalogue-brand="capristo"] .chips button { min-height:36px; max-width:100%; }
-  [data-catalogue-brand="capristo"] .chips button:not(.clear) { background:#eceeef; color:#171819; }
-  [data-catalogue-brand="capristo"] .chips .clear { padding-inline:6px; }
-  [data-catalogue-brand="capristo"] .chips button svg { flex:none; }
+  [data-vehicle-finder] .chips { gap:6px; margin-bottom:16px; }
+  [data-vehicle-finder] .chips button { min-height:36px; max-width:100%; }
+  [data-vehicle-finder] .chips button:not(.clear) { background:#eceeef; color:#171819; }
+  [data-vehicle-finder] .chips .clear { padding-inline:6px; }
+  [data-vehicle-finder] .chips button svg { flex:none; }
   /* Keep the finder, its choice lists and sorting in the same frame as the parts review. */
   [data-vehicle-finder] :is(.panel, .panel dialog) {
     inset:0;
@@ -703,11 +703,11 @@
   .catalogueHeading .sortMenu { display:none; }
   [data-vehicle-finder] .listing .results { padding-top:0; }
 }
-[data-catalogue-brand="capristo"] .listing {
+[data-vehicle-finder] .listing {
   --fitment-gap:34px;
   padding-bottom:var(--fitment-gap);
 }
-[data-catalogue-brand="capristo"] .help {
+[data-vehicle-finder] .help {
   margin-top:var(--fitment-gap);
   min-height:44px;
 }
@@ -715,49 +715,49 @@
   [data-vehicle-finder] .gridCard { scroll-margin-top:calc(var(--finder-offset) + 12px); }
   .results[data-single-column] .grid { grid-template-columns:minmax(0,1fr); }
 
-  /* Use one continuous surface for the CAPRISTO mobile catalogue. */
-  [data-catalogue-brand="capristo"] .listing {
+  /* Use one continuous surface for the mobile catalogue. */
+  [data-vehicle-finder] .listing {
     --fitment-gap:24px;
     background:#fefefe;
   }
-  [data-catalogue-brand="capristo"] .results .builderLink {
+  [data-vehicle-finder] .results .builderLink {
     background:#eceeef;
     color:#171819;
   }
-  [data-catalogue-brand="capristo"] .results .builderLink:is(:hover,:active) { background:#dfe2e4; }
-  [data-catalogue-brand="capristo"] .listing .results .grid {
+  [data-vehicle-finder] .results .builderLink:is(:hover,:active) { background:#dfe2e4; }
+  [data-vehicle-finder] .listing .results .grid {
     --cell-padding:clamp(12px,3.6vw,16px);
     --divider:1px solid #ececec;
     border-top:var(--divider);
     gap:0;
     margin-inline:calc(-1 * var(--cell-padding));
   }
-  [data-catalogue-brand="capristo"] .gridCard {
+  [data-vehicle-finder] .gridCard {
     padding:var(--cell-padding);
     border-bottom:var(--divider);
   }
   /* The left cell always exists, even in an incomplete final row. */
-  [data-catalogue-brand="capristo"] .listing:not([data-single]) .results:not([data-single-column]) .gridCard:nth-child(odd) {
+  [data-vehicle-finder] .listing:not([data-single]) .results:not([data-single-column]) .gridCard:nth-child(odd) {
     border-inline-end:var(--divider);
   }
-  [data-catalogue-brand="capristo"] .gridCard > a {
+  [data-vehicle-finder] .gridCard > a {
     background:none;
     border-radius:0;
     transform:none;
   }
-  [data-catalogue-brand="capristo"] .gridCard :global(.shop-product-image) { background:none; border-radius:0; }
-  [data-catalogue-brand="capristo"] .gridCard :global(.shop-product-image) > img {
+  [data-vehicle-finder] .gridCard :global(.shop-product-image) { background:none; border-radius:0; }
+  [data-vehicle-finder] .gridCard :global(.shop-product-image) > img {
     width:100%;
     height:calc(100% - 36px);
     margin:0;
   }
-  [data-catalogue-brand="capristo"] .results .gridCard :global(.shop-product-card) > :is(h3, .reference, p, :has(> [data-state])) {
+  [data-vehicle-finder] .results .gridCard :global(.shop-product-card) > :is(h3, .reference, p, :has(> [data-state])) {
     margin-inline:0;
   }
-  [data-catalogue-brand="capristo"] .results .gridCard :global(.shop-product-card) :global(.shop-price) {
+  [data-vehicle-finder] .results .gridCard :global(.shop-product-card) :global(.shop-price) {
     padding-bottom:0;
     min-height:calc(var(--action-size) + 10px);
   }
-  [data-catalogue-brand="capristo"] .gridCard :global(.shop-product-view) { right:0; bottom:0; }
+  [data-vehicle-finder] .gridCard :global(.shop-product-view) { right:0; bottom:0; }
 }
 @keyframes openPanel { from { opacity:0; transform:translateY(10px); } }

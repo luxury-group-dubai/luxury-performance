@@ -8,8 +8,8 @@ import multi from './multi-make/catalogue.module.css';
 import shared from './novitec/catalogue.module.css';
 import s from './catalogue-skeletons.module.css';
 
-export function FinderSkeleton({ title = 'Find your car', exhausts = false, showButton = true }: {
-  title?: string; exhausts?: boolean; showButton?: boolean;
+export function FinderSkeleton({ title = 'Find your car', exhausts = false, showButton = true, showCategory = false }: {
+  title?: string; exhausts?: boolean; showButton?: boolean; showCategory?: boolean;
 } = {}) {
   return <div className={finder.finder} data-catalogue="" aria-busy="true">
     {showButton && <div className={finder.catalogueIntro}>
@@ -17,7 +17,7 @@ export function FinderSkeleton({ title = 'Find your car', exhausts = false, show
       <p>{exhausts ? 'See compatible exhausts.' : 'See compatible parts.'}</p>
     </div>}
     <div className={finder.fields + ' ' + s.fields} aria-hidden="true">
-      {(showButton ? ['make', 'model', 'version'] : ['make', 'model', 'version', 'category']).map(key => <div key={key} className={finder.field}>
+      {(showCategory ? ['make', 'model', 'version', 'category'] : ['make', 'model', 'version']).map(key => <div key={key} className={finder.field}>
         <div className={finder.select}><span /></div>
       </div>)}
       {showButton && <div className={finder.primary} />}

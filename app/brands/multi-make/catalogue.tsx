@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
 import { VehicleModelPicture } from '@/components/shop/vehicle-model-cards';
+import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { ModelGrid } from '@/app/vehicles/[make]/model-grid';
 import { GintaniFilm } from '@/components/partners/gintani-film';
 import { CapristoSystem } from '@/components/partners/capristo-system';
@@ -47,26 +48,21 @@ const cardProfiles: Record<string, string | undefined> = {
   mclaren: vehicleModelProfile('mclaren', '570s'),
 };
 
-const gintaniProfiles: typeof cardProfiles = {
-  ...cardProfiles,
-  ferrari: vehicleModelProfile('ferrari', '488'),
-  mclaren: vehicleModelProfile('mclaren', '765lt'),
-};
+function usesStickyFinder(slug: MultiMakeBrand | 'fi-exhaust') {
+  return slug === 'capristo' || slug === 'gintani';
+}
 
 const copy = {
   gintani: {
     name: 'Gintani',
-    heading: 'Gintani exhaust systems in Dubai',
-    intro: 'Shop Gintani exhaust systems for Ferrari, Lamborghini, Porsche and McLaren. Choose your car to compare fitment, pricing and availability.',
+    intro: 'Shop Gintani exhausts for Lamborghini, Ferrari, McLaren and Porsche with delivery across the UAE and GCC.',
   },
   capristo: {
     name: 'CAPRISTO',
-    heading: 'CAPRISTO exhausts and carbon fibre parts in the UAE and GCC',
     intro: 'Luxury Performance is an official CAPRISTO dealer in Dubai, supplying genuine exhaust systems and carbon fibre parts across the UAE and GCC.',
   },
   valvetronic: {
     name: 'Valvetronic',
-    heading: 'Valvetronic Designs exhausts in Dubai',
     intro: 'Shop Valvetronic Designs valved exhaust systems for BMW, Porsche, Lamborghini, Ferrari and more. Compare sound clips and find the right fit for your car.',
   },
 };
@@ -91,7 +87,6 @@ export function VehicleGrid({ makes, slug }: {
   makes: { key: string; name: string; cover: { slug: string; profile?: string } }[];
   slug: MultiMakeBrand | 'fi-exhaust';
 }) {
-  const profiles = slug === 'gintani' ? gintaniProfiles : cardProfiles;
   const rank = new Map(featuredMakes.map((key, index) => [key, index]));
   const priority = (key: string) => rank.get(key) ?? featuredMakes.length;
   const cards = [...makes].sort((a, b) => priority(a.key) - priority(b.key) || a.name.localeCompare(b.name, 'en'));
@@ -101,7 +96,7 @@ export function VehicleGrid({ makes, slug }: {
     <ModelGrid count={makes.length} versions={false} noun="makes" expandedOrder={alphabetical}>
       {cards.map(({ key, name, cover }) => <li key={key}>
         <MakeLink className={grid.car} href={'/brands/' + slug + '?make=' + key + '#parts'}>
-          <VehicleModelPicture paper make={key} makeName={name} model={cover.slug} profile={profiles[key] ?? cover.profile} />
+          <VehicleModelPicture paper make={key} makeName={name} model={cover.slug} profile={cardProfiles[key] ?? cover.profile} />
           <span className={grid.title + ' ' + shared.name}>{name}<ArrowUpRight size={17} aria-hidden /></span>
         </MakeLink>
       </li>)}
@@ -124,7 +119,7 @@ async function Parts({ data, slug }: Props) {
     const card = slug === 'gintani' ? gintaniCard(product.handle, title) : undefined;
     return { ...product, reference, cardTitle: title, ...card, fittedModels: catalogueMakes(product, slug) };
   });
-  return <ProductListing brand="makes" products={cards} fitments={fitments}
+  return <ProductListing brand="makes" stickyFinder={usesStickyFinder(slug)} products={cards} fitments={fitments}
     featuredMakes={featuredMakes}
     availability={statuses} programme={copy[slug].name} />;
 }
@@ -146,9 +141,10 @@ async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
   const { products } = await data;
   if (slug === 'gintani') return <section className={shared.guide} aria-labelledby="gintani-guide">
     <div>
-      <h2 id="gintani-guide">Gintani in Dubai</h2>
-      <p>Gintani hand-welds its stainless steel exhausts in Southern California. The range runs from a rear section for the Huracán to a full system for the Aventador and a valved exhaust for the Ferrari Purosangue.</p>
-      <p>On the Aventador, the S and SV each have a different system. The SVJ and Ultimae share one. Send our Dubai team your model year, trim and current exhaust setup so we can check the fit before you order.</p>
+      <h2 id="gintani-guide">Gintani in the UAE &amp; GCC</h2>
+      <p>Listen to the <a href="#gintani-film">Aventador SVJ</a> as the revs climb. The low growl of the V12 gives way to the high, clear note that draws many owners to Gintani. For the SVJ and Ultimae, Gintani hand-welds the headers and rear section from 304 stainless steel in California.</p>
+      <p>What changes under the car depends on the model. The <ShopProductLink handle="gintani-huracan">Huracán</ShopProductLink> uses a replacement rear section. The <ShopProductLink handle="gintani-ferrari-purosangue">Ferrari Purosangue</ShopProductLink> gets a valved F1 system, while <ShopProductLink handle="gintani-porsche-992-gt3-gt3rs">Porsche 992 GT3 and GT3 RS</ShopProductLink> owners can choose a titanium X-pipe with stainless steel headers.</p>
+      <p>Our Dubai team can check your model year, factory exhaust and any existing modifications before you order. We can also arrange fitting in Dubai and confirm shipping costs and lead times for your city in the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain or Oman.</p>
       <Link href="/news/gintani-at-luxury-performance" className="action-secondary">
         About Gintani <ArrowUpRight size={17} aria-hidden />
       </Link>
@@ -192,7 +188,7 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
   name: string; intro: string; children: React.ReactNode;
 }) {
   return (<header className={landing.hero}>
-    <div className={slug === 'capristo' ? landing.heroVisual + ' ' + s.capristoHero : landing.heroVisual}>
+    <div className={usesStickyFinder(slug) ? landing.heroVisual + ' ' + s.finderHero : landing.heroVisual}>
       <div className={landing.heroCar + ' ' + s.heroPhoto}>
         <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
       </div>
@@ -206,7 +202,7 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
           <BrandArtwork brand={slug} labelled={false} className={s.mark} variant="hero" sizes="(max-width:700px) 185px, 24vw" />
         </h1>
         <p>{intro}</p>
-        {slug !== 'capristo' && <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>}
+        {!usesStickyFinder(slug) && <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>}
       </div>
     </div>
     {children && <div className={landing.heroPicker}>{children}</div>}
@@ -218,24 +214,29 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
 }) {
   const data = productsPromise.then(products => multiMakeCatalogue(products, slug));
   const hero = partnerHeroImages[slug]!;
-  const { name, heading, intro } = copy[slug];
+  const { name, intro } = copy[slug];
+  const heading = brand.seo?.heading ?? brand.name;
+  const stickyFinder = usesStickyFinder(slug);
   const CatalogueScope = slug === 'capristo' ? CapristoFinderProvider : Fragment;
   return <>
     <article id="top" className={landing.page}>
       <CatalogueHero slug={slug} name={name} heading={heading} intro={intro}
         image={slug === 'capristo' ? '/images/partners/capristo-hero/f40-1672.webp' : hero.image} alt={hero.alt}>
-        {slug !== 'capristo' && <Suspense fallback={<FinderSkeleton exhausts />}>
+        {!stickyFinder && <Suspense fallback={<FinderSkeleton exhausts />}>
           <Finder data={data} slug={slug} />
         </Suspense>}
       </CatalogueHero>
-      <div className={shop.page + ' ' + shared.catalogue} data-catalogue-brand={slug} data-vehicle-finder={slug === 'capristo' || undefined}>
-        {slug !== 'capristo' && <Suspense fallback={<VehicleGridSkeleton expandable={slug !== 'gintani'} />}>
+      <div className={shop.page + ' ' + shared.catalogue} id={stickyFinder ? 'vehicles' : undefined}
+        data-catalogue-brand={slug} data-vehicle-finder={stickyFinder || undefined}>
+        {!stickyFinder && <Suspense fallback={<VehicleGridSkeleton />}>
           <Vehicles data={data} slug={slug} />
         </Suspense>}
         <CatalogueScope>
           <Suspense fallback={<>
-            {slug === 'capristo' && <div className={picker.placeholder}><FinderSkeleton showButton={false} /></div>}
-            <PartsSkeleton programme={name} fullWidth={slug === 'capristo'} />
+            {stickyFinder && <div className={picker.placeholder}>
+              <FinderSkeleton showButton={false} showCategory={slug === 'capristo'} />
+            </div>}
+            <PartsSkeleton programme={name} fullWidth={stickyFinder} />
           </>}>
             <Parts data={data} slug={slug} />
           </Suspense>

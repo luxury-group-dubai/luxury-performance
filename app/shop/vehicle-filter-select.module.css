@@ -121,7 +121,7 @@
 }
 @keyframes slideUp { from { transform:translateY(24px); opacity:0; } }
 
-/* Only the CAPRISTO catalogue puts its vehicle controls above the listing. */
+/* Full-width vehicle controls above the listing. */
 .sticky, .placeholder {
   position:sticky;
   top:var(--site-header-height);
@@ -162,6 +162,10 @@
 .bar button:disabled { cursor:default; }
 .mobileTools, .productTools, .columnPicker { display:none; }
 .placeholder > div[data-catalogue] { display:block; background:none; border:none; box-shadow:none; padding:0; backdrop-filter:none; }
+/* Reserve the extra opening space outside the sticky box so the film pushes
+   the compact row up only when it reaches the row's visible bottom edge. */
+[data-catalogue-brand="gintani"] .sticky { height:var(--vehicle-row-height, 72px); }
+[data-catalogue-brand="gintani"] .sticky + div { padding-top:26px; }
 @media(min-width:1051px) {
   /* Reserve the expanded height so compacting the bar doesn't pull the page upward. */
   .sticky { height:98px; pointer-events:none; }
@@ -171,6 +175,7 @@
 @media(max-width:1050px) {
   /* Reserve the expanded height so switching to the pinned layout never shifts products. */
   .sticky { height:68px; pointer-events:none; }
+  [data-catalogue-brand="gintani"] .sticky + div { padding-top:24px; }
   .bar { box-shadow:0 -1px #111214; }
   .bar[data-building] { box-shadow:0 -1px #111214, 0 6px 16px #0002; }
   .bar, .placeholder { padding-block:10px 0; pointer-events:auto; }
@@ -234,6 +239,7 @@
 @keyframes vehicleLabel { from { opacity:0; transform:translateY(4px); } }
 @media(max-width:700px) {
   .columnPicker {
+    grid-column:3;
     justify-self:end;
     --target-width:clamp(36px,11vw,44px);
     display:flex;

@@ -28,7 +28,11 @@ export const partners: Partner[] = [
     intro: 'Explore a more expressive sound, specified around the way you drive.',
     detail: 'Start with your vehicle and the sound you have in mind. Our team will help identify the FI Exhaust options for your model, discuss finishes and confirm compatibility before preparing your specification.',
     image: '/images/partners/fi-exhaust-m-performance.webp', imageAlt: 'FI Exhaust M-Performance carbon fibre exhaust tips and rear diffuser', focus: 'Valved exhaust / Sound / Vehicle-specific fitment', vehicleHeading: 'Explore the programme' },
-  { slug: 'gintani', name: 'Gintani', seo: { title: 'Gintani Dubai — Ferrari & Lamborghini Exhausts', description: 'Explore Gintani exhaust systems for Lamborghini, Ferrari, McLaren and Porsche in Dubai. Compare vehicle-specific systems and ask our team about fitment.', heading: 'Gintani exhaust systems in Dubai' }, label: 'Vehicle-specific exhaust systems.', headline: 'Gintani exhaust systems.',
+  { slug: 'gintani', name: 'Gintani', seo: {
+    title: 'Gintani Exhausts UAE & GCC',
+    description: 'Shop Gintani exhausts for Lamborghini, Ferrari, McLaren and Porsche. Compare AED prices, hear the Aventador SVJ and arrange delivery from Dubai across the GCC.',
+    heading: 'Gintani exhaust systems in the UAE and GCC',
+  }, label: 'Vehicle-specific exhaust systems.', headline: 'Gintani exhaust systems.',
     intro: 'Explore Gintani exhaust systems for Lamborghini, Ferrari, McLaren and Porsche.',
     detail: 'Tell our Dubai team what you drive and the sound you’re after. We’ll help confirm fitment, configuration and availability.',
     image: '/images/partners/gintani/hero.webp', imageAlt: '', focus: 'Exhaust systems', vehicleHeading: 'Find your vehicle', supplier: 'gintani' },

@@ -45,7 +45,8 @@ export function StickyFilters({ openFilters, ...props }: FieldsProps & {
       const top = parseFloat(getComputedStyle(bar).top);
       // Exclude the first pixel of the pinned bar from the observation area.
       observer = new IntersectionObserver(([entry]) => {
-        bar.toggleAttribute('data-pinned', entry.isIntersecting && entry.boundingClientRect.top < top + 1);
+        // Stay compact while the end of the catalogue pushes the bar behind the header.
+        bar.toggleAttribute('data-pinned', entry.boundingClientRect.top < top + 1);
       }, { rootMargin: `-${top + 1}px 0px 0px`, threshold: [0, 1] });
       observer.observe(bar);
     }
@@ -72,21 +73,21 @@ export function StickyFilters({ openFilters, ...props }: FieldsProps & {
 }
 
 export function MobileCatalogueTools({ selectedCategories, openFilters, sortMenu, singleColumn, onColumnChange }: {
-  selectedCategories: Pick<VehicleOption, 'slug' | 'name'>[];
+  selectedCategories: Pick<VehicleOption, 'slug' | 'name'>[] | null;
   openFilters: (mode: 'categories') => void;
   sortMenu: ReactNode;
   singleColumn: boolean;
   onColumnChange: (single: boolean) => void;
 }) {
-  const categoryLabel = selectedCategories.length > 1
+  const categoryLabel = !selectedCategories ? null : selectedCategories.length > 1
     ? `Categories (${selectedCategories.length})`
     : selectedCategories.length === 1
       ? mobileCategoryNames[selectedCategories[0].slug] ?? selectedCategories[0].name
       : 'Categories';
   return <div className={s.productTools} role="group" aria-label="Product controls">
-    <button type="button" className={s.categories} aria-haspopup="dialog" onClick={() => openFilters('categories')}>
+    {categoryLabel && <button type="button" className={s.categories} aria-haspopup="dialog" onClick={() => openFilters('categories')}>
       {categoryLabel} <ChevronDown size={13} aria-hidden />
-    </button>
+    </button>}
     {sortMenu}
     <div className={s.columnPicker} role="group" aria-label="Product layout">
       <button type="button" aria-label="One column" aria-pressed={singleColumn} onClick={() => onColumnChange(true)}>
@@ -139,7 +140,7 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
       {field('generation', 'Model', 'models', models, model)}
       {field('version', 'Version', 'versions', versions, version)}
     </>}
-    {!mobile && field('upgrade', 'Category', 'categories', categories, category)}
+    {!mobile && (building || categories.length > 0) && field('upgrade', 'Category', 'categories', categories, category)}
   </div>;
 }
 

@@ -2,24 +2,50 @@ import { Plus } from '@/components/icons';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
 import { MoneyAmount } from '@/components/shop/money-amount';
+import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
+import { getCatalog, getProduct } from '@/lib/shop/storefront';
+import type { Money } from '@/lib/shop/types';
 import { FaqEnquiryForm } from './faq-enquiry-form';
 import { carBrandPath } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
 
-async function CapristoPriceExamples() {
-  // Reuse the page's cached catalogue. The exhaust systems category also includes individual pipes.
-  const products = await getBrowseCatalog();
-  const examples = [
+const priceExamples = {
+  capristo: [
     ['capristo-bmw-m3-and-m4-g8x-valved-exhaust', 'BMW M3/M4 G8X valved exhaust'],
     ['capristo-porsche-911-992-gt3-complete-exhaust', 'Porsche 911 (992) GT3 complete valved exhaust'],
-  ] as const;
-  return examples.map(([handle, label]) => {
+  ],
+  gintani: [
+    ['gintani-huracan', 'Lamborghini Huracán rear exhaust'],
+    ['gintani-revuelto', 'Lamborghini Revuelto F1 exhaust'],
+  ],
+} as const;
+
+function validPrice(price?: Money): price is Money {
+  return price?.currencyCode === 'AED' && Number.isFinite(Number(price.amount)) && Number(price.amount) > 0;
+}
+
+async function PriceExamples({ brand }: { brand: keyof typeof priceExamples }) {
+  // Reuse the same cached catalogue as the product grid.
+  const products = await (brand === 'capristo' ? getBrowseCatalog() : getCatalog());
+  return priceExamples[brand].map(([handle, label]) => {
     const product = products.find(item => item.handle === handle);
     const price = product?.priceRange.minVariantPrice;
-    if (!product?.availableForSale || price?.currencyCode !== 'AED' || !(Number(price.amount) > 0)) return null;
-    return <Fragment key={handle}>The <Link href={`/products/${handle}`}>{label}</Link> starts at <MoneyAmount price={price} />. </Fragment>;
+    if (!product?.availableForSale || !validPrice(price)) return null;
+    return <Fragment key={handle}>The <ShopProductLink handle={handle}>{label}</ShopProductLink> starts at <MoneyAmount price={price} />. </Fragment>;
   });
+}
+
+async function SvjPrices() {
+  const handle = 'gintani-aventador-svj-ultimae';
+  const product = await getProduct(handle).catch(() => null);
+  const variants = product?.variants.nodes.filter(variant => variant.availableForSale && validPrice(variant.price));
+  if (!variants?.length) return <>Ask our team for the current price of the Aventador SVJ exhaust. </>;
+  return variants.map(({ id, title, price }) => (
+    <Fragment key={id}>
+      The <ShopProductLink handle={handle} href={`/products/${handle}?variant=${id.split('/').pop()}`}>{title.toLowerCase()} system</ShopProductLink> costs <MoneyAmount price={price} />.{' '}
+    </Fragment>
+  ));
 }
 
 const questions = {
@@ -47,24 +73,40 @@ const questions = {
   ],
   gintani: [
     {
-      question: 'Which cars does Gintani make exhausts for?',
-      answer: <>The range above covers selected <Link href={carBrandPath('lamborghini')}>Lamborghini</Link> Aventador, Huracán and Revuelto models, <Link href={carBrandPath('ferrari')}>Ferrari</Link> 812, F12, 488 Pista, F8 and Purosangue models, the <Link href={carBrandPath('mclaren')}>McLaren</Link> 765LT and the <Link href={carBrandPath('porsche')}>Porsche</Link> 992 GT3 and GT3 RS.</>,
+      question: 'What is a Gintani exhaust?',
+      answer: <>Gintani builds hand-welded performance exhausts in California. Each system follows the layout of a specific car. A rear section replaces the last part of the exhaust, while a full system can include the headers that carry exhaust gases away from the engine.</>,
     },
     {
-      question: 'How do I confirm fitment?',
-      answer: <>Check the <Link href="/brands/gintani#parts">Gintani product listing</Link> for your vehicle. Tell our Dubai team your model year, exact trim and any changes to your current exhaust so we can check fitment and what the system includes.</>,
+      question: 'How much does a Gintani exhaust cost in the UAE?',
+      answer: <><Suspense fallback={null}><PriceExamples brand="gintani" /></Suspense>Choose your car in the <a href="#parts">catalogue</a> to see the price for your model. Ask our Dubai team for a quote including fitting or delivery.</>,
     },
     {
-      question: 'Can I choose a valved exhaust?',
-      answer: 'Some systems offer valved and non-valved configurations. Tell us how you want the car to sound and we’ll confirm the options and valve controls for your model.',
+      question: 'Are Gintani exhausts road legal in the UAE?',
+      answer: <>It depends on the exact system and vehicle. Gintani specifies track use only for the Aventador SVJ and Ultimae full exhaust. Under <a href="https://uaelegislation.gov.ae/en/legislations/2598/download#page=13">Article 26 of the UAE traffic law</a>, substantial changes to engine power require prior approval, then inspection and approval before road use. Check the proposed exhaust with your emirate’s vehicle licensing authority before installation.</>,
     },
     {
-      question: 'How do I get pricing and a lead time?',
-      answer: <>Check the <Link href="/brands/gintani#parts">Gintani shop</Link> for the price, available configurations and stock status of your system. For supplier orders or a specific delivery date, ask our Dubai team to confirm the current lead time and installation options before ordering.</>,
+      question: 'Which cars can be fitted with a Gintani exhaust?',
+      answer: <>Our range covers selected <Link href={carBrandPath('lamborghini')}>Lamborghini</Link> Aventador, Huracán and Revuelto models, the <Link href={carBrandPath('ferrari')}>Ferrari</Link> 812, F12, 488 Pista, F8 and Purosangue, the <ShopProductLink handle="gintani-mclaren-765lt">McLaren 765LT</ShopProductLink> and the <ShopProductLink handle="gintani-porsche-992-gt3-gt3rs">Porsche 911 GT3 and GT3 RS (992)</ShopProductLink>. Check your exact version in the <a href="#vehicles">vehicle finder</a>.</>,
     },
     {
-      question: 'Can I use a Gintani exhaust on the road?',
-      answer: 'Some systems are intended for closed-course use. Tell us where and how you plan to use the car so we can confirm the manufacturer’s intended use for the exact system.',
+      question: 'How much does a Gintani exhaust cost for a Lamborghini Aventador SVJ?',
+      answer: <><Suspense fallback={null}><SvjPrices /></Suspense>The <ShopProductLink handle="gintani-aventador-svj-ultimae">SVJ and Ultimae full exhaust</ShopProductLink> includes the headers and rear section. Gintani sells ECU tuning separately.</>,
+    },
+    {
+      question: 'How loud is a Gintani F1 exhaust?',
+      answer: <>The volume depends on the car, engine speed and valve position. <a href="#gintani-film">Listen to the Aventador SVJ film</a> to hear how the V12 changes pitch under acceleration. A recording can’t tell you the exact decibel level. For a track noise limit, check the measured result for your configuration and the circuit’s test method.</>,
+    },
+    {
+      question: 'What is the difference between valved and non-valved Gintani exhausts?',
+      answer: <>A valved system changes the path of exhaust gases so you can vary the sound. A non-valved system has a fixed path. Gintani offers both for the <ShopProductLink handle="gintani-aventador-s">Aventador S</ShopProductLink>, <ShopProductLink handle="gintani-aventador-sv">SV</ShopProductLink> and <ShopProductLink handle="gintani-aventador-svj-ultimae">SVJ and Ultimae</ShopProductLink>. Our team can confirm how the valves work with your car’s controls.</>,
+    },
+    {
+      question: 'Does a Gintani exhaust require an ECU tune?',
+      answer: <>It depends on which parts you replace and the software already on the car. Gintani sells the Aventador SVJ tune separately from the exhaust. Send us your model year, existing modifications and the system you’re considering so we can check whether your car needs a calibration.</>,
+    },
+    {
+      question: 'Do you offer installation in Dubai and delivery across the GCC?',
+      answer: <>Yes. We can arrange installation in Dubai and delivery across the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. <a href="#upgrade-cta">Send us your vehicle details and delivery city</a> for a quote. For special orders, we’ll check the supplier’s build time as well as shipping time.</>,
     },
   ],
   capristo: [
@@ -78,7 +120,7 @@ const questions = {
     },
     {
       question: 'How much does a CAPRISTO exhaust cost in the UAE?',
-      answer: <><Suspense fallback={null}><CapristoPriceExamples /></Suspense>Choose your car in the <a href="#parts">catalogue</a> to see prices for your model. Check which pipes, catalysts and valve controls the price includes.</>,
+      answer: <><Suspense fallback={null}><PriceExamples brand="capristo" /></Suspense>Choose your car in the <a href="#parts">catalogue</a> to see prices for your model. Check which pipes, catalysts and valve controls the price includes.</>,
     },
     {
       question: 'Are CAPRISTO exhausts road legal in the UAE?',
