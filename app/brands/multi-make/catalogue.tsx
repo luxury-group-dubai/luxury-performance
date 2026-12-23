@@ -61,8 +61,8 @@ const copy = {
   },
   capristo: {
     name: 'CAPRISTO',
-    heading: 'CAPRISTO exhausts and carbon fibre parts in Dubai',
-    intro: 'Explore CAPRISTO valved exhausts, sport catalysts and carbon fibre upgrades for Ferrari, Lamborghini, Porsche and more.',
+    heading: 'CAPRISTO exhausts and carbon fibre parts in the UAE and GCC',
+    intro: 'Luxury Performance is an official CAPRISTO dealer in Dubai, supplying genuine exhaust systems and carbon fibre parts across the UAE and GCC.',
   },
   valvetronic: {
     name: 'Valvetronic',
@@ -158,9 +158,10 @@ async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
   </section>;
   if (slug === 'capristo') return <section className={shared.guide} aria-labelledby="capristo-guide">
     <div>
-      <h2 id="capristo-guide">CAPRISTO in Dubai</h2>
-      <p>CAPRISTO offers separate exhaust components for the Ferrari 12Cilindri. The X-pipe joins the two banks at a crossover, while straight midpipes keep them separate. Both are distinct from the valved rear silencer.</p>
-      <p>For exhausts, tell our Dubai team the model year and whether the car has a petrol particulate filter. For carbon fibre parts, send a photo of the bumper or panel so we can check the shape and finish before you order.</p>
+      <h2 id="capristo-guide">CAPRISTO in the UAE &amp; GCC</h2>
+      <p>CAPRISTO designs and builds its exhausts in Germany, using heat-resistant stainless steel and hand-welded joints. Its valved systems let you switch between a quieter exhaust note for everyday driving and a more pronounced sound when the valves open.</p>
+      <p>The range includes rear silencers, sport catalysts, downpipes and carbon fibre bodywork for <Link href="/vehicles/ferrari">Ferrari</Link>, <Link href="/vehicles/lamborghini">Lamborghini</Link>, <Link href="/vehicles/porsche">Porsche</Link> and other makes. On supported models, use Build Your System to compare compatible exhaust components and see the total price as you choose each part.</p>
+      <p>Our Dubai team supplies customers throughout the UAE and across Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. Send us your model year, engine and delivery city so we can check fitment, availability and lead times before you order.</p>
       <Link href="/news/capristo-at-luxury-performance" className="action-secondary">
         About CAPRISTO <ArrowUpRight size={17} aria-hidden />
       </Link>
