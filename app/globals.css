@@ -151,6 +151,9 @@ html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
   box-shadow: 0 0 0 4px #111 !important;
 }
 
+/* openDialog focuses the frame first. Keep the keyboard ring on its controls. */
+dialog:modal { -webkit-tap-highlight-color:transparent; }
+dialog:modal:focus { outline:none; }
 dialog button[aria-label^="Close"]:focus-visible { border-radius:999px; }
 
 /* Keep the winged emblem the same size as it is at the top of the page. */
