@@ -7,7 +7,7 @@ export type SystemProduct = {
   variants: { nodes: Pick<Variant, 'sku' | 'id' | 'selectedOptions' | 'price' | 'availableForSale'>[]; pageInfo: { hasNextPage: boolean } };
 };
 
-type ProductChoice = { key: string; label?: string; reference?: string | string[]; note?: string };
+type ProductChoice = { key: string; label?: string; system?: 'Valved' | 'Non-valved'; reference?: string | string[]; note?: string };
 type Component = [title: string, source: string | ProductChoice[], includedWith?: string[]];
 type Configuration = { name: string; parts: Component[]; versions?: string[] };
 type Vehicle = { model: string; name: string; configurations: Configuration[] };
@@ -33,9 +33,7 @@ function catalysts(key: string, replacement: string, label = '250-cell sport cat
 const astonV12: Component[] = [
   ['Valved muffler', '02am01803001'], catalysts('02am01803004', '02am01803002', '100-cell sport catalysts'),
 ];
-const earlyVantage: Component[] = [
-  ['Valved rear muffler', '02am05003001'], ['100-cell sport downpipes', '02am05003004'],
-];
+const earlyVantageMuffler: Component = ['Valved rear muffler', '02am05003001'];
 const continentalW12: Component = ['Rear muffler', '02be04103001'];
 const continentalGen3: Component = ['Valved exhaust', 'bentley-continental-gt-and-gtc-w12-gen-3-exhaust'];
 const firstContinental: Component[] = [continentalW12, ['Cat replacement pipes', '02be04903004']];
@@ -99,14 +97,20 @@ const vehicles: Vehicle[] = [
   vehicle('aston_martin-dbs_v12', 'Aston Martin DBS V12', ...astonV12),
   vehicle('aston_martin-vanquish', 'Aston Martin Vanquish (3rd generation)', ['250-cell sport catalysts', '02am05003022']),
   { model: 'aston_martin-vantage_v8', name: 'Aston Martin Vantage V8', configurations: [
-    version('2005–2017', ['vantage_v8_years_2005_2017'], ...earlyVantage),
+    version('2005–2017', ['vantage_v8_years_2005_2017'], earlyVantageMuffler, ['100-cell sport downpipes', '02am05003004']),
     version('2017–2024 · Electronic', ['vantage_v8_years_2017_2024'], ['Valved exhaust', '02am05003021']),
     version('2018–2024 · Vacuum', ['vantage_v8_years_2018_2024'], ['Valved rear muffler', '02am05003005'],
       ['Downpipes', 'aston-martin-vantage-v8-downpipes'],
       ['Centre pipes', [{ key: '02am05003014', label: 'OPF replacement' }, { key: '02am05003007', label: 'Post-cat pipes' }]]),
   ] },
   { model: 'aston_martin-vantage_v12', name: 'Aston Martin Vantage V12', configurations: [
-    version('2009–2017', ['vantage_v12_years_2009_2017'], ...earlyVantage),
+    version('2009–2017', ['vantage_v12_years_2009_2017'], earlyVantageMuffler,
+      // Both pipe variants replace the same secondary catalysts as the sport cats.
+      ['Catalysts', [
+        { key: '02am05003004', label: '100-cell sport catalysts', note: 'Replaces the factory secondary catalysts with 100-cell sport catalysts.' },
+        { key: '02am05003002', label: 'Replacement pipes', reference: ['02AM05003002', '02AM05003003'],
+          note: 'Choose silenced or non-silenced pipes in place of the secondary catalysts. For motorsport use only.' },
+      ]]),
     version('2022–2024', ['vantage_v12_years_2022_2024'], ['Valved exhaust', '02am05003017'],
       ['Sport downpipes', 'aston-martin-vantage-v12-sport-cat-downpipes']),
   ] },
@@ -843,16 +847,36 @@ function sources(source: Component[1]): ProductChoice[] {
   return typeof source === 'string' ? [{ key: source }] : source;
 }
 
+// These exhausts are also sold as two listings. Keep the actual variant links
+// and Shopify options while presenting one choice of exhaust on the car.
+const splitExhausts = new Map<string, ProductChoice[]>([
+  ['ferrari-360-exhaust', [
+    { key: 'ferrari-360-valved-exhaust', system: 'Valved' },
+    { key: '02fe02203001', system: 'Non-valved' },
+  ]],
+  ['ferrari-512-testarossa-exhaust', [
+    { key: 'ferrari-512-testarossa-valved-exhaust', system: 'Valved' },
+    { key: 'ferrari-512-testarossa-non-valved-exhaust', system: 'Non-valved' },
+  ]],
+]);
+
+export function hasPublishedSplitExhaust(handle: string, published: Set<string>) {
+  return splitExhausts.get(handle.replace(/^capristo-/, ''))?.every(({ key }) => published.has('capristo-' + key)) ?? false;
+}
+
 export const catalogueSystemHandles = new Set(vehicles.flatMap(car =>
   car.configurations.flatMap(config => config.parts.flatMap(([, source]) =>
     sources(source).map(({ key }) => 'capristo-' + key)))));
+for (const choices of splitExhausts.values()) {
+  for (const { key } of choices) catalogueSystemHandles.add('capristo-' + key);
+}
 
 export function catalogueSystems(products: SystemProduct[]): SystemBuild[] {
   const byHandle = new Map(products.map(product => [product.handle, product]));
   // Shared products occur in several models. Reuse option objects so React
   // can send a reference instead of serializing each variant repeatedly.
   const resolved = new Map<string, Section['options']>();
-  function variantsFor(choice: ProductChoice) {
+  function variantsFor(choice: ProductChoice): Section['options'] {
     const id = JSON.stringify(choice);
     const cached = resolved.get(id);
     if (cached) return cached;
@@ -860,11 +884,12 @@ export function catalogueSystems(products: SystemProduct[]): SystemBuild[] {
     resolved.set(id, options);
     return options;
   }
-  function resolve({ key, label, reference, note }: ProductChoice): Section['options'] {
+  function resolve({ key, label, system, reference, note }: ProductChoice): Section['options'] {
     const handle = 'capristo-' + key;
     const product = byHandle.get(handle);
-    const variants = product?.variants;
-    return !variants || variants.pageInfo.hasNextPage ? [] : variants.nodes.flatMap(variant => {
+    if (!product) return splitExhausts.get(key)?.flatMap(variantsFor) ?? [];
+    const variants = product.variants;
+    return variants.pageInfo.hasNextPage ? [] : variants.nodes.flatMap(variant => {
       const { sku, price, availableForSale, selectedOptions } = variant;
       const id = variant.id.split('/').pop();
       if (!sku || !id || !/^\d+$/.test(id) || !availableForSale || price.currencyCode !== 'AED' ||
@@ -879,8 +904,9 @@ export function catalogueSystems(products: SystemProduct[]): SystemBuild[] {
         && !(reference && ['Vehicle version', 'Version', 'Vehicle', 'Body style', 'Production', 'Model year'].includes(field.name))
         && !(field.name === 'Insert colour' && ['Not applicable', 'Original'].includes(field.value)));
       if (label) fields.unshift({ name: 'Configuration', value: label });
+      if (system) fields.unshift({ name: 'System', value: system });
       return [{ handle, sku, price, href: '/products/' + handle + '?variant=' + id, selectedOptions: fields,
-        ...(note && { note }), ...(product?.previewOnly && { previewOnly: true }) }];
+        ...(note && { note }), ...(product.previewOnly && { previewOnly: true }) }];
     });
   }
   function section([name, source, includedWith]: Component): Section {

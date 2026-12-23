@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { catalogueSystemHandles, catalogueSystems } from '../lib/shop/capristo-catalogue-builder.ts';
+import { catalogueSystemHandles, catalogueSystems, hasPublishedSplitExhaust } from '../lib/shop/capristo-catalogue-builder.ts';
 import { matchingSystem, selectedParts, systemFinder, versionLayout } from '../lib/shop/capristo-ferrari-builder.ts';
 import { capristoPartPhoto, productCardPhoto } from '../lib/shop/product-card-photo.ts';
 import { configuredGroups } from '../lib/shop/capristo-product-groups.ts';
@@ -29,7 +29,7 @@ test('Every catalogue system has local artwork, including all 20 additional Ferr
   assert.equal(new Set(systems.map(s => s.model.split('-')[0])).size, 20);
   assert.equal(systems.filter(s => s.model.startsWith('ferrari-')).length, 20);
   assert.equal(systems.length, 130);
-  assert.equal(groups.length, 310);
+  assert.equal(groups.length, 315);
   for (const { handle } of groups) {
     const photo = productCardPhoto({ handle, featuredImage: null });
     assert.ok(photo?.url && existsSync(new URL('../public' + photo.url, import.meta.url)), handle);
@@ -85,6 +85,33 @@ test('Model and engine changes keep the correct generation and mutually exclusiv
   assert.deepEqual(selectedParts(mc20, { 'Valved exhaust': 'stock', Catalysts: '02MA09203011' }).map(p => p.sku), ['02MA09203011']);
 });
 
+test('V12 Vantage replacement pipes replace sport cats only on the 2009–2017 car', () => {
+  const pipes = group('02am05003002', '02AM05003002', '02AM05003003');
+  pipes.variants.nodes.forEach((v, i) => {
+    v.selectedOptions = [{ name: 'Silencing', value: i ? 'Non-silenced' : 'Silenced' }];
+    v.price.amount = i ? '3500' : '6000';
+  });
+  const systems = catalogueSystems([...catalogueGroups(), pipes]);
+  const v12 = systems.find(s => s.model === 'aston_martin-vantage_v12');
+  const layout = versionLayout(v12, ['vantage_v12_years_2009_2017']);
+  const section = layout.sections[1];
+  const { primary, details } = builderOptions(section, '02AM05003003');
+  assert.deepEqual(primary.map(c => c.label), ['100-cell sport catalysts', 'Replacement pipes']);
+  assert.deepEqual(details[0].choices.map(c => c.label), ['Silenced', 'Non-silenced']);
+  for (const part of section.options) {
+    const items = selectedParts(layout, { 'Valved rear muffler': 'stock', Catalysts: part.sku });
+    assert.deepEqual(items.map(item => item.sku), [part.sku]);
+    if (part.handle === pipes.handle) {
+      const variant = pipes.variants.nodes.find(v => v.sku === part.sku);
+      assert.equal(part.href, '/products/' + pipes.handle + '?variant=' + variant.id.split('/').pop());
+      assert.equal(part.price.amount, variant.price.amount);
+    }
+  }
+  const applications = systems.flatMap(s => s.layouts).filter(l =>
+    l.sections.some(section => section.options.some(o => o.handle === pipes.handle)));
+  assert.deepEqual(applications, [layout]);
+});
+
 test('Every stock and selectable catalogue photo has a matching builder cutout', () => {
   for (const handle of catalogueSystemHandles) {
     const group = configuredGroups.find(item => item.handle === handle);
@@ -123,6 +150,47 @@ test('Ferrari market, year and engine choices only offer matching parts', () => 
   assert.deepEqual(parts('california', 'california_t'), ['02fe08303001']);
   assert.deepEqual(parts('gtc4_lusso', 'gtc4lusso_t'), ['02fe06403009']);
   assert.deepEqual(parts('gtc4_lusso', 'gtc4lusso_v12'), ['02fe06403003', '02fe06403002']);
+});
+
+test('360, 512 and late Testarossa can use both published listings without duplicating a combined exhaust', () => {
+  const combined = ['capristo-ferrari-360-exhaust', 'capristo-ferrari-512-testarossa-exhaust'];
+  const groups = catalogueGroups().filter(p => !combined.includes(p.handle) && p.handle !== 'capristo-02fe02203001');
+  groups.push(group('02fe02203001', ...[1, 2, 3].map(i => 'LP-02FE02203001-S' + i)));
+  const published = new Set(groups.map(p => p.handle));
+  for (const handle of combined) {
+    assert.ok(hasPublishedSplitExhaust(handle, published));
+    const { sourceHandles } = configuredGroups.find(g => g.handle === handle);
+    for (const source of sourceHandles) {
+      assert.equal(hasPublishedSplitExhaust(handle, new Set([source])), false);
+      const product = groups.find(p => p.handle === source);
+      product.variants.nodes.forEach((v, i) => {
+        v.selectedOptions = [{ name: 'Configuration', value: 'Choice ' + i }];
+      });
+    }
+  }
+  const systems = catalogueSystems(groups);
+  for (const [model, version, count] of [['360', '', 5], ['512', '', 6], ['testarossa', 'testarossa_years_1988_1991', 6]]) {
+    const match = matchingSystem(systems, 'ferrari', 'ferrari-' + model, version ? [version] : []);
+    const layout = match.preset ?? systems.find(s => s.model === match.model).layouts[0];
+    const exhaust = layout.sections[0];
+    assert.equal(exhaust.options.length, count);
+    const { primary } = builderOptions(exhaust);
+    assert.deepEqual(primary.map(c => c.label), ['Valved', 'Non-valved']);
+    const [valved, fixed] = primary.map(c => c.part);
+    assert.equal(builderOptions(exhaust, valved.sku).details[0].choices.length, 2);
+    const choices = builderOptions(exhaust, fixed.sku).details[0].choices;
+    assert.equal(choices.length, count - 2);
+    const [selected] = selectedParts(layout, { Exhaust: choices.at(-1).part.sku });
+    const handle = model === '360' ? 'capristo-02fe02203001' : 'capristo-ferrari-512-testarossa-non-valved-exhaust';
+    assert.equal(selected.href, '/products/' + handle + '?variant=' + (100 + choices.length));
+    assert.match(capristoPartPhoto(selected.handle, selected.sku), /-fixed\.webp$/);
+  }
+  const early = matchingSystem(systems, 'ferrari', 'ferrari-testarossa', ['testarossa_years_1985_1987']);
+  assert.equal(early.preset.sections[0].options[0].handle, 'capristo-ferrari-testarossa-1985-1987-exhaust');
+  for (const handle of combined) groups.push(group(handle.slice(9), 'combined'));
+  for (const system of catalogueSystems(groups).filter(s => ['ferrari-360', 'ferrari-512'].includes(s.model))) {
+    assert.deepEqual(system.layouts[0].sections[0].options.map(o => o.sku), ['combined']);
+  }
 });
 
 test('348 and 360 replacement pipes replace the catalysts, retain their own artwork and never double charge', () => {

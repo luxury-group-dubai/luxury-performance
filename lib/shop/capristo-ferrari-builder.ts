@@ -116,15 +116,18 @@ export function ferrariSystems(products: CatalogProduct[], groups: Product[]) {
     }))),
   };
   const tips = grouped('Tailpipes', pistaTips, true);
+  const cats296 = grouped('Sport catalysts', catalysts('296'), true);
+  const gpf296 = single('Valved GPF replacement pipes', '02FE13803012');
   const systems: SystemBuild[] = [
     { model: 'purosangue', name: 'Purosangue', layouts: [
       layout('Purosangue', grouped('Valved exhaust', purosangue, true),
         grouped('Sport cat downpipes', downpipes('purosangue'), true)),
     ] },
-    { model: '296', name: '296 GTB / GTS', layouts: [
+    { model: '296', name: '296', layouts: [
       layout('Complete system', grouped('Complete exhaust', complete('296'))),
-      layout('Individual parts', grouped('Sport catalysts', catalysts('296'), true),
-        single('Valved GPF replacement pipes', '02FE13803012')),
+      layout('Individual parts', cats296, gpf296),
+      version('Speciale', ['speciale'],
+        withReplacement({ ...cats296, name: 'Catalysts' }, '02FE13803017'), gpf296),
     ] },
     { model: 'f8', name: 'F8', layouts: [
       layout('Complete system', grouped('Complete exhaust', complete('f8'))),
@@ -185,7 +188,13 @@ export function matchingSystem(systems: SystemBuild[], make: string, model: stri
   if (!model.startsWith(make + '-')) return null;
   if (model === 'ferrari-12cilindri') return { model: '12cilindri' };
   const system = systems.find(item => item.model === model || (make === 'ferrari' && 'ferrari-' + item.model === model));
-  if (!system || (system.model === '296' && versions.some(value => value.endsWith('speciale')))) return null;
+  if (!system) return null;
+  // The GTB and GTS have a kit toggle. Only the Speciale uses a fixed layout.
+  if (system.model === '296') {
+    if (versions.every(value => /^(?:ferrari-296:)?(?:296[_-])?(gtb|gts)$/.test(value))) return { model: system.model };
+    const preset = versionLayout(system, versions);
+    return preset ? { model: system.model, preset } : null;
+  }
   const preset = versionLayout(system, versions);
   if (versions.length && !preset && system.layouts.some(layout => layout.versions)) return null;
   return { model: system.model, preset };
