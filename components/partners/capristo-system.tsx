@@ -321,7 +321,7 @@ function SectionOptions({ section, sku, onSelect, initiallyOpen, included }: {
 }) {
   const id = useId();
   const { active, primary, details } = builderOptions(section, sku);
-  const title = primary.some(choice => choice.label === 'Replacement pipes') && !['Complete exhaust', 'Catalysts'].includes(section.name)
+  const title = primary.some(choice => choice.label === 'Replacement pipes') && !['Complete exhaust', 'Catalysts', 'Centre muffler replacement'].includes(section.name)
     ? 'Downpipes' : section.name;
   const selection = !active ? 'Stock' : active.selectedOptions.map(o => finishName(o.value)).join(' · ') || 'CAPRISTO';
   return <BuildSection title={title} selection={selection} initiallyOpen={initiallyOpen}>
@@ -538,7 +538,7 @@ function CatalogueAssembly({ model, sections, selected }: { model: string; secti
               style={{ maskImage: 'url(' + image.replace(/\.webp$/, '-mask.svg') + ')' }}
               sizes={sections.length === 1 ? '(max-width: 840px) 88vw, 42vw' : '(max-width: 840px) 55vw, 30vw'} />}
           </div>
-          <figcaption>{part?.detail === 'Replacement pipes' ? 'Replacement pipes' : section.name}
+          <figcaption>{section.name === 'Catalysts' && part?.selectedOptions?.[0]?.value === 'Replacement pipes' ? 'Replacement pipes' : section.name}
             {!part && <span>Stock</span>}
           </figcaption>
         </figure>;
@@ -611,7 +611,7 @@ function SystemOptions({ system, initial, filter, preset, version }: { system: S
         </>}
       </BuildControls>
     </div>
-    <Summary stock={stock} model={(system.catalogue ? '' : 'Ferrari ') + (layout.versions && !version ? (system.model === 'f430' ? layout.name : system.name + ' ' + layout.name) : system.name) + version}
+    <Summary stock={stock} model={(system.catalogue ? '' : 'Ferrari ') + (layout.versions && !version ? (system.model === 'f430' ? layout.name : system.name + ' · ' + layout.name) : system.name) + version}
       selected={selected}
       total={partsTotal(selected)} rememberSelection={rememberSelection} />
   </>;

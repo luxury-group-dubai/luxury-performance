@@ -3,7 +3,7 @@ import type { Section } from './capristo-ferrari-builder';
 type Option = Section['options'][number];
 
 function finishKind(name: string) {
-  if (name === 'Tailpipe outer material' || name === 'Tip material') return 'Outer material';
+  if (name === 'Tailpipe outer material' || name === 'Tip material' || name === 'Tailpipe material') return 'Outer material';
   if (name === 'Tailpipe insert colour' || name === 'Insert colour') return 'Insert colour';
 }
 
@@ -55,13 +55,31 @@ export function sectionDescription(section: Section, part?: Option) {
     if (name === 'Tailpipes') return 'Keep the factory tailpipes.';
     if (name === 'Bypass valve kit') return 'Keep the factory bypass valve.';
     if (name.startsWith('Manifolds')) return 'Keep the original exhaust manifolds.';
-    if (/muffler|exhaust|silencer/i.test(name) && !/centre/i.test(name)) return 'Keep the factory exhaust in place.';
+    if (/muffler|exhaust|silencer/i.test(name) && !/^centre/i.test(name)) return 'Keep the factory exhaust in place.';
+    if (/cat replacement/i.test(name)) return 'Keep the original catalytic converters.';
     if (/catalyst|downpipe/i.test(name)) return 'Keep the original catalytic converters.';
     if (/GPF|OPF/.test(name)) return 'Keep the original particulate filters.';
     return 'Keep the factory centre section.';
   }
   if (part.note) return part.note;
   switch (part.handle) {
+    case 'capristo-02la01303005': return 'Retains the original valve control. ECE approval excludes the Roadster.';
+    case 'capristo-02la01303011': return 'The SVJ rear muffler includes a remote control for the vacuum valves.';
+    case 'capristo-02la04303001': return 'Choose one of three fixed sound levels. This muffler has no valves.';
+    case 'capristo-lamborghini-gallardo-500-520-rear-muffler': return part.sku === '02LA06903001'
+      ? 'The ECE version is for the Gallardo 500 Coupé only.' : 'Includes a remote control kit for the 500 or 520.';
+    case 'capristo-lamborghini-gallardo-lp-rear-muffler': return part.sku === '02LA06803002'
+      ? 'Includes catalysts and CES-3 control. ECE approval excludes the Spyder.' : 'The EVCU-1 version comes without catalysts.';
+    case 'capristo-lamborghini-gallardo-superleggera-rear-silencer': return 'Select the valve controller and whether to include matching tailpipes.';
+    case 'capristo-lamborghini-murcielago-complete-exhaust': return 'Includes manifolds, 250-cell catalysts, mufflers, tailpipe shells and EVCU-1 control.';
+    case 'capristo-lamborghini-revuelto-valved-rear-muffler': return 'For cars without a particulate filter. The electronic valves and heat shields are included.';
+    case 'capristo-02la14303011': return 'These heat-shielded pipes replace the catalysts and particulate filters.';
+    case 'capristo-02am05003014': return 'These pipes replace the petrol particulate filters.';
+    case 'capristo-02am05003007': return 'These pipes fit after the catalytic converters.';
+    case 'capristo-02be09803001': return 'Includes a CES-3 controller and centre muffler replacement pipes.';
+    case 'capristo-02be04103001':
+    case 'capristo-02be03503001': return 'An ECE-approved replacement for the factory rear muffler.';
+    case 'capristo-02ma09303001': return 'Includes centre muffler replacement pipes and EVCU-1 valve control.';
     case 'capristo-02fe03203001': return 'A fixed-sound exhaust with polished stainless steel tailpipes.';
     case 'capristo-02fe05803004': return 'For carburettor cars without factory catalysts. Includes the EVCU-1 controller.';
     case 'capristo-ferrari-308-328-us-valved-exhaust': return 'For US cars originally fitted with catalysts. Includes the EVCU-1 controller. For motorsport use only.';
@@ -85,7 +103,9 @@ export function sectionDescription(section: Section, part?: Option) {
   if (part.selectedOptions[0]?.name === 'Secondary catalysts') {
     return 'CES-3 keeps the factory secondary catalysts. EVCU-1 replaces them.';
   }
-  if (value.includes('Replacement pipes')) return 'These pipes replace the catalytic converters. For motorsport use only.';
+  if (name === 'Centre muffler replacement') return 'Replace the centre section between the catalysts and the rear muffler.';
+  if (/cat replacement pipes/i.test(name) || value.includes('Replacement pipes') || value === 'Catless')
+    return 'These pipes replace the catalytic converters. For motorsport use only.';
   if (name === 'Complete exhaust') return 'The quoted price covers the full exhaust and your selected catalysts.';
   if (/catalyst|downpipe/i.test(name) && !/muffler/i.test(name)) {
     return /100-cell/.test(value) ? 'The 100-cell core is more open than the 250-cell option. For motorsport use only.'
@@ -96,7 +116,7 @@ export function sectionDescription(section: Section, part?: Option) {
   if (name === 'Tailpipes') return 'Choose the outer material and insert colour for the exhaust outlets.';
   if (name === 'Valved GPF replacement pipes') return 'These valved pipes replace the petrol particulate filters. For motorsport use only.';
   if (name === 'OPF replacement pipes') return 'These pipes replace the petrol particulate filter. For motorsport use only.';
-  if (name === 'Centre muffler replacement') return 'Replace the centre section between the catalysts and the rear muffler.';
+  if (name === 'Rear muffler') return 'Replace the factory rear muffler and select the matching valve control.';
   if (/catless/.test(name)) return 'The rear muffler comes with pipes that replace the catalysts. For motorsport use only.';
   if (/Non-valved/.test(value)) return 'Choose a fixed sound level. This exhaust has no switchable valves.';
   if (/Without muffler/.test(value)) return 'This configuration removes the rear muffler.';

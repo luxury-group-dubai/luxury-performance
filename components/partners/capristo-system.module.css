@@ -101,7 +101,9 @@
     --canvas-height: min(62vw, var(--preview-width));
     --control-offset: calc(var(--preview-top) + var(--canvas-height) + 20px);
   }
-  .builder[id]:has(.catalogueAssembly:is([data-model="ferrari-portofino"], [data-model="nissan-gt_r"])) {
+  .builder[id]:has(.catalogueAssembly:is([data-model="ferrari-portofino"], [data-model="nissan-gt_r"],
+    [data-model="lamborghini-aventador"], [data-model="lamborghini-urus"], [data-model="lamborghini-gallardo"],
+    [data-model="aston_martin-vantage_v8"])) {
     --canvas-height: var(--preview-width);
   }
   .catalogueAssembly { max-width: 440px; height: var(--canvas-height); padding-block: 0 12px; }
