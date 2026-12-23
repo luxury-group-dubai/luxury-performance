@@ -101,7 +101,7 @@
     --canvas-height: min(62vw, var(--preview-width));
     --control-offset: calc(var(--preview-top) + var(--canvas-height) + 20px);
   }
-  .builder[id]:has(.catalogueAssembly:is([data-model="ferrari-portofino"], [data-model="nissan-gt_r"])) {
+  .builder[id]:has(.catalogueAssembly[data-three="true"]) {
     --canvas-height: var(--preview-width);
   }
   .catalogueAssembly { max-width: 440px; height: var(--canvas-height); padding-block: 0 12px; }
@@ -372,6 +372,9 @@
     url('/images/partners/capristo-296/twin-tailpipes.webp') 50% 59.7% / 800px auto no-repeat;
 }
 .swatches [data-finish="Red"] { background: linear-gradient(130deg, #7b1118, #e44242 38%, #961420); }
+.swatches [data-finish^="Polished"],
+.swatches [data-finish$="polished"],
+.swatches [data-finish="Stainless steel"],
 .swatches [data-finish="Silver"],
 .swatches [data-finish="Silver / Grey"] { background: linear-gradient(130deg, #797d82, #f5f6f7 33%, #a5a8ae 62%, #dadde0); }
 .swatches [data-finish="Black chrome"] {

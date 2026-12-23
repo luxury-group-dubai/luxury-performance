@@ -18,6 +18,17 @@ export function CapristoFinderProvider({ children }: { children: ReactNode }) {
 
 export function useBuilderFinder(systems: SystemBuild[], current: SystemBuild | undefined, visible: boolean) {
   const ref = useRef<HTMLElement>(null);
+  // A direct link can arrive before the streamed builder exists. Respect any
+  // scrolling the visitor has already done while the catalogue was loading.
+  useLayoutEffect(() => {
+    if (location.hash !== '#build-your-system') return;
+    const frame = requestAnimationFrame(() => {
+      if (!window.scrollY && location.hash === '#build-your-system') {
+        ref.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const publish = useContext(PublishBuilder);
   const [active, setActive] = useState(false);
   useLayoutEffect(() => {

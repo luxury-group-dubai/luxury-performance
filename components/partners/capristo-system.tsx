@@ -272,9 +272,9 @@ function Summary({ model, selected, total, rememberSelection, stock }: {
         <div className={s.total}>System total <MoneyAmount price={total} /></div>
         <p>{stock.length > 0 && <>Keeping stock: {stock.join(', ')}. </>}Installation is separate.</p>
         {special.length > 0 && <p role="status" className={s.notice}>
-          <strong>Special order</strong>
-          {special.length === selected.length ? 'Your selection' : selected.filter(part => special.includes(part.sku)).map(part => part.title).join(', ')}
-          {' '}requires supplier lead time. You can check timing with us on WhatsApp.
+          <strong>Quantity exceeds stock</strong>
+          Your cart already includes all available stock for {selected.filter(part => special.includes(part.sku)).map(part => part.title).join(', ')}.
+          {' '}Additional units will be special ordered and take longer to arrive.
         </p>}
         {error && <p role="alert" className={s.notice}>{error}</p>}
         <div className={s.reviewActions}>
@@ -321,7 +321,7 @@ function SectionOptions({ section, sku, onSelect, initiallyOpen, included }: {
 }) {
   const id = useId();
   const { active, primary, details } = builderOptions(section, sku);
-  const title = primary.some(choice => choice.label === 'Replacement pipes') && !['Complete exhaust', 'Catalysts'].includes(section.name)
+  const title = primary.some(choice => choice.label === 'Replacement pipes') && !['Complete exhaust', 'Catalysts', 'Centre muffler replacement'].includes(section.name)
     ? 'Downpipes' : section.name;
   const selection = !active ? 'Stock' : active.selectedOptions.map(o => finishName(o.value)).join(' · ') || 'CAPRISTO';
   return <BuildSection title={title} selection={selection} initiallyOpen={initiallyOpen}>
@@ -525,9 +525,10 @@ function PartImage({ name, mask = name, stock = false, region }: { name: string;
     sizes="(max-width: 840px) 76vw, 34vw" alt="" />;
 }
 
-function CatalogueAssembly({ model, sections, selected }: { model: string; sections: Section[]; selected: SelectedPart[] }) {
+function CatalogueAssembly({ system, sections, selected }: { system: SystemBuild; sections: Section[]; selected: SelectedPart[] }) {
   return <div className={s.stage + ' ' + s.studio}>
-    <div className={s.catalogueAssembly} data-model={model}>
+    <div className={s.catalogueAssembly} data-model={system.model}
+      data-three={system.layouts.some(layout => layout.sections.length === 3)}>
       {sections.map(section => {
         const part = selected.find(item => item.title === section.name);
         const handle = part?.handle ?? section.options[0].handle;
@@ -538,7 +539,7 @@ function CatalogueAssembly({ model, sections, selected }: { model: string; secti
               style={{ maskImage: 'url(' + image.replace(/\.webp$/, '-mask.svg') + ')' }}
               sizes={sections.length === 1 ? '(max-width: 840px) 88vw, 42vw' : '(max-width: 840px) 55vw, 30vw'} />}
           </div>
-          <figcaption>{part?.detail === 'Replacement pipes' ? 'Replacement pipes' : section.name}
+          <figcaption>{section.name === 'Catalysts' && part?.selectedOptions?.[0]?.value === 'Replacement pipes' ? 'Replacement pipes' : section.name}
             {!part && <span>Stock</span>}
           </figcaption>
         </figure>;
@@ -575,7 +576,7 @@ function SystemOptions({ system, initial, filter, preset, version }: { system: S
   }
   return <>
     <div className={s.buildRange}>
-      {system.catalogue ? <CatalogueAssembly model={system.model} sections={sections} selected={selected} />
+      {system.catalogue ? <CatalogueAssembly system={system} sections={sections} selected={selected} />
         : controls296 ? <Ferrari296Assembly controls={controls296} /> : puro ? <PurosangueAssembly build={puro} />
         : layout.versions && system.model !== '812' ? <V8Assembly model={system.model} layout={layout} selected={selected} />
         : <FerrariAssembly model={system.model} selected={selected} />}
@@ -611,7 +612,7 @@ function SystemOptions({ system, initial, filter, preset, version }: { system: S
         </>}
       </BuildControls>
     </div>
-    <Summary stock={stock} model={(system.catalogue ? '' : 'Ferrari ') + (layout.versions && !version ? (system.model === 'f430' ? layout.name : system.name + ' ' + layout.name) : system.name) + version}
+    <Summary stock={stock} model={(system.catalogue ? '' : 'Ferrari ') + (layout.versions && !version ? (system.model === 'f430' ? layout.name : system.name + ' · ' + layout.name) : system.name) + version}
       selected={selected}
       total={partsTotal(selected)} rememberSelection={rememberSelection} />
   </>;

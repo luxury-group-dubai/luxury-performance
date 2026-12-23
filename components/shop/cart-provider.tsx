@@ -237,6 +237,29 @@ export function CartProvider({children}:{children:ReactNode}){
     </footer>
    )}
   </dialog>
-  <dialog ref={prompt} className="shop-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();close(prompt.current);}} onClose={unlockScroll}><header><span className="tiny-label">Before you add it</span><button className="shop-close" aria-label="Close special order notice" onClick={()=>close(prompt.current)}><X/></button></header><h2 id="order-title">Special order<br/>lead time</h2>{notice&&<><span className="shop-stock special">Special Order</span><h3>{notice.request.title}</h3><p>{notice.request.variantTitle==='Default Title'?'':notice.request.variantTitle}</p><p className="shop-order-explanation">{notice.plan.stock>0?`Only ${notice.plan.stock} ${notice.plan.stock===1?'unit is':'units are'} in stock.${notice.plan.inCart?` ${notice.plan.inCart} already in your cart.`:''} ${notice.plan.special} additional ${notice.plan.special===1?'unit will':'units will'} be ordered from our supplier.`:'This item is ordered from our supplier and takes longer to arrive.'}</p><p>Delivery dates at checkout may exclude supplier lead time. You can check timing on WhatsApp from your cart.</p>{error&&<p className="shop-error" role="alert">{error}</p>}<button disabled={busy} className="shop-button" onClick={()=>add({...notice.request,confirmSpecial:notice.plan.special})}><ActionLabel>{busy?'Adding…':`Add ${notice.plan.special} as Special Order${notice.plan.stocked?` + ${notice.plan.stocked} from stock`:''}`}</ActionLabel><ActionArrow direction="right" size={16} /></button><button className="shop-text-button action-secondary" disabled={busy} onClick={()=>close(prompt.current)}>Keep browsing</button></>}</dialog>
+  <dialog ref={prompt} className="shop-order-dialog" aria-labelledby="order-title"
+    onCancel={event => { event.preventDefault(); close(prompt.current); }} onClose={unlockScroll}>
+    <header>
+      <span className="tiny-label">Before you add it</span>
+      <button className="shop-close" aria-label="Close stock notice" onClick={() => close(prompt.current)}><X /></button>
+    </header>
+    <h2 id="order-title">Quantity exceeds stock</h2>
+    {notice && <>
+      <h3>{notice.request.title}</h3>
+      {notice.request.variantTitle !== 'Default Title' && <p>{notice.request.variantTitle}</p>}
+      <p className="shop-order-explanation">
+        Only {notice.plan.stock} {notice.plan.stock === 1 ? 'unit is' : 'units are'} in stock.
+        {notice.plan.inCart > 0 && ` You already have ${notice.plan.inCart} in your cart.`}
+        {' '}{notice.plan.special} additional {notice.plan.special === 1 ? 'unit will' : 'units will'} be ordered from our supplier.
+      </p>
+      <p>Delivery dates at checkout may exclude supplier lead time. You can check timing on WhatsApp from your cart.</p>
+      {error && <p className="shop-error" role="alert">{error}</p>}
+      <button disabled={busy} className="shop-button" onClick={() => add({ ...notice.request, confirmSpecial: notice.plan.special })}>
+        <ActionLabel>{busy ? 'Adding…' : `Add ${notice.plan.special} as Special Order${notice.plan.stocked ? ` + ${notice.plan.stocked} from stock` : ''}`}</ActionLabel>
+        <ActionArrow direction="right" size={16} />
+      </button>
+      <button className="shop-text-button action-secondary" disabled={busy} onClick={() => close(prompt.current)}>Keep browsing</button>
+    </>}
+  </dialog>
  </CartContext.Provider>;
 }

@@ -86,7 +86,7 @@ export const getBrowseCatalog = cache(async (): Promise<CatalogProduct[]> => {
   return visible;
 });
 
-// Fetch the additional builders in one request, without product descriptions or galleries.
+// Only request the variant fields needed for the builder.
 const systemQuery = `query CapristoOptions($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on Product {
@@ -102,8 +102,13 @@ const systemQuery = `query CapristoOptions($ids: [ID!]!) {
 export async function getCatalogueSystems(products: CatalogProduct[]) {
   const cards = products.filter(card => catalogueSystemHandles.has(card.handle));
   const ids = cards.filter(card => !('draftReference' in card)).map(card => card.id);
-  const data = ids.length ? await storefront<{ nodes: (SystemProduct | null)[] }>(systemQuery, { ids }).catch(() => null) : null;
-  const published = data?.nodes.filter((item): item is SystemProduct => !!item) ?? [];
+  // Shopify limits nodes queries to 250 IDs. Keep each response small enough to cache.
+  const batches = [];
+  for (let start = 0; start < ids.length; start += 100) {
+    batches.push(storefront<{ nodes: (SystemProduct | null)[] }>(systemQuery, { ids: ids.slice(start, start + 100) })
+      .then(data => data.nodes.filter((item): item is SystemProduct => !!item)).catch(() => []));
+  }
+  const published = (await Promise.all(batches)).flat();
   // The local catalogue can preview a consolidated product before it is published.
   const drafts = (await getDrafts()).filter(item => cards.some(card => card.id === item.id && 'draftReference' in card));
   return catalogueSystems([...published, ...drafts.map(item => ({ ...item, previewOnly: true }))]);

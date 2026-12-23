@@ -50,3 +50,42 @@ test('Stock already allocated to the cart triggers a supplier notice and preserv
   const split = orderLines(variant.id, 3, 'id', planAddition([], variant, stock, 3, false));
   assert.deepEqual(split.map(row => row.quantity), [1, 2]);
 });
+
+test('Supplier-only products and system parts add directly and retain the lead-time warning', () => {
+  for (const stock of [
+    { tracked: true, quantity: 0, policy: 'continue' },
+    { tracked: true, quantity: -1, policy: 'continue' },
+    { tracked: false, quantity: 10, policy: 'continue' },
+  ]) {
+    for (const configuration of [undefined, request.configuration]) {
+      const allocation = planAddition([], variant, stock, 1, false);
+      assert.equal(allocation.needsNotice, false);
+      assert.equal(allocation.exceedsStock, false);
+      const added = orderLines(variant.id, 1, 'group', allocation, configuration);
+      assert.equal(added.length, 1);
+      const [line] = added;
+      assert.equal(line.quantity, 1);
+      assert.ok(needsTiming({ ...line, merchandise: variant }));
+      assert.equal(line.attributes.find(a => a.key === '_lxp_system')?.value, configuration);
+      assert.equal(line.attributes.find(a => a.key === 'Order type')?.value, 'Special order — supplier lead time applies');
+      assert.equal(planAddition([{ ...line, merchandise: variant }], variant, stock, 1, false).needsNotice, false);
+    }
+  }
+});
+
+test('Only the excess over positive stock needs confirmation, with stock-only limits still enforced', () => {
+  const stock = { tracked: true, quantity: 3, policy: 'continue' };
+  const cart = [{ quantity: 2, merchandise: variant, attributes: [] }];
+  assert.equal(planAddition(cart, variant, stock, 1, false).needsNotice, false);
+  const mixed = planAddition(cart, variant, stock, 3, false);
+  assert.ok(mixed.needsNotice);
+  assert.deepEqual(mixed.plan, { stock: 3, inCart: 2, stocked: 1, special: 2 });
+  const lines = orderLines(variant.id, 3, 'group', mixed);
+  assert.deepEqual(lines.map(line => [line.quantity, needsTiming({ ...line, merchandise: { ...variant, currentlyNotInStock: false } })]),
+    [[1, false], [2, true]]);
+  for (const allocation of [planAddition(cart, variant, stock, 3, true),
+    planAddition(cart, variant, { ...stock, policy: 'deny' }, 3, false)]) {
+    assert.ok(allocation.exceedsStock);
+    assert.equal(allocation.needsNotice, false);
+  }
+});

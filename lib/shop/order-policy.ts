@@ -15,7 +15,7 @@ export function needsTiming(line: CartLine) {
 }
 
 // Only units sold from stock count against current inventory. The same SKU can
-// also have a separate, already acknowledged supplier-order line.
+// also have a separate supplier-order line.
 export async function checkoutLines(lines: CartLine[], available: (line: CartLine) => Promise<number>) {
   const totals = new Map<string, number>();
   const physical = lines.filter(line => line.merchandise.requiresShipping && !isSpecial(line.attributes));
@@ -58,15 +58,18 @@ export function planAddition(lines: CartLine[], variant: Variant,
   const stockOnly = stock.policy === 'deny' || used;
   const plan = allocateOrder(stock.tracked ? Math.max(0, stock.quantity) : 0, quantity, inCart);
   const exceedsStock = stockOnly && stock.tracked && matching.reduce((n, line) => n + line.quantity, 0) + quantity > stock.quantity;
-  const needsNotice = !stockOnly && variant.requiresShipping && plan.special > 0;
-  return { matching, plan, exceedsStock, needsNotice };
+  // Supplier orders always need timing attributes. Only interrupt the shopper
+  // when a stocked item spills over into a supplier order.
+  const hasSpecial = !stockOnly && variant.requiresShipping && plan.special > 0;
+  const needsNotice = hasSpecial && plan.stock > 0;
+  return { matching, plan, exceedsStock, hasSpecial, needsNotice };
 }
 
 export function orderLines(merchandiseId: string, quantity: number, group: string,
-  { plan, needsNotice }: ReturnType<typeof planAddition>, configuration?: string) {
+  { plan, hasSpecial }: ReturnType<typeof planAddition>, configuration?: string) {
   const attributes = [{ key: '_lxp_installation_group', value: group }];
   if (configuration) attributes.push({ key: '_lxp_system', value: configuration });
-  if (!needsNotice) return [{ merchandiseId, quantity, attributes }];
+  if (!hasSpecial) return [{ merchandiseId, quantity, attributes }];
   return [
     ...(plan.stocked ? [{ merchandiseId, quantity: plan.stocked, attributes }] : []),
     { merchandiseId, quantity: plan.special, attributes: [...attributes,
