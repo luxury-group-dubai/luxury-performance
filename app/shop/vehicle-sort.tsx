@@ -15,9 +15,8 @@ const sortOptions = [
   { value: 'name', name: 'Name — A–Z', short: 'A–Z' },
 ];
 
-export function VehicleSort({ sort, onSort, defaultLabel = 'Featured', fixedMobileLabel = false }: {
+export function VehicleSort({ sort, onSort, defaultLabel = 'Featured' }: {
   defaultLabel?: string;
-  fixedMobileLabel?: boolean;
   sort: string;
   onSort: (value: string) => void;
 }) {
@@ -47,11 +46,11 @@ export function VehicleSort({ sort, onSort, defaultLabel = 'Featured', fixedMobi
       {current.value ? current.name : 'Sort by'} <ChevronDown size={13} aria-hidden />
     </button>
     <button type="button" className={`${s.sortTrigger} ${s.shortSort}`} aria-haspopup="dialog"
-      aria-describedby={fixedMobileLabel ? id + '-current' : undefined}
+      aria-describedby={id + '-current'}
       onClick={() => openDialog(sheet.current)}>
-      {fixedMobileLabel || !current.value ? 'Sort by' : current.short ?? current.name} <ChevronDown size={13} aria-hidden />
+      {current.value ? current.short ?? current.name : 'Sort by'} <ChevronDown size={13} aria-hidden />
     </button>
-    {fixedMobileLabel && <span id={id + '-current'} hidden>Current order is {current.value ? current.name : defaultLabel}</span>}
+    <span id={id + '-current'} hidden>Current order is {current.value ? current.name : defaultLabel}</span>
     <div id={id} ref={dropdown} className={s.dropdown} popover="auto"
       onBeforeToggle={event => {
         // Older browsers can show popovers but cannot anchor them to the sticky toolbar.

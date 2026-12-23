@@ -23,11 +23,20 @@ header > .capristoHero {
 .editorial.editorial { --upgrade-heading-size: var(--brand-heading); }
 .editorial > section:first-child { padding-block: clamp(38px, 4vw, 72px); }
 .editorial section h2[id] { font-size: var(--brand-heading); line-height: 1.1; letter-spacing: -.035em; }
+@media (min-width: 761px) {
+  /* Give each transition one gap, allowing for the centred copy beside the exhausts. */
+  .editorial[data-partner="capristo"] > [id="capristo-journal"] { padding-bottom: 0; }
+  .editorial[data-partner="capristo"] > [aria-labelledby="capristo-guide"] { padding-block: 60px 0; }
+  .editorial[data-partner="capristo"] > [id="faq"] { padding-top: 60px; }
+}
 @media (max-width: 760px) {
   .vehicles { --brand-card-height: clamp(130px, 34vw, 202px); }
   .vehicles li a > span:last-child { font-size: clamp(10px, 2.9vw, 14px); }
 }
 @media (max-width: 700px) {
+  main:has(.capristoHero), main:has(.capristoHero) + :global(.site-footer) {
+    --gutter: clamp(16px, 4.6vw, 24px);
+  }
   .heroPhoto.heroPhoto:not([data-cutout]) img { transform: none; }
   .capristoHero { --photo-height: clamp(172px, 54vw, 300px); }
   .capristoHero .heroPhoto {

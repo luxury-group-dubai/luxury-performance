@@ -72,6 +72,14 @@
 @media(max-width:600px) {
   .widget[data-above-luper] { right:max(16px,env(safe-area-inset-right)); --widget-bottom:86px; --widget-size:56px; }
 }
+@media(max-width:700px) {
+  :global(body:has([data-catalogue-brand="capristo"])) .widget[data-above-luper] {
+    right:max(16px,env(safe-area-inset-right));
+    --widget-size:44px;
+    --widget-bottom:calc(18px + var(--widget-size) + 8px);
+  }
+  :global(body:has([data-catalogue-brand="capristo"])) .widget svg { width:22px; height:22px; }
+}
 
 /* The studio has its own enquiry action. Leave every swatch accessible. */
 @media (max-width: 1200px) {

@@ -1,13 +1,15 @@
 .builder {
   display: grid;
   grid-template-columns: minmax(365px, 1fr) minmax(0, 1.28fr);
-  grid-template-areas: "heading stage" "controls stage";
-  grid-template-rows: auto auto;
+  grid-template-areas: "heading stage" "controls stage" "total stage";
+  grid-template-rows: auto auto auto;
   column-gap: clamp(28px, 5.5vw, 104px);
   padding-inline: var(--gutter);
   scroll-margin-top: var(--finder-offset, var(--site-header-height));
   color: var(--upgrade-text);
 }
+.buildRange { display: contents; }
+.builder > .summary { grid-area: total; align-self: start; }
 .heading { grid-area: heading; align-self: end; }
 .heading p { margin-top: 8px; font-size: clamp(14px, 1.2vw, 18px); color: var(--upgrade-muted); }
 .stage {
@@ -28,34 +30,87 @@
 }
 .catalogueAssembly {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
   width: 100%;
+  height: min(35vw, 460px);
+  padding: 2% 3% 4%;
+  color: white;
+  background: radial-gradient(ellipse at 50% 48%, #353538, #202023 63%, #19191b);
+  border-radius: var(--brand-card-radius);
+  corner-shape: squircle;
+}
+.catalogueAssembly:is([data-model="ferrari-355"], [data-model="mclaren-720s"]) {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  padding-inline: 2% 4%;
 }
 .catalogueAssembly figure {
   display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
   margin: 0;
-  overflow: hidden;
-  border-radius: var(--brand-card-radius);
-  corner-shape: squircle;
-  background: white;
-  color: #171719;
 }
-.catalogueAssembly figure:only-child, .catalogueAssembly figure:first-child:nth-last-child(3) { grid-column: 1 / -1; }
-.catalogueAssembly img { width: 100%; height: auto; object-fit: contain; max-height: 230px; }
-.catalogueAssembly figure:first-child:nth-last-child(3) img { max-height: 180px; }
-.catalogueAssembly figure:only-child img { max-height: 400px; }
+.catalogueAssembly figure:only-child { grid-column: 1 / -1; }
+/* The GT-R and Portofino can pair a rear exhaust with two smaller components. */
+.catalogueAssembly figure:first-child:nth-last-child(3) { grid-row: span 2; }
+.catalogueAssembly figure:last-child:nth-child(3) { padding-top: 8px; }
+.partFrame {
+  position: relative;
+  container-type: size;
+  min-height: 0;
+}
+.partFrame img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(100cqw, var(--part-size, 100cqh));
+  max-width: none;
+  height: auto;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
 .catalogueAssembly figure[data-stock="true"] img { opacity: .25; }
-.catalogueAssembly figcaption { padding: 6px 12px 20px; font-size: 13px; font-weight: 600; text-align: center; }
+/* These wider assemblies have more vertical whitespace in their square photos. */
+.catalogueAssembly :is([data-part="capristo-02ch09003012"], [data-part="capristo-02fe06103002"],
+  [data-part="capristo-02fe03203001"], [data-part="capristo-02fe05803004"],
+  [data-part="capristo-ferrari-308-328-mondial-exhaust"], [data-part="capristo-ferrari-308-328-us-valved-exhaust"],
+  [data-part="capristo-02fe08303008"]) { --part-size: 164cqh; }
+.catalogueAssembly :is([data-part="capristo-02bm07403027"], [data-part="capristo-02bm05503001"],
+  [data-part="capristo-chevrolet-corvette-c7-z06-valved-exhaust"], [data-part="capristo-jaguar-f-type-valved-exhaust"],
+  [data-part="capristo-02lo12103001"], [data-part="capristo-02fe08303001"],
+  [data-part="capristo-02fe06403009"], [data-part="capristo-02fe08303009"],
+  [data-part^="capristo-nissan-gt-r-r35-"]) { --part-size: 128cqh; }
+.catalogueAssembly figcaption {
+  display: grid;
+  align-content: center;
+  min-height: 2lh;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.catalogueAssembly figcaption span { color: #bdc0c4; }
 @media (min-width: 841px) {
-  .builder:has(.catalogueAssembly) { grid-template-rows: max-content 1fr; }
+  .builder:has(.catalogueAssembly) { grid-template-rows: max-content max-content 1fr; }
   .studio:has(.catalogueAssembly) { min-height: min(39vw, 480px); align-content: start; }
 }
 @media (max-width: 840px) {
-  .catalogueAssembly { max-width: 380px; }
-  .catalogueAssembly figure:only-child img { max-height: 244px; }
+  .builder[id]:has(.catalogueAssembly) {
+    --canvas-height: min(62vw, var(--preview-width));
+    --control-offset: calc(var(--preview-top) + var(--canvas-height) + 20px);
+  }
+  .builder[id]:has(.catalogueAssembly:is([data-model="ferrari-portofino"], [data-model="nissan-gt_r"])) {
+    --canvas-height: var(--preview-width);
+  }
+  .catalogueAssembly { max-width: 440px; height: var(--canvas-height); padding-block: 0 12px; }
+  .catalogueAssembly figcaption { font-size: 11px; }
+  .catalogueAssembly:has(figure:nth-child(3)) figcaption { min-height: 3lh; font-size: 10px; }
+  .catalogueAssembly [data-part="capristo-02fe08303008"] { --part-size: 210cqh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .catalogueAssembly img { transition: opacity .3s ease; }
 }
 .assembly {
   width: 100%;
@@ -240,9 +295,9 @@
 .ferrari296 .catLabel { left: 55%; top: 75cqw; max-width: 40%; }
 .ferrari296 .gpfLabel { left: 77%; top: 55cqw; max-width: 20%; }
 @media (min-width: 841px) {
-  /* Keep the model picker anchored as the number of options changes. */
+  /* Keep the heading anchored as the number of options changes. */
   .builder:has(.ferrari296, .purosangue, .ferrariParts) {
-    grid-template-rows: max-content 1fr;
+    grid-template-rows: max-content max-content 1fr;
     --preview-size: min(41vw, 560px);
   }
   .studio:has(.ferrari296, .purosangue, .ferrariParts) {
@@ -255,7 +310,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .complete296 path, .inserts296 { transition: opacity .3s, filter .3s; }
 }
-.controls { grid-area: controls; align-self: start; }
+.controls { grid-area: controls; align-self: start; min-height: 0; }
+:global(body):has(.controls:focus-within) { overflow-anchor: none; }
+.controls, .buildSection {
+  overflow: clip;
+  overflow-clip-margin: 5px;
+}
+.buildSection { display: flow-root; }
 .controls fieldset { margin: clamp(18px, 1.65vw, 30px) 0 0; padding: 0; border: 0; min-width: 0; }
 .controls legend, .summary > div > span {
   display: block;
@@ -265,7 +326,6 @@
   text-transform: uppercase;
   letter-spacing: .05em;
 }
-.tailpipeNote { display: inline-block; }
 .choices { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
 .choices label {
   display: inline-flex;
@@ -287,7 +347,7 @@
 .choices input:disabled { cursor: default; }
 .choices label:has(:checked) { background: white; color: #121214; }
 .choices label:has(:focus-visible), .review :focus-visible { outline: 2px solid white; outline-offset: 3px; }
-.choices input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.choices input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .tailpipeFinishes {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(140px, 1fr);
@@ -311,11 +371,11 @@
     linear-gradient(135deg, #0005, #ffffff12 35%, #0007 85%),
     url('/images/partners/capristo-296/twin-tailpipes.webp') 50% 59.7% / 800px auto no-repeat;
 }
-.swatches [data-finish="Black chrome-plated aluminium"] {
+.swatches [data-finish="Red"] { background: linear-gradient(130deg, #7b1118, #e44242 38%, #961420); }
+.swatches [data-finish="Silver"],
+.swatches [data-finish="Silver / Grey"] { background: linear-gradient(130deg, #797d82, #f5f6f7 33%, #a5a8ae 62%, #dadde0); }
+.swatches [data-finish="Black chrome"] {
   background: linear-gradient(125deg, #090a0d 10%, #50535a 30%, #aaaeb5 39%, #323439 47%, #08090b 67%, #696d74);
-}
-.swatches [data-finish="Silver / Grey"] {
-  background: linear-gradient(130deg, #797d82, #f5f6f7 33%, #a5a8ae 62%, #dadde0);
 }
 .swatches [data-finish="Bronze"] {
   background: linear-gradient(130deg, #83542e, #edc193 32%, #985f36 70%, #bd8857);
@@ -327,13 +387,16 @@
 .controls fieldset p, .review p { font-size: 13px; line-height: 1.55; color: var(--upgrade-muted); }
 .controls fieldset p { min-height: 3.1em; max-width: 56ch; }
 .summary, .total { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
-.summary { margin-top: clamp(16px, 1.75vw, 32px); }
+.summary { margin-top: clamp(16px, 1.75vw, 32px); min-height: 50px; overflow-anchor: none; }
 .summary > div > span { color: var(--upgrade-muted); }
 .summary strong { display: block; margin-top: 3px; font-size: clamp(21px, 1.75vw, 30px); font-weight: 600; }
 .summary:has(button:disabled) strong { font-size: 13px; }
 .summary button:disabled { opacity: .45; cursor: default; }
 .review {
   margin: auto;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   width: min(460px, calc(100vw - 32px));
   color: #fff;
   border: 1px solid #ffffff1c;
@@ -345,19 +408,26 @@
 .review::backdrop { background: #000a; backdrop-filter: blur(6px); }
 :global(body):has(.review[open]) { overflow: hidden; }
 .review > div { padding: clamp(20px, 3vw, 32px); }
-.review button { background: transparent; border: 0; color: inherit; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; position: absolute; right: 6px; top: 6px; }
+.review > div > button { background: transparent; border: 0; color: inherit; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; position: absolute; right: 6px; top: 6px; }
 .review h3 { font-size: 19px; font-weight: 700; text-transform: uppercase; }
 .review p { margin-top: 8px; }
 .review p:first-of-type { margin-bottom: 18px; }
 .thumb { width: clamp(44px, 13vw, 60px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 9px; }
-.review a { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: clamp(6px, 2vw, 12px); font-size: 13px; font-weight: 600; padding-block: 16px; border-bottom: 1px solid #ffffff1a; }
-.review a:hover { color: #ff6864; }
+.review > div > a { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: clamp(6px, 2vw, 12px); font-size: 13px; font-weight: 600; padding-block: 16px; border-bottom: 1px solid #ffffff1a; }
+.review > div > a:hover { color: #ff6864; }
 .review small { display: block; font-weight: 500; margin-top: 4px; color: var(--upgrade-muted); }
 .total { font-size: 15px; margin-top: 22px; font-weight: 600; }
+.review .notice { margin-top: 16px; padding: 12px 14px; color: #eee; background: #ffffff0e; border-radius: 14px; }
+.notice strong { display: block; margin-bottom: 3px; }
+.reviewActions { display: grid; gap: 10px; margin-top: 20px; }
+.reviewActions :is(button, a) { width: 100%; justify-content: center; border-radius: 999px; gap: 8px; }
+.reviewActions button:disabled { opacity: .6; cursor: wait; }
+.reviewActions a { background: #ffffff12; color: white; text-decoration: none; }
+.reviewActions a:hover { background: #ffffff20; }
 @media (max-width: 840px) {
   .builder {
-    grid-template-columns: 1fr;
-    grid-template-areas: "heading" "stage" "controls";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "steps" "total";
     row-gap: 0;
   }
   .heading { display: flex; justify-content: space-between; gap: 5px; flex-wrap: wrap; align-items: baseline; margin-bottom: 16px; }
@@ -368,7 +438,7 @@
   .controls fieldset p { font-size: 12px; }
 }
 @media (max-width: 460px) {
-  .review a { font-size: 12px; }
+  .review > div > a { font-size: 12px; }
   .review small { font-size: 9px; }
   .summary button { font-size: 10px; gap: 6px; padding-inline: 13px; }
   .summary strong { font-size: 18px; }
@@ -377,28 +447,146 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .assembly img { transition: opacity .35s; }
+  .buildSection :is(.detail, .tailpipeFinishes, .insertOptions) { animation: appear .24s ease-out; }
   .review[open] { animation: appear .23s ease-out; }
 }
 @keyframes appear { from { transform: translateY(10px); opacity: 0; } }
 
-.model {
-  --product-control-radius: 14px;
-  --product-control: #efeff0;
-  --product-muted: #555;
-  --product-action-ink: #18181b;
-  --ink: #161618;
-  --line: #dadadc;
-  margin-top: 20px;
-  width: 100%;
-}
-.model :global(.shop-field) { margin: 0; display: grid; gap: 8px; }
-.model :global(.shop-field) > span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--upgrade-muted); }
-.model button { background: #242426; color: #fff; border-radius: 14px; }
-.model button svg { color: currentColor; }
-.model [role="option"] { cursor: pointer; }
 .thumb { position: relative; display: grid; overflow: hidden; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; }
 .review small { overflow-wrap: anywhere; }
+
+/* Shared system configuration */
+.sectionToggle { display: none; }
+.controls .detail { margin-top: 12px; }
+.detail .choices { margin-bottom: 0; }
+.priced label {
+  flex-direction: column;
+  text-align: center;
+  gap: 3px;
+  min-height: 56px;
+  padding: 8px clamp(12px, 1.5vw, 23px);
+  line-height: 1.25;
+}
+.priced small {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: .8;
+}
+.buildSection .insertOptions { margin-top: 12px; }
+.insertOptions .swatches { margin-bottom: 0; align-items: center; }
+.insertOptions .finishName { margin-left: 8px; }
+.buildSection fieldset p { min-height: 0; }
+.builder:has([data-model="ferrari-355"]) .buildSection fieldset p { min-height: 2lh; }
+
+@media (max-width: 1050px) {
+  .builder[id]:global(#build-your-system) { scroll-margin-top: var(--builder-offset, var(--site-header-height)); }
+}
 @media (max-width: 840px) {
-  .model { margin-top: 10px; }
+  .builder[id] {
+    --preview-width: clamp(192px, 33svh, 340px);
+    --preview-top: var(--builder-offset, var(--site-header-height));
+    --control-offset: calc(var(--preview-top) + var(--preview-width) + 20px);
+  }
+  /* End the sticky preview at the last configuration, before the total. */
+  .buildRange { display: block; grid-area: steps; }
+  .builder .heading { margin-bottom: 14px; }
+  .builder .stage {
+    position: sticky;
+    top: var(--preview-top);
+    z-index: 2;
+    align-self: start;
+    padding-block: 6px 10px;
+    background: var(--upgrade-bg);
+  }
+  .builder .assembly {
+    width: min(100%, var(--preview-width));
+    overflow: visible;
+    background: none;
+  }
+  .builder .stage:has(.assembly)::before {
+    content: '';
+    position: absolute;
+    inset: 6px 0 10px;
+    border-radius: 10%;
+    corner-shape: superellipse(1.5);
+    background: radial-gradient(ellipse at 50% 48%, #353538, #202023 63%, #19191b);
+  }
+  .builder :is(.annotation, .catLabel, .rearLabel) { font-size: 10px; }
+  .builder .assembly[data-mid] .annotation { max-width: 85px; }
+  .builder .assembly[data-mid] .catLabel { max-width: 29%; }
+  .buildSection { border-bottom: 1px solid #ffffff1a; }
+  .builder .controls :is(button, input) { scroll-margin-top: var(--control-offset); }
+  .sectionToggle {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 0;
+    padding: 10px 0;
+    color: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sectionToggle strong { font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .sectionToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+  .sectionToggle span { margin-left: auto; color: var(--upgrade-muted); text-align: right; max-width: 45%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sectionToggle[aria-expanded=true] span { width: 0; visibility: hidden; }
+  .sectionToggle svg { flex: none; }
+  .sectionToggle[aria-expanded=true] svg { transform: rotate(180deg); }
+  .sectionBody { display: grid; grid-template-rows: 1fr; }
+  .sectionBody > div { min-height: 0; min-width: 0; overflow: clip; }
+  .sectionToggle[aria-expanded=false] + .sectionBody { grid-template-rows: 0fr; visibility: hidden; }
+  .sectionBody > div > fieldset { margin: 0; padding-bottom: 18px; }
+  .sectionBody > div > fieldset > legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sectionBody .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sectionBody .choices:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sectionBody .choices > label { padding: 6px; text-align: center; overflow-wrap: anywhere; }
+  .sectionBody .choices > label:only-child { grid-column: 1 / -1; }
+  .sectionBody .choices > label:last-child:nth-child(5) { grid-column: 1 / -1; }
+  .sectionBody > div > fieldset > .choices:first-of-type { margin-top: 0; }
+  .sectionBody .tailpipeFinishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tailpipeFinishes .swatches { gap: 0; }
+  .tailpipeFinishes .swatches label { min-width: 0; }
+  .sectionBody .priced label { padding-inline: 4px; text-align: center; }
+  .sectionBody .choices label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .builder .summary { margin-top: 20px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sectionToggle svg { transition: transform .22s ease; }
+    .sectionBody { transition: grid-template-rows .24s ease, visibility .24s; }
+  }
+}
+@media (max-width: 840px) and (max-height: 700px), (max-width: 360px) {
+  .builder .assembly[data-mid] .annotation { max-width: 27%; }
+  .builder .annotation:has(small) { translate: 0 -2.1em; }
+  .builder .annotation:has(small)::before { top: 2.1em; }
+  .builder .annotation:has(small)::after { top: calc(2.1em - 3px); }
+}
+@media (min-width: 568px) and (max-width: 840px) and (max-height: 480px) {
+  .builder[id] {
+    --preview-width: min(60svh, 300px);
+    --control-offset: var(--preview-top);
+    grid-template-columns: minmax(0, 1fr) minmax(286px, 1fr);
+    grid-template-areas: "heading heading" "steps steps" ". total";
+    column-gap: 16px;
+  }
+  .buildRange {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-areas: "stage controls";
+  }
+  .builder .controls { min-width: 0; }
 }

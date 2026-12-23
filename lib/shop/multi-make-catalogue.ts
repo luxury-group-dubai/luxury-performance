@@ -61,6 +61,16 @@ const ferrari308Versions = new Map([
 ]);
 
 function capristoVersions(part: CatalogProduct, make: string, model: string) {
+  // The V12 mufflers and shared FF crossover have no version tags. The T
+  // exhaust uses the compact GTC4Lusso spelling in the source catalogue.
+  if (make === 'ferrari' && model === 'gtc4_lusso') {
+    if (part.handle === 'capristo-02fe06403009') return [{ key: 'gtc4lusso_t', version: 'T' }];
+    if (['capristo-02fe06403002', 'capristo-02fe06403003'].includes(part.handle))
+      return [{ key: 'gtc4lusso_v12', version: 'V12' }];
+  }
+  if (make === 'ferrari' && model === 'california' &&
+    ['capristo-02fe06303001', 'capristo-ferrari-california-sport-catalysts'].includes(part.handle))
+    return [{ key: 'california_california', version: '4.3 V8' }];
   const fits = capristoProductFitments(part, make, model);
   if (make === 'ferrari' && model === '308') {
     // Both QV body styles use the same exhaust within each market.

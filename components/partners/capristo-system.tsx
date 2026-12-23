@@ -1,18 +1,22 @@
 'use client';
 
 import { openDialog } from '@/lib/open-dialog';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useBuilderFinder } from './capristo-finder';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ProductSelect } from '@/components/shop/product-select';
 import { ProductImagePlaceholder } from '@/components/shop/product-image-placeholder';
+import { builderOptions, finishName, sectionDescription } from '@/lib/shop/capristo-builder-options';
 import { activeSections, ferrari296Controls, purosangueAssembly, selectedParts, matchingSystem, type SystemBuild, type Layout, type Section } from '@/lib/shop/capristo-ferrari-builder';
 import Image from 'next/image';
 import { ActionLabel } from '@/components/action-label';
 import { ActionArrow } from '@/components/action-arrow';
-import { X } from '@/components/icons';
+import { ChevronDown, X } from '@/components/icons';
 import { MoneyAmount } from '@/components/shop/money-amount';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
-import { systemSelection, partsTotal, type Part, type Downpipe, type Midpipe, type SystemParts } from '@/lib/shop/capristo-system';
+import { useShopCart } from '@/components/shop/cart-provider';
+import { WhatsAppIcon } from '@/components/whatsapp-icon';
+import { contact } from '@/lib/content';
+import { systemSelection, partsTotal, systemRequest, systemEnquiry, type ReviewPart, type Part, type Downpipe, type Midpipe, type SystemParts } from '@/lib/shop/capristo-system';
 import { capristoPartPhoto, ferrariCard, ferrari296Photos, purosanguePhotos, twelveCilindriPhotos as photos } from '@/lib/shop/product-card-photo';
 import cta from './upgrade-quote-card.module.css';
 import s from './capristo-system.module.css';
@@ -50,21 +54,89 @@ function Assembly({ parts, rear, centre, catalyst }: {
   </div>;
 }
 
-function TwelveCilindri({ parts }: { parts: SystemParts }) {
+// Measure only on option changes. Accordion toggles have their own grid transition.
+function BuildControls({ children }: { children: ReactNode }) {
+  const controls = useRef<HTMLDivElement>(null);
+  const previous = useRef<Map<Element, number> | null>(null);
+  const motions = useRef<Animation[]>([]);
+
+  function measure(root: HTMLElement) {
+    return new Map([root, ...root.children].map(el => [el, el.getBoundingClientRect().height]));
+  }
+
+  function beforeChange() {
+    if (!controls.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Capture the visible positions even when another choice is still animating.
+    previous.current = measure(controls.current);
+    for (const motion of motions.current) motion.cancel();
+    motions.current = [];
+  }
+
+  useLayoutEffect(() => {
+    const root = controls.current;
+    const before = previous.current;
+    previous.current = null;
+    if (!root || !before) return;
+    const after = measure(root);
+    const timing = { duration: 260, easing: 'cubic-bezier(.2,.7,.3,1)' };
+    for (const [el, height] of after) {
+      const old = before.get(el);
+      if (old === undefined) {
+        motions.current.push(el.animate({ opacity: [0, 1] }, timing));
+      } else if (old !== height) {
+        motions.current.push(el.animate({ height: [old + 'px', height + 'px'] }, timing));
+      }
+    }
+  });
+
+  return <div ref={controls} className={s.controls} onChangeCapture={beforeChange}>{children}</div>;
+}
+
+function BuildSection({ title, selection, children, initiallyOpen = false }: {
+  title: string; selection: string; children: ReactNode; initiallyOpen?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(initiallyOpen);
+  const id = useId();
+  return <div className={s.buildSection}>
+    <button className={s.sectionToggle} type="button" aria-controls={id} aria-expanded={expanded}
+      onClick={() => setExpanded(open => !open)}>
+      <strong>{title}</strong><span>{selection}</span><ChevronDown size={16} aria-hidden />
+    </button>
+    <div id={id} className={s.sectionBody}>
+      <div>
+        <fieldset>
+          <legend>{title}</legend>
+          {children}
+        </fieldset>
+      </div>
+    </div>
+  </div>;
+}
+
+function PartPrice({ part }: { part?: Part }) {
+  return <small>{part ? <>+<MoneyAmount price={part.price} /></> : 'No charge'}</small>;
+}
+
+function TwelveCilindri({ parts, version }: { parts: SystemParts; version: string }) {
   const [rear, setRear] = useState(true);
+  const [insertSku, setInsertSku] = useState(parts.rear.sku);
+  const insert = parts.inserts.find(item => item.sku === insertSku) ?? parts.inserts[0];
+  const rearPart = insert ?? parts.rear;
   const [centre, setCentre] = useState<Midpipe>('cross');
   const [catalyst, setCatalyst] = useState<Downpipe>('stock');
-  const { selected, total } = systemSelection(parts, rear, centre, catalyst);
+  const { selected, total } = systemSelection({ ...parts, rear: rearPart }, rear, centre, catalyst);
+  const cats = parts.downpipes;
 
   // Keep a shopper's choices when they return from inspecting a product.
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(storageKey);
       if (!saved) return;
-      const [back, mid, cat] = saved.split('/');
+      const [back, mid, cat, finish] = saved.split('/');
       if (mid === 'stock' || mid === 'cross' || mid === 'straight') {
         const frame = requestAnimationFrame(() => {
           setRear(back === 'valved');
+          if (finish) setInsertSku(finish);
           setCentre(mid);
           if (cat === 'cat100' || cat === 'cat250') setCatalyst(cat);
           try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ }
@@ -75,73 +147,115 @@ function TwelveCilindri({ parts }: { parts: SystemParts }) {
   }, []);
 
   function rememberSelection() {
-    try { sessionStorage.setItem(storageKey, (rear ? 'valved' : 'stock') + '/' + centre + '/' + catalyst); }
+    try { sessionStorage.setItem(storageKey, [rear ? 'valved' : 'stock', centre, catalyst, insertSku].join('/')); }
     catch { /* Navigation still works without storage. */ }
   }
 
   return <>
-    <Assembly parts={parts} rear={rear} centre={centre} catalyst={catalyst} />
-    <div className={s.controls}>
-      <fieldset>
-        <legend>Rear exhaust</legend>
-        <div className={s.choices}>
-          <label><input type="radio" name="rear" checked={!rear} onChange={() => setRear(false)} />Stock</label>
-          <label><input type="radio" name="rear" checked={rear} onChange={() => setRear(true)} />Valved exhaust</label>
-        </div>
-        <p>{rear ? 'Uses the original Ferrari valve actuators and adds a carbon fibre frame.' : 'Keep the original Ferrari rear exhaust and valve controls.'}</p>
-      </fieldset>
-      <fieldset>
-        <legend>Centre section</legend>
-        <div className={s.choices}>
-          {midpipes.map(({ key, name }) => <label key={key}>
-            <input type="radio" name="centre" checked={centre === key} onChange={() => setCentre(key)} />{name}
-          </label>)}
-        </div>
-        <p>{centre === 'cross' ? 'A heat-shielded crossover connects the two banks of the V12.'
-          : centre === 'straight' ? 'Two heat-shielded pipes keep the exhaust banks separate.'
-          : 'Keep the original Ferrari centre section.'}</p>
-      </fieldset>
-      {parts.downpipes && <fieldset>
-        <legend>Downpipes</legend>
-        <div className={s.choices}>
-          {downpipes.map(({ key, name }) => <label key={key}>
-            <input type="radio" name="downpipes" checked={catalyst === key} onChange={() => setCatalyst(key)} />{name}
-          </label>)}
-        </div>
-        <p>{catalyst === 'cat100' ? '100-cell sport catalysts. Motorsport use only.'
-          : catalyst === 'cat250' ? '250-cell sport catalysts include an integrated OPF replacement. Motorsport use only.'
-          : 'Keep the original Ferrari downpipes and catalysts.'}</p>
-      </fieldset>}
-      <Summary model="Ferrari 12Cilindri" total={total} rememberSelection={rememberSelection}
-        selected={selected.map(part => {
-          if (part.sku === parts.straight.sku) return { ...part, image: photos.straight, detail: 'Illustrative render' };
-          const image = part.sku === parts.rear.sku ? photos.rear : part.sku === parts.cross.sku ? photos.cross : photos.sportCats;
-          return { ...part, image };
-        })} />
+    <div className={s.buildRange}>
+      <Assembly parts={parts} rear={rear} centre={centre} catalyst={catalyst} />
+      <BuildControls>
+        <BuildSection title="Rear exhaust" initiallyOpen
+          selection={rear ? ['Valved', insert?.selectedOptions[0].value].filter(Boolean).join(' · ') : 'Stock'}>
+          <div className={s.choices + ' ' + s.priced}>
+            <label><input type="radio" name="rear" checked={!rear} onChange={() => setRear(false)} />Stock<PartPrice /></label>
+            <label><input type="radio" name="rear" checked={rear} onChange={() => setRear(true)} />Valved exhaust<PartPrice part={rearPart} /></label>
+          </div>
+          <p>{rear ? 'Change the V12’s sound while keeping Ferrari’s valve controls. A carbon fibre frame surrounds the tailpipes.'
+            : 'Keep the factory silencer and tailpipes. You can still change the centre section or downpipes.'}</p>
+          {rear && parts.inserts.length > 1 && <fieldset className={s.insertOptions}>
+            <legend>Tailpipe insert colour</legend>
+            <div className={s.swatches}>
+              {parts.inserts.map(option => {
+                const colour = option.selectedOptions[0].value;
+                return <label key={option.sku} title={colour}>
+                  <input type="radio" name="insert" aria-label={colour} checked={option.sku === rearPart.sku}
+                    onChange={() => setInsertSku(option.sku)} />
+                  <span data-finish={colour} />
+                </label>;
+              })}
+              <div className={s.finishName}>{rearPart.selectedOptions[0].value}</div>
+            </div>
+          </fieldset>}
+        </BuildSection>
+        <BuildSection title="Centre section" selection={midpipes.find(item => item.key === centre)!.name}>
+          <div className={s.choices + ' ' + s.priced}>
+            {midpipes.map(({ key, name }) => <label key={key}>
+              <input type="radio" name="centre" checked={centre === key} onChange={() => setCentre(key)} />{name}
+              <PartPrice part={key === 'stock' ? undefined : parts[key]} />
+            </label>)}
+          </div>
+          <p>{centre === 'cross' ? 'The X-pipe blends the exhaust pulses from both sides of the V12 before they reach the rear silencer.'
+            : centre === 'straight' ? 'Each side of the V12 has its own pipe to the rear silencer, with no crossover.'
+            : 'Keep the factory pipes between the downpipes and rear silencer.'}</p>
+        </BuildSection>
+        {cats && <BuildSection title="Downpipes" selection={downpipes.find(item => item.key === catalyst)!.name}>
+          <div className={s.choices + ' ' + s.priced}>
+            {downpipes.map(({ key, name }) => <label key={key}>
+              <input type="radio" name="downpipes" checked={catalyst === key} onChange={() => setCatalyst(key)} />{name}
+              <PartPrice part={key === 'stock' ? undefined : cats[key]} />
+            </label>)}
+          </div>
+          <p>{catalyst === 'cat100' ? 'The 100-cell sport catalysts have a more open core than the 250-cell option. For motorsport use only.'
+            : catalyst === 'cat250' ? 'The 250-cell sport catalysts also replace the petrol particulate filter (OPF). For motorsport use only.'
+            : 'Keep Ferrari’s original catalytic converters. Both sport options are for motorsport use only.'}</p>
+        </BuildSection>}
+      </BuildControls>
     </div>
+    <Summary model={'Ferrari 12Cilindri' + version} total={total} rememberSelection={rememberSelection}
+      stock={[rear ? '' : 'Rear exhaust', centre === 'stock' ? 'Centre section' : '',
+        parts.downpipes && catalyst === 'stock' ? 'Downpipes' : ''].filter(Boolean)}
+      selected={selected.map(part => {
+        if (part.sku === insert?.sku) return { ...part, image: photos.rear, detail: insert.selectedOptions[0].value };
+        if (part.sku === parts.straight.sku) return { ...part, image: photos.straight, detail: 'Illustrative render' };
+        const image = part.sku === parts.rear.sku ? photos.rear : part.sku === parts.cross.sku ? photos.cross : photos.sportCats;
+        return { ...part, image };
+      })} />
   </>;
 }
 
-function Summary({ model, selected, total, rememberSelection, complete = false }: {
+function Summary({ model, selected, total, rememberSelection, stock }: {
   model: string;
-  complete?: boolean;
-  selected: (Part & { title: string; detail?: string })[];
+  selected: ReviewPart[];
+  stock: string[];
   total: Part['price'];
   rememberSelection: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const cart = useShopCart();
+  const [special, setSpecial] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const system = systemRequest(model, selected, stock);
+  const previewOnly = selected.some(part => part.previewOnly);
+  const enquiry = systemEnquiry(system.configuration, selected);
+
+  async function addSystem() {
+    setError('');
+    try {
+      const confirmation = await cart.addSystem(system, special);
+      if (confirmation) {
+        if (dialog.current?.open) setSpecial(confirmation);
+        return;
+      }
+      dialog.current?.close();
+      cart.open();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Please try again.');
+    }
+  }
   return <>
       <div className={s.summary}>
         <div aria-live="polite" aria-atomic="true">
-          <span>{complete ? 'Complete system' : selected.length ? 'Parts from' : 'Stock system'}</span>
+          <span>System total</span>
           <strong>{selected.length ? <MoneyAmount price={total} /> : 'No parts selected'}</strong>
         </div>
         <button type="button" className={'button-primary ' + cta.enquiryCta} disabled={!selected.length}
           aria-haspopup="dialog" onClick={() => openDialog(dialog.current)}>
-          <ActionLabel>View selected parts</ActionLabel><ActionArrow direction="right" />
+          <ActionLabel>Review system</ActionLabel><ActionArrow direction="right" />
         </button>
       </div>
-    <dialog ref={dialog} aria-labelledby="selection-title" className={s.review}
+    <dialog ref={dialog} aria-labelledby="selection-title" className={s.review} data-lenis-prevent
+      onClose={() => { setError(''); setSpecial([]); }}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div>
         <button type="button" aria-label="Close selected parts" onClick={() => dialog.current?.close()}><X size={20} /></button>
@@ -155,8 +269,24 @@ function Summary({ model, selected, total, rememberSelection, complete = false }
           <span>{part.title}{part.detail && <small>{part.detail}</small>}<small>{part.sku}</small></span>
           <MoneyAmount price={part.price} /><ActionArrow />
         </ShopProductLink>)}
-        <div className={s.total}>Parts from <MoneyAmount price={total} /></div>
-        <p>Installation is separate. Confirm fitment and final options on each product page.</p>
+        <div className={s.total}>System total <MoneyAmount price={total} /></div>
+        <p>{stock.length > 0 && <>Keeping stock: {stock.join(', ')}. </>}Installation is separate.</p>
+        {special.length > 0 && <p role="status" className={s.notice}>
+          <strong>Special order</strong>
+          {special.length === selected.length ? 'Your selection' : selected.filter(part => special.includes(part.sku)).map(part => part.title).join(', ')}
+          {' '}requires supplier lead time. Confirm availability and timing on WhatsApp before payment.
+        </p>}
+        {error && <p role="alert" className={s.notice}>{error}</p>}
+        <div className={s.reviewActions}>
+          <button type="button" className={'button-primary ' + cta.enquiryCta} disabled={previewOnly || cart.busy || !selected.length}
+            onClick={addSystem}>
+            <ActionLabel>{previewOnly ? 'Preview only' : cart.busy ? 'Updating…' : special.length ? 'Confirm & Add System' : 'Add System to Cart'}</ActionLabel>
+          </button>
+          <a className={cta.shopCta} href={contact.whatsapp + '?text=' + encodeURIComponent(enquiry)}
+            target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={17} />Enquire on WhatsApp
+          </a>
+        </div>
       </div>
     </dialog>
   </>;
@@ -165,46 +295,65 @@ function Summary({ model, selected, total, rememberSelection, complete = false }
 const modelKey = 'lxp:capristo-ferrari-system';
 type SavedBuild = { model: string; layout: string; choices: Record<string, string>; filter?: string };
 
-function SectionOptions({ section, sku, onSelect, finishesOnly = false, packageOptions = false }: {
-  section: Section; sku?: string; onSelect: (sku: string) => void; finishesOnly?: boolean; packageOptions?: boolean;
-}) {
-  const { name, options, optional } = section;
-  const active = options.find(option => option.sku === sku);
-  const primary = options[0].selectedOptions[0];
-  const fields = primary ? options[0].selectedOptions : [{ name, value: 'CAPRISTO' }];
-  return <>{fields.map((field, index) => {
-    if ((!index && finishesOnly) || (index && !active && !packageOptions)) return null;
-    const source = active ?? options[0];
-    const matching = options.filter(item => item.selectedOptions.slice(0, index).every((o, n) =>
-      o.value === source.selectedOptions[n].value));
-    const values = [...new Set(matching.map(option => option.selectedOptions[index]?.value ?? 'CAPRISTO'))];
-    const hasPipes = values.includes('Replacement pipes');
-    const title = packageOptions ? (index ? 'Package' : name)
-      : hasPipes ? 'Downpipes' : index ? field.name : field.name === 'Catalyst' || name === 'Tailpipes' ? name
-        : fields.length > 1 ? name + ' · ' + field.name : name;
-    return <fieldset key={field.name} disabled={!!index && !active}>
-      <legend>{finishesOnly ? title.replace(/^Tailpipe /i, '') : title}</legend>
-      <div className={finishesOnly ? s.swatches : s.choices}>
-        {!index && optional && <label><input type="radio" name={title} checked={!active}
-          onChange={() => onSelect('stock')} />Stock</label>}
-        {values.map(value => <label key={value} title={finishesOnly ? value : undefined}>
-          <input type="radio" name={title} aria-label={finishesOnly ? value : undefined}
-            checked={!!active && (active.selectedOptions[index]?.value ?? 'CAPRISTO') === value}
-            onChange={() => {
-              const candidates = matching.filter(item => (item.selectedOptions[index]?.value ?? 'CAPRISTO') === value);
-              const retained = candidates.find(item => item.selectedOptions.every((o, n) =>
-                n <= index || o.value === active?.selectedOptions[n].value));
-              onSelect((retained ?? candidates[0]).sku);
-            }} />{finishesOnly ? <span data-finish={value} /> : packageOptions ? value.replace(/ package$/, '') : value}
+type BuilderOptions = ReturnType<typeof builderOptions>;
+
+function Finishes({ fields, onSelect }: { fields: BuilderOptions['details']; onSelect: (sku: string) => void }) {
+  const id = useId();
+  const finishes = fields.filter(field => field.finish);
+  if (!finishes.length) return null;
+  return <div className={s.tailpipeFinishes}>
+    {finishes.map(field => <fieldset key={field.name}>
+      <legend>{field.finish}</legend>
+      {field.choices.length > 1 && <div className={s.swatches}>
+        {field.choices.map(({ label, part }) => <label key={label} title={finishName(label)}>
+          <input type="radio" name={id + field.name} aria-label={finishName(label)}
+            checked={field.value === label} onChange={() => onSelect(part.sku)} />
+          <span data-finish={finishName(label)} />
         </label>)}
-      </div>
-      {finishesOnly && <span className={s.finishName}>
-        {active?.selectedOptions[index]?.value.replace('Black chrome-plated aluminium', 'Black chrome')}
-      </span>}
-      {packageOptions && index === 1 ? <p>{active?.note ?? 'Stock exhaust selected.'}</p>
-        : !index && !packageOptions && active?.note && <p>{active.note}</p>}
-    </fieldset>;
-  })}</>;
+      </div>}
+      <span className={s.finishName}>{finishName(field.value)}</span>
+    </fieldset>)}
+  </div>;
+}
+
+function SectionOptions({ section, sku, onSelect, initiallyOpen, included }: {
+  section: Section; sku?: string; onSelect: (sku: string) => void; initiallyOpen?: boolean; included?: boolean;
+}) {
+  const id = useId();
+  const { active, primary, details } = builderOptions(section, sku);
+  const title = primary.some(choice => choice.label === 'Replacement pipes') && !['Complete exhaust', 'Catalysts'].includes(section.name)
+    ? 'Downpipes' : section.name;
+  const selection = !active ? 'Stock' : active.selectedOptions.map(o => finishName(o.value)).join(' · ') || 'CAPRISTO';
+  return <BuildSection title={title} selection={selection} initiallyOpen={initiallyOpen}>
+    <div className={s.choices + ' ' + s.priced}>
+      {section.optional && <label>
+        <input type="radio" name={id} checked={!active} onChange={() => onSelect('stock')} />
+        Stock<PartPrice />
+      </label>}
+      {primary.map(({ label, part }) => <label key={label}>
+        <input type="radio" name={id} checked={active?.sku === part.sku} onChange={() => onSelect(part.sku)} />
+        {label}{included ? <small>Included</small> : <PartPrice part={part} />}
+      </label>)}
+    </div>
+    <p>{included ? 'Included in the complete system. Selecting Stock switches back to individual parts.'
+      : sectionDescription(section, active)}</p>
+    {details.filter(field => !field.finish).map(({ name, value, choices }) => {
+      if (name === 'Tip finish' && choices.length === 1 && value === 'Stainless steel') return null;
+      const showPrice = new Set(choices.map(choice => choice.part.price.amount)).size > 1;
+      return <fieldset key={name} className={s.detail}>
+        <legend>{name === 'Configuration' ? 'Package' : name}{showPrice && ' · Part price'}</legend>
+        <div className={s.choices + (showPrice ? ' ' + s.priced : '')}>
+          {choices.map(choice => <label key={choice.label}>
+            <input type="radio" name={id + name} checked={value === choice.label}
+              onChange={() => onSelect(choice.part.sku)} />
+            {choice.label.replace(/ package$/, '')}
+            {showPrice && <small><MoneyAmount price={choice.part.price} /></small>}
+          </label>)}
+        </div>
+      </fieldset>;
+    })}
+    <Finishes fields={details} onSelect={onSelect} />
+  </BuildSection>;
 }
 
 type Controls296 = ReturnType<typeof ferrari296Controls>;
@@ -249,24 +398,25 @@ function Ferrari296Options({ controls, onChange }: {
   onChange: (next: ReturnType<Controls296['change']>) => void;
 }) {
   const { cats, pipes, exhaust, activeKit, cat, gpf, kitChoice, change } = controls;
+  const finishes = activeKit && builderOptions(exhaust, activeKit.sku).details;
   return <>
-    <SectionOptions section={cats} sku={cat?.sku} onSelect={sku => onChange(change('cats', sku))} />
+    <SectionOptions section={cats} sku={cat?.sku} onSelect={sku => onChange(change('cats', sku))}
+      initiallyOpen included={!!activeKit} />
     <SectionOptions section={pipes} sku={gpf ? pipes.options[0].sku : undefined}
-      onSelect={sku => onChange(change('pipes', sku))} />
-    <fieldset>
-      <legend>Complete system <span className={s.tailpipeNote}>(with CAPRISTO twin tailpipes)</span></legend>
-      <div className={s.choices}>
+      included={!!activeKit} onSelect={sku => onChange(change('pipes', sku))} />
+    <BuildSection title="Complete system" selection={activeKit ? 'Twin tailpipes' : 'Stock tailpipes'}>
+      <div className={s.choices + ' ' + s.priced}>
         <label><input type="radio" name="tips" checked={!activeKit}
-          onChange={() => onChange(change('tips', 'stock'))} />No</label>
+          onChange={() => onChange(change('tips', 'stock'))} />Stock tailpipes<small>Parts only</small></label>
         <label><input type="radio" name="tips" checked={!!activeKit} disabled={!kitChoice}
-          onChange={() => onChange(change('tips', 'capristo'))} />Yes</label>
+          onChange={() => onChange(change('tips', 'capristo'))} />Twin tailpipes
+          <small>{kitChoice ? <MoneyAmount price={(activeKit ?? kitChoice).price} /> : 'Unavailable'}</small>
+        </label>
       </div>
-      {!kitChoice && <p>Twin tailpipes are unavailable with these catalysts.</p>}
-    </fieldset>
-    {activeKit && <div className={s.tailpipeFinishes}>
-      <SectionOptions section={exhaust} sku={activeKit.sku} finishesOnly
-        onSelect={sku => onChange(change('finish', sku))} />
-    </div>}
+      <p>{kitChoice ? 'The complete system includes sport catalysts, valved GPF pipes and CAPRISTO twin tailpipes for one price.'
+        : 'Twin tailpipes are unavailable with these catalysts.'}</p>
+      {finishes && <Finishes fields={finishes} onSelect={sku => onChange(change('finish', sku))} />}
+    </BuildSection>
   </>;
 }
 
@@ -375,49 +525,47 @@ function PartImage({ name, mask = name, stock = false, region }: { name: string;
     sizes="(max-width: 840px) 76vw, 34vw" alt="" />;
 }
 
-function CatalogueAssembly({ sections, selected }: { sections: Section[]; selected: SelectedPart[] }) {
+function CatalogueAssembly({ model, sections, selected }: { model: string; sections: Section[]; selected: SelectedPart[] }) {
   return <div className={s.stage + ' ' + s.studio}>
-    <div className={s.catalogueAssembly}>
+    <div className={s.catalogueAssembly} data-model={model}>
       {sections.map(section => {
         const part = selected.find(item => item.title === section.name);
-        const handle = section.options[0].handle;
+        const handle = part?.handle ?? section.options[0].handle;
         const image = capristoPartPhoto(handle, part?.sku ?? '');
-        return <figure key={handle} data-stock={!part}>
-          {image && <Image src={image} alt="" width={900} height={900} sizes="(max-width: 840px) 78vw, 36vw" />}
-          <figcaption>{section.name}{!part && ' · Stock'}</figcaption>
+        return <figure key={handle} data-stock={!part} data-part={handle}>
+          <div className={s.partFrame}>
+            {image && <Image key={image} src={image} alt="" width={900} height={900}
+              style={{ maskImage: 'url(' + image.replace(/\.webp$/, '-mask.svg') + ')' }}
+              sizes={sections.length === 1 ? '(max-width: 840px) 88vw, 42vw' : '(max-width: 840px) 55vw, 30vw'} />}
+          </div>
+          <figcaption>{part?.detail === 'Replacement pipes' ? 'Replacement pipes' : section.name}
+            {!part && <span>Stock</span>}
+          </figcaption>
         </figure>;
       })}
     </div>
   </div>;
 }
 
-function SystemOptions({ system, initial, filter, preset }: { system: SystemBuild; initial?: SavedBuild; filter?: string; preset?: Layout }) {
+function SystemOptions({ system, initial, filter, preset, version }: { system: SystemBuild; initial?: SavedBuild; filter?: string; preset?: Layout; version: string }) {
   const is296 = system.model === '296';
   const [layout, setLayout] = useState<Layout>(() =>
     system.layouts.find(item => item.name === initial?.layout) ?? preset ?? system.layouts[is296 ? 1 : 0]);
   const [choices, setChoices] = useState<Record<string, string>>(initial?.choices ?? {});
-  const scrollBeforeToggle = useRef<number | null>(null);
-  // The browser can anchor to the price row as finish options appear above it.
-  // Keep the clicked control in place before the first paint of the new layout.
-  useLayoutEffect(() => {
-    const top = scrollBeforeToggle.current;
-    scrollBeforeToggle.current = null;
-    if (top !== null && window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' });
-  }, [layout]);
-
   function update296(next: ReturnType<Controls296['change']>) {
-    if (layout !== next.layout) scrollBeforeToggle.current = window.scrollY;
     setLayout(next.layout);
     setChoices(next.choices);
   }
   const controls296 = is296 ? ferrari296Controls(system, layout, choices) : undefined;
   const parts = selectedParts(layout, choices);
   const sections = activeSections(layout, choices);
+  const stock = sections.filter(section => !parts.some(part => part.title === section.name)).map(section => section.name);
+  if (controls296 && !controls296.activeKit) stock.push('Tailpipes');
   const puro = system.model === 'purosangue' ? purosangueAssembly(parts) : undefined;
   const selected = parts.map(part => {
     const image = capristoPartPhoto(part.handle, part.sku) ?? part.image
       ?? (part === puro?.cats ? purosanguePhotos.catalysts : undefined);
-    const title = part.detail === 'Replacement pipes' && part.title !== 'Complete exhaust' ? 'Downpipes' : part.title;
+    const title = !system.catalogue && part.detail === 'Replacement pipes' && part.title !== 'Complete exhaust' ? 'Downpipes' : part.title;
     return { ...part, title, image };
   });
   function rememberSelection() {
@@ -426,54 +574,60 @@ function SystemOptions({ system, initial, filter, preset }: { system: SystemBuil
     } catch { /* Storage is optional. */ }
   }
   return <>
-    {system.catalogue ? <CatalogueAssembly sections={sections} selected={selected} />
-      : controls296 ? <Ferrari296Assembly controls={controls296} /> : puro ? <PurosangueAssembly build={puro} />
-      : layout.versions && system.model !== '812' ? <V8Assembly model={system.model} layout={layout} selected={selected} />
-      : <FerrariAssembly model={system.model} selected={selected} />}
-    <div className={s.controls}>
-      {controls296 ? <Ferrari296Options controls={controls296} onChange={update296} /> : <>
-      {!preset && system.layouts.length > 1 && <fieldset>
-        <legend>{layout.versions || system.model === '812' ? 'Vehicle version' : 'System type'}</legend>
-        <div className={s.choices}>
-          {system.layouts.map(item => <label key={item.name}>
-            <input name="layout" type="radio" checked={item === layout}
-              onChange={() => {
-                setLayout(item);
-                // Preserve the F8 pipe choice by name, never by a kit SKU.
-                if (system.model === 'f8') {
-                  const target = item.sections[0];
-                  const value = parts[0]?.selectedOptions[0]?.value;
-                  const equivalent = target.options.find(option => option.selectedOptions[0]?.value === value);
-                  setChoices(equivalent ? { [target.name]: equivalent.sku } : {});
-                } else setChoices({});
-              }} />{item.name}
-          </label>)}
-        </div>
-      </fieldset>}
-      {sections.map(section => <SectionOptions key={section.name} section={section}
-        packageOptions={!!puro && section.name === 'Valved exhaust'}
-        sku={parts.find(part => part.title === section.name)?.sku}
-        onSelect={sku => {
-          setChoices(current => ({ ...current, [section.name]: sku }));
-        }} />)}
-      </>}
-      <Summary model={(system.catalogue ? '' : 'Ferrari ') + (layout.versions ? (system.model === 'f430' ? layout.name : system.name + ' ' + layout.name) : system.name)}
-        complete={!!controls296?.activeKit || (system.model === 'f8' && layout === system.layouts[0])} selected={selected}
-        total={partsTotal(selected)} rememberSelection={rememberSelection} />
+    <div className={s.buildRange}>
+      {system.catalogue ? <CatalogueAssembly model={system.model} sections={sections} selected={selected} />
+        : controls296 ? <Ferrari296Assembly controls={controls296} /> : puro ? <PurosangueAssembly build={puro} />
+        : layout.versions && system.model !== '812' ? <V8Assembly model={system.model} layout={layout} selected={selected} />
+        : <FerrariAssembly model={system.model} selected={selected} />}
+      <BuildControls>
+        {controls296 ? <Ferrari296Options controls={controls296} onChange={update296} /> : <>
+        {!preset && system.layouts.length > 1 && <BuildSection initiallyOpen
+          title={layout.versions ? 'Vehicle version' : 'System type'} selection={layout.name}>
+          <div className={s.choices}>
+            {system.layouts.map(item => <label key={item.name}>
+              <input name="layout" type="radio" checked={item === layout}
+                onChange={() => {
+                  setLayout(item);
+                  // Preserve the F8 pipe choice by name, never by a kit SKU.
+                  if (system.model === 'f8') {
+                    const target = item.sections[0];
+                    const value = parts[0]?.selectedOptions[0]?.value;
+                    const equivalent = target.options.find(option => option.selectedOptions[0]?.value === value);
+                    setChoices(equivalent ? { [target.name]: equivalent.sku } : {});
+                  } else setChoices({});
+                }} />{item.name}
+            </label>)}
+          </div>
+          <p>{layout.versions ? 'Choose the version of your car to see the parts that fit.'
+            : layout === system.layouts[0] ? 'Choose a full exhaust with your preferred downpipes.'
+            : 'Keep the factory rear exhaust and change only the downpipes.'}</p>
+        </BuildSection>}
+        {sections.map((section, index) => <SectionOptions key={layout.name + section.name} section={section}
+          initiallyOpen={index === 0}
+          sku={parts.find(part => part.title === section.name)?.sku}
+          onSelect={sku => {
+            setChoices(current => ({ ...current, [section.name]: sku }));
+          }} />)}
+        </>}
+      </BuildControls>
     </div>
+    <Summary stock={stock} model={(system.catalogue ? '' : 'Ferrari ') + (layout.versions && !version ? (system.model === 'f430' ? layout.name : system.name + ' ' + layout.name) : system.name) + version}
+      selected={selected}
+      total={partsTotal(selected)} rememberSelection={rememberSelection} />
   </>;
 }
 
-export function CapristoSystem({ parts, systems }: { parts: SystemParts; systems: SystemBuild[] }) {
+export function CapristoSystem({ parts, systems, versions }: { parts: SystemParts; systems: SystemBuild[]; versions: { slug: string; name: string }[] }) {
   const params = useSearchParams();
   const make = params.get('make');
   const match = make ? matchingSystem(systems, make, params.get('model') ?? '', params.getAll('version')) : null;
   const modelFilter = match?.model;
+  const labels = versions.filter(option => modelFilter && params.getAll('version').includes(option.slug)).map(option => option.name);
+  const version = labels.length ? ' · ' + labels.join(' / ') : '';
   const preset = match?.preset;
   const [saved, setSaved] = useState<SavedBuild>();
-  const [picked, setPicked] = useState<string>();
   const restored = saved?.filter === modelFilter && (!preset || preset.name === saved?.layout) ? saved : undefined;
-  const current = systems.find(item => item.model === (modelFilter ?? picked ?? restored?.model));
+  const current = systems.find(item => item.model === (modelFilter ?? restored?.model));
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(modelKey);
@@ -489,20 +643,15 @@ export function CapristoSystem({ parts, systems }: { parts: SystemParts; systems
     } catch { /* Storage is optional. */ }
   }, []);
 
+  const finderRef = useBuilderFinder(systems, current, !make || !!match);
   if (make && !match) return null;
-  return <section id="build-your-system" className={s.builder} aria-labelledby="system-title">
+  return <section ref={finderRef} id="build-your-system" className={s.builder} aria-labelledby="system-title">
     <div className={s.heading}>
       <h2 id="system-title">Build your system</h2>
-      {current && modelFilter ? <p>{current.catalogue ? '' : 'Ferrari '}{current.name}{preset && ' · ' + preset.name}</p>
-        : !modelFilter && systems.length ? <div className={s.model}>
-        <ProductSelect label="Vehicle" value={current?.model ?? '12cilindri'}
-          choices={[{ value: '12cilindri', label: 'Ferrari 12Cilindri' },
-            ...systems.map(item => ({ value: item.model, label: item.catalogue ? item.name : 'Ferrari ' + item.name }))]}
-          onChange={value => { setSaved(undefined); setPicked(value); }} />
-      </div> : <p>Ferrari 12Cilindri</p>}
+      <p>{current ? (current.catalogue ? '' : 'Ferrari ') + current.name : 'Ferrari 12Cilindri'}{version || (preset && ' · ' + preset.name)}</p>
     </div>
     {current ? <SystemOptions key={current.model + (preset?.name ?? '') + (restored ? '-restored' : '')}
-      preset={preset} system={current} filter={modelFilter} initial={restored} />
-      : <TwelveCilindri parts={parts} />}
+      preset={preset} system={current} filter={modelFilter} initial={restored} version={version} />
+      : <TwelveCilindri parts={parts} version={version} />}
   </section>;
 }

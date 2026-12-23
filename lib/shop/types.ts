@@ -23,7 +23,7 @@ export type InstallationService = { handle: string; title: string; variantId: st
 export type CartLine = { confirmTiming?: boolean; installation?: InstallationService & { quantity: number; included: boolean }; id: string; quantity: number; attributes: { key: string; value: string }[]; cost: { totalAmount: Money }; merchandise: Variant & { product: { title: string; handle: string; featuredImage: Photo | null } } };
 export type Cart = { id?: string; checkoutUrl?: string; totalQuantity: number; cost: { subtotalAmount: Money }; lines: { nodes: CartLine[]; pageInfo: { hasNextPage: boolean } } };
 export type OrderPlan = { stock: number; inCart: number; stocked: number; special: number };
-export type CartReply = { cart?: Cart | null; message?: string; confirmation?: OrderPlan; warnings?: { message: string }[]; addedQuantity?: number };
+export type CartReply = { cart?: Cart | null; message?: string; confirmation?: OrderPlan; warnings?: { message: string }[]; addedQuantity?: number; systemConfirmation?: string[]; addedVariantIds?: string[] };
 const moneyFormatter = (m: Money) => new Intl.NumberFormat('en-AE', {
   style: 'currency',
   currency: m.currencyCode,

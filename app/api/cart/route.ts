@@ -2,9 +2,10 @@ import { cookies } from 'next/headers';
 import { storefront, getProduct } from '@/lib/shop/storefront';
 import { CART_QUERY, CART_CREATE, CART_ADD, CART_UPDATE } from '@/lib/shop/queries';
 import { getVariantStock } from '@/lib/shop/inventory';
-import { allocateOrder, checkoutLines, isSpecial, needsTiming } from '@/lib/shop/order-policy';
+import { planAddition, orderLines, checkoutLines, needsTiming } from '@/lib/shop/order-policy';
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
+import { validSystem, systemVariant } from '@/lib/shop/capristo-system';
 import type { Cart } from '@/lib/shop/types';
 const cookieName='lxp_shop_cart';
 const locks = new Map<string, Promise<void>>();
@@ -67,6 +68,50 @@ export async function POST(request:Request){
         const result=await mutate(CART_UPDATE,{cartId:cart!.id,lines:[{id:line.id,quantity},...linkedInstallationUpdates(cart!.lines.nodes,line,quantity)]});
         return Response.json({cart:await visible(result.cart),warnings:result.warnings});
       }
+      const append = async (lines: ReturnType<typeof orderLines>) => {
+        const result = cart ? await mutate(CART_ADD, { cartId: cart.id, lines })
+          : await mutate(CART_CREATE, { input: { lines, buyerIdentity: { countryCode: 'AE' } } });
+        cookieStore.set(cookieName, result.cart!.id!, { httpOnly: true, secure: new URL(request.url).protocol === 'https:',
+          sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 14 });
+        return result;
+      };
+      if (body.action === 'add-system') {
+        const system = body.system;
+        if (!validSystem(system)) return Response.json({ message: 'Review your selected parts and try again.' }, { status: 400 });
+        const lines = cart?.lines.nodes ?? [];
+        if (lines.length + system.parts.length > 100)
+          return Response.json({ message: 'Please complete your current order first.' }, { status: 409 });
+
+        // Check the entire build before issuing a single Shopify mutation.
+        const checked = await Promise.all(system.parts.map(async part => {
+          const product = await getProduct(part.handle, true);
+          const variant = product && systemVariant(product, part);
+          if (!product || !variant || installationHandles.includes(product.handle)) return null;
+          const stock = await getVariantStock(product, variant);
+          if (!stock) throw new Error('Stock could not be checked. Please try again.');
+          const allocation = planAddition(lines, variant, stock, 1, product.tags.includes('condition_used'));
+          return allocation.exceedsStock ? null : { variant, allocation, sku: part.sku };
+        }));
+        const items = checked.filter(item => item !== null);
+        if (items.length !== checked.length) {
+          const sku = system.parts[checked.indexOf(null)].sku;
+          return Response.json({ message: sku + ' has changed in price or availability. Refresh the page or enquire on WhatsApp.' }, { status: 409 });
+        }
+        const special = items.filter(item => item.allocation.needsNotice).map(item => item.sku);
+        const confirmed = body.confirmedSkus;
+        if (special.length && (!Array.isArray(confirmed) || special.some(sku => !confirmed.includes(sku))))
+          return Response.json({ systemConfirmation: special }, { status: 409 });
+
+        const additions = items.flatMap(({ variant, allocation }) =>
+          orderLines(variant.id, 1, crypto.randomUUID(), allocation, system.configuration));
+        const result = await append(additions);
+        const addedVariantIds = items.filter(({ variant, allocation }) =>
+          result.cart!.lines.nodes.filter(line => line.merchandise.id === variant.id).reduce((n, line) => n + line.quantity, 0) >
+          allocation.matching.reduce((n, line) => n + line.quantity, 0)).map(item => item.variant.id);
+        const warnings = result.warnings ?? [];
+        if (addedVariantIds.length < items.length) warnings.push({ message: 'Some system parts could not be added. Please check your cart.' });
+        return Response.json({ cart: await visible(result.cart), warnings, addedVariantIds });
+      }
       if(body.action!=='add'||typeof body.handle!=='string'||typeof body.variantId!=='string'||!Number.isInteger(body.quantity)||Number(body.quantity)<1||Number(body.quantity)>99)return Response.json({message:'Choose a valid product and quantity.'},{status:400});
       const product=await getProduct(body.handle,true), variant=product?.variants.nodes.find(v=>v.id===body.variantId);
       if(!product||!variant||!variant.availableForSale)return Response.json({message:'This option is no longer available.'},{status:409});
@@ -74,37 +119,28 @@ export async function POST(request:Request){
       const stock=await getVariantStock(product,variant);
       if(!stock)throw new Error('Stock could not be checked. Please try again.');
       const lines=cart?.lines.nodes||[];
-      const matching=lines.filter(l=>l.merchandise.id===variant.id);
-      const inCart=matching.filter(l=>!isSpecial(l.attributes)).reduce((sum,l)=>sum+l.quantity,0);
-      const stockOnly=stock.policy==='deny'||product.tags.includes('condition_used');
-      const plan=allocateOrder(stock.tracked?Math.max(0,stock.quantity):0,Number(body.quantity),inCart);
-      if(stockOnly&&stock.tracked&&matching.reduce((n,l)=>n+l.quantity,0)+Number(body.quantity)>stock.quantity)return Response.json({message:`Only ${Math.max(0,stock.quantity)} ${stock.quantity===1?'unit is':'units are'} available. This item cannot be ordered beyond its stock.`},{status:409});
-      const needsNotice=!stockOnly&&variant.requiresShipping&&plan.special>0;
+      const allocation = planAddition(lines, variant, stock, Number(body.quantity), product.tags.includes('condition_used'));
+      const { matching, plan, needsNotice, exceedsStock } = allocation;
+      if(exceedsStock)return Response.json({message:`Only ${Math.max(0,stock.quantity)} ${stock.quantity===1?'unit is':'units are'} available. This item cannot be ordered beyond its stock.`},{status:409});
       if(needsNotice&&(!Number.isInteger(body.confirmSpecial)||Number(body.confirmSpecial)<plan.special))return Response.json({confirmation:plan},{status:409});
       const requestedParent=typeof body.parentLineId==='string'?lines.find(l=>l.id===body.parentLineId && l.merchandise.id===variant.id && !installationFor(l)):undefined;
       if(body.parentLineId && !requestedParent)return Response.json({message:'This item changed. Please reopen your bag.'},{status:409});
-      const existingParent=requestedParent || matching.find(l=>!installationFor(l) && lines.some(s=>installationFor(s)===installationGroup(l))===(body.installation===true));
+      const existingParent=requestedParent || matching.find(l=>!installationFor(l) && !l.attributes.some(a=>a.key==='_lxp_system') && lines.some(s=>installationFor(s)===installationGroup(l))===(body.installation===true));
       const group=existingParent?installationGroup(existingParent):crypto.randomUUID();
       const existingService=lines.find(l=>installationFor(l)===group);
       const needsInstallation=body.installation===true || !!existingService;
       const service=needsInstallation?await getInstallation(product,variant,true):null;
       if(needsInstallation&&!service)return Response.json({message:'Installation is no longer available for this configuration. Please remove installation and try again.'},{status:409});
-      const attributes=[{key:'_lxp_installation_group',value:group}];
-      const additions:{merchandiseId:string;quantity:number;attributes:{key:string;value:string}[]}[]=[];
-      if(!needsNotice)additions.push({merchandiseId:variant.id,quantity:Number(body.quantity),attributes});
-      else {
-        if(plan.stocked)additions.push({merchandiseId:variant.id,quantity:plan.stocked,attributes});
-        additions.push({merchandiseId:variant.id,quantity:plan.special,attributes:[...attributes,{key:'Order type',value:'Special order — supplier lead time applies'},{key:'_lxp_fulfillment',value:'special_order'}]});
-      }
+      const configuration = requestedParent?.attributes.find(a => a.key === '_lxp_system')?.value;
+      const additions = orderLines(variant.id, Number(body.quantity), group, allocation, configuration);
       if(service)additions.push({merchandiseId:service.variantId,quantity:Number(body.quantity),attributes:existingService?.attributes || [{key:'_installation_for',value:group},{key:'Installation for',value:`${product.title} — ${variant.title}`.slice(0,255)}]});
-      const result=cart?await mutate(CART_ADD,{cartId:cart.id,lines:additions}):await mutate(CART_CREATE,{input:{lines:additions,buyerIdentity:{countryCode:'AE'}}});
+      const result = await append(additions);
       cart=result.cart!;
       const previousQuantity = matching.reduce((sum, line) => sum + line.quantity, 0);
       const updatedQuantity = cart.lines.nodes
         .filter(line => line.merchandise.id === variant.id)
         .reduce((sum, line) => sum + line.quantity, 0);
       const addedQuantity = Math.max(0, Math.min(Number(body.quantity), updatedQuantity - previousQuantity));
-      cookieStore.set(cookieName,cart.id!,{httpOnly:true,secure:new URL(request.url).protocol==='https:',sameSite:'lax',path:'/',maxAge:60*60*24*14});
       return Response.json({cart:await visible(cart),warnings:result.warnings,addedQuantity});
     }catch(error){return Response.json({message:error instanceof Error?error.message:'Could not update your cart. Please try again.'},{status:503});}
   });

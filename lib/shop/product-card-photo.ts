@@ -534,6 +534,8 @@ const capristoPhotos = new Map([
 ]);
 
 export function capristoPartPhoto(handle: string, sku: string) {
+  if (sku.startsWith('LP-02FE02203001-')) return ferrariCard('360-fixed');
+  if (sku.startsWith('LP-02FE05903001-') || sku === '02FE05903014') return ferrariCard('512-fixed');
   return capristoPhotos.get('capristo-' + sku.toLowerCase()) ?? capristoPhotos.get(handle);
 }
 

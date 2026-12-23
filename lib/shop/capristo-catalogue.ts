@@ -100,10 +100,13 @@ const systemQuery = `query CapristoOptions($ids: [ID!]!) {
 }`;
 
 export async function getCatalogueSystems(products: CatalogProduct[]) {
-  const ids = products.filter(card => catalogueSystemHandles.has(card.handle)).map(card => card.id);
-  if (!ids.length) return [];
-  const data = await storefront<{ nodes: (SystemProduct | null)[] }>(systemQuery, { ids }).catch(() => null);
-  return catalogueSystems(data?.nodes.filter((item): item is SystemProduct => !!item) ?? []);
+  const cards = products.filter(card => catalogueSystemHandles.has(card.handle));
+  const ids = cards.filter(card => !('draftReference' in card)).map(card => card.id);
+  const data = ids.length ? await storefront<{ nodes: (SystemProduct | null)[] }>(systemQuery, { ids }).catch(() => null) : null;
+  const published = data?.nodes.filter((item): item is SystemProduct => !!item) ?? [];
+  // The local catalogue can preview a consolidated product before it is published.
+  const drafts = (await getDrafts()).filter(item => cards.some(card => card.id === item.id && 'draftReference' in card));
+  return catalogueSystems([...published, ...drafts.map(item => ({ ...item, previewOnly: true }))]);
 }
 
 export async function getSystemGroups(products: CatalogProduct[]) {
@@ -111,7 +114,7 @@ export async function getSystemGroups(products: CatalogProduct[]) {
   const handles = ferrariGroups.filter(group => group.model === '12cilindri' || builderHandles.has(group.handle))
     .map(group => group.handle);
   // The Pista tailpipes are one original product with six finishes.
-  const results = await Promise.all([...handles, pistaTips].map(handle => {
+  const results = await Promise.all([...handles, pistaTips, 'capristo-02fe14903010'].map(handle => {
     const card = products.find(item => item.handle === handle);
     if (!card) return;
     return drafts.find(item => item.id === card.id) ?? getProduct(handle).catch(() => null);

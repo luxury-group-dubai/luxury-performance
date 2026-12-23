@@ -258,6 +258,19 @@
   .stories .card a { display: flex; flex-direction: column; height: 100%; }
   .stories .cardCopy { display: flex; flex-direction: column; flex: 1; padding-top: 14px; }
   .stories .card:not(:only-child) h3 { min-height: 2lh; }
+  /* Share the actual image, headline, summary and metadata heights across the row. */
+  @supports (grid-template-rows: subgrid) {
+    .journal[id="capristo-journal"] .card:not(:only-child),
+    .journal[id="capristo-journal"] .card:not(:only-child) a,
+    .journal[id="capristo-journal"] .card:not(:only-child) .cardCopy {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 4;
+      row-gap: 0;
+    }
+    .journal[id="capristo-journal"] .card:not(:only-child) .cardCopy { grid-row: span 3; }
+    .journal[id="capristo-journal"] .card:not(:only-child) h3 { min-height: 0; }
+  }
   .stories .card:only-child a { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 5%; }
   .stories .card:only-child .cardCopy { padding-top: 0; }
 }

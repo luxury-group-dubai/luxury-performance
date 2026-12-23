@@ -82,6 +82,7 @@
 .field .row:disabled { opacity:.5; cursor:default; }
 .field .list .row:is([aria-current=true],[aria-pressed=true]) { background:#1718190d; font-weight:600; }
 .row svg { flex:none; }
+.row svg:only-child { margin-left:auto; }
 .row[aria-pressed=false] svg { visibility:hidden; }
 .row span { margin-left:auto; font-size:11px; opacity:.65; font-variant-numeric:tabular-nums; }
 @media (hover:hover) {
@@ -134,8 +135,12 @@
   /* Cover the catalogue background at fractional hero heights. */
   box-shadow:0 -1px #111214, 0 6px 16px #0002;
 }
-.bar > .fields { grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; margin:0; }
-.bar > .fields .field { position:relative; }
+.bar > .fields { display:flex; gap:0; margin:0; }
+.bar > .fields .field { position:relative; flex:1 1 0; }
+.bar > .fields .field + .field { margin-inline-start:12px; }
+/* Collapse Category and its gap together so the vehicle fields fill the row. */
+.bar > .fields .field:last-child { overflow:clip; }
+.bar > .fields .field[inert] { flex-grow:0; margin-inline-start:0; opacity:0; }
 .bar > .fields .field > span {
   position:absolute; top:9px; left:16px; pointer-events:none;
   color:#bdc0c4; font-size:10px; margin:0;
@@ -148,10 +153,14 @@
 .bar button { cursor:pointer; }
 @media(prefers-reduced-motion:no-preference) {
   .bar { transition:padding-block .18s ease; }
+  .bar > .fields .field:last-child {
+    transition:flex-grow .32s ease, margin-inline-start .32s ease, opacity .16s ease .12s;
+  }
+  .bar[data-building] > .fields .field:last-child { transition-delay:0s; }
   .bar > .fields .trigger { transition:background-color .18s ease; }
 }
 .bar button:disabled { cursor:default; }
-.mobileTools, .columnPicker { display:none; }
+.mobileTools, .productTools, .columnPicker { display:none; }
 .placeholder > div[data-catalogue] { display:block; background:none; border:none; box-shadow:none; padding:0; backdrop-filter:none; }
 @media(min-width:1051px) {
   /* Reserve the expanded height so compacting the bar doesn't pull the page upward. */
@@ -160,29 +169,81 @@
   .sticky[data-pinned] .bar { padding-block:9px; }
 }
 @media(max-width:1050px) {
-  .bar, .placeholder { padding-block:8px; }
+  /* Reserve the expanded height so switching to the pinned layout never shifts products. */
+  .sticky { height:68px; pointer-events:none; }
+  .bar { box-shadow:0 -1px #111214; }
+  .bar[data-building] { box-shadow:0 -1px #111214, 0 6px 16px #0002; }
+  .bar, .placeholder { padding-block:10px 0; pointer-events:auto; }
+  .sticky[data-pinned] .bar { padding-top:0; }
   .bar > .fields, .placeholder > div[data-catalogue] { display:none; }
-  .mobileTools {
-    display:flex; align-items:center;
-    min-height:44px; font-size:clamp(10px,2.9vw,12px);
+  .mobileTools { display:grid; }
+  .productTools {
+    position:sticky;
+    top:var(--builder-offset);
+    z-index:35;
+    height:44px;
+    padding-inline:var(--gutter);
+    color-scheme:dark;
+    color:#fff;
+    background:#111214;
+    /* Bridge the 24px the vehicle row gives up as it compacts. */
+    box-shadow:0 -24px #111214, 0 6px 16px #0002;
+    display:grid;
+    grid-template-columns:max-content max-content 1fr;
+    align-items:center;
+    font-size:clamp(10px,2.9vw,12px);
+  }
+  .mobileTools .summary, .categories {
+    display:flex; align-items:center; gap:8px;
+    min-width:0; min-height:44px;
+    padding:0; border:0; background:none;
+    color:inherit; text-transform:uppercase; font-size:inherit; font-weight:700; white-space:nowrap;
   }
   .mobileTools .summary {
-    display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px;
-    flex:1; margin-inline-end:16px; padding:0 clamp(10px,3vw,18px); border:0; border-radius:13px;
-    background:#ffffff12; color:#fff; text-transform:uppercase; font-size:inherit; font-weight:700; white-space:nowrap;
+    grid-column:1 / -1;
+    justify-content:center;
+    height:52px;
+    margin-bottom:6px;
+    padding-inline:12px;
+    background:#ffffff12 padding-box;
+    border-block:0 solid transparent;
+    border-radius:13px;
+    font-size:12px;
   }
+  .mobileTools .summary:active { background-color:#ffffff22; }
+  .sticky[data-pinned] .summary {
+    height:var(--vehicle-row-height, 44px);
+    margin-bottom:0;
+    /* Keep a 44px tap target around the compact button. */
+    border-block-width:4px;
+  }
+  .summary span { overflow:hidden; text-overflow:ellipsis; }
+  .summary svg { flex:none; }
+  .categories { justify-self:start; margin-inline-end:24px; }
   .placeholder::before {
-    content:""; display:block; height:44px; margin-inline-end:96px;
+    content:""; display:block; height:52px; margin-bottom:50px;
     border-radius:13px; background:#ffffff12;
   }
+  .placeholder { height:112px; }
+  @media(prefers-reduced-motion:no-preference) {
+    .bar { transition:padding-block .18s ease, box-shadow .25s ease; }
+    .summary { transition:height .18s ease, margin-bottom .18s ease, border-width .18s ease, background-color .12s ease; }
+    .sticky[data-pinned] .summary span { animation:vehicleLabel .22s ease-out; }
+  }
 }
+@keyframes vehicleLabel { from { opacity:0; transform:translateY(4px); } }
 @media(max-width:700px) {
-  .placeholder::before { margin-inline-end:clamp(160px,44vw,192px); }
-  .columnPicker { display:flex; margin-inline:clamp(6px, 2.5vw, 16px) -8px; }
+  .columnPicker {
+    justify-self:end;
+    --target-width:clamp(36px,11vw,44px);
+    display:flex;
+    /* Align the 22px icon to the inset while retaining the full button target. */
+    margin-inline-end:calc((22px - var(--target-width)) / 2);
+  }
   .columnPicker button {
     display:grid;
     place-items:center;
-    width:clamp(36px,11vw,44px);
+    width:var(--target-width);
     height:44px;
     padding:0;
     border:0;
@@ -191,7 +252,4 @@
     color:#84868b;
   }
   .columnPicker button[aria-pressed="true"] { color:#fff; }
-}
-@media(max-width:359px) {
-  .mobileTools .summary svg { display:none; }
 }

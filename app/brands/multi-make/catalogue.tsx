@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
+import { CapristoFinderProvider } from '@/components/partners/capristo-finder';
 import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { BrandArtwork } from '@/components/brand-artwork';
@@ -134,10 +135,11 @@ async function SvjFilm({ data }: Pick<Props, 'data'>) {
 }
 
 async function SystemBuilder({ data }: Pick<Props, 'data'>) {
-  const { products } = await data;
+  const { products, fitments } = await data;
   const [groups, models] = await Promise.all([getSystemGroups(products), getCatalogueSystems(products)]);
   const parts = capristoSystemParts(products, groups);
-  return parts ? <CapristoSystem parts={parts} systems={[...ferrariSystems(products, groups), ...models]} /> : null;
+  return parts ? <CapristoSystem parts={parts} versions={fitments.options.version}
+    systems={[...ferrariSystems(products, groups), ...models]} /> : null;
 }
 
 async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
@@ -216,6 +218,7 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
   const data = productsPromise.then(products => multiMakeCatalogue(products, slug));
   const hero = partnerHeroImages[slug]!;
   const { name, heading, intro } = copy[slug];
+  const CatalogueScope = slug === 'capristo' ? CapristoFinderProvider : Fragment;
   return <>
     <article id="top" className={landing.page}>
       <CatalogueHero slug={slug} name={name} heading={heading} intro={intro}
@@ -224,21 +227,23 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
           <Finder data={data} slug={slug} />
         </Suspense>}
       </CatalogueHero>
-      <div className={shop.page + ' ' + shared.catalogue} data-vehicle-finder={slug === 'capristo' || undefined}>
+      <div className={shop.page + ' ' + shared.catalogue} data-catalogue-brand={slug} data-vehicle-finder={slug === 'capristo' || undefined}>
         {slug !== 'capristo' && <Suspense fallback={<VehicleGridSkeleton expandable={slug !== 'gintani'} />}>
           <Vehicles data={data} slug={slug} />
         </Suspense>}
-        <Suspense fallback={<>
-          {slug === 'capristo' && <div className={picker.placeholder}><FinderSkeleton showButton={false} /></div>}
-          <PartsSkeleton programme={name} fullWidth={slug === 'capristo'} />
-        </>}>
-          <Parts data={data} slug={slug} />
-        </Suspense>
-        {slug === 'capristo' && <Suspense fallback={null}>
-          <div className={partner.page + ' ' + s.editorial} data-partner={slug}>
-            <SystemBuilder data={data} />
-          </div>
-        </Suspense>}
+        <CatalogueScope>
+          <Suspense fallback={<>
+            {slug === 'capristo' && <div className={picker.placeholder}><FinderSkeleton showButton={false} /></div>}
+            <PartsSkeleton programme={name} fullWidth={slug === 'capristo'} />
+          </>}>
+            <Parts data={data} slug={slug} />
+          </Suspense>
+          {slug === 'capristo' && <Suspense fallback={null}>
+            <div className={partner.page + ' ' + s.editorial} data-partner={slug}>
+              <SystemBuilder data={data} />
+            </div>
+          </Suspense>}
+        </CatalogueScope>
       </div>
     </article>
     <div className={partner.page + ' ' + landing.page + ' ' + s.editorial} data-partner={brand.slug}>
