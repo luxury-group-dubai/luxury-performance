@@ -1,9 +1,26 @@
 import { Plus } from '@/components/icons';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, Suspense, type ReactNode } from 'react';
+import { MoneyAmount } from '@/components/shop/money-amount';
+import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
 import { FaqEnquiryForm } from './faq-enquiry-form';
 import { carBrandPath } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
+
+async function CapristoPriceExamples() {
+  // Reuse the page's cached catalogue. The exhaust systems category also includes individual pipes.
+  const products = await getBrowseCatalog();
+  const examples = [
+    ['capristo-bmw-m3-and-m4-g8x-valved-exhaust', 'BMW M3/M4 G8X valved exhaust'],
+    ['capristo-porsche-911-992-gt3-complete-exhaust', 'Porsche 911 (992) GT3 complete valved exhaust'],
+  ] as const;
+  return examples.map(([handle, label]) => {
+    const product = products.find(item => item.handle === handle);
+    const price = product?.priceRange.minVariantPrice;
+    if (!product?.availableForSale || price?.currencyCode !== 'AED' || !(Number(price.amount) > 0)) return null;
+    return <Fragment key={handle}>The <Link href={`/products/${handle}`}>{label}</Link> starts at <MoneyAmount price={price} />. </Fragment>;
+  });
+}
 
 const questions = {
   'fi-exhaust': [
@@ -52,24 +69,40 @@ const questions = {
   ],
   capristo: [
     {
-      question: 'Where can I buy CAPRISTO exhausts in Dubai?',
-      answer: <>Browse our <Link href="/brands/capristo#parts">CAPRISTO catalogue</Link> to see exhaust systems and carbon fibre parts for your model. To compare brands, explore our <Link href={carBrandPath('audi')}>Audi upgrades</Link> or <Link href={carBrandPath('ferrari')}>Ferrari upgrades</Link>. Our Dubai team can confirm fitment, pricing and availability.</>,
+      question: 'What is a CAPRISTO exhaust and where is it made?',
+      answer: 'CAPRISTO makes performance exhausts in Sundern, Germany. Its engineers use 3D scans of the underside of the car to design the pipework for each model. The team then hand-welds the system from heat-resistant stainless steel.',
     },
     {
-      question: 'How do I find the right CAPRISTO system for my car?',
-      answer: 'Choose your vehicle make and model, then select the generation and version where available. Check the listing for engine, body style and fitment notes. Share your model year and existing modifications if you need help confirming compatibility.',
+      question: 'Is Luxury Performance an official CAPRISTO dealer?',
+      answer: 'Yes. Luxury Performance is an official CAPRISTO dealer in Dubai. We supply genuine CAPRISTO exhausts, individual components and carbon fibre parts across the UAE and GCC.',
     },
     {
-      question: 'Can I order carbon fibre parts as well as an exhaust?',
-      answer: <>Explore <Link href="/brands/capristo?upgrade=body-kits-and-aero#parts">CAPRISTO aerodynamic components</Link> alongside the <Link href="/brands/capristo?upgrade=performance-and-exhausts#parts">exhaust range</Link>. Carbon parts and finishes vary by model; check the supplied components and fitting requirements on each listing.</>,
+      question: 'How much does a CAPRISTO exhaust cost in the UAE?',
+      answer: <><Suspense fallback={null}><CapristoPriceExamples /></Suspense>Choose your car in the <a href="#parts">catalogue</a> to see prices for your model. Check which pipes, catalysts and valve controls the price includes.</>,
     },
     {
-      question: 'Can you help with CAPRISTO installation in Dubai?',
-      answer: 'Tell us your vehicle details and the components you are considering. We can discuss fitting requirements, installation options and timing before you place your order.',
+      question: 'Are CAPRISTO exhausts road legal in the UAE?',
+      answer: 'It depends on the vehicle and the exact exhaust configuration. Excessive noise and emissions can lead to penalties. Under Article 26 of Federal Decree-Law No. 14 of 2024, substantial changes to engine power require prior approval from the licensing authority, followed by inspection and approval before road use. Before fitting an exhaust, check the part number and proposed changes with your emirate’s vehicle licensing authority.',
     },
     {
-      question: 'Are CAPRISTO parts in stock or special order?',
-      answer: 'Check the product listing for stock status. Availability depends on the exact part and specification. Ask our team to confirm current lead times for supplier orders before ordering for a particular date.',
+      question: 'Which CAPRISTO exhaust fits my car?',
+      answer: <>Select your make, model and version in the <a href="#parts">vehicle finder</a>. Match the product’s fitment notes to your engine, model year and factory exhaust. Even within one model, cars with and without a petrol particulate filter (OPF or GPF) can require different pipes.</>,
+    },
+    {
+      question: 'How does a CAPRISTO valved exhaust work?',
+      answer: 'With the valves closed, more exhaust gas passes through the silencer for a quieter drive. Opening the valves gives the gas a more direct path and the exhaust a stronger note. Depending on the system, the car’s factory controls or a separate CAPRISTO controller operate the valves.',
+    },
+    {
+      question: 'Can I order individual parts or a complete exhaust system?',
+      answer: 'Both options are available, depending on your car. You can order a rear silencer, midpipes or downpipes separately. On supported models, Build Your System lets you keep selected factory parts, compare compatible upgrades and review the total before adding the system to your cart.',
+    },
+    {
+      question: 'Does CAPRISTO manufacture carbon fibre parts?',
+      answer: <>Yes. CAPRISTO makes <Link href="/brands/capristo?upgrade=body-kits-and-aero#parts">carbon fibre components</Link> including rear diffusers, spoilers and engine covers. Check the bumper or body style in the listing and whether the part replaces a factory panel or fits over it.</>,
+    },
+    {
+      question: 'Do you offer installation in Dubai and delivery across the GCC?',
+      answer: 'We can help arrange fitting in Dubai and delivery across the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. Send your vehicle details, part number and delivery city for fitting options, shipping costs and timing. For special orders, allow for supplier lead time as well as transit.',
     },
   ],
   techart: [
