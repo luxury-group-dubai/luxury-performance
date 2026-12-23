@@ -274,7 +274,7 @@ function Summary({ model, selected, total, rememberSelection, stock }: {
         {special.length > 0 && <p role="status" className={s.notice}>
           <strong>Special order</strong>
           {special.length === selected.length ? 'Your selection' : selected.filter(part => special.includes(part.sku)).map(part => part.title).join(', ')}
-          {' '}requires supplier lead time. Confirm availability and timing on WhatsApp before payment.
+          {' '}requires supplier lead time. You can check timing with us on WhatsApp.
         </p>}
         {error && <p role="alert" className={s.notice}>{error}</p>}
         <div className={s.reviewActions}>

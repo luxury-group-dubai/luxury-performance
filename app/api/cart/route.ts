@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { storefront, getProduct } from '@/lib/shop/storefront';
 import { CART_QUERY, CART_CREATE, CART_ADD, CART_UPDATE } from '@/lib/shop/queries';
 import { getVariantStock } from '@/lib/shop/inventory';
-import { planAddition, orderLines, checkoutLines, needsTiming } from '@/lib/shop/order-policy';
+import { planAddition, orderLines, checkoutLines, checkoutIssue } from '@/lib/shop/order-policy';
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
 import { validSystem, systemVariant } from '@/lib/shop/capristo-system';
@@ -15,7 +15,7 @@ async function visible(cart: Cart | null, checked = false) {
   const decorated = await cartWithInstallations(cart).catch(() => cart);
   if (!decorated) return null;
   const { totalQuantity, cost, lines } = decorated;
-  return { totalQuantity, cost, lines, checkoutUrl: checked && !lines.nodes.some(needsTiming) ? cart.checkoutUrl : undefined };
+  return { totalQuantity, cost, lines, checkoutUrl: checked ? cart.checkoutUrl : undefined };
 }
 async function readCart(){const id=(await cookies()).get(cookieName)?.value;if(!id)return null;return (await storefront<{cart:Cart|null}>(CART_QUERY,{id},true)).cart;}
 export async function GET(){try{return Response.json({cart:await visible(await readCart())},{headers:{'Cache-Control':'no-store'}});}catch{return Response.json({message:'Your cart could not load. Please try again.'},{status:503});}}
@@ -41,9 +41,8 @@ export async function POST(request:Request){
           return stock.tracked ? stock.quantity : 0;
         });
         const checkedCart = { ...cart, lines: { ...cart.lines, nodes } };
-        if (nodes.some(needsTiming)) {
-          return Response.json({cart: await visible(checkedCart), message: 'Please confirm availability and delivery timing on WhatsApp before payment.'}, {status: 409});
-        }
+        const issue = checkoutIssue(nodes);
+        if (issue) return Response.json({cart: await visible(checkedCart), message: issue}, {status: 409});
         return Response.json({cart:await visible(checkedCart, true)});
       }
       if(body.action==='installation'){

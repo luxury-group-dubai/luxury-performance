@@ -182,7 +182,6 @@ export function CartProvider({children}:{children:ReactNode}){
  async function checkout(){if(active.current)return;active.current=true;setBusy(true);setError('');try{const d=await call({action:'checkout'});if(d.cart?.checkoutUrl&&d.cart.totalQuantity)location.assign(d.cart.checkoutUrl);else throw new Error('Your cart is empty.');}catch(e){setError(e instanceof Error?e.message:'Could not open checkout.');active.current=false;setBusy(false);}}
  const count = cart?.totalQuantity ?? 0;
  const confirmTiming = cart?.lines.nodes.some(needsTiming);
- const mixed = confirmTiming && cart?.lines.nodes.some(line => line.merchandise.requiresShipping && !needsTiming(line));
  const closeCart = () => close(drawer.current);
  return <CartContext.Provider value={{add,addSystem,open:()=>show(drawer.current),busy,count}}>{children}
   <dialog
@@ -224,22 +223,20 @@ export function CartProvider({children}:{children:ReactNode}){
    {cart && count > 0 && (
     <footer className={styles.summary}>
      <div className={styles.subtotal}><span>Subtotal</span><strong><MoneyAmount price={cart.cost.subtotalAmount} /></strong></div>
-     {confirmTiming ? <>
-       <p className={styles.timing}>Before you pay, we’ll confirm supplier availability, preparation in Dubai and delivery to you.
-        {mixed && ' To check out in-stock parts separately, remove the special-order items.'}</p>
-       <a className={`shop-button ${styles.primary}`} target="_blank" rel="noopener noreferrer"
-         aria-disabled={busy} href={busy ? undefined : contact.whatsapp + '?text=' + encodeURIComponent(deliveryRequest(cart.lines.nodes))}>
-        <ActionLabel>{busy ? 'Updating…' : 'Confirm timing on WhatsApp'}</ActionLabel><WhatsAppIcon size={17} />
-       </a>
-     </> : <>
-       <p>Shipping and applicable taxes calculated at checkout.</p>
-       <button type="button" className={`shop-button ${styles.primary}`} disabled={busy} onClick={checkout}>
-        <ActionLabel>{busy ? 'Updating…' : 'Continue to checkout'}</ActionLabel><ActionArrow direction="right" size={18} />
-       </button>
-     </>}
+     {confirmTiming ? (
+       <p className={styles.timing}>Special orders need extra time. Delivery dates at checkout may exclude supplier lead time and preparation in Dubai.{' '}
+        <a target="_blank" rel="noopener noreferrer" aria-disabled={busy}
+          href={busy ? undefined : contact.whatsapp + '?text=' + encodeURIComponent(deliveryRequest(cart.lines.nodes))}>
+         <WhatsAppIcon size={14} /> Check timing on WhatsApp
+        </a>
+       </p>
+     ) : <p>Shipping and applicable taxes calculated at checkout.</p>}
+     <button type="button" className={`shop-button ${styles.primary}`} disabled={busy} onClick={checkout}>
+      <ActionLabel>{busy ? 'Updating…' : 'Continue to checkout'}</ActionLabel><ActionArrow direction="right" size={18} />
+     </button>
     </footer>
    )}
   </dialog>
-  <dialog ref={prompt} className="shop-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();close(prompt.current);}} onClose={unlockScroll}><header><span className="tiny-label">Before you add it</span><button className="shop-close" aria-label="Close special order notice" onClick={()=>close(prompt.current)}><X/></button></header><h2 id="order-title">Check timing<br/>before you pay</h2>{notice&&<><span className="shop-stock special">Special Order</span><h3>{notice.request.title}</h3><p>{notice.request.variantTitle==='Default Title'?'':notice.request.variantTitle}</p><p className="shop-order-explanation">{notice.plan.stock>0?`Only ${notice.plan.stock} ${notice.plan.stock===1?'unit is':'units are'} in stock.${notice.plan.inCart?` ${notice.plan.inCart} already in your cart.`:''} ${notice.plan.special} additional ${notice.plan.special===1?'unit will':'units will'} be ordered from our supplier.`:'This item is ordered from our supplier and takes longer to arrive.'}</p><p>Confirm timing with us on WhatsApp from your cart before you pay. Adding this item won’t place an order.</p>{error&&<p className="shop-error" role="alert">{error}</p>}<button disabled={busy} className="shop-button" onClick={()=>add({...notice.request,confirmSpecial:notice.plan.special})}><ActionLabel>{busy?'Adding…':`Add ${notice.plan.special} as Special Order${notice.plan.stocked?` + ${notice.plan.stocked} from stock`:''}`}</ActionLabel><ActionArrow direction="right" size={16} /></button><button className="shop-text-button action-secondary" disabled={busy} onClick={()=>close(prompt.current)}>Keep browsing</button></>}</dialog>
+  <dialog ref={prompt} className="shop-order-dialog" aria-labelledby="order-title" onCancel={e=>{e.preventDefault();close(prompt.current);}} onClose={unlockScroll}><header><span className="tiny-label">Before you add it</span><button className="shop-close" aria-label="Close special order notice" onClick={()=>close(prompt.current)}><X/></button></header><h2 id="order-title">Special order<br/>lead time</h2>{notice&&<><span className="shop-stock special">Special Order</span><h3>{notice.request.title}</h3><p>{notice.request.variantTitle==='Default Title'?'':notice.request.variantTitle}</p><p className="shop-order-explanation">{notice.plan.stock>0?`Only ${notice.plan.stock} ${notice.plan.stock===1?'unit is':'units are'} in stock.${notice.plan.inCart?` ${notice.plan.inCart} already in your cart.`:''} ${notice.plan.special} additional ${notice.plan.special===1?'unit will':'units will'} be ordered from our supplier.`:'This item is ordered from our supplier and takes longer to arrive.'}</p><p>Delivery dates at checkout may exclude supplier lead time. You can check timing on WhatsApp from your cart.</p>{error&&<p className="shop-error" role="alert">{error}</p>}<button disabled={busy} className="shop-button" onClick={()=>add({...notice.request,confirmSpecial:notice.plan.special})}><ActionLabel>{busy?'Adding…':`Add ${notice.plan.special} as Special Order${notice.plan.stocked?` + ${notice.plan.stocked} from stock`:''}`}</ActionLabel><ActionArrow direction="right" size={16} /></button><button className="shop-text-button action-secondary" disabled={busy} onClick={()=>close(prompt.current)}>Keep browsing</button></>}</dialog>
  </CartContext.Provider>;
 }
