@@ -48,3 +48,13 @@ test('Supra only offers inserts available for the selected package', () => {
   assert.equal(primary[0].part.sku, 'Rear mufflerBlack');
   assert.equal(primary[1].part.sku, 'CompleteRed');
 });
+
+test('Polished chrome is one finish alongside black chrome, not a tip and an insert', () => {
+  const options = ['Black chrome-plated', 'Polished stainless steel / chrome'].map((finish, i) =>
+    option(i ? '02MB08503004-EP' : '02MB08503004-SV', '12000', { Outlets: '4 tips', 'Tip finish': finish }));
+  for (const { sku } of options) {
+    const { details } = builderOptions({ options }, sku);
+    assert.equal(details.length, 1);
+    assert.deepEqual(details[0].choices.map(choice => choice.part), options);
+  }
+});

@@ -8,7 +8,7 @@ function finishKind(name: string) {
 }
 
 export function finishName(value: string) {
-  if (value === 'Black chrome-plated aluminium' || value === 'Black chrome aluminium') return 'Black chrome';
+  if (value === 'Black chrome-plated aluminium' || value === 'Black chrome aluminium' || value === 'Black chrome-plated') return 'Black chrome';
   if (value === 'Silver-grey') return 'Silver / Grey';
   return value;
 }
@@ -17,7 +17,8 @@ export function finishName(value: string) {
 // Split it only for display. Each choice still points to a real variant.
 function displayFields(option: Option) {
   return option.selectedOptions.flatMap(field => {
-    if (field.name !== 'Tip finish' || !field.value.includes(' / ')) return [field];
+    // Polished stainless steel / chrome is one finish, with no separate insert.
+    if (field.name !== 'Tip finish' || !/ \/ (Black|Silver-grey|Bronze)$/.test(field.value)) return [field];
     const [material, colour] = field.value.split(' / ');
     return [{ name: 'Tip material', value: material }, { name: 'Insert colour', value: colour }];
   });
@@ -62,7 +63,22 @@ export function sectionDescription(section: Section, part?: Option) {
     return 'Keep the factory centre section.';
   }
   if (part.note) return part.note;
+  if (name === 'Cat and OPF replacement') return 'These pipes replace the catalysts and particulate filters.';
+  if (/silencer replacement/i.test(name)) return 'Replace the factory silencer with connecting pipes.';
+  if (name === 'Centre section') return 'Choose the pipework between the catalysts and rear muffler.';
+  if (name === 'Muffler replacement') return 'Choose the pipe on its own or a package that includes a sport downpipe.';
+  if (name === 'Catless manifolds') return 'These manifolds replace the original catalysts. For motorsport use only.';
+  if (name === 'OPF sport catalysts') return 'These sport catalysts replace the original particulate filters.';
   switch (part.handle) {
+    case 'capristo-02bm07403014': return 'The 200-cell pipes require the original centre and rear mufflers.';
+    case 'capristo-02bm11603002': return 'These replacement pipes require the CAPRISTO exhaust system.';
+    case 'capristo-02au09403002': return 'These pipes fit only the CAPRISTO exhaust system.';
+    case 'capristo-02mb07503004': return 'These pipes require a CAPRISTO rear muffler.';
+    case 'capristo-02mb02003007': return 'These pipes fit the factory exhaust.';
+    case 'capristo-02mb02003006': return 'These pipes fit an existing CAPRISTO exhaust.';
+    case 'capristo-porsche-911-992-gt3-complete-exhaust': return 'Includes manifolds, 250-cell catalysts and bevel-cut tailpipes.';
+    case 'capristo-porsche-911-991-2-carrera-rear-muffler': return part.sku.startsWith('LP-02PO03903027-')
+      ? 'Requires factory PSE. ECE approval applies only to the Coupé.' : 'The OPF version includes EVCU-1 valve control.';
     case 'capristo-02la01303005': return 'Retains the original valve control. ECE approval excludes the Roadster.';
     case 'capristo-02la01303011': return 'The SVJ rear muffler includes a remote control for the vacuum valves.';
     case 'capristo-02la04303001': return 'Choose one of three fixed sound levels. This muffler has no valves.';

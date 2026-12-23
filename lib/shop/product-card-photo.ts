@@ -534,6 +534,8 @@ const capristoPhotos = new Map([
 ]);
 
 export function capristoPartPhoto(handle: string, sku: string) {
+  if (handle === 'capristo-02au03103032') return catalogueCard('audi-s5-downpipe');
+  if (handle === 'capristo-bmw-m8-sport-cat-downpipes') return catalogueCard('bmw-m8-downpipes');
   if (handle === 'capristo-02be09803006') return catalogueCard('bentayga-secondary-pipes');
   if (sku.startsWith('LP-02FE02203001-')) return ferrariCard('360-fixed');
   if (sku.startsWith('LP-02FE05903001-') || sku === '02FE05903014') return ferrariCard('512-fixed');

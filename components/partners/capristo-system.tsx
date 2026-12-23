@@ -525,9 +525,10 @@ function PartImage({ name, mask = name, stock = false, region }: { name: string;
     sizes="(max-width: 840px) 76vw, 34vw" alt="" />;
 }
 
-function CatalogueAssembly({ model, sections, selected }: { model: string; sections: Section[]; selected: SelectedPart[] }) {
+function CatalogueAssembly({ system, sections, selected }: { system: SystemBuild; sections: Section[]; selected: SelectedPart[] }) {
   return <div className={s.stage + ' ' + s.studio}>
-    <div className={s.catalogueAssembly} data-model={model}>
+    <div className={s.catalogueAssembly} data-model={system.model}
+      data-three={system.layouts.some(layout => layout.sections.length === 3)}>
       {sections.map(section => {
         const part = selected.find(item => item.title === section.name);
         const handle = part?.handle ?? section.options[0].handle;
@@ -575,7 +576,7 @@ function SystemOptions({ system, initial, filter, preset, version }: { system: S
   }
   return <>
     <div className={s.buildRange}>
-      {system.catalogue ? <CatalogueAssembly model={system.model} sections={sections} selected={selected} />
+      {system.catalogue ? <CatalogueAssembly system={system} sections={sections} selected={selected} />
         : controls296 ? <Ferrari296Assembly controls={controls296} /> : puro ? <PurosangueAssembly build={puro} />
         : layout.versions && system.model !== '812' ? <V8Assembly model={system.model} layout={layout} selected={selected} />
         : <FerrariAssembly model={system.model} selected={selected} />}

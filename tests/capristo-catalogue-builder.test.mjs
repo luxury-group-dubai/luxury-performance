@@ -26,10 +26,10 @@ function catalogueGroups() {
 test('Every catalogue system has local artwork, including all 20 additional Ferraris', () => {
   const groups = catalogueGroups();
   const systems = catalogueSystems(groups);
-  assert.equal(new Set(systems.map(s => s.model.split('-')[0])).size, 16);
+  assert.equal(new Set(systems.map(s => s.model.split('-')[0])).size, 20);
   assert.equal(systems.filter(s => s.model.startsWith('ferrari-')).length, 20);
-  assert.equal(systems.length, 57);
-  assert.equal(groups.length, 124);
+  assert.equal(systems.length, 130);
+  assert.equal(groups.length, 310);
   for (const { handle } of groups) {
     const photo = productCardPhoto({ handle, featuredImage: null });
     assert.ok(photo?.url && existsSync(new URL('../public' + photo.url, import.meta.url)), handle);
@@ -170,4 +170,56 @@ test('An unavailable or incomplete variant list cannot become a priced build', (
   item.variants.pageInfo.hasNextPage = false;
   item.variants.nodes[0].availableForSale = false;
   assert.deepEqual(catalogueSystems([item]), []);
+});
+
+test('Audi, BMW and AMG configurations respect engine, production date and particulate filter', () => {
+  const systems = catalogueSystems(catalogueGroups());
+  const options = (model, key, index = 0) => matchingSystem(systems, model.split('-')[0], model, [key])
+    .preset.sections[index].options.map(o => o.sku);
+  assert.deepEqual(options('audi-r8', 'r8_4s_facelift_with_opf'), ['02AU00803033']);
+  assert.deepEqual(options('audi-r8', 'r8_4s_facelift_without_opf'), ['02AU00803040']);
+  assert.deepEqual(options('bmw-m8', 'f93_years_from_11_2020'), ['02BM11603024']);
+  assert.deepEqual(options('bmw-m8', 'f93_years_07_2019_11_2020'), ['02BM11603012']);
+  assert.deepEqual(options('mercedes-c63', 'c63_w205_without_opf', 1), ['02MB02003030']);
+  assert.deepEqual(options('mercedes-c63', 'c63_w205_with_opf', 1).sort(), ['02MB02003031', '02MB02003032']);
+});
+
+test('Porsche builds separate GT3 racing references, omit included manifolds and resolve Cayenne generations', () => {
+  const systems = catalogueSystems(catalogueGroups());
+  const layout = (id, key) => matchingSystem(systems, 'porsche', 'porsche-' + id, [key]).preset;
+  const gt3 = layout('911', '992_1_gt3');
+  const racing = layout('911', '992_2_gt3');
+  const mufflers = build => build.sections[0].options.filter(o => o.handle.endsWith('rear-muffler'));
+  assert.equal(mufflers(gt3).length, 12);
+  assert.equal(mufflers(racing).length, 6);
+  assert.ok(mufflers(racing).every(o => o.sku.startsWith('LP-02PO08603014-R-')));
+  const choose = sku => selectedParts(gt3, { 'Valved exhaust': sku, Manifolds: '02PO08605013' });
+  assert.equal(choose(mufflers(gt3)[0].sku).length, 2);
+  assert.equal(choose(gt3.sections[0].options.find(o => o.handle.endsWith('complete-exhaust')).sku).length, 1);
+  assert.equal(layout('cayenne', 'e2-1_turbo-s_suv').sections[0].options[0].sku, '02PO01703001');
+  assert.equal(layout('cayenne', 'e2-2_turbo-s_suv').sections[0].options[0].sku, '02PO07703001');
+});
+
+test('The GLE catalyst connection follows the muffler without silently changing the selected SKU', () => {
+  const cats = group('mercedes-gle500-and-amg-gle63-s-sport-catalysts', '02MB09103004', '02MB09103003');
+  cats.variants.nodes.forEach((node, i) => {
+    node.selectedOptions = [{ name: 'Rear muffler', value: i ? 'CAPRISTO' : 'Factory' }];
+  });
+  const [gle] = catalogueSystems([group('02mb09103002', '02MB09103002'), cats]);
+  const choose = (rear, catalyst) => selectedParts(gle.layouts[0], {
+    'Rear muffler': rear, 'Sport catalysts': catalyst,
+  }).map(part => part.sku);
+  assert.deepEqual(choose('stock', '02MB09103004'), ['02MB09103004']);
+  assert.deepEqual(choose('02MB09103002', '02MB09103004'), ['02MB09103002']);
+  assert.deepEqual(choose('02MB09103002', '02MB09103003'), ['02MB09103002', '02MB09103003']);
+});
+
+test('G80 OPF replacement is available only with the original rear exhaust', () => {
+  const m3 = matchingSystem(catalogueSystems(catalogueGroups()), 'bmw', 'bmw-m3', ['g80_m3']).preset;
+  for (const { sku } of m3.sections[0].options) {
+    const parts = selectedParts(m3, { 'Valved exhaust': sku, 'OPF replacement pipes': '02BM07403014' });
+    assert.deepEqual(parts.map(part => part.sku), [sku]);
+  }
+  assert.deepEqual(selectedParts(m3, { 'Valved exhaust': 'stock', 'OPF replacement pipes': '02BM07403014' })
+    .map(part => part.sku), ['02BM07403014']);
 });

@@ -177,7 +177,7 @@ export function versionLayout(system: SystemBuild, versions: string[]) {
     const key = value.split(':').at(-1)!.replaceAll('-', '_');
     return key.startsWith(system.model + '_') ? key.slice(system.model.length + 1) : key;
   });
-  return system.layouts.find(layout => keys.every(key => layout.versions?.includes(key)));
+  return system.layouts.find(layout => keys.every(key => layout.versions?.some(version => version.replaceAll('-', '_') === key)));
 }
 
 // The original illustrated Ferrari systems use short IDs, the catalogue uses full model IDs.
@@ -211,7 +211,16 @@ export function activeSections(layout: Layout, choices: Record<string, string>) 
   const chosen = choices[rear.name];
   const active = chosen === 'stock' ? undefined
     : (rear.options.find(option => option.sku === chosen) ?? rear.options[0])?.sku;
-  return layout.sections.filter(section => !section.includedWith?.some(prefix => active?.startsWith(prefix)));
+  const sections = layout.sections.filter(section => !section.includedWith?.some(prefix => active?.startsWith(prefix)));
+  // GLE sport catalysts use different connections for the two rear mufflers.
+  // A saved selection for the other connection must be explicitly reselected.
+  return sections.map(section => {
+    if (section.options[0]?.handle !== 'capristo-mercedes-gle500-and-amg-gle63-s-sport-catalysts') return section;
+    const connection = active ? 'CAPRISTO' : 'Factory';
+    const options = section.options.filter(part =>
+      part.selectedOptions.some(field => field.name === 'Rear muffler' && field.value === connection));
+    return { ...section, options, requireExactSku: true };
+  }).filter(section => section.options.length);
 }
 
 export function selectedParts(layout: Layout, choices: Record<string, string>) {
