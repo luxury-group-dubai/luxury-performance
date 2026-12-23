@@ -14,11 +14,11 @@ export function needsTiming(line: CartLine) {
     (line.merchandise.requiresShipping && line.merchandise.currentlyNotInStock);
 }
 
-// A cart may contain multiple rows for a SKU, for example with and without installation.
+// Only units sold from stock count against current inventory. The same SKU can
+// also have a separate, already acknowledged supplier-order line.
 export async function checkoutLines(lines: CartLine[], available: (line: CartLine) => Promise<number>) {
-  if (lines.some(needsTiming)) return lines;
   const totals = new Map<string, number>();
-  const physical = lines.filter(line => line.merchandise.requiresShipping);
+  const physical = lines.filter(line => line.merchandise.requiresShipping && !isSpecial(line.attributes));
   for (const { merchandise: { id }, quantity } of physical) totals.set(id, (totals.get(id) ?? 0) + quantity);
   const unique = new Map(physical.map(line => [line.merchandise.id, line]));
   const short = new Set<string>();
@@ -26,7 +26,14 @@ export async function checkoutLines(lines: CartLine[], available: (line: CartLin
     const stock = line.merchandise.availableForSale ? await available(line) : 0;
     if (!Number.isFinite(stock) || stock < totals.get(id)!) short.add(id);
   }));
-  return lines.map(line => short.has(line.merchandise.id) ? { ...line, confirmTiming: true } : line);
+  return lines.map(line => !isSpecial(line.attributes) && short.has(line.merchandise.id) ? { ...line, confirmTiming: true } : line);
+}
+
+export function checkoutIssue(lines: CartLine[]) {
+  const unavailable = lines.find(line => !line.merchandise.availableForSale);
+  if (unavailable) return `${unavailable.merchandise.product.title} is no longer available. Remove it to continue.`;
+  const changed = lines.find(line => needsTiming(line) && !isSpecial(line.attributes));
+  if (changed) return `Stock changed for ${changed.merchandise.product.title}. Remove it and add it again to review availability.`;
 }
 
 export function deliveryRequest(lines: CartLine[]) {

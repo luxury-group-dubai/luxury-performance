@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkoutLines, needsTiming, deliveryRequest } from '../lib/shop/order-policy.ts';
+import { checkoutLines, checkoutIssue, needsTiming, deliveryRequest } from '../lib/shop/order-policy.ts';
 
 const part = {
   quantity: 1, attributes: [],
@@ -12,12 +12,24 @@ const supplier = { ...part, attributes:[{key:'_lxp_fulfillment',value:'special_o
 const service = { ...part, attributes:[{key:'_installation_for',value:'group'}],
   merchandise:{...part.merchandise, requiresShipping:false, currentlyNotInStock:true} };
 
-test('Supplier items gate checkout even in mixed carts and after restocking', async () => {
+test('Acknowledged supplier orders keep the timing notice and can check out alone or with stocked items', async () => {
   for (const rows of [[supplier], [part,supplier], [supplier,service]]) {
-    assert.ok((await checkoutLines(rows, async () => 99)).some(needsTiming));
+    const checked = await checkoutLines(rows, async () => 1);
+    assert.ok(checked.some(needsTiming));
+    assert.equal(checkoutIssue(checked), undefined);
   }
+  const backordered = {...supplier, merchandise:{...supplier.merchandise, currentlyNotInStock:true}};
+  assert.equal(checkoutIssue(await checkoutLines([backordered], async () => 0)), undefined);
   assert.ok(needsTiming({...part,attributes:[{key:'Order type',value:'Special order — supplier lead time applies'}]}));
   assert.ok(needsTiming({...part,merchandise:{...part.merchandise,currentlyNotInStock:true}}));
+});
+
+test('Special orders never bypass stock checks for other units or unavailable products', async () => {
+  const checked = await checkoutLines([part, supplier], async () => 0);
+  assert.match(checkoutIssue(checked), /Stock changed/);
+  assert.equal(checked[1].confirmTiming, undefined);
+  assert.match(checkoutIssue([{...supplier, merchandise:{...supplier.merchandise,availableForSale:false}}]), /no longer available/);
+  assert.equal(checkoutIssue(await checkoutLines([part, service], async () => 1)), undefined);
 });
 
 test('Verify total physical quantity by variant and fail closed when stock changes', async () => {
