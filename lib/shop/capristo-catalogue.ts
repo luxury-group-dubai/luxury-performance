@@ -6,7 +6,7 @@ import { capristoVariantCards, versionedCapristoHandles } from './capristo-varia
 import { builderHandles, pistaTips } from './capristo-ferrari-builder';
 import { configuredGroups, consolidatedCapristoCards, ferrariGroups } from './capristo-product-groups';
 import { getCatalog, getProduct, storefront } from './storefront';
-import { catalogueSystemHandles, catalogueSystems, type SystemProduct } from './capristo-catalogue-builder';
+import { catalogueSystemHandles, catalogueSystems, hasPublishedSplitExhaust, type SystemProduct } from './capristo-catalogue-builder';
 import { variantAvailability } from './vehicle-parts';
 import type { CatalogProduct, Product } from './types';
 
@@ -33,7 +33,8 @@ function loadDrafts(key: string, pending: string[]) {
 const getDrafts = cache(async () => {
   if (process.env.NODE_ENV !== 'development') return [];
   const published = new Set((await getCatalog()).map(product => product.handle));
-  const pending = handles.filter(handle => !published.has(handle));
+  // Don't hide orderable exhausts behind a preview-only combined listing.
+  const pending = handles.filter(handle => !published.has(handle) && !hasPublishedSplitExhaust(handle, published));
   if (!pending.length) return [];
   const key = pending.join(',');
   const previous = preview.capristoSnapshot;

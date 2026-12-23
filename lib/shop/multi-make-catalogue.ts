@@ -78,6 +78,10 @@ function capristoVersions(part: CatalogProduct, make: string, model: string) {
     return Array.from(choices, ([key, name]) => ({ key, version: ferrari308Versions.get(key) ?? name }));
   }
   return fits.map(fit => {
+    if (make === 'aston_martin' && model === 'vantage_v12') {
+      const years = /^vantage_v12_years_(\d{4})_(\d{4})$/.exec(fit.key);
+      if (years) return { ...fit, version: years[1] + '–' + years[2] };
+    }
     if (make === 'ferrari' && fit.key === '488_gts') return { key: '488_spider', version: 'Spider' };
     if (make === 'ferrari' && fit.key === '488_pista_488') return { key: '488_pista', version: 'Pista' };
     if (fit.key === '12cilindri_12cilindri' || fit.key === 'roma_roma') return { key: fit.key, version: 'Coupé' };

@@ -550,14 +550,17 @@ function CatalogueAssembly({ system, sections, selected }: { system: SystemBuild
 
 function SystemOptions({ system, initial, filter, preset, version }: { system: SystemBuild; initial?: SavedBuild; filter?: string; preset?: Layout; version: string }) {
   const is296 = system.model === '296';
+  const has296Kit = is296 && !preset;
+  const useCatalogue = system.catalogue || (is296 && !!preset);
   const [layout, setLayout] = useState<Layout>(() =>
-    system.layouts.find(item => item.name === initial?.layout) ?? preset ?? system.layouts[is296 ? 1 : 0]);
+    preset ?? system.layouts.find(item => item.name === initial?.layout && !(is296 && item.versions))
+      ?? system.layouts[is296 ? 1 : 0]);
   const [choices, setChoices] = useState<Record<string, string>>(initial?.choices ?? {});
   function update296(next: ReturnType<Controls296['change']>) {
     setLayout(next.layout);
     setChoices(next.choices);
   }
-  const controls296 = is296 ? ferrari296Controls(system, layout, choices) : undefined;
+  const controls296 = has296Kit ? ferrari296Controls(system, layout, choices) : undefined;
   const parts = selectedParts(layout, choices);
   const sections = activeSections(layout, choices);
   const stock = sections.filter(section => !parts.some(part => part.title === section.name)).map(section => section.name);
@@ -566,7 +569,7 @@ function SystemOptions({ system, initial, filter, preset, version }: { system: S
   const selected = parts.map(part => {
     const image = capristoPartPhoto(part.handle, part.sku) ?? part.image
       ?? (part === puro?.cats ? purosanguePhotos.catalysts : undefined);
-    const title = !system.catalogue && part.detail === 'Replacement pipes' && part.title !== 'Complete exhaust' ? 'Downpipes' : part.title;
+    const title = !useCatalogue && part.detail === 'Replacement pipes' && part.title !== 'Complete exhaust' ? 'Downpipes' : part.title;
     return { ...part, title, image };
   });
   function rememberSelection() {
@@ -576,7 +579,7 @@ function SystemOptions({ system, initial, filter, preset, version }: { system: S
   }
   return <>
     <div className={s.buildRange}>
-      {system.catalogue ? <CatalogueAssembly system={system} sections={sections} selected={selected} />
+      {useCatalogue ? <CatalogueAssembly system={system} sections={sections} selected={selected} />
         : controls296 ? <Ferrari296Assembly controls={controls296} /> : puro ? <PurosangueAssembly build={puro} />
         : layout.versions && system.model !== '812' ? <V8Assembly model={system.model} layout={layout} selected={selected} />
         : <FerrariAssembly model={system.model} selected={selected} />}
@@ -624,11 +627,13 @@ export function CapristoSystem({ parts, systems, versions }: { parts: SystemPart
   const match = make ? matchingSystem(systems, make, params.get('model') ?? '', params.getAll('version')) : null;
   const modelFilter = match?.model;
   const labels = versions.filter(option => modelFilter && params.getAll('version').includes(option.slug)).map(option => option.name);
-  const version = labels.length ? ' · ' + labels.join(' / ') : '';
   const preset = match?.preset;
   const [saved, setSaved] = useState<SavedBuild>();
   const restored = saved?.filter === modelFilter && (!preset || preset.name === saved?.layout) ? saved : undefined;
   const current = systems.find(item => item.model === (modelFilter ?? restored?.model));
+  const version = current?.model === '296'
+    ? ' ' + (preset?.name ?? (labels.join(' / ') || 'GTB / GTS'))
+    : labels.length ? ' · ' + labels.join(' / ') : '';
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(modelKey);

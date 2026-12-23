@@ -263,6 +263,26 @@ test('Purosangue keeps each midpipe and package on one exact variant and prices 
   }
 });
 
+test('296 Speciale offers individual pipes and catalysts only, even with saved GTB kit choices', () => {
+  const replacement = { ...product('02fe13803017', '10700'), availableForSale: true };
+  const systems = ferrariSystems([...ferrariCards, replacement], builtGroups);
+  const match = (...versions) => matchingSystem(systems, 'ferrari', 'ferrari-296', versions);
+  const { preset } = match('296_speciale');
+  assert.equal(match('ferrari-296:296_speciale').preset, preset);
+  assert.equal(match('296_gtb', '296_gts').preset, undefined);
+  assert.equal(match('296_speciale', '296_gtb'), null);
+  assert.equal(match('296_speciale_a'), null);
+  assert.equal(systemFinder(systems).supports('ferrari', 'ferrari-296', ['296_speciale']), true);
+  const skus = ['02FE13803023', '02FE13803002', '02FE13803017'];
+  assert.deepEqual(preset.sections.map(s => s.options.map(o => o.sku)), [skus, ['02FE13803012']]);
+  for (const choice of ['stock', ...skus]) {
+    const parts = selectedParts(preset, { Catalysts: choice,
+      'Complete exhaust': 'LP-02FE13803026-BCA-BRZ', 'Valved GPF replacement pipes': '02FE13803012' });
+    assert.deepEqual(parts.map(o => o.sku), [choice, '02FE13803012'].filter(s => s !== 'stock'));
+    if (choice === '02FE13803017') assert.equal(partsTotal(parts).amount, '11950');
+  }
+});
+
 test('296 twin tailpipes select a single matching kit and keep the previous component choices', () => {
   const system = structuredClone(builds.find(b => b.model === '296'));
   const [kit, separate] = system.layouts;
