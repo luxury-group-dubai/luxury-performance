@@ -7,10 +7,20 @@ test('only removes selected vehicle context on CAPRISTO cards', () => {
   assert.equal(title(name), name);
   assert.equal(title(name, 'Ferrari'), '296 Complete Exhaust System');
   assert.equal(title(name, 'Ferrari', '296'), 'Complete Exhaust System');
-  assert.equal(title('Carbon Rear Spoiler for Ferrari 296', 'Ferrari'), 'Carbon Rear Spoiler for 296');
+  assert.equal(title('Carbon Rear Spoiler for Ferrari 296', 'Ferrari'), '296 Carbon Rear Spoiler');
   assert.equal(title('GPF Replacement Pipes with Electric Flaps for Ferrari 296', 'Ferrari', '296'), 'Valved GPF Replacement Pipes');
   assert.equal(title('Ferrari 12Cilindri Midpipes', 'Ferrari', '12cilindri'), 'Midpipes');
   assert.equal(title('Universal Remote Control', 'Universal'), 'Universal Remote Control');
+});
+
+test('moves vehicle names before long part descriptions and keeps installation notes', () => {
+  const exhaust = 'Exhaust System with Bypass Valves and Metal Heat Shield for Lamborghini Temerario';
+  assert.equal(title(exhaust, undefined, undefined, 'Lamborghini'), 'Lamborghini Temerario Valved Exhaust with Metal Heat Shield');
+  assert.equal(title(exhaust, 'Lamborghini'), 'Temerario Valved Exhaust with Metal Heat Shield');
+  assert.equal(title(exhaust, 'Lamborghini', 'Temerario'), 'Valved Exhaust with Metal Heat Shield');
+  assert.equal(title('Exhaust System for Lamborghini Aventador (for OEM valve control)', 'Lamborghini'),
+    'Aventador Exhaust System (for OEM valve control)');
+  assert.equal(title('X-Pipe for Ferrari 812, F12', 'Ferrari'), '812, F12 X-Pipe');
 });
 
 test('preserves shared fitment, trim and installation constraints', () => {

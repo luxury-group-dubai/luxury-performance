@@ -180,16 +180,27 @@ export function versionLayout(system: SystemBuild, versions: string[]) {
   return system.layouts.find(layout => keys.every(key => layout.versions?.includes(key)));
 }
 
-// The finder uses make-prefixed model IDs. Only the Ferrari builders use short IDs.
+// The original illustrated Ferrari systems use short IDs, the catalogue uses full model IDs.
 export function matchingSystem(systems: SystemBuild[], make: string, model: string, versions: string[]) {
   if (!model.startsWith(make + '-')) return null;
   if (model === 'ferrari-12cilindri') return { model: '12cilindri' };
-  const key = make === 'ferrari' ? model.slice(make.length + 1) : model;
-  const system = systems.find(item => item.model === key);
-  if (!system || (key === '296' && versions.some(value => value.endsWith('speciale')))) return null;
+  const system = systems.find(item => item.model === model || (make === 'ferrari' && 'ferrari-' + item.model === model));
+  if (!system || (system.model === '296' && versions.some(value => value.endsWith('speciale')))) return null;
   const preset = versionLayout(system, versions);
   if (versions.length && !preset && system.layouts.some(layout => layout.versions)) return null;
-  return { model: key, preset };
+  return { model: system.model, preset };
+}
+
+export function systemFinder(systems: SystemBuild[], current?: SystemBuild) {
+  const id = (system?: SystemBuild) => system?.catalogue ? system.model : 'ferrari-' + (system?.model ?? '12cilindri');
+  const models = new Set([id(), ...systems.map(id)]);
+  return {
+    model: id(current),
+    models,
+    makes: new Set(Array.from(models, model => model.split('-')[0])),
+    supports: (make: string, model: string, versions: string[]) =>
+      !!matchingSystem(systems, make, model, versions),
+  };
 }
 
 export function activeSections(layout: Layout, choices: Record<string, string>) {

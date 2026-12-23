@@ -9,6 +9,14 @@
   .anchor { right:max(16px,env(safe-area-inset-right)); bottom:calc(18px + env(safe-area-inset-bottom,0px)); }
   .launcher { width:56px; height:56px; }
 }
+@media(max-width:700px) {
+  :global(body:has([data-catalogue-brand="capristo"])) .anchor {
+    right:max(16px,env(safe-area-inset-right));
+    bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  }
+  :global(body:has([data-catalogue-brand="capristo"])) .launcher { width:44px; height:44px; }
+  :global(body:has([data-catalogue-brand="capristo"])) .launcher > svg { width:38px; height:38px; }
+}
 
 /* The button becomes the panel; keep its anchor for the reverse transition. */
 .launcher[data-open=true],:global(body:has([data-lxp-chat])) .launcher { visibility:hidden; pointer-events:none; }

@@ -443,7 +443,22 @@ test('CAPRISTO filters preserve body, production and OPF restrictions in the rem
   assert.equal(match('audi-r8-type-4s-valved-exhaust', 'r8_4s_facelift_with_opf'), '02AU00803033');
 });
 
-import { matchingSystem } from '../lib/shop/capristo-ferrari-builder.ts';
+import { matchingSystem, systemFinder } from '../lib/shop/capristo-ferrari-builder.ts';
+
+test('Builder choices follow the available systems, including the standalone 12Cilindri', () => {
+  const corvette = { catalogue: true, model: 'chevrolet-corvette', layouts: [{ versions: ['corvette_c6_z06'] }] };
+  const systems = [corvette, { model: '296', layouts: [{ name: 'Complete system' }] }];
+  const finder = systemFinder(systems, corvette);
+  assert.equal(finder.model, 'chevrolet-corvette');
+  assert.deepEqual(finder.makes, new Set(['ferrari', 'chevrolet']));
+  assert.deepEqual(finder.models, new Set(['ferrari-12cilindri', 'ferrari-296', 'chevrolet-corvette']));
+  assert.equal(finder.supports('ferrari', 'ferrari-296', ['296_gtb']), true);
+  assert.equal(finder.supports('ferrari', 'ferrari-296', ['296_speciale']), false);
+  assert.equal(finder.supports('chevrolet', finder.model, ['chevrolet-corvette:corvette_c6_z06']), true);
+  assert.equal(finder.supports('chevrolet', finder.model, ['corvette_c7_z06']), false);
+  assert.equal(systemFinder([]).model, 'ferrari-12cilindri');
+  assert.deepEqual(systemFinder([]).models, new Set(['ferrari-12cilindri']));
+});
 
 test('The CAPRISTO finder never substitutes a different car or a conflicting layout', () => {
   const pista = { name: 'Pista', versions: ['pista', 'pista_spider'] };

@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, X } from '@/components/icons';
 import { MoneyAmount } from '@/components/shop/money-amount';
+import type { SystemRequest } from '@/lib/shop/capristo-system';
 import type { Cart, CartLine, CartReply, OrderPlan } from '@/lib/shop/types';
 import { installationFor } from '@/lib/shop/installation';
 import { deliveryRequest, needsTiming } from '@/lib/shop/order-policy';
@@ -16,7 +17,7 @@ import { readAnalyticsConsent } from '@/lib/analytics-consent';
 import styles from './cart-drawer.module.css';
 import stockStyles from './stock-status.module.css';
 type AddRequest={handle:string;variantId:string;quantity:number;title:string;variantTitle:string;confirmSpecial?:number;installation?:boolean;parentLineId?:string};
-type Context={add:(request:AddRequest)=>Promise<void>;open:()=>void;busy:boolean;count:number};
+type Context={addSystem:(system:SystemRequest,confirmedSkus:string[])=>Promise<string[] | undefined>;add:(request:AddRequest)=>Promise<void>;open:()=>void;busy:boolean;count:number};
 const CartContext=createContext<Context|null>(null);
 
 function trackCartAddition(reply: CartReply, variantId: string) {
@@ -79,6 +80,7 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
   const image = merchandise.image ?? product.featuredImage;
   const serviceLine = installationFor(line);
   const specialOrder = needsTiming(line);
+  const system = line.attributes.find(attribute => attribute.key === '_lxp_system')?.value;
 
   return (
     <li className={styles.item}>
@@ -86,8 +88,9 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
         {image && <img src={image.url} alt="" loading="lazy" />}
       </div>
       <div className={styles.itemDetails}>
-        <h3><Link href={`/products/${product.handle}`} onClick={onClose}>{product.title}</Link></h3>
+        <h3><Link href={`/products/${product.handle}` + (system ? '?variant=' + merchandise.id.split('/').pop() : '')} onClick={onClose}>{product.title}</Link></h3>
         {merchandise.title !== 'Default Title' && <p className={styles.variant}>{merchandise.title}</p>}
+        {system && <p className={styles.variant}>{system}</p>}
         {serviceLine ? (
           <span className={`shop-stock ${styles.installationStatus}`}>Installation</span>
         ) : (
@@ -134,7 +137,7 @@ export function CartProvider({children}:{children:ReactNode}){
  function show(el:HTMLDialogElement|null){if(el&&!el.open){lockScroll();openDialog(el);}}
  function close(el:HTMLDialogElement|null){if(!el)return;el.classList.add('shop-closing');setTimeout(()=>{el.close();el.classList.remove('shop-closing');unlockScroll();},220);}
  useEffect(()=>{fetch('/api/cart').then(r=>r.json()).then((d:CartReply)=>{if(d.cart)setCart(d.cart);}).catch(()=>{});return ()=>{if(lock.current){document.documentElement.style.overflow=lock.current.overflow;document.body.style.paddingRight=lock.current.paddingRight;}};},[]);
- async function call(body:Record<string,unknown>){const r=await fetch('/api/cart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d:CartReply=await r.json();if(d.cart!==undefined)setCart(d.cart);if(d.message)throw new Error(d.message);if(!r.ok&&!d.confirmation)throw new Error('Please try again.');if(d.warnings?.length)setError(d.warnings.map(w=>w.message).join(' '));return d;}
+ async function call(body:Record<string,unknown>){const r=await fetch('/api/cart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d:CartReply=await r.json();if(d.cart!==undefined)setCart(d.cart);if(d.message)throw new Error(d.message);if(!r.ok&&!d.confirmation&&!d.systemConfirmation)throw new Error('Please try again.');if(d.warnings?.length)setError(d.warnings.map(w=>w.message).join(' '));return d;}
  async function add(request: AddRequest) {
   if (active.current) return;
   active.current = true;
@@ -159,6 +162,21 @@ export function CartProvider({children}:{children:ReactNode}){
    setBusy(false);
   }
  }
+ async function addSystem(system: SystemRequest, confirmedSkus: string[]) {
+  if (active.current) throw new Error('Your cart is updating. Please try again.');
+  active.current = true;
+  setBusy(true);
+  setError('');
+  try {
+   const reply = await call({ action: 'add-system', system, confirmedSkus });
+   if (reply.systemConfirmation) return reply.systemConfirmation;
+   if (!reply.cart) throw new Error('Could not update your cart. Please try again.');
+   for (const id of reply.addedVariantIds ?? []) trackCartAddition({ ...reply, addedQuantity: 1 }, id);
+  } finally {
+   active.current = false;
+   setBusy(false);
+  }
+ }
  async function update(lineId:string,quantity:number){if(active.current)return;active.current=true;setBusy(true);setError('');try{await call({action:'update',lineId,quantity});}catch(e){setError(e instanceof Error?e.message:'Could not update your cart.');}finally{active.current=false;setBusy(false);}}
  async function setInstallation(lineId:string,enabled:boolean){if(active.current)return;active.current=true;setBusy(true);setError('');try{await call({action:'installation',lineId,enabled});}catch(e){setError(e instanceof Error?e.message:'Could not update installation.');}finally{active.current=false;setBusy(false);}}
  async function checkout(){if(active.current)return;active.current=true;setBusy(true);setError('');try{const d=await call({action:'checkout'});if(d.cart?.checkoutUrl&&d.cart.totalQuantity)location.assign(d.cart.checkoutUrl);else throw new Error('Your cart is empty.');}catch(e){setError(e instanceof Error?e.message:'Could not open checkout.');active.current=false;setBusy(false);}}
@@ -166,7 +184,7 @@ export function CartProvider({children}:{children:ReactNode}){
  const confirmTiming = cart?.lines.nodes.some(needsTiming);
  const mixed = confirmTiming && cart?.lines.nodes.some(line => line.merchandise.requiresShipping && !needsTiming(line));
  const closeCart = () => close(drawer.current);
- return <CartContext.Provider value={{add,open:()=>show(drawer.current),busy,count}}>{children}
+ return <CartContext.Provider value={{add,addSystem,open:()=>show(drawer.current),busy,count}}>{children}
   <dialog
    ref={drawer}
    className={`shop-drawer ${styles.drawer}`}

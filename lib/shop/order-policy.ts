@@ -1,4 +1,4 @@
-import type { CartLine } from './types';
+import type { CartLine, Variant } from './types';
 
 export function allocateOrder(stock: number, quantity: number, inCart: number) {
   const stocked = Math.min(quantity, Math.max(0, stock - inCart));
@@ -33,12 +33,38 @@ export function deliveryRequest(lines: CartLine[]) {
   const parts = lines.filter(line => !line.attributes.some(attr => attr.key === '_installation_for'));
   return [
     'Hello Luxury Performance, could you confirm availability and the delivery time for my cart before I pay? Please include supplier lead time, preparation in Dubai and delivery to me.',
-    ...parts.map(({ merchandise: item, quantity, installation }) => [
+    ...parts.map(({ merchandise: item, quantity, installation, attributes }) => [
       quantity + ' × ' + item.product.title,
+      attributes.find(attr => attr.key === '_lxp_system')?.value,
       item.sku && 'Part number: ' + item.sku,
       item.title !== 'Default Title' && item.title,
       installation?.included && 'Installation requested in Dubai',
       'https://www.luxuryperformance.com/products/' + item.product.handle + '?variant=' + item.id.split('/').pop(),
     ].filter(Boolean).join('\n')),
   ].join('\n\n');
+}
+
+export function planAddition(lines: CartLine[], variant: Variant,
+  stock: { tracked: boolean; quantity: number; policy: string }, quantity: number, used: boolean) {
+  const matching = lines.filter(line => line.merchandise.id === variant.id);
+  const inCart = matching.reduce((n, line) => n + (isSpecial(line.attributes) ? 0 : line.quantity), 0);
+  const stockOnly = stock.policy === 'deny' || used;
+  const plan = allocateOrder(stock.tracked ? Math.max(0, stock.quantity) : 0, quantity, inCart);
+  const exceedsStock = stockOnly && stock.tracked && matching.reduce((n, line) => n + line.quantity, 0) + quantity > stock.quantity;
+  const needsNotice = !stockOnly && variant.requiresShipping && plan.special > 0;
+  return { matching, plan, exceedsStock, needsNotice };
+}
+
+export function orderLines(merchandiseId: string, quantity: number, group: string,
+  { plan, needsNotice }: ReturnType<typeof planAddition>, configuration?: string) {
+  const attributes = [{ key: '_lxp_installation_group', value: group }];
+  if (configuration) attributes.push({ key: '_lxp_system', value: configuration });
+  if (!needsNotice) return [{ merchandiseId, quantity, attributes }];
+  return [
+    ...(plan.stocked ? [{ merchandiseId, quantity: plan.stocked, attributes }] : []),
+    { merchandiseId, quantity: plan.special, attributes: [...attributes,
+      { key: 'Order type', value: 'Special order — supplier lead time applies' },
+      { key: '_lxp_fulfillment', value: 'special_order' },
+    ] },
+  ];
 }
