@@ -1,21 +1,21 @@
 .mark[data-brand-artwork] { width: clamp(185px, 22vw, 340px); max-width: 100%; height: auto; justify-content: flex-start; }
 .mark[data-brand-artwork] img { width: 100%; height: auto; }
-:global(body):has(.capristoHero) :global(.site-header) { box-shadow: none; }
-header > .capristoHero {
+:global(body):has(.finderHero) :global(.site-header) { box-shadow: none; }
+header > .finderHero {
   background: #111214;
   display: grid;
   grid-template-rows: auto 1fr;
   align-items: center;
   min-height: min(25vw, 444px);
 }
-.capristoHero .heroPhoto {
+.finderHero .heroPhoto {
   mask-image: linear-gradient(90deg, transparent 2%, #0002 11%, #000a 24%, #000 38%);
 }
-.capristoHero .heroPhoto::after {
+.finderHero .heroPhoto::after {
   background: linear-gradient(transparent 76%, #111214);
 }
 @media (min-width: 701px) {
-  .capristoHero .heroCopy { width: 43%; }
+  .finderHero .heroCopy { width: 43%; }
 }
 .vehicles { scroll-margin-top: var(--site-header-height); --brand-card-height: clamp(150px, 14vw, 265px); }
 .vehicles > h2 { margin-bottom: clamp(16px, 1.5vw, 28px); }
@@ -23,6 +23,10 @@ header > .capristoHero {
 .editorial.editorial { --upgrade-heading-size: var(--brand-heading); }
 .editorial > section:first-child { padding-block: clamp(38px, 4vw, 72px); }
 .editorial section h2[id] { font-size: var(--brand-heading); line-height: 1.1; letter-spacing: -.035em; }
+.editorial [id="gintani-guide"] { text-wrap: balance; }
+@media (min-width: 701px) and (max-width: 820px) {
+  .editorial [aria-labelledby="gintani-guide"] { grid-template-columns: 1.15fr 1fr; }
+}
 @media (min-width: 761px) {
   /* Give each transition one gap, allowing for the centred copy beside the exhausts. */
   .editorial[data-partner="capristo"] > [id="capristo-journal"] { padding-bottom: 0; }
@@ -34,16 +38,16 @@ header > .capristoHero {
   .vehicles li a > span:last-child { font-size: clamp(10px, 2.9vw, 14px); }
 }
 @media (max-width: 700px) {
-  main:has(.capristoHero), main:has(.capristoHero) + :global(.site-footer) {
+  main:has(.finderHero), main:has(.finderHero) + :global(.site-footer) {
     --gutter: clamp(16px, 4.6vw, 24px);
   }
   .heroPhoto.heroPhoto:not([data-cutout]) img { transform: none; }
-  .capristoHero { --photo-height: clamp(172px, 54vw, 300px); }
-  .capristoHero .heroPhoto {
+  .finderHero { --photo-height: clamp(172px, 54vw, 300px); }
+  .finderHero .heroPhoto {
     height: var(--photo-height);
     mask-image: linear-gradient(transparent, #000 24%);
   }
-  .capristoHero .heroCopy {
+  .finderHero .heroCopy {
     padding-bottom: var(--photo-height);
   }
 }

@@ -1,6 +1,7 @@
 .mark[data-brand-artwork] { width: clamp(190px, 21vw, 360px); height: auto; justify-content: flex-start; }
 .mark[data-brand-artwork] img { width: 100%; height: auto; }
 .catalogue { color-scheme: light; }
+.catalogue[data-vehicle-finder] { scroll-margin-top: var(--site-header-height); }
 .group { padding: clamp(32px, 3.4vw, 64px) var(--gutter) 0; }
 .group h2 {
   font-size: var(--brand-heading);
