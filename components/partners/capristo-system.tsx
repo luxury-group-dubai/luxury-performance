@@ -272,9 +272,9 @@ function Summary({ model, selected, total, rememberSelection, stock }: {
         <div className={s.total}>System total <MoneyAmount price={total} /></div>
         <p>{stock.length > 0 && <>Keeping stock: {stock.join(', ')}. </>}Installation is separate.</p>
         {special.length > 0 && <p role="status" className={s.notice}>
-          <strong>Special order</strong>
-          {special.length === selected.length ? 'Your selection' : selected.filter(part => special.includes(part.sku)).map(part => part.title).join(', ')}
-          {' '}requires supplier lead time. You can check timing with us on WhatsApp.
+          <strong>Quantity exceeds stock</strong>
+          Your cart already includes all available stock for {selected.filter(part => special.includes(part.sku)).map(part => part.title).join(', ')}.
+          {' '}Additional units will be special ordered and take longer to arrive.
         </p>}
         {error && <p role="alert" className={s.notice}>{error}</p>}
         <div className={s.reviewActions}>
