@@ -136,7 +136,7 @@ export function CartProvider({children}:{children:ReactNode}){
  function unlockScroll(){if(drawer.current?.open||prompt.current?.open||!lock.current)return;document.documentElement.style.overflow=lock.current.overflow;document.body.style.paddingRight=lock.current.paddingRight;lock.current=null;}
  function show(el:HTMLDialogElement|null){if(el&&!el.open){lockScroll();openDialog(el);}}
  function close(el:HTMLDialogElement|null){if(!el)return;el.classList.add('shop-closing');setTimeout(()=>{el.close();el.classList.remove('shop-closing');unlockScroll();},220);}
- useEffect(()=>{fetch('/api/cart').then(r=>r.json()).then((d:CartReply)=>{if(d.cart)setCart(d.cart);}).catch(()=>{});return ()=>{if(lock.current){document.documentElement.style.overflow=lock.current.overflow;document.body.style.paddingRight=lock.current.paddingRight;}};},[]);
+ useEffect(()=>{fetch('/api/cart').then(r=>r.json()).then((d:CartReply & {restore?:boolean})=>{if(d.cart)setCart(d.cart);if(d.restore)return call({action:'restore'}).catch(error=>setError(error.message));}).catch(()=>{});return ()=>{if(lock.current){document.documentElement.style.overflow=lock.current.overflow;document.body.style.paddingRight=lock.current.paddingRight;}};},[]);
  async function call(body:Record<string,unknown>){const r=await fetch('/api/cart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d:CartReply=await r.json();if(d.cart!==undefined)setCart(d.cart);if(d.message)throw new Error(d.message);if(!r.ok&&!d.confirmation&&!d.systemConfirmation)throw new Error('Please try again.');if(d.warnings?.length)setError(d.warnings.map(w=>w.message).join(' '));return d;}
  async function add(request: AddRequest) {
   if (active.current) return;
