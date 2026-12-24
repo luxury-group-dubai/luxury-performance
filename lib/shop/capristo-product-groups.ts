@@ -255,7 +255,7 @@ export function capristoSourceHandles(group: typeof configuredGroups[number]): s
 }
 
 // Only suppress a source if its replacement is present in this catalogue.
-// Direct links and existing cart lines still resolve against the original product.
+// Retired product links and cart lines use the frozen variant map in capristo-retired.
 export function consolidatedCapristoCards<T extends { handle: string }>(cards: T[]): T[] {
   const handles = new Set(cards.map(card => card.handle));
   const replaced = new Set(configuredGroups.filter(group => handles.has(group.handle))

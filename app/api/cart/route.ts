@@ -6,6 +6,7 @@ import { planAddition, orderLines, checkoutLines, checkoutIssue } from '@/lib/sh
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
 import { validSystem, systemVariant } from '@/lib/shop/capristo-system';
+import { capristoCartUpdates, currentCapristoPart } from '@/lib/shop/capristo-retired';
 import type { Cart } from '@/lib/shop/types';
 const cookieName='lxp_shop_cart';
 const locks = new Map<string, Promise<void>>();
@@ -18,7 +19,15 @@ async function visible(cart: Cart | null, checked = false) {
   return { totalQuantity, cost, lines, checkoutUrl: checked ? cart.checkoutUrl : undefined };
 }
 async function readCart(){const id=(await cookies()).get(cookieName)?.value;if(!id)return null;return (await storefront<{cart:Cart|null}>(CART_QUERY,{id},true)).cart;}
-export async function GET(){try{return Response.json({cart:await visible(await readCart())},{headers:{'Cache-Control':'no-store'}});}catch{return Response.json({message:'Your cart could not load. Please try again.'},{status:503});}}
+export async function GET() {
+  try {
+    const cart = await readCart();
+    const restore = cart && !cart.lines.pageInfo.hasNextPage && capristoCartUpdates(cart.lines.nodes).length > 0;
+    return Response.json({ cart: await visible(cart), restore: restore || undefined }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    return Response.json({ message: 'Your cart could not load. Please try again.' }, { status: 503 });
+  }
+}
 type MutationResult={cart:Cart|null;userErrors:{message:string}[];warnings:{message:string}[]};
 async function mutate(query:string,variables:Record<string,unknown>){const data=await storefront<Record<string,MutationResult>>(query,variables,true);const result=Object.values(data)[0];if(result.userErrors.length)throw new Error(result.userErrors.map(e=>e.message).join(' '));if(!result.cart)throw new Error('Could not update your cart. Please try again.');return result;}
 export async function POST(request:Request){
@@ -29,6 +38,19 @@ export async function POST(request:Request){
     try {
       let cart=await readCart();
       if(cart?.lines.pageInfo.hasNextPage)return Response.json({message:'Please complete your current order before adding more items.'},{status:400});
+      // Shopify can change line IDs when merchandise changes. Restore on a
+      // same-origin POST, and let the customer review changes before checkout.
+      if (cart && (body.action === 'restore' || body.action === 'checkout')) {
+        const updates = capristoCartUpdates(cart.lines.nodes);
+        if (updates.length) {
+          const result = await mutate(CART_UPDATE, { cartId: cart.id, lines: updates });
+          const restored = await visible(result.cart);
+          if (body.action === 'checkout' || result.warnings?.length || restored?.totalQuantity !== cart.totalQuantity)
+            return Response.json({ cart: restored, message: 'Please review your updated CAPRISTO parts before checkout.' }, { status: 409 });
+          return Response.json({ cart: restored });
+        }
+      }
+      if (body.action === 'restore') return Response.json({ cart: await visible(cart) });
       if(body.action==='checkout'){
         if(cart?.lines.nodes.some(l=>installationFor(l) && l.quantity!==parentQuantity(cart!.lines.nodes,installationFor(l)!))) return Response.json({message:'Please remove and re-add installation so it matches your exhaust quantity.'},{status:409});
         if (!cart?.totalQuantity) return Response.json({cart: null});
@@ -83,8 +105,10 @@ export async function POST(request:Request){
 
         // Check the entire build before issuing a single Shopify mutation.
         const checked = await Promise.all(system.parts.map(async part => {
-          const product = await getProduct(part.handle, true);
-          const variant = product && systemVariant(product, part);
+          const current = currentCapristoPart(part.handle, part.variantId);
+          if (!current) return null;
+          const product = await getProduct(current.handle, true);
+          const variant = product && systemVariant(product, { ...part, ...current });
           if (!product || !variant || installationHandles.includes(product.handle)) return null;
           const stock = await getVariantStock(product, variant);
           if (!stock) throw new Error('Stock could not be checked. Please try again.');
@@ -112,7 +136,9 @@ export async function POST(request:Request){
         return Response.json({ cart: await visible(result.cart), warnings, addedVariantIds });
       }
       if(body.action!=='add'||typeof body.handle!=='string'||typeof body.variantId!=='string'||!Number.isInteger(body.quantity)||Number(body.quantity)<1||Number(body.quantity)>99)return Response.json({message:'Choose a valid product and quantity.'},{status:400});
-      const product=await getProduct(body.handle,true), variant=product?.variants.nodes.find(v=>v.id===body.variantId);
+      const current = currentCapristoPart(body.handle, body.variantId);
+      if (!current) return Response.json({ message: 'Please reselect this configuration.' }, { status: 409 });
+      const product=await getProduct(current.handle,true), variant=product?.variants.nodes.find(v=>v.id===current.variantId);
       if(!product||!variant||!variant.availableForSale)return Response.json({message:'This option is no longer available.'},{status:409});
       if(installationHandles.includes(product.handle))return Response.json({message:'Add installation through its matching exhaust.'},{status:400});
       const stock=await getVariantStock(product,variant);
