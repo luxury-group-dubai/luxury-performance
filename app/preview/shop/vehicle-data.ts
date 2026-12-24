@@ -1,9 +1,9 @@
 import { verifiedProductApplications } from '@/lib/shop/product-applications';
-import { shopBrandHref, shopPathFilters, supplierVehicleHref } from '@/lib/shop/routes';
+import { productModelHref, shopBrandHref, supplierVehicleHref } from '@/lib/shop/routes';
 import { brandMenu } from '@/lib/shop-navigation';
 import { filterProducts, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
 import { novitecModelFamily, novitecModelName, novitecModelPickerCover, novitecShopProfile } from '@/lib/shop/novitec-models';
-import { hasNovitecProgramme, novitecListedVariants } from '@/lib/shop/novitec-variants';
+import { novitecListedVariants } from '@/lib/shop/novitec-variants';
 import type { CatalogProduct } from '@/lib/shop/types';
 import { vehicleModelKey, type VehicleBrand, type VehicleChoice, type VehicleChoices } from './vehicle-navigation';
 import { brandMakes, brandVehicleName, prepareBrandCatalogue } from './brand-catalogue';
@@ -52,11 +52,7 @@ export function productFitmentNavigation(product: CatalogProduct, fitmentHtml = 
       if (supplier === 'techart' && (make.key !== 'porsche' || !['911', 'cayenne'].includes(model.slug))) return [];
       const choice = (model.variants ?? [model]).flatMap(option => option.brands).find(brand => brand.slug === supplier);
       if (!choice) return [];
-      const scope = shopPathFilters(choice.href);
-      if (!scope.make || !scope.model) return [];
-      const href = supplier === 'novitec' && hasNovitecProgramme(scope.make, scope.model)
-        ? supplierVehicleHref(supplier, scope.make, scope.model)
-        : shopBrandHref(supplier, { make: scope.make, model: scope.model });
+      const href = productModelHref(supplier, make.key, model.slug);
       return [{ href, name: `${make.name} ${(make.key === 'bmw' ? model.name.replace(/(\d)I$/, '$1i') : model.name)}` }];
     });
   });

@@ -1,6 +1,5 @@
 import { defaultSocialImage } from '@/lib/social-images';
 import { ProductRelated } from '@/components/shop/product-related';
-import { Suspense } from 'react';
 import { ProductModelLinks } from '@/components/shop/product-model-links';
 import { productFitmentNavigation } from '@/app/preview/shop/vehicle-data';
 import { huracanProductSkus, huracanVersion, matchesHuracanSku } from '@/lib/shop/novitec-huracan-fitment';
@@ -11,7 +10,6 @@ import type { Metadata } from 'next';
 import { r8DraftHandles, r8ReplacementPipesHandle, r8ReplacementPipesTitle } from '@/lib/shop/capristo-r8';
 import { capristoFitment } from '@/lib/shop/capristo-fitment';
 import { capristoProductGroups } from '@/lib/shop/capristo-product-groups';
-import { shopBrandHref } from '@/lib/shop/routes';
 import { audiC8ExhaustHandle } from '@/lib/shop/capristo-audi-exhaust';
 import { jaguarExhaustHandles } from '@/lib/shop/jaguar-exhausts';
 import { getCapristoDraftExhausts, getFiDraft } from '@/lib/shop/capristo-exhausts-preview';
@@ -67,15 +65,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
     ? scopedVariants.find(item => configurations?.[item.id]?.fitment.some(key =>
       context.fit ? key === context.fit : capristoFitment(key, context.make!, context.model!)?.generation === context.generation))
     : undefined;
-  const previewPath = draft ? draft.vendor === 'FI Exhaust' ? '/brands/fi-exhaust' : newGroup ? shopBrandHref('capristo', newGroup)
-    : groupedR8 ? '/shop/capristo/audi/r8'
-    : handle === audiC8ExhaustHandle ? '/shop/capristo/audi/rs6' : '/shop/capristo/jaguar/f-type' : undefined;
+  const previewPath = draft ? (draft.vendor === 'FI Exhaust' ? '/brands/fi-exhaust' : '/brands/capristo') : undefined;
   const { makes, models } = live ? productFitmentNavigation(p, detailsContent?.fitment?.primaryHtml) : { makes: [], models: [] };
   return <>
     {!draft && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />}
     <ProductDetail key={selectedHuracan ? `${p.id}-${selectedHuracan.name}` : p.id} product={product}
-      fitmentLinks={models.length ? <Suspense fallback={null}><ProductModelLinks product={p} models={models} /></Suspense> : undefined}
-      vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
+      fitmentLinks={models.length ? <ProductModelLinks models={models} /> : undefined}
+      vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom, models)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}
       configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}
       previewLabel={draft ? 'Catalogue preview' : undefined}>

@@ -1,3 +1,5 @@
+import { catalogueSource } from '@/lib/shop/product-return';
+
 export const featuredReturnHref = '/#featured-products';
 export const collectiblesReturnHref = '/#collectibles';
 const pendingKey = 'lxp:product-return';
@@ -41,10 +43,8 @@ export function featuredPosition(href = featuredReturnHref): { slug: string; lef
 }
 
 function shopPath(value: unknown): value is string {
-  if (typeof value === 'string' && /^\/collectibles(?:[?#]|$)/.test(value) && !value.includes('\\')) return true;
   if (value === featuredReturnHref || value === collectiblesReturnHref) return true;
-  return typeof value === 'string' && !value.includes('\\') &&
-    (/^\/(?:in-stock|search|brands\/(?:valvetronic|capristo|gintani|fi-exhaust)|brands\/techart(?:\/(?:911|cayenne))?|brands\/novitec(?:\/(?:ferrari|mclaren|rolls-royce)(?:\/[a-z0-9-]+){0,2}|\/lamborghini(?:\/[a-z0-9-]+){0,3})?)(?:[?#]|$)/.test(value) || /^\/categories\/[a-z0-9-]+(?:[?#]|$)/.test(value) || /^\/shop(?:[/?#]|$)/.test(value) || /^\/vehicles(?:\/[a-z0-9-]+){1,3}(?:[?#]|$)/.test(value));
+  return typeof value === 'string' && !value.includes('\\') && catalogueSource(value.split(/[?#]/, 1)[0]);
 }
 
 export function rememberProductReturn(handle: string, fallback?: string) {

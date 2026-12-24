@@ -1,9 +1,13 @@
 import type { CatalogProduct } from './types';
 import { filterProducts, label, supplierOf, suppliers, tagsFor, type Filters } from './taxonomy';
-import { novitecHuracanContext, vehicleBackLabel, shopBrandHref, shopPathFilters, vehicleBrowseHref } from './routes';
+import { novitecHuracanContext, vehicleBackLabel, productModelHref, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
+import { catalogueSource } from './product-return';
+import { isUsedPart } from './used-parts';
+import { normalizeNovitecFilters } from './novitec-variants';
 import { categoryPages, inShopCategory } from './category-pages';
 import { prepareBrandCatalogue } from '@/app/preview/shop/brand-catalogue';
 import { gintaniModelOptions, vehicleParts } from './vehicle-parts';
+import { techartTrimSlug } from './techart-routes';
 import { techartSelection, vehicleBodyMatch } from './techart-fitment';
 import { huracanVersion } from './novitec-huracan-fitment';
 import { lxpCategoryBySlug, lxpCategoryOf, lxpCategoryScope } from './lxp-categories';
@@ -18,7 +22,7 @@ export function sameSiteShopReferrer(referrer: string | null, host: string | nul
   if (!referrer || !host || !URL.canParse(referrer)) return;
   const url = new URL(referrer);
   if (url.host !== host || !['https:', 'http:'].includes(url.protocol)) return;
-  if (url.pathname !== '/collectibles' && url.pathname !== '/in-stock' && !url.pathname.startsWith('/shop/') && !vehicleBackLabel(url.pathname) && !categoryAt(url.pathname)) return;
+  if (!catalogueSource(url.pathname) && !url.pathname.startsWith('/shop/')) return;
   return url.pathname + url.search;
 }
 
@@ -38,27 +42,43 @@ export function matchingContext(product: CatalogProduct, from?: string): Filters
   return { ...filters, ...Object.fromEntries(['category', 'sort', 'page'].flatMap(key => url.searchParams.get(key) ? [[key, url.searchParams.get(key)!]] : [])) };
 }
 
-export function productBreadcrumbs(product: CatalogProduct, from?: string): ProductCrumb[] {
+export function productBreadcrumbs(product: CatalogProduct, from?: string, verifiedModels?: { name: string; href: string }[]): ProductCrumb[] {
   const brand = supplierOf(product);
   if (brand === 'collectibles') return [{ label: 'Home', href: '/' }, { label: 'LXP Collectibles', href: '/collectibles' }];
-  const crumbs: ProductCrumb[] = [{ label: 'SHOP', href: '/shop' }, { label: suppliers.find(item => item.slug === brand)?.name || product.vendor, href: shopBrandHref(brand) }];
+  if (brand === 'urban' || brand === 'oem') return [{ label: 'SHOP', href: '/shop' }];
+  const crumbs: ProductCrumb[] = [{ label: 'SHOP', href: '/shop' }, { label: suppliers.find(item => item.slug === brand)?.name || product.vendor, href: '/brands/' + brand }];
+  if (verifiedModels) {
+    if (verifiedModels.length === 1) {
+      const [model] = verifiedModels;
+      crumbs.push({ label: model.name, href: model.href });
+    }
+    return crumbs;
+  }
   const context = matchingContext(product, from);
   const makes = tagsFor(product, 'make'), models = tagsFor(product, 'model');
   const filters = context || (makes.length === 1 && models.length === 1 ? { brand, make: makes[0], model: models[0] } : undefined);
   if (filters?.make && filters.model) {
-    const base = { make: filters.make, model: filters.model };
-    if (brand !== 'techart') crumbs.push({ label: label(filters.make), href: shopBrandHref(brand, { make: filters.make }) });
-    crumbs.push({ label: label(filters.model), href: shopBrandHref(brand, base) });
-
+    const { make, model } = filters;
+    const family = normalizeNovitecFilters({ brand, make, model }).model ?? model;
+    if (brand !== 'techart') crumbs.push({ label: label(make), href: vehicleBrowseHref(make) });
+    crumbs.push({ label: label(family), href: productModelHref(brand, make, family) });
   }
   return crumbs;
 }
 
-export function productBackLink(product: CatalogProduct, from?: string): ProductCrumb {
+export function productBackLink(product: CatalogProduct, from?: string, models?: { name: string; href: string }[]): ProductCrumb {
   if (product.handle === 'obd-killer-pro') return { label: 'Back to OBD Killer', href: '/tuning/obd-killer' };
+  if (typeof from !== 'string') from = undefined;
   if (from && from.length <= 1800 && !/[\\#]/.test(from)) {
     if (/^\/in-stock(?:\?|$)/.test(from)) return { label: 'Back to in stock', href: from };
-    const category = categoryAt(from.split('?')[0]);
+    const path = from.split('?')[0];
+    if (path === '/shop' || path === '/search') return { label: path === '/shop' ? 'Back to shop' : 'Back to results', href: from };
+    const brand = supplierOf(product);
+    if (path.startsWith('/brands/') && catalogueSource(path) && path.split('/')[2] === brand) {
+      const name = suppliers.find(item => item.slug === brand)?.name ?? product.vendor;
+      return { label: 'Back to ' + name, href: from };
+    }
+    const category = categoryAt(path);
     if (category && inShopCategory(product, category.slug)) {
       const make = new URL(from, 'https://www.luxuryperformance.com').searchParams.get('make');
       if (!make || tagsFor(product, 'make').includes(make)) return { label: 'Back to results', href: from };
@@ -96,17 +116,43 @@ export function productBackLink(product: CatalogProduct, from?: string): Product
     if (scope.make && !scope.model &&
         filterProducts([product], { brand: 'capristo', make: scope.make }).length &&
         (!url.searchParams.has('upgrade') || upgrade?.slug === lxpCategoryOf(product).slug)) {
-      return { label: `Back to ${label(scope.make)} models`, href: url.pathname + url.search };
+      const query = new URLSearchParams({ make: scope.make });
+      if (upgrade) query.set('upgrade', upgrade.slug);
+      return { label: 'Back to ' + label(scope.make) + ' parts', href: '/brands/capristo?' + query + '#parts' };
     }
   }
   if (supplierOf(product) === 'collectibles') {
     const href = from && /^\/collectibles(?:\?|$)/.test(from) && !from.includes('\\') ? from : '/collectibles';
     return { label: 'Back to Collectibles', href };
   }
+  const brand = supplierOf(product);
+  if (isUsedPart(product) || brand === 'urban') return { label: 'Back to in stock', href: '/in-stock' };
+  if (brand === 'oem') return { label: 'Back to shop', href: '/shop' };
+
+  // Old shared links can have a verified /shop/... context. Translate the
+  // selection, but never point the shopper back at the retired picker.
   const context = matchingContext(product, from);
-  const huracan = context && huracanVersion(context);
-  if (huracan) return { label: `Back to ${huracan.name} parts`, href: shopBrandHref('novitec', context) };
-  const crumbs = productBreadcrumbs(product, from);
+  if (context?.make && context.model) {
+    const { make, model, body, submodel, upgrade, sort, page } = context;
+    const href = brand === 'novitec' ? supplierVehicleHref(brand, make, model, body, upgrade, submodel)
+      : productModelHref(brand, make, model);
+    const url = new URL(href, 'https://www.luxuryperformance.com');
+    if (upgrade) url.searchParams.set('upgrade', upgrade);
+    else if (context.category) {
+      const category = lxpCategoryOf(product);
+      if (category.supplierCategories.includes(context.category)) url.searchParams.set('upgrade', category.slug);
+    }
+    if (sort) url.searchParams.set('sort', sort);
+    if (page) url.searchParams.set('page', page);
+    if (brand === 'techart') {
+      if (context.generation) url.searchParams.set('generation', context.generation.replaceAll('_', '-'));
+      if (context.fit) url.searchParams.set('version', techartTrimSlug(context.fit));
+      if (body) url.searchParams.set('body_style', body);
+    }
+    const name = huracanVersion(context)?.name ?? label(model);
+    return { label: 'Back to ' + name + ' parts', href: url.pathname + url.search };
+  }
+  const crumbs = productBreadcrumbs(product, undefined, models);
   const destination = crumbs.at(-1)!;
-  return { label: `Back to ${destination.label === 'SHOP' ? 'shop' : destination.label + ' parts'}`, href: context ? shopBrandHref(supplierOf(product), context) : destination.href };
+  return { label: 'Back to ' + destination.label + (crumbs.length > 2 ? ' parts' : ''), href: destination.href };
 }

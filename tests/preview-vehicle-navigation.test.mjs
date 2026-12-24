@@ -401,18 +401,18 @@ test('Valvetronic keeps verified Huracán versions scoped and a single BMW exhau
 test('fitment shelves resolve the verified Valvetronic application and the directory’s supplier alias', () => {
   const m550i = listing('bmw-g30-m550i-valved-sport-exhaust-system', 'Valvetronic Designs', 'bmw', 'g30');
   assert.deepEqual(productFitmentNavigation(m550i).models, [
-    { href: '/shop/valvetronic/bmw/m550i', name: 'BMW M550i' },
+    { href: '/vehicles/bmw/m550i?supplier=valvetronic', name: 'BMW M550i' },
   ]);
   const capristo = listing('capristo-tt-rs', 'CAPRISTO', 'audi', 'tt_rs');
-  assert.equal(productFitmentNavigation(capristo).models[0].href, '/shop/capristo/audi/tt-rs');
+  assert.equal(productFitmentNavigation(capristo).models[0].href, '/vehicles/audi/tt-rs?supplier=capristo');
 });
 
 test('a multi-model TECHART product links each supported application once; unmatched and ambiguous tags do not create shelves', () => {
   const doorProjectors = listing('projectors', 'TECHART', 'porsche', '911',
     ['model_cayenne', 'fit_992_2', 'fit_992_2_carrera', 'fit_e3_1', 'fit_e3_2']);
   assert.deepEqual(productFitmentNavigation(doorProjectors).models, [
-    { name: 'Porsche 911', href: '/shop/techart/porsche/911' },
-    { name: 'Porsche Cayenne', href: '/shop/techart/porsche/cayenne' },
+    { name: 'Porsche 911', href: '/brands/techart/911' },
+    { name: 'Porsche Cayenne', href: '/brands/techart/cayenne' },
   ]);
   const wrongModel = listing('kit', 'TECHART', 'porsche', '911', ['model_cayenne', 'fit_992_2']);
   assert.deepEqual(productFitmentNavigation(wrongModel).models.map(item => item.name), ['Porsche 911']);
