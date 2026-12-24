@@ -59,6 +59,14 @@ export function supplierVehicleHref(supplier: string, make: string, model: strin
   return href + (href.includes('?') ? '&' : '?') + 'supplier=' + encodeURIComponent(supplier);
 }
 
+// Product links use the same catalogue as the vehicle and brand finders.
+export function productModelHref(brand: string, make: string, model: string) {
+  if (brand === 'techart' && make === 'porsche' && ['911', 'cayenne'].includes(model)) {
+    return '/brands/techart/' + model;
+  }
+  return supplierVehicleHref(brand, make, model);
+}
+
 export function withShopUpgrade(href: string, upgrade?: string) {
   if (!upgrade) return href;
   const [path, query] = href.split('?');

@@ -250,16 +250,16 @@ test('the product back link retains a verified upgrade category', () => {
   const product = { handle: 'lexus-exhaust', vendor: 'Valvetronic Designs', title: 'Lexus valved exhaust system', productType: 'Exhaust', tags: ['make_lexus', 'model_lc_500'] };
   const from = '/shop/valvetronic/lexus/lc-500?upgrade=performance-and-exhausts&page=2';
   assert.equal(productHref(product.handle, from), '/products/lexus-exhaust');
-  assert.equal(productBackLink(product, from).href, from);
+  assert.equal(productBackLink(product, from).href, '/vehicles/lexus/lc-500?supplier=valvetronic&upgrade=performance-and-exhausts&page=2');
   assert.equal(productBackLink(product, '/shop/brands/lexus/upgrades/exhausts').href, '/vehicles/lexus?upgrade=performance-and-exhausts');
-  assert.equal(productBackLink(product, from.replace('performance-and-exhausts', 'wheels')).href, '/shop/valvetronic/lexus/lc-500');
+  assert.equal(productBackLink(product, from.replace('performance-and-exhausts', 'wheels')).href, '/vehicles/lexus/lc-500?supplier=valvetronic');
 });
 const hood = {handle:'techart-aero-engine-hood-for-porsche-cayenne-e3-2',title:'TECHART Aero Engine Hood',vendor:'TECHART',productType:'Aerodynamics',tags:['car_make_porsche','car_model_cayenne','fit_e3_2_turbo_e_hybrid'],priceRange:{minVariantPrice:{amount:'100',currencyCode:'AED'}}};
 test('product breadcrumbs preserve verified vehicle context and exact final shop filters',()=>{
   const from='/shop/techart/porsche/cayenne/e3-2/turbo-e-hybrid/suv?category=Aerodynamics&sort=price-up';
   const crumbs=productBreadcrumbs(hood,from);
   assert.deepEqual(crumbs.map(c=>c.label),['SHOP','TECHART','Cayenne']);
-  assert.equal(productBackLink(hood,from).href,from);
+  assert.equal(productBackLink(hood,from).href,'/brands/techart/cayenne?upgrade=body-kits-and-aero&sort=price-up&generation=e3-2&version=turbo-e-hybrid&body_style=suv');
   assert.equal(productBackLink(hood,from).label,'Back to Cayenne parts');
 });
 test('direct, unrelated and untrusted product contexts use broader breadcrumbs',()=>{
@@ -272,14 +272,14 @@ test('multi-model products do not invent a vehicle on direct visits',()=>{
   assert.deepEqual(productBreadcrumbs({...hood,tags:[...hood.tags,'car_model_911']}).map(c=>c.label),['SHOP','TECHART']);
 });
 
-test('direct product back links use the broad model shop',()=>{
-  assert.equal(productBackLink(hood).href,'/shop/techart/porsche/cayenne');
+test('direct product back links use the current TECHART catalogue',()=>{
+  assert.equal(productBackLink(hood).href,'/brands/techart/cayenne');
 });
 
 test('clean product links retain a verified shop referrer for Back', () => {
   const host = 'www.luxuryperformance.com';
   const from = '/shop/techart/porsche/cayenne/e3-2/turbo-e-hybrid/suv?category=Aerodynamics';
-  assert.equal(productBackLink(hood, sameSiteShopReferrer(`https://${host}${from}`, host)).href, from);
+  assert.equal(productBackLink(hood, sameSiteShopReferrer(`https://${host}${from}`, host)).href, '/brands/techart/cayenne?upgrade=body-kits-and-aero&generation=e3-2&version=turbo-e-hybrid&body_style=suv');
   for (const referrer of [null, 'invalid', `https://other.example${from}`, `https://${host}.other.example${from}`, `https://${host}/contact`, `ftp://${host}${from}`]) {
     assert.equal(sameSiteShopReferrer(referrer, host), undefined, referrer);
   }
@@ -445,7 +445,7 @@ test('Huracán listings and options require positive fitment at SKU level', () =
   assert.equal(matchesHuracanSku(['L4 222 10 + L4 222 BR'], 'L4-222-10 + L4 222 BR'), true);
   assert.equal(matchesHuracanSku(['L4 222 10 + L4 222 BR'], 'L4 222 10'), false);
   const destination = shopBrandHref('novitec', { ...evo, submodel: 'rwd' });
-  assert.equal(productBackLink(badge, destination).href, destination);
+  assert.equal(productBackLink(badge, destination).href, '/brands/novitec/lamborghini/huracan/evo/rwd');
 });
 
 const { ferrariParts, ferrariCardCopy, coupeParts, coupeCardCopy, variantAvailability } = load(resolve(root, 'lib/shop/vehicle-parts.ts'));
@@ -701,7 +701,7 @@ test('old upgrade paths retain campaign tracking, TECHART selections and stock g
   const path = '/in-stock?stock_group=used&make=ferrari';
   assert.equal(sameSiteShopReferrer('https://example.com' + path, 'example.com'), path);
   assert.equal(productBackLink({ handle: 'used-part' }, path).href, path);
-  assert.equal(sameSiteShopReferrer('https://example.com/brands/novitec', 'example.com'), undefined);
+  assert.equal(sameSiteShopReferrer('https://example.com/brands/novitec', 'example.com'), '/brands/novitec');
 });
 
 test('NOVITEC vehicle links preserve supplier and category without changing unfiltered destinations', () => {
@@ -818,5 +818,42 @@ test('NOVITEC Rolls-Royce redirects only published models and versions and keeps
   assert.equal(paths.size, 14);
   for (const suffix of ['ghost/series-i', 'spectre/series-ii', 'ghost/ii?fit=unknown', 'unknown']) {
     assert.equal(migrated('/shop/novitec/rolls-royce/' + suffix), undefined);
+  }
+});
+
+test('direct FI Exhaust links and saved catalogue visits return to current pages', () => {
+  const { productFitmentNavigation } = load(resolve(root, 'app/preview/shop/vehicle-data.ts'));
+  const { catalogueSource } = load(resolve(root, 'lib/shop/product-return.ts'));
+  const item = { vendor: 'FI Exhaust', title: 'Ferrari 296 GTB/GTS', productType: 'Exhaust',
+    handle: 'fi-exhaust-ferrari-296-gtb-gts-fr-296-cboe', tags: ['fi-2026','fi_application_86','make_ferrari','model_296'] };
+  const { models } = productFitmentNavigation(item);
+  const model = '/vehicles/ferrari/296?supplier=fi-exhaust';
+  assert.deepEqual(models, [{ name: 'Ferrari 296', href: model }]);
+  assert.equal(productBackLink(item, undefined, models).href, model);
+  assert.equal(productBackLink(item, '/shop/fi-exhaust/ferrari/296', models).href, model);
+  assert.equal(productBackLink(item, undefined, []).href, '/brands/fi-exhaust');
+  assert.equal(productBackLink(item, undefined, [...models, ...models]).href, '/brands/fi-exhaust');
+  for (const path of ['/shop/fi-exhaust/ferrari/296','/shop/capristo','/shop/techart/porsche/911','//example.com']) {
+    assert.equal(catalogueSource(path), false);
+  }
+  const host = 'www.luxuryperformance.com';
+  for (const path of ['/shop?supplier=fi-exhaust&page=2', '/brands/fi-exhaust?make=ferrari&model=ferrari-296-gtb-gts&sort=price-up', '/search?q=296']) {
+    const ref = sameSiteShopReferrer('https://' + host + path, host);
+    assert.equal(productBackLink(item, ref, models).href, path);
+  }
+});
+
+test('saved browser history for an obsolete shop picker cannot override the product fallback', () => {
+  const { productReturnForEntry } = load(resolve(root, 'components/shop/product-navigation.ts'));
+  const entry = {handle: 'example', href: '/shop/capristo/ferrari/296'};
+  globalThis.window = {history: {state: {__lxpProductReturn: entry}}};
+  try {
+    assert.equal(productReturnForEntry(entry.handle), undefined);
+    for (const href of ['/brands/capristo?make=ferrari&model=ferrari-296#parts', '/#featured-products', '/vehicles/ferrari/296?version=gtb&version=gts#parts']) {
+      entry.href = href;
+      assert.equal(productReturnForEntry(entry.handle), href);
+    }
+  } finally {
+    delete globalThis.window;
   }
 });
