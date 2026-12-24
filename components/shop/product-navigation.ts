@@ -32,12 +32,23 @@ function returnPosition(href: string) {
   if (position?.href === href) return position;
 }
 
+// A prefetched route can already contain the fragment when Next appends
+// it on navigation. Restore the exact URL before matching the saved position.
+function normalizeCatalogueHref() {
+  const { pathname, search, hash } = window.location;
+  const anchor = hash.replace(/^(#(?:parts|build-your-system|featured-products|collectibles))\1+$/, '$1');
+  const href = pathname + search + anchor;
+  if (anchor !== hash) window.history.replaceState(window.history.state, '', href);
+  return href;
+}
+
 export function cataloguePosition(): Position | undefined {
-  const position = returnPosition(window.location.pathname + window.location.search + window.location.hash);
+  const position = returnPosition(normalizeCatalogueHref());
   if (Number.isSafeInteger(position?.end) && Number.isFinite(position.scroll)) return position;
 }
 
 export function featuredPosition(href = featuredReturnHref): { slug: string; left: number } | undefined {
+  normalizeCatalogueHref();
   const position = returnPosition(href);
   if (typeof position?.slug === 'string' && Number.isFinite(position.left)) return position;
 }

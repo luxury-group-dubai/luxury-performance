@@ -857,3 +857,27 @@ test('saved browser history for an obsolete shop picker cannot override the prod
     delete globalThis.window;
   }
 });
+
+test('returning to a cached catalogue uses one anchor and preserves the exact history position', () => {
+  const { cataloguePosition } = load(resolve(root, 'components/shop/product-navigation.ts'));
+  const pathname = '/brands/fi-exhaust';
+  const search = '?make=ferrari&model=ferrari-296-gtb-gts&sort=price-up';
+  const saved = { href: pathname + search + '#parts', end: 1, scroll: 988 };
+  const state = { __lxpCataloguePosition: saved };
+  const changes = [];
+  globalThis.window = {
+    location: { pathname, search, hash: '#parts#parts' },
+    history: { state, replaceState: (...args) => changes.push(args) },
+  };
+  try {
+    assert.equal(cataloguePosition(), saved);
+    assert.deepEqual(changes, [[state, '', saved.href]]);
+    window.location.hash = '#parts';
+    assert.equal(cataloguePosition(), saved);
+    window.location.hash = '#parts#other';
+    assert.equal(cataloguePosition(), undefined);
+    assert.equal(changes.length, 1);
+  } finally {
+    delete globalThis.window;
+  }
+});
