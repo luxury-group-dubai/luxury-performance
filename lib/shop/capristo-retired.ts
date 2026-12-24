@@ -425,12 +425,37 @@ export const retiredCapristo: Record<string, [string, Record<string, string>]> =
   'capristo-10la01303026': ["capristo-lamborghini-aventador-sv-rear-muffler",{"67957370028085":"68592780935221"}],
 };
 
+// Earlier standalone SKUs were folded into variants before the group migration.
+export const legacyCapristo: typeof retiredCapristo = {
+  'capristo-02am01803003': ['capristo-02am01803002', { '67957324382261': '67957493923893' }],
+  'capristo-02am05003003': ['capristo-02am05003002', { '67957371535413': '67957494120501' }],
+  'capristo-02fe00403024': ['capristo-ferrari-458-sport-catalysts', { '67957393653813': '68592340369461' }],
+  'capristo-02fe00403026': ['capristo-ferrari-458-sport-catalysts', { '67957392048181': '68592340303925' }],
+  'capristo-02fe02203008': ['capristo-02fe02203009', { '67957391261749': '67957431533621' }],
+  'capristo-02fe04503004': ['capristo-02fe04503005', { '67957391327285': '67957431402549' }],
+  'capristo-02la01403006': ['capristo-02la01403007', { '67957388443701': '67957431664693' }],
+  'capristo-02la06903002': ['capristo-lamborghini-gallardo-sport-catalysts', { '67957391196213': '68592782770229' }],
+  'capristo-02la06903011': ['capristo-lamborghini-gallardo-sport-catalysts', { '67957391589429': '68592782835765' }],
+  'capristo-02mb08503098': ['capristo-02mb08503092', { '67957362196533': '67957431795765' }],
+};
+
 function replacement(handle: string) {
-  return Object.hasOwn(retiredCapristo, handle) ? retiredCapristo[handle] : undefined;
+  if (Object.hasOwn(retiredCapristo, handle)) return retiredCapristo[handle];
+  return Object.hasOwn(legacyCapristo, handle) ? legacyCapristo[handle] : undefined;
 }
+
+const pendingF355 = 'capristo-02fe03003011';
 
 export function capristoRedirect(path: string, params: URLSearchParams) {
   const original = /^\/products\/(capristo-[a-z0-9-]+)\/?$/.exec(path)?.[1];
+  // The unshielded catalyst is pending fitment review. Never substitute a different part.
+  if (original === pendingF355) {
+    const query = new URLSearchParams({ make: 'ferrari', model: 'ferrari-355' });
+    params.forEach((value, key) => {
+      if (key.startsWith('utm_') || ['gclid', 'fbclid', 'msclkid'].includes(key)) query.append(key, value);
+    });
+    return '/brands/capristo?' + query.toString();
+  }
   const entry = original && replacement(original);
   if (!entry) return null;
   const [handle, variants] = entry;
@@ -447,6 +472,7 @@ const prefix = 'gid://shopify/ProductVariant/';
 // A cart must never guess a finish. Only translate an exact handle/ID pair.
 // A standalone build part with no ID is subsequently matched by SKU and price.
 export function currentCapristoPart(handle: string, variantId: string | null) {
+  if (handle === pendingF355) return null;
   const entry = replacement(handle);
   if (!entry) return { handle, variantId };
   const [target, variants] = entry;

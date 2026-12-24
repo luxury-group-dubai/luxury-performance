@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { retiredCapristo, capristoRedirect, currentCapristoPart, capristoCartUpdates } from '../lib/shop/capristo-retired.ts';
+import { retiredCapristo, legacyCapristo, capristoRedirect, currentCapristoPart, capristoCartUpdates } from '../lib/shop/capristo-retired.ts';
 import { capristoSourceHandles, configuredGroups } from '../lib/shop/capristo-product-groups.ts';
 
 test('Every retired listing and original variant goes directly to its final published group', () => {
@@ -23,6 +23,30 @@ test('Every retired listing and original variant goes directly to its final publ
   }
   assert.equal(ids.size, 888);
   assert.equal(capristoRedirect('/products/other', new URLSearchParams()), null);
+});
+
+test('November listings skip intermediate archives and select the exact live SKU', () => {
+  assert.equal(Object.keys(legacyCapristo).length, 10);
+  for (const [old, [handle, variants]] of Object.entries(legacyCapristo)) {
+    assert.ok(!retiredCapristo[old] && !retiredCapristo[handle] && !legacyCapristo[handle]);
+    const [[from, to]] = Object.entries(variants);
+    const path = '/products/' + old;
+    const target = '/products/' + handle + '?variant=' + to;
+    assert.equal(capristoRedirect(path, new URLSearchParams()), target);
+    assert.equal(capristoRedirect(path + '/', new URLSearchParams({ variant: from })), target);
+    assert.deepEqual(currentCapristoPart(old, from), { handle, variantId: to });
+    assert.equal(currentCapristoPart(old, 'unknown'), null);
+  }
+  assert.equal(capristoRedirect('/products/capristo-02fe00403026', new URLSearchParams()),
+    '/products/capristo-ferrari-458-sport-catalysts?variant=68592340303925');
+});
+
+test('The draft F355 catalyst only links to the model catalogue and cannot be ordered', () => {
+  const old = 'capristo-02fe03003011';
+  const params = new URLSearchParams('variant=67957323006005&utm_source=bookmark&make=audi');
+  assert.equal(capristoRedirect('/products/' + old, params),
+    '/brands/capristo?make=ferrari&model=ferrari-355&utm_source=bookmark');
+  assert.equal(currentCapristoPart(old, '67957323006005'), null);
 });
 
 test('Preserve the selected finish, quantities and system attributes without guessing a cart variant', () => {
