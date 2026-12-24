@@ -121,7 +121,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
  return <div className="shop-page shop-product-page">
   <div className="shop-product-layout">
    <div className="shop-topline shop-product-navigation">
-    {(!preview || configurations || (previewPath === '/brands/fi-exhaust' && returnHref)) && backLink ? (backLink.href && <Link className="shop-product-back" href={returnHref ?? backLink.href} onNavigate={() => { if (returnHref) prepareCatalogueReturn(returnHref); }}><ArrowLeft size={14} aria-hidden="true" />{backLabel}</Link>) : <>
+    {(!preview || configurations || (previewPath === '/brands/fi-exhaust' && returnHref)) && backLink ? (backLink.href && <Link className="shop-product-back" href={returnHref ?? backLink.href} prefetch={false} onNavigate={() => { if (returnHref) prepareCatalogueReturn(returnHref); }}><ArrowLeft size={14} aria-hidden="true" />{backLabel}</Link>) : <>
      <Link href={preview ? previewHome : '/shop'}>{preview ? previewLabel : 'The collection'}</Link><span>/</span>
      <Link href={preview ? previewHome : partnerForSupplier(supplierOf(product)) ? `/brands/${supplierOf(product)}` : `/shop?brand=${supplierOf(product)}`}>{product.vendor}</Link><span>/</span><span>{category}</span>
     </>}
