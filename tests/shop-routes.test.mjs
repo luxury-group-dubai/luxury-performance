@@ -444,6 +444,15 @@ test('Huracán listings and options require positive fitment at SKU level', () =
   assert.deepEqual(filterProducts([scoop], { ...evo, body: 'performante', submodel: 'coupe' }), [scoop]);
   assert.equal(matchesHuracanSku(['L4 222 10 + L4 222 BR'], 'L4-222-10 + L4 222 BR'), true);
   assert.equal(matchesHuracanSku(['L4 222 10 + L4 222 BR'], 'L4 222 10'), false);
+  const nl4 = huracanProductSkus({ ...evo, submodel: 'coupe' }, makeProduct('l4-222-55').handle);
+  assert.deepEqual(nl4, ['L4 222 75', 'L4 222 85', 'L4 222 95', 'L4 222 55/65', 'L4 222 55/65 BR', 'L4 222 55/65 PO']);
+  for (const finish of ['BR', 'PO']) {
+    assert.equal(matchesHuracanSku(nl4, 'L4 222 55/65 ' + finish), true);
+    assert.equal(matchesHuracanSku(nl4, 'L4 222 55/65 + L4 222 ' + finish), true);
+    assert.equal(matchesHuracanSku(nl4, 'L4 222 50/60 ' + finish), false);
+  }
+  assert.equal(matchesHuracanSku(['L4 222 55/65 BR'], 'L4 222 55/65 PO'), false);
+  assert.equal(matchesHuracanSku(nl4, 'L4 222 55/65 + L4 333 BR'), false);
   const destination = shopBrandHref('novitec', { ...evo, submodel: 'rwd' });
   assert.equal(productBackLink(badge, destination).href, '/brands/novitec/lamborghini/huracan/evo/rwd');
 });
