@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { VehicleFinder } from '@/app/preview/finder/vehicle-form';
 import { buildVehicleChoices } from '@/app/preview/shop/vehicle-data';
 import { ModelFinder } from '@/app/vehicles/[make]/model-finder';
@@ -128,9 +129,9 @@ export function MarqueCatalogue({ catalog, make }: { catalog: CatalogProduct[]; 
             fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 62vw" />
         </div>
         <nav aria-label="Breadcrumb" className={landing.trail}>
-          <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-          <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
-          <Link href="/brands/novitec">NOVITEC</Link><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/brands/novitec">NOVITEC</IntentLink><ChevronRight size={12} aria-hidden />
           <span aria-current="page">{name}</span>
         </nav>
         <div className={landing.heroCopy + ' ' + s.marqueCopy}>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { FeaturedUpgrades } from '@/app/vehicles/[make]/featured-upgrades';
 import { RelatedArticles } from '@/app/vehicles/[make]/related-articles';
 import { VersionCards } from '@/app/vehicles/[make]/version-cards';
@@ -85,10 +85,10 @@ export default async function Novitec12CilindriOverview() {
           fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 62vw" />
       </div>
       <nav aria-label="Breadcrumb" className={landing.trail}>
-        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands/novitec">NOVITEC</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands/novitec/ferrari">Ferrari</Link><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands/novitec">NOVITEC</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands/novitec/ferrari">Ferrari</IntentLink><ChevronRight size={12} aria-hidden />
         <span aria-current="page">12Cilindri</span>
       </nav>
       <div className={landing.heroCopy}>

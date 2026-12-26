@@ -3,6 +3,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { notFound } from 'next/navigation';
 import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
@@ -106,11 +107,11 @@ function Hero({ page }: { page: PageData }) {
           sizes={body === 'speciale_a' ? '(max-width: 700px) 160vw, 75vw' : '(max-width: 700px) 100vw, 62vw'} />
       </div>}
       <nav aria-label="Breadcrumb" className={landing.trail}>
-        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands/novitec">NOVITEC</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands/novitec/ferrari">Ferrari</Link><ChevronRight size={12} aria-hidden />
-        {body && <><Link href={href(model)}>{family.name}</Link><ChevronRight size={12} aria-hidden /></>}
+        <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands/novitec">NOVITEC</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands/novitec/ferrari">Ferrari</IntentLink><ChevronRight size={12} aria-hidden />
+        {body && <><IntentLink href={href(model)}>{family.name}</IntentLink><ChevronRight size={12} aria-hidden /></>}
         <span aria-current="page">{body ? name.slice(family.name.length).trim() : name}</span>
       </nav>
       <div className={landing.heroCopy + (catalogue ? ' ' + s.heroIntro : '')}>

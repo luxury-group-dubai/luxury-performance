@@ -3,6 +3,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { notFound } from 'next/navigation';
 import { huracanApplications } from '@/app/shop/huracan-applications';
 import { modelCatalogue } from '@/lib/shop/model-catalogue';
@@ -142,12 +143,12 @@ function Hero({ page }: { page: Page }) {
         <Image src={hero} alt={'NOVITEC ' + marque + ' ' + name} fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 62vw" />
       </div>}
       <nav aria-label="Breadcrumb" className={landing.trail} data-deep={!!submodel || undefined}>
-        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands/novitec">NOVITEC</Link><ChevronRight size={12} aria-hidden />
-        <Link href={root}>{marque}</Link><ChevronRight size={12} aria-hidden />
-        {body && <><Link href={href(model)}>{body === 'base' ? 'All ' + family + ' versions' : family}</Link><ChevronRight size={12} aria-hidden /></>}
-        {submodel && <><Link href={href(model, body)}>{group.replace(family + ' ', '')}</Link><ChevronRight size={12} aria-hidden /></>}
+        <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands/novitec">NOVITEC</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href={root}>{marque}</IntentLink><ChevronRight size={12} aria-hidden />
+        {body && <><IntentLink href={href(model)}>{body === 'base' ? 'All ' + family + ' versions' : family}</IntentLink><ChevronRight size={12} aria-hidden /></>}
+        {submodel && <><IntentLink href={href(model, body)}>{group.replace(family + ' ', '')}</IntentLink><ChevronRight size={12} aria-hidden /></>}
         <span aria-current="page">{submodel ? trimName(body, submodel) : body ? name.replace(family + ' ', '') : name}</span>
       </nav>
       <div className={landing.heroCopy + (versions.length ? '' : ' ' + s.heroIntro)}>

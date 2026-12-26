@@ -4,7 +4,7 @@ import { openDialog } from '@/lib/open-dialog';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Menu, Search, ShoppingBag, X } from '@/components/icons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { usePathname } from 'next/navigation';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
 import { HomeLink } from './home-link';
@@ -125,7 +125,7 @@ function Navigation({ pathname }: { pathname: string }) {
   }
   function toggle(value: string) {clearTimeout(delay.current); setPanel(panel === value ? '' : value);}
   const directoryLink = panel === 'Categories'
-    ? <Link className={s.directory} href="/categories">View all categories <ArrowRight size={15}/></Link>
+    ? <IntentLink className={s.directory} href="/categories">View all categories <ArrowRight size={15}/></IntentLink>
     : null;
 
   useLayoutEffect(() => {
@@ -144,7 +144,7 @@ function Navigation({ pathname }: { pathname: string }) {
       : <div className={s.vehicleStatus}>
           {mobile && <button ref={menuBack} onClick={backToMenu}>Back to menu</button>}
           <p role="status">{models ? 'Vehicle list unavailable' : 'Loading vehicles…'}</p>
-          <Link href="/vehicles">View all vehicles <ArrowRight size={15}/></Link>
+          <IntentLink href="/vehicles">View all vehicles <ArrowRight size={15}/></IntentLink>
         </div>)
       : panel === 'By Brand' ? (mobile ? <MobileBrandMenu onBack={backToMenu} backRef={menuBack}/> : <DesktopBrandMenu pathname={pathname}/>)
       : panel === 'Categories' ? <CategoryMenu/>
@@ -178,13 +178,13 @@ function Navigation({ pathname }: { pathname: string }) {
           {navigation.map(title => <button key={title} aria-expanded={panel === title}
             onMouseEnter={e => {if (searchOpen || e.buttons || !matchMedia('(hover:hover)').matches) return; clearTimeout(delay.current); delay.current=setTimeout(()=>setPanel(title),165);}}
             onMouseLeave={()=>clearTimeout(delay.current)} onClick={()=>toggle(title)}>{title} <ChevronDown size={14}/></button>)}
-          <Link href="/news" onMouseEnter={close}>News</Link>
-          <Link href="/about" onMouseEnter={close}>About</Link>
+          <IntentLink href="/news" onMouseEnter={close}>News</IntentLink>
+          <IntentLink href="/about" onMouseEnter={close}>About</IntentLink>
         </nav>
         <div className={s.actions}>
           <HeaderSearch open={searchOpen} onOpen={openSearch} onClose={() => setSearchOpen(false)} />
           <button aria-label={'Cart, ' + cart.count + ' items'} onClick={()=>{close(); cart.open();}}><ShoppingBag/>{cart.count > 0 && <b>{cart.count}</b>}</button>
-          <Link href="/contact">Contact <ArrowUpRight size={15}/></Link>
+          <IntentLink href="/contact">Contact <ArrowUpRight size={15}/></IntentLink>
         </div>
       </div>
       {panel && !mobile && <div className={s.drop} data-lenis-prevent>{contents}</div>}
@@ -223,7 +223,7 @@ function Navigation({ pathname }: { pathname: string }) {
                 ))}
               </nav>
               <nav aria-label="Quick links" className={s.quickLinks}>
-                {siteLinks.map(item => <Link key={item.href} href={item.href}>{item.name}<ArrowUpRight size={16}/></Link>)}
+                {siteLinks.map(item => <IntentLink key={item.href} href={item.href}>{item.name}<ArrowUpRight size={16}/></IntentLink>)}
               </nav>
               <div className={s.mobileContact}>
                 <a className={`button-primary ${s.whatsapp}`} href={contact.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp us (opens in a new tab)">

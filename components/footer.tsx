@@ -2,6 +2,7 @@ import { carMakes } from '@/lib/shop/car-makes';
 import { Phone } from '@/components/icons';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { contact } from '@/lib/content';
 import { partners } from '@/lib/partners';
 import { carBrandPath } from '@/lib/shop/routes';
@@ -62,25 +63,25 @@ export function Footer() {
 
           <div className={styles.sitemap}>
             <FooterGroup title="Discover" className={styles.navigation}>
-              <Link href="/shop">Shop <ActionArrow size={15} /></Link>
-              <Link href="/categories">Categories</Link>
+              <IntentLink href="/shop">Shop <ActionArrow size={15} /></IntentLink>
+              <IntentLink href="/categories">Categories</IntentLink>
               <Link href="/in-stock" prefetch={false}>In stock</Link>
-              <Link href="/tuning">Tuning</Link>
-              <Link href="/about">About</Link>
-              <Link href="/news">News</Link>
-              <Link href="/contact">Contact</Link>
+              <IntentLink href="/tuning">Tuning</IntentLink>
+              <IntentLink href="/about">About</IntentLink>
+              <IntentLink href="/news">News</IntentLink>
+              <IntentLink href="/contact">Contact</IntentLink>
             </FooterGroup>
             <FooterGroup title="Brands">
               {partners.filter(partner => !partner.stockOnly).map(({ slug, name }) => (
                 <Link key={slug} href={`/brands/${slug}`} prefetch={false}>{name}</Link>
               ))}
-              <Link href="/brands" className={styles.all}>All brands <ActionArrow size={14} /></Link>
+              <IntentLink href="/brands" className={styles.all}>All brands <ActionArrow size={14} /></IntentLink>
             </FooterGroup>
             <FooterGroup title="Vehicles" className={styles.brands}>
               {carMakes.map(make => (
                 <Link key={make} href={carBrandPath(make)} prefetch={false}>{label(make)}</Link>
               ))}
-              <Link href="/vehicles" className={styles.all}>All vehicles <ActionArrow size={14} /></Link>
+              <IntentLink href="/vehicles" className={styles.all}>All vehicles <ActionArrow size={14} /></IntentLink>
             </FooterGroup>
             <FooterGroup title="Store policies">
               {policyDefinitions.map(({ slug, label }) => (

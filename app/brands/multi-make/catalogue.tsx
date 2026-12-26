@@ -2,6 +2,7 @@ import { Fragment, Suspense } from 'react';
 import { CapristoFinderProvider } from '@/components/partners/capristo-finder';
 import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
 import { VehicleModelPicture } from '@/components/shop/vehicle-model-cards';
@@ -193,8 +194,8 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
         <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
       </div>
       <nav aria-label="Breadcrumb" className={landing.trail}>
-        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
         <span aria-current="page">{name}</span>
       </nav>
       <div className={landing.heroCopy + ' ' + s.heroCopy}>

@@ -1,12 +1,12 @@
 "use client";
 
-import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import type { ComponentProps } from 'react';
 
-type HomeLinkProps = Omit<ComponentProps<typeof Link>, 'href'>;
+type HomeLinkProps = Omit<ComponentProps<typeof IntentLink>, 'href'>;
 
 export function HomeLink({ onClick, ...props }: HomeLinkProps) {
-  return <Link {...props} href="/" onClick={event => {
+  return <IntentLink {...props} href="/" onClick={event => {
     onClick?.(event);
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || window.location.pathname !== '/') return;
 

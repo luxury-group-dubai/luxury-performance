@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { ArrowLeft, ArrowRight } from '@/components/icons';
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { brandMenu } from '@/lib/shop-navigation';
@@ -125,7 +126,7 @@ export function DesktopBrandMenu({ pathname }: { pathname: string }) {
 }
 
 function BrandDirectoryLink() {
-  return <Link className={s.directory} href="/brands">View all brands <ArrowRight size={15}/></Link>;
+  return <IntentLink className={s.directory} href="/brands">View all brands <ArrowRight size={15}/></IntentLink>;
 }
 
 type Brand = typeof entries[number];

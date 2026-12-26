@@ -2,6 +2,7 @@ import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { ActionLabel } from '@/components/action-label';
@@ -105,11 +106,11 @@ export default async function NovitecVersionPage({ params }: Props) {
             fetchPriority="high" sizes="(max-width: 760px) 100vw, 62vw" />
         </div>
         <nav aria-label="Breadcrumb" className={landing.trail}>
-          <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-          <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
-          <Link href="/brands/novitec">NOVITEC</Link><ChevronRight size={12} aria-hidden />
-          <Link href="/brands/novitec/ferrari">Ferrari</Link><ChevronRight size={12} aria-hidden />
-          <Link href={href()}>12Cilindri</Link><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/brands/novitec">NOVITEC</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/brands/novitec/ferrari">Ferrari</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href={href()}>12Cilindri</IntentLink><ChevronRight size={12} aria-hidden />
           <span aria-current="page">{version.name}</span>
         </nav>
         <div className={landing.heroCopy + ' ' + s.heroIntro}>
