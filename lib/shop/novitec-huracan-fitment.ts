@@ -21,7 +21,8 @@ const versions: Record<string, readonly { key: string; name: string }[]> = {
   ],
 };
 
-// Entries require an exact NOVITEC sub-model listing and a matching 2026 price-sheet SKU.
+// Entries require an exact NOVITEC sub-model listing and a matching price-sheet SKU.
+// Wheel sets use the 2027 paired axle references for each approved design.
 // A group tag or an absent listing does not establish compatibility.
 const skus: Record<string, Record<string, readonly string[]>> = confirmedSkus;
 const normalizeSku = (sku: string) => sku.replace(/[\s-]/g, '').toUpperCase();
