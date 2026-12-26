@@ -831,3 +831,20 @@ test('CAPRISTO Cayenne grouped systems keep E2 phases and E3 downpipe restrictio
   assert.ok(needsCayenneConfirmation('cayenne', parts[2].handle));
   assert.deepEqual(rows(3).map(r => r.generation), ['e3-1']);
 });
+
+test('standard NF12 wheels reach both 12Cilindri versions without opening Spider fitment to other wheels', () => {
+  const { vehicleParts } = load(resolve(root, 'lib/shop/vehicle-parts.ts'));
+  const { lxpCategoryOf } = load(resolve(root, 'lib/shop/lxp-categories.ts'));
+  const wheels = listing('novitec-ferrari-12cilindri-f4-012-10', 'Novitec', 'ferrari', '12cilindri', ['category_wheels'], 'Wheels');
+  const unverified = { ...wheels, handle: 'unverified-12cilindri-wheel' };
+  const [family] = buildVehicleChoices([wheels]).ferrari;
+  assert.deepEqual(family.variants.map(v => v.body).sort(), ['coupe', 'spider']);
+  for (const body of ['coupe', 'spider']) {
+    const [match] = vehicleParts([wheels], 'ferrari', '12cilindri', body);
+    assert.equal(match.handle, wheels.handle);
+    assert.equal(lxpCategoryOf(match).slug, 'wheels');
+    assert.equal(vehicleFinderHref('ferrari', family, body, 'novitec'), '/brands/novitec/ferrari/12cilindri/' + body);
+    assert.equal(vehicleFinderHref('ferrari', family, body), '/vehicles/ferrari/12cilindri?version=' + body);
+  }
+  assert.deepEqual(vehicleParts([unverified], 'ferrari', '12cilindri', 'spider'), []);
+});
