@@ -78,11 +78,7 @@ const getPage = cache(async (slug: string, version?: string) => {
   const build = buildPhotos(model, displayBody);
   const hero = build?.hero ?? (body === 'speciale_a' ? '/images/novitec-ferrari/296-speciale-a-h.webp'
     : novitecShopProfile(model, displayBody)?.src);
-  // N-LARGO has its own widebody programme, outside standard F8 fitment and counts.
-  const nLargo = model === 'f8' && !body
-    ? f8WidebodyParts.filter(part => catalog.some(p => p.handle === part.handle))
-    : [];
-  return { model, body, family, name, intro, hero, versions, parts, build, nLargo };
+  return { model, body, family, name, intro, hero, versions, parts, build };
 });
 
 type PageData = Awaited<ReturnType<typeof getPage>>;
@@ -134,13 +130,6 @@ function Hero({ page }: { page: PageData }) {
   </header>;
 }
 
-// NOVITEC F8 N-LARGO price list, p. 2. Keep each restriction with its own link.
-const f8WidebodyParts = [
-  { handle: 'novitec-n-largo-ducktail-f8', label: 'Ducktail', note: 'Choose Tributo or Spider.' },
-  { handle: 'novitec-n-largo-engine-bonnet-f8', label: 'Engine bonnet', note: 'Tributo only.' },
-  { handle: 'novitec-n-largo-mirrors-f8', label: 'Mirrors', note: 'For cars without surround view or rear radar.' },
-];
-
 function Overview({ page }: { page: PageData }) {
   const { versions, family, model } = page;
   const shared = versions[0].parts.filter(part => versions.every(v => v.parts.some(p => p.id === part.id)));
@@ -152,15 +141,6 @@ function Overview({ page }: { page: PageData }) {
       </div>
       <VersionCards make="ferrari" makeName="Ferrari" model={model} versions={versions.map(v => v.option)} />
     </section>
-    {page.nLargo.length > 0 && <aside className={s.widebody} aria-labelledby="f8-widebody">
-      <h3 id="f8-widebody">F8 N-LARGO parts</h3>
-      <ul>
-        {page.nLargo.map(({ handle, label, note }) => <li key={handle}>
-          <ShopProductLink handle={handle} prefetch={false}>{label}</ShopProductLink>
-          <span>{note}</span>
-        </li>)}
-      </ul>
-    </aside>}
     <FeaturedUpgrades products={shared} make="ferrari" name="Ferrari" model={family.name} />
   </div>;
 }
