@@ -4,6 +4,7 @@ import type { CatalogueFitments } from './catalogue-fitments';
 import { stockThumbnail } from './stock-thumbnails';
 import { stockMakes } from './stock-makes';
 import { isUsedPart } from './used-parts';
+import { approvedWheelOffers } from './used-wheel-offers';
 import { stockCollections, type StockCounts } from './stock-collections';
 import { label, tagsFor } from './taxonomy';
 import { normalizeSearch } from './search';
@@ -31,7 +32,12 @@ export function stockCards(products: StockProduct[], choices: VehicleChoices) {
       }
       return [...names].map(([slug, name]) => ({ slug: make + '-' + slug, name, make }));
     });
-    return { ...product, ...stockThumbnail(product), cardTitle: title, reference, fittedModels, models };
+    // applyWheelOffer already restricts the detail page to the approved offer.
+    // Other cards still need their exact stocked option in the link.
+    const approved = approvedWheelOffers[product.id];
+    const stockedVariantId = approved?.variantId === 'gid://shopify/ProductVariant/' + product.stockedVariantId
+      ? undefined : product.stockedVariantId;
+    return { ...product, ...stockThumbnail(product), stockedVariantId, cardTitle: title, reference, fittedModels, models };
   });
 }
 
