@@ -684,9 +684,33 @@ test('old vehicle paths resolve in one hop without redirecting supplier or produ
   assert.equal(migrated('/shop/brands?upgrade=interior'), '/categories/interior');
   assert.equal(migrated('/shop/brands/ferrari/upgrades/accessories'), '/categories/accessories?make=ferrari');
   for (const path of ['/brands', '/brands/novitec', '/brands/novitec/ferrari/812', '/vehicles', '/vehicles/audi',
-    '/shop/novitec', '/products/gintani-huracan', '/in-stock', '/categories/exhausts', '/partners/novitec/stories/example']) {
+    '/shop/novitec/ferrari/488/n-largo', '/products/gintani-huracan', '/in-stock', '/categories/exhausts', '/partners/novitec/stories/example']) {
     assert.equal(migrated(path), undefined, path);
   }
+});
+
+test('only equivalent shop directories move to the current brand catalogue', () => {
+  const { brandDirectoryPath } = load(resolve(root, 'lib/shop/routes.ts'));
+  const query = '?upgrade=wheels&upgrade=suspension&sort=price-up&page=2&utm_source=mail';
+  for (const suffix of ['novitec', 'novitec/ferrari', 'novitec/lamborghini', 'capristo', 'gintani', 'valvetronic', 'fi-exhaust']) {
+    const [brand, make] = suffix.split('/');
+    const old = '/shop/' + suffix;
+    const target = '/brands/' + suffix;
+    assert.equal(brandDirectoryPath(old), target);
+    assert.equal(migrated(old), target);
+    assert.equal(migrated(old + query), target + query);
+    assert.equal(migrated(target + query), undefined);
+    assert.equal(shopBrandHref(brand, { make }), target);
+    assert.equal(shopBrandHref(brand, { make, sort: 'price-up' }), target + '?sort=price-up');
+    assert.equal(productBackLink({ handle: 'example', vendor: brand.replace('-', ' '), tags: [] }, target + query).href, target + query);
+  }
+  for (const path of ['/shop', '/shop/oem', '/shop/urban', '/shop/capristo/ferrari', '/shop/gintani/porsche/911',
+    '/shop/valvetronic/ferrari/812/gts', '/shop/capristo?view=accessories', '/shop/novitec/ferrari?choose=1',
+    '/shop/valvetronic?category=Exhaust', '/shop/capristo?min_price=1000', '/shop/capristo?fit=992_1_gt3']) {
+    assert.equal(migrated(path), undefined, path);
+  }
+  assert.equal(shopBrandHref('capristo', { view: 'accessories' }), '/shop/capristo?view=accessories');
+  assert.equal(shopPathFilters('/shop/fi-exhaust').brand, 'fi-exhaust');
 });
 
 test('old upgrade paths retain campaign tracking, TECHART selections and stock groups', () => {

@@ -9,7 +9,7 @@ import { suppliers } from '@/lib/shop/taxonomy';
 import { hasNovitecProgramme } from '@/lib/shop/novitec-variants';
 import { lamborghiniVariantFamilies } from '@/lib/shop/novitec-lamborghini-range';
 import { huracanVersions } from '@/lib/shop/novitec-huracan-fitment';
-import { carBrandPath, shopPathFilters, supplierVehicleHref } from '@/lib/shop/routes';
+import { brandDirectoryPath, carBrandPath, shopPathFilters, supplierVehicleHref } from '@/lib/shop/routes';
 import { filterProducts } from '@/lib/shop/taxonomy';
 import { novitecModelKeys, novitecModelPath, novitecProductsForMake } from '@/lib/shop/novitec-models';
 import { newsArticles } from '@/lib/news';
@@ -64,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (filterProducts(products, exact).length) shopRoutes.add(supplierVehicleHref('novitec', 'lamborghini', 'huracan', version.key, undefined, submodel.key));
       }
     }
-    routes.push(...shopRoutes);
+    for (const route of shopRoutes) routes.push(brandDirectoryPath(route) ?? route);
     const lamborghiniModels = novitecModelKeys(novitecProductsForMake(products, 'lamborghini'), 'lamborghini');
     routes.push(...lamborghiniModels.filter(model => Object.hasOwn(lamborghiniVariantFamilies, model)).map(model => novitecModelPath('lamborghini', model)));
     routes.push('/news/archive', '/brands', ...partners.map(p => `/brands/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/brands/novitec/${make}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));

@@ -42,14 +42,14 @@ const props = { selected: 'brands', select() {}, close() {} };
 const render = overrides => renderToStaticMarkup(React.createElement(PreviewShopMenu, { ...props, ...overrides }));
 
 test('shop brands link to shopping or explicitly labelled enquiries', () => {
-  for (const brand of ['novitec', 'capristo', 'valvetronic', 'gintani', 'techart']) {
-    assert(previewShopBrands.find(item => item.artwork === brand).href.startsWith('/shop/'));
-  }
-  for (const brand of ['fi-exhaust', 'liberty-walk']) {
+  for (const brand of ['novitec', 'capristo', 'valvetronic', 'gintani', 'techart', 'fi-exhaust', 'voltrix']) {
     const item = previewShopBrands.find(item => item.artwork === brand);
-    assert(item.href.startsWith('/contact?programme=')); assert.equal(item.note, 'Private enquiry');
+    assert.equal(item.href.split('#')[0], '/brands/' + brand);
+    assert.equal(item.note, undefined);
   }
-  assert.deepEqual(previewShopBrands.filter(item => item.href.startsWith('/brands/')).map(item => item.href), ['/brands/voltrix']);
+  const enquiry = previewShopBrands.find(item => item.artwork === 'liberty-walk');
+  assert.ok(enquiry.href.startsWith('/contact?programme='));
+  assert.equal(enquiry.note, 'Private enquiry');
 });
 test('manufacturer shortcuts preserve the selected make and provide the complete directory', () => {
   for (const item of previewPopularVehicles) {

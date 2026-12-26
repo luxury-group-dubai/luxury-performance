@@ -5,9 +5,6 @@ import { valvetronicVehicles } from '@/lib/shop/valvetronic-fitment';
 import { valvetronicModelKey } from '@/lib/shop/valvetronic-models';
 
 export const previewBrands = ['capristo', 'valvetronic', 'gintani', 'techart'] as const;
-export function previewBrandPath(brand: string) {
-  return `/shop/${brand}`;
-}
 
 // Preview-only repairs for the old import's incomplete and tokenised vehicle tags.
 // Titles supply missing model names; Shopify data is left unchanged.
