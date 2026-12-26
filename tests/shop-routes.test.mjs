@@ -905,3 +905,15 @@ test('returning to a cached catalogue uses one anchor and preserves the exact hi
     delete globalThis.window;
   }
 });
+
+test('only existing unfiltered stock pages get their own canonical URL', () => {
+  const { stockPageMetadata } = load(resolve(root, 'lib/shop/catalogue-pages.ts'));
+  assert.equal(stockPageMetadata({}, 0).filtered, false);
+  assert.deepEqual(stockPageMetadata({ page: '2', utm_source: 'email' }, 25),
+    { filtered: false, suffix: '?page=2', titleSuffix: ' | Page 2' });
+  assert.equal(stockPageMetadata({ page: '2' }, 24).filtered, true);
+  for (const query of [{ page: '3' }, { page: '02' }, { page: ['2','3'] }, { page: '0' }, { page: '2', sort: 'newest' },
+    { stock_group: 'used', page: '2' }, { make: 'ferrari' }, { q: 'wheel' }]) {
+    assert.deepEqual(stockPageMetadata(query, 44), { filtered: true, suffix: '', titleSuffix: '' });
+  }
+});

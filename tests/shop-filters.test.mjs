@@ -579,3 +579,12 @@ test('Performante exhaust references stay the same on both roofs while the scoop
   assert.equal(performanteRestriction('novitec-lamborghini-huracan-l1-222-55'), undefined);
   assert.equal(performanteRestriction('capristo-02la08203043'), undefined);
 });
+
+test('stock cards omit the variant only when the wheel detail page selects that exact offer', () => {
+  const product = { id: 'gid://shopify/Product/15458829991989', handle: '22-black-and-machined-split-spoke-wheel-ffr-5-used',
+    vendor: 'OEM', title: 'FFR-5 - Used', tags: ['LXP Used'], stockedVariantId: '67845376016437' };
+  const second = { ...product, id: 'gid://shopify/Product/15458829959221', stockedVariantId: '67845375983669' };
+  const cards = stockCards([product, second, { ...product, stockedVariantId: '123' }, { ...product, id: 'other' }], {});
+  assert.deepEqual(cards.map(card => card.stockedVariantId), [undefined, undefined, '123', '67845376016437']);
+  assert.equal(product.stockedVariantId, '67845376016437');
+});

@@ -6,6 +6,15 @@ export function cataloguePage(value?: string | string[] | null) {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
+// Only unfiltered, canonical inventory pages are separate search results.
+export function stockPageMetadata(query: Record<string, string | string[] | undefined>, total: number) {
+  const page = cataloguePage(query.page);
+  const validPage = query.page === undefined || (query.page === String(page) && page <= Math.ceil(total / pageSize));
+  const filtered = Object.keys(query).some(key => key !== 'page' && !key.startsWith('utm_'));
+  if (!validPage || filtered) return { filtered: true, suffix: '', titleSuffix: '' };
+  return catalogueMetadata(query);
+}
+
 // Keep the ends and the current page visible in at most seven slots.
 export function pageNumbers(page: number, pages: number) {
   if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
