@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, ArrowUpRight, Clock3, Search, X } from './icons';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
@@ -166,7 +167,7 @@ export function HeaderSearchDialog({ onClose, onNavigate }: { onClose: () => voi
         </aside>}
         {showParts && <section>
           <div className={s.label}>{searching ? 'Parts' : 'Featured in stock'}
-            {!searching && <Link href="/in-stock" onClick={visit} data-choice>View all <ArrowUpRight size={13}/></Link>}
+            {!searching && <IntentLink href="/in-stock" onClick={visit} data-choice>View all <ArrowUpRight size={13}/></IntentLink>}
           </div>
           {!searching && !stock && <div className={s.loading} role="status">Loading available parts…</div>}
           {!searching && stock?.length === 0 && <p className={s.loading}>Browse available parts in the stock catalogue.</p>}
@@ -199,7 +200,7 @@ export function HeaderSearchDialog({ onClose, onNavigate }: { onClose: () => voi
       </div>
       <div className={s.footer} data-results={!!reply?.total || undefined}>
         <span><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>↵</kbd> Select</span>
-        {reply?.total ? <Link href={href} onClick={visit} data-choice>{reply.total === 1 ? 'View search results' : 'View all ' + reply.total + ' parts'} <ArrowRight size={16}/></Link>
+        {reply?.total ? <IntentLink href={href} onClick={visit} data-choice>{reply.total === 1 ? 'View search results' : 'View all ' + reply.total + ' parts'} <ArrowRight size={16}/></IntentLink>
           : <span>Luxury Performance</span>}
       </div>
     </div>

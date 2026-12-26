@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { matchesVehicleModel } from '@/lib/shop/vehicle-parts';
 import { categoryHref, categoryPages, inShopCategory } from '@/lib/shop/category-pages';
 import { notFound, redirect } from 'next/navigation';
@@ -170,8 +171,8 @@ export default async function CarBrand({ params, searchParams }: Props) {
             fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 60vw" />
         </div>}
         <nav aria-label="Breadcrumb" className={landing.trail}>
-          <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-          <Link href="/vehicles">Vehicles</Link><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+          <IntentLink href="/vehicles">Vehicles</IntentLink><ChevronRight size={12} aria-hidden />
           <span aria-current="page">{brand.name}</span>
         </nav>
         <div className={landing.heroCopy}>

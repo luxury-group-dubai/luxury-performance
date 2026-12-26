@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { ChevronRight } from '@/components/icons';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
@@ -15,11 +16,11 @@ export function VehicleHero({ vehicle, profile }: {
   const version = vehicle.name.startsWith(vehicle.family + ' ') ? vehicle.name.slice(vehicle.family.length + 1) : vehicle.name;
   return <>
     <nav className={s.trail} aria-label="Breadcrumb">
-      <Link href="/">Home</Link>
+      <IntentLink href="/">Home</IntentLink>
       <ChevronRight size={12} aria-hidden />
-      <Link href="/vehicles">Vehicles</Link>
+      <IntentLink href="/vehicles">Vehicles</IntentLink>
       <ChevronRight size={12} aria-hidden />
-      <Link href={vehicleBrowseHref(make)}>{makeName}</Link>
+      <IntentLink href={vehicleBrowseHref(make)}>{makeName}</IntentLink>
       <ChevronRight size={12} aria-hidden />
       {vehicle.body && <>
         <Link href={vehicleBrowseHref(make, vehicle.model)} prefetch={false}>{vehicle.body === 'base' ? 'All ' + vehicle.family + ' versions' : vehicle.family}</Link>

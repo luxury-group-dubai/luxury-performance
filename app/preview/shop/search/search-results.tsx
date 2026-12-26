@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { ArrowUpRight, ChevronRight } from '@/components/icons';
 import { ProductListing, type ListingProduct } from '@/app/shop/product-listing';
 import type { Availability } from '@/lib/shop/vehicle-parts';
@@ -22,8 +23,8 @@ export function SearchResults({ query, products, availability, models }: Props) 
   return <article className={shop.page}>
     <header className={catalogue.hero}>
       <nav className={catalogue.trail} aria-label="Breadcrumb">
-        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/shop">Shop</Link><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/shop">Shop</IntentLink><ChevronRight size={12} aria-hidden />
         <span aria-current="page">Search</span>
       </nav>
       <div className={s.headline}>

@@ -2,6 +2,7 @@ import { cache, Suspense } from 'react';
 import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
@@ -153,9 +154,9 @@ export function TechartCatalogue({ model }: Props) {
             <Image src={hero.image} alt={hero.alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
           </div>
           <nav aria-label="Breadcrumb" className={landing.trail}>
-            <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-            <Link href="/brands">Brands</Link><ChevronRight size={12} aria-hidden />
-            {model && <><Link href="/brands/techart">TECHART</Link><ChevronRight size={12} aria-hidden /></>}
+            <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+            <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
+            {model && <><IntentLink href="/brands/techart">TECHART</IntentLink><ChevronRight size={12} aria-hidden /></>}
             <span aria-current="page">{model ? cars[model].name : 'TECHART'}</span>
           </nav>
           <div className={landing.heroCopy}>

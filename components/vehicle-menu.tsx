@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { SelectorCarCutout } from './shop/selector-car-cutout';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from '@/components/icons';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
@@ -112,8 +113,8 @@ export function VehicleMenu({ models, pathname, paper, onBack }: Props) {
       {car.name}<ChevronRight size={14}/>
     </Link>)}
   </div>;
-  const directory = <Link className={s.all} href="/vehicles">View all vehicles <ArrowRight size={15}/></Link>;
-  const allModels = <Link className={s.all} href={carBrandPath(make)}>View all {active.name} <ArrowRight size={15}/></Link>;
+  const directory = <IntentLink className={s.all} href="/vehicles">View all vehicles <ArrowRight size={15}/></IntentLink>;
+  const allModels = <IntentLink className={s.all} href={carBrandPath(make)}>View all {active.name} <ArrowRight size={15}/></IntentLink>;
 
   if (mobile) return <div className={s.mobile}>
     <div className={s.top}>

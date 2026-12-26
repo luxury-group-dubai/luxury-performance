@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ChevronRight, X } from '@/components/icons';
@@ -43,8 +44,8 @@ export default async function CategoryPage({ params, searchParams }: Params) {
   return <article className={shop.page}>
     <header className={s.hero}>
       <nav aria-label="Breadcrumb" className={s.trail}>
-        <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
-        <Link href="/categories">Categories</Link><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
+        <IntentLink href="/categories">Categories</IntentLink><ChevronRight size={12} aria-hidden />
         <span aria-current="page">{entry.name}</span>
       </nav>
       <div className={s.vehicle}>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/intent-link';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { ChevronRight } from '@/components/icons';
 import { CatalogThumbnail } from '@/components/shop/catalog-thumbnail';
@@ -33,7 +34,7 @@ export default async function Collectibles({ searchParams }: { searchParams: Pro
 
   return <article className={shell.shell + ' ' + s.page}>
     <nav aria-label="Breadcrumb" className={landing.trail}>
-      <Link href="/">Home</Link><ChevronRight size={12} aria-hidden />
+      <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
       <span aria-current="page">LXP Collectibles</span>
     </nav>
     <header className={s.hero}>
