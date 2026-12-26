@@ -5,6 +5,7 @@ import type { CatalogProduct } from './types';
 // Keep the rear spoiler out until its Coupé-only store description is resolved.
 // Use an explicit list so newly imported generic 12Cilindri parts aren't auto-approved.
 const spiderProducts = new Set([
+  'novitec-ferrari-12cilindri-f4-012-10',
   'novitec-frontspoiler-visible-carbon-12cilindri',
   'novitec-air-intake-engine-bonnet-carbon-12cilindri',
   'novitec-insert-engine-bonnet-carbon-12cilindri',
