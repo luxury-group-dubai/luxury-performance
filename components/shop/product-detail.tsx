@@ -72,7 +72,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
  const [withInstallation,setWithInstallation]=useState(false);
  const [variantId,setVariantId]=useState(initial.id),[photo,setPhoto]=useState(initial.image?.url || product.images.nodes[0]?.url || product.featuredImage?.url),[quantity,setQuantity]=useState(1);
  const variant=variants.find(v=>v.id===variantId) ?? initial, cart=useShopCart();
- const palette = wheelColours(product.handle, variant);
+ const palette = wheelColours(product, variant);
  const [colourName, setColourName] = useState(initialColour);
  const colour = palette?.find(item => item.name === colourName);
  const needsColour = !!palette && !colour;
@@ -90,7 +90,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   setPhoto(next.image?.url || product.featuredImage?.url || allImages[0]?.url);
   setWithInstallation(false);
   const url = new URL(location.href);
-  if (palette && (!colour || !wheelColours(product.handle, next)?.includes(colour))) {
+  if (palette && (!colour || !wheelColours(product, next)?.includes(colour))) {
    setColourName(undefined);
    url.searchParams.delete('colour');
   }
@@ -174,7 +174,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
     if ((combinedJaguar || hideFixedOptions) && choices.length <= 1) return null;
     return <ProductSelect
      key={name}
-     label={productOptionLabel(name, exhaust)}
+     label={palette && name === 'Variant' ? 'Tyres' : productOptionLabel(name, exhaust)}
      value={variant.selectedOptions.find(option => option.name === name)!.value}
      disabled={cart.busy}
      choices={choices.map(option => ({
@@ -196,7 +196,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
     }))}
     onChange={select}
    />}
-   {palette && <WheelColours options={palette} selected={colour} disabled={cart.busy} onChange={choice => {
+   {palette && <WheelColours options={palette} solidOnly={!optionFields.includes('Finish')} selected={colour} disabled={cart.busy} onChange={choice => {
     setColourName(choice.name);
     const url = new URL(location.href);
     url.searchParams.set('variant', variant.id.split('/').pop()!);

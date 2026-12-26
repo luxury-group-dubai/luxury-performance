@@ -151,7 +151,7 @@ export async function POST(request:Request){
       if(needsNotice&&(!Number.isInteger(body.confirmSpecial)||Number(body.confirmSpecial)<plan.special))return Response.json({confirmation:plan},{status:409});
       const requestedParent=typeof body.parentLineId==='string'?lines.find(l=>l.id===body.parentLineId && l.merchandise.id===variant.id && !installationFor(l)):undefined;
       if(body.parentLineId && !requestedParent)return Response.json({message:'This item changed. Please reopen your bag.'},{status:409});
-      const palette = wheelColours(product.handle, variant);
+      const palette = wheelColours(product, variant);
       const choice = requestedParent ? lineColour(requestedParent) : body.colour;
       const colour = palette?.find(item => item.name === choice)?.name;
       if (palette ? !colour : choice !== undefined)

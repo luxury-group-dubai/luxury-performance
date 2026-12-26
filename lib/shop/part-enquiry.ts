@@ -59,7 +59,7 @@ export function partEnquiry(product: Product, params: Record<string, unknown>): 
   const quantity = Number(params.quantity);
   const options = variant?.selectedOptions.filter(o => o.value !== 'Default Title')
     .map(o => /^(title|variant)$/i.test(o.name) ? o.value : o.name + ' — ' + o.value);
-  const colour = variant && wheelColours(product.handle, variant)?.find(item => item.name === params.colour);
+  const colour = variant && wheelColours(product, variant)?.find(item => item.name === params.colour);
   if (colour) {
     options?.push('Colour — ' + colour.name);
     query.set('colour', colour.name);

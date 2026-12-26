@@ -19,21 +19,36 @@ function load(path) {
 const { shopBrandHref, shopPathFilters, legacyShopHref, vehicleBrowseHref, stockBrowseHref, productHref } = load(resolve(root, 'lib/shop/routes.ts'));
 const { enquiryHref, enquiryVehicle, partEnquiry, partMessage } = load(resolve(root, 'lib/shop/part-enquiry.ts'));
 
-test('Only the 12Cilindri NF12 offers the two NOVITEC colour ranges and carries compatible choices into enquiries', () => {
+test('NOVITEC wheel ranges follow the finish and carry compatible choices into enquiries', () => {
   const { wheelColours } = load(resolve(root, 'lib/shop/novitec-wheel-colours.ts'));
   const handle = 'novitec-ferrari-12cilindri-f4-012-10';
   const wheel = value => ({ id:'gid://shopify/ProductVariant/1', selectedOptions:[{ name:'Finish', value }] });
-  const solid = wheelColours(handle, wheel('Solid Finish'));
-  const brushed = wheelColours(handle, wheel('Brushed Transparent'));
-  assert.deepEqual(wheelColours(handle, wheel('Polished Transparent')), brushed);
-  assert.equal(wheelColours('another-wheel', wheel('Solid Finish')), undefined);
-  assert.equal(wheelColours(handle, wheel('Unknown')), undefined);
+  const listing = {handle, title:'NOVITEC NF12', tags:['category_wheels', 'brand_novitec']};
+  const solid = wheelColours(listing, wheel('Solid Finish'));
+  const brushed = wheelColours(listing, wheel('Brushed Transparent'));
+  assert.deepEqual(wheelColours(listing, wheel('Polished Transparent')), brushed);
+  assert.equal(wheelColours(listing, wheel('Unknown')), undefined);
+  assert.equal(wheelColours({...listing, title:'Wheel spacers'}, wheel('Solid Finish')), undefined);
+  assert.equal(wheelColours({...listing, tags:['category_wheels','brand_techart']}, wheel('Solid Finish')), undefined);
+  assert.equal(wheelColours({...listing, tags:[...listing.tags, 'condition_used']}, wheel('Solid Finish')), undefined);
+  assert.equal(wheelColours({...listing, tags:['brand_novitec']}, wheel('Solid Finish')), undefined);
+  for (const title of ['NF8','NF9','NF10','NF11','NF12','NL4','NL5','NL6','NL7','MC3','MC4','SP2','SP3','SP4']) {
+    const set = {...listing, title: title + ' Forged Wheel Set'};
+    assert.equal(wheelColours(set, wheel('Brushed Transparent')), brushed);
+    assert.equal(wheelColours(set, wheel('Solid Finish')), solid);
+    for (const name of ['Variant','Tyres']) for (const value of ['With Tyres','Without Tyres']) {
+      assert.equal(wheelColours(set, {selectedOptions:[{name,value}]}), solid);
+    }
+  }
+  const ghost = { title:'SPOFEC SP3', tags:['category_wheels','brand_spofec'] };
+  assert.equal(wheelColours(ghost, wheel('Brushed or Polished Transparent')), brushed);
+  assert.equal(wheelColours(ghost, {selectedOptions:[{name:'Variant',value:'Single wheel'}]}), undefined);
   for (const range of [solid, brushed]) {
     assert.equal(new Set(range.map(item => item.name)).size, 24);
     for (const item of range) assert.ok(readFileSync(resolve(root, 'public/images/novitec-wheel-colours', item.slug + '.jpg')).length);
   }
   const variant = wheel('Brushed Transparent');
-  const product = { handle, title:'NOVITEC NF12', variants:{nodes:[variant]} };
+  const product = { ...listing, variants:{nodes:[variant]} };
   const path = enquiryHref(product, variant, 'Ferrari', false, 1, undefined, 'Vintage Rosé');
   const params = Object.fromEntries(new URL(path, 'https://example.test').searchParams);
   const part = partEnquiry(product, params);

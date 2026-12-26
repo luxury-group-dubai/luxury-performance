@@ -7,8 +7,9 @@ function label(colour: WheelColour) {
   return colour.name.startsWith(colour.sheen + ' ') ? colour.name : colour.name + ' · ' + colour.sheen;
 }
 
-export function WheelColours({ options, selected, disabled, onChange }: {
+export function WheelColours({ options, solidOnly, selected, disabled, onChange }: {
   options: WheelColour[];
+  solidOnly: boolean;
   selected?: WheelColour;
   disabled: boolean;
   onChange: (colour: WheelColour) => void;
@@ -19,7 +20,7 @@ export function WheelColours({ options, selected, disabled, onChange }: {
   return (
     <fieldset className={styles.field} disabled={disabled}>
       <legend>
-        Colour
+        {solidOnly ? 'Solid colour' : 'Colour'}
         <span className={styles.value} aria-hidden="true">{display ? label(display) : 'Select a colour'}</span>
       </legend>
       <div className={styles.grid}>
