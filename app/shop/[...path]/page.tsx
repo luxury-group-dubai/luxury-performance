@@ -9,7 +9,7 @@ import { getCapristoDraftExhausts } from '@/lib/shop/capristo-exhausts-preview';
 import { getCatalog } from '@/lib/shop/storefront';
 import { label, suppliers, supplierOf, tagsFor } from '@/lib/shop/taxonomy';
 import { lxpCategoryBySlug, lxpCategoryOf } from '@/lib/shop/lxp-categories';
-import { shopBrandHref, shopPathFilters } from '@/lib/shop/routes';
+import { brandDirectoryPath, shopBrandHref, shopPathFilters } from '@/lib/shop/routes';
 import { novitecVariantFamilies } from '@/lib/shop/novitec-variants';
 import { huracanVersion, huracanVersions } from '@/lib/shop/novitec-huracan-fitment';
 import { huracanVariantPrices } from '@/lib/shop/novitec-huracan-storefront';
@@ -31,7 +31,8 @@ import { carBrandPath } from '@/app/vehicles/catalogue';
 type Props = { params: Promise<{ path: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { path } = await params;
-  const scope = shopPathFilters('/shop/' + path.join('/'));
+  const pathname = '/shop/' + path.join('/');
+  const scope = shopPathFilters(pathname);
   if (scope.brand === 'techart' && (!scope.make || scope.make === 'porsche')) return techartShopMetadata(scope, await searchParams, process.env.SHOP_SEO_LIVE === 'true');
   const live = process.env.SHOP_SEO_LIVE === 'true';
   const hasListings = !scope.submodel || (huracanVersion(scope) && filterProducts(await getCatalog(), scope).length > 0);
@@ -43,8 +44,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const brand = suppliers.find(item => item.slug === scope.brand);
   const name = [brand?.name, scope.make && label(scope.make), scope.model && label(scope.model), scope.body && label(scope.body)].filter(Boolean).join(' ');
   const title = scope.view === 'stock' ? 'In Stock' : scope.view === 'vehicles' ? `Shop by Vehicle${name ? ` — ${name}` : ''}` : `${name} Parts`;
-  const filtered = Object.keys(await searchParams).some(key => ['q', 'upgrade', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'].includes(key));
-  return { title, description: `Explore ${name || 'performance'} parts at Luxury Performance, Dubai. Choose your vehicle and discover compatible programmes.`, alternates: { canonical: '/shop/' + path.join('/') }, robots: { index: !filtered, follow: true } };
+  const directory = brandDirectoryPath(pathname);
+  const filtered = !!directory || Object.keys(await searchParams).some(key => ['q', 'upgrade', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'].includes(key));
+  return { title, description: `Explore ${name || 'performance'} parts at Luxury Performance, Dubai. Choose your vehicle and discover compatible programmes.`, alternates: { canonical: directory ?? pathname }, robots: { index: !filtered, follow: true } };
 }
 export default async function Page({ params, searchParams }: Props) {
   const { path } = await params;

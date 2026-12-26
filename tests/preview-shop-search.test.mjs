@@ -25,9 +25,9 @@ const nlargo = { slug: '12cilindri', body: 'n_largo', name: '12Cilindri N-LARGO'
 const models = { ferrari: [{ slug: '12cilindri', name: '12Cilindri', brands: [], variants: [coupe, spider, nlargo] }] };
 
 test('brand and manufacturer searches open the new selectors', () => {
-  assert.equal(searchShopDestinations(models, 'novitec').brands[0].href, '/shop/novitec');
+  assert.equal(searchShopDestinations(models, 'novitec').brands[0].href, '/brands/novitec#top');
   assert.equal(searchShopDestinations(models, 'ferrari').vehicles[0].href, '/vehicles/ferrari');
-  assert.equal(searchShopDestinations(models, 'FI exhaust').brands[0].note, 'Private enquiry');
+  assert.equal(searchShopDestinations(models, 'FI exhaust').brands[0].href, '/brands/fi-exhaust#top');
 });
 test('body variants stay distinct and unaccented coupe matches Coupé', () => {
   const result = searchShopDestinations(models, '12cilindri');

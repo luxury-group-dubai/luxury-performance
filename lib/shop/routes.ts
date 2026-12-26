@@ -12,18 +12,34 @@ export function carBrandPath(make: string) {
   return `/vehicles/${slug(make)}`;
 }
 
-function extras(path: string, filters: ShopRouteFilters, omit: string[] = []) {
+function brandHrefWithFilters(path: string, filters: ShopRouteFilters, omit: string[] = []) {
   const query = new URLSearchParams();
   for (const name of extraKeys) if (filters[name] && !omit.includes(name)) query.set(name, filters[name]!);
-  return path + (query.size ? `?${query}` : '');
+  return (brandDirectoryPath(path, query) ?? path) + (query.size ? `?${query}` : '');
 }
+
+// Only these shop directories have an equivalent standalone catalogue.
+// Make/model selectors for other suppliers still have their own fitment context.
+const brandDirectories = new Set([
+  '/shop/novitec', '/shop/novitec/ferrari', '/shop/novitec/lamborghini',
+  '/shop/capristo', '/shop/gintani', '/shop/valvetronic', '/shop/fi-exhaust',
+]);
+
+export function brandDirectoryPath(path: string, params?: URLSearchParams) {
+  if (!brandDirectories.has(path)) return;
+  // Old selector states such as CAPRISTO accessories have no equivalent in the new finder.
+  if (params && ['q', 'category', 'fit', 'generation', 'choose', 'view', 'stock_group', 'show',
+    'make', 'model', 'body', 'submodel', 'min_price', 'max_price'].some(key => params.has(key))) return;
+  return path.replace('/shop/', '/brands/');
+}
+
 export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
-  if (brand === 'collectibles') return extras('/collectibles', { category: values.category });
+  if (brand === 'collectibles') return brandHrefWithFilters('/collectibles', { category: values.category });
   const filters = normalizeNovitecFilters({ ...values, brand, ...(brand === 'valvetronic' && values.model ? { model: valvetronicModelKey(values.model) } : {}) });
-  if (brand === 'techart' && (!filters.make || filters.make === 'porsche')) return extras(techartPath(normalizeTechartRoute(filters), values.choose === '1'), filters, ['fit', 'generation', 'choose']);
+  if (brand === 'techart' && (!filters.make || filters.make === 'porsche')) return brandHrefWithFilters(techartPath(normalizeTechartRoute(filters), values.choose === '1'), filters, ['fit', 'generation', 'choose']);
   const path = ['/shop', slug(brand), ...(filters.make ? [slug(filters.make)] : []), ...(filters.make && filters.model ? [slug(filters.model)] : []), ...(filters.make && filters.model && filters.body ? [slug(filters.body)] : [])].join('/');
   const submodel = brand === 'novitec' && filters.make === 'lamborghini' && filters.model === 'huracan' && filters.body && filters.submodel;
-  return extras(submodel ? `${path}/${slug(submodel)}` : path, { ...values, ...filters });
+  return brandHrefWithFilters(submodel ? `${path}/${slug(submodel)}` : path, { ...values, ...filters });
 }
 // Special editions outside the model directory still use their supplier's route.
 export function isCombinedVehicle(make?: string, model?: string, body?: string) {
@@ -96,7 +112,7 @@ export function shopPathFilters(href: string): ShopRouteFilters {
     return { brand: 'techart', make: 'porsche', model: key(segments[3]), ...(selection ?? { generation: 'invalid' }) };
   }
   const isHuracan = segments[1] === 'novitec' && segments[2] === 'lamborghini' && segments[3] === 'huracan';
-  return { brand: key(segments[1]), make: key(segments[2]), model: key(segments[3]), body: key(segments[4]), ...(isHuracan ? { submodel: key(segments[5]) } : {}) };
+  return { brand: segments[1] === 'fi-exhaust' ? segments[1] : key(segments[1]), make: key(segments[2]), model: key(segments[3]), body: key(segments[4]), ...(isHuracan ? { submodel: key(segments[5]) } : {}) };
 }
 export function legacyShopHref(values: ShopRouteFilters) {
   if (values.q) return `/search?${new URLSearchParams({ q: values.q })}`;

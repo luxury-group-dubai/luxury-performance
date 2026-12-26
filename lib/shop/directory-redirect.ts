@@ -1,6 +1,6 @@
 import { carMakes } from './car-makes';
 import { lxpCategoryBySlug, lxpCategoryScope } from './lxp-categories';
-import { isCombinedVehicle, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
+import { brandDirectoryPath, isCombinedVehicle, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
 import { hasNovitecProgramme } from './novitec-variants';
 import { techartRedirect } from './techart-routes';
 
@@ -50,6 +50,8 @@ export function directoryRedirect(path: string, search: URLSearchParams) {
     params.set('stock_group', 'urban');
     return destination('/in-stock', params);
   }
+  const directory = brandDirectoryPath(path, search);
+  if (directory) return destination(directory);
   // Keep legacy selectors on their existing page when the catalogue cannot apply their filters.
   if (/^\/shop\/novitec\/(?:(?:ferrari|lamborghini|mclaren|rolls-royce)\/[\w-]+(?:\/[\w-]+)?|lamborghini\/huracan\/[\w-]+\/[\w-]+)$/.test(path)
     && !['category', 'q', 'choose', 'fit', 'body', 'show'].some(key => search.get(key))) {
