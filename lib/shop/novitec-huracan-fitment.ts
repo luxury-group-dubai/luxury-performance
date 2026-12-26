@@ -25,7 +25,9 @@ const versions: Record<string, readonly { key: string; name: string }[]> = {
 // Wheel sets use the 2027 paired axle references for each approved design.
 // A group tag or an absent listing does not establish compatibility.
 const skus: Record<string, Record<string, readonly string[]>> = confirmedSkus;
-const normalizeSku = (sku: string) => sku.replace(/[\s-]/g, '').toUpperCase();
+// Cached Shopify sets can still have the old repeated finish reference.
+const normalizeSku = (sku: string) => sku.replace(/[\s-]/g, '').toUpperCase()
+  .replace(/^(L4222\d{2}\/\d{2})\+L4222(BR|PO)$/, '$1$2');
 
 const isHuracan = ({ brand, make, model }: Filters) => brand === 'novitec' && make === 'lamborghini' && model === 'huracan';
 
