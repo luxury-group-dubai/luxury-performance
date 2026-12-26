@@ -36,18 +36,27 @@ export function checkoutIssue(lines: CartLine[]) {
   if (changed) return `Stock changed for ${changed.merchandise.product.title}. Remove it and add it again to review availability.`;
 }
 
+export function lineColour(line: Pick<CartLine, 'attributes'>) {
+  return line.attributes.find(attribute => attribute.key === 'Wheel colour')?.value;
+}
+
 export function deliveryRequest(lines: CartLine[]) {
   const parts = lines.filter(line => !line.attributes.some(attr => attr.key === '_installation_for'));
   return [
     'Hello Luxury Performance, could you confirm availability and the delivery time for my cart before I pay? Please include supplier lead time, preparation in Dubai and delivery to me.',
-    ...parts.map(({ merchandise: item, quantity, installation, attributes }) => [
-      quantity + ' × ' + item.product.title,
-      attributes.find(attr => attr.key === '_lxp_system')?.value,
-      item.sku && 'Part number: ' + item.sku,
-      item.title !== 'Default Title' && item.title,
-      installation?.included && 'Installation requested in Dubai',
-      'https://www.luxuryperformance.com/products/' + item.product.handle + '?variant=' + item.id.split('/').pop(),
-    ].filter(Boolean).join('\n')),
+    ...parts.map(({ merchandise: item, quantity, installation, attributes }) => {
+      const colour = lineColour({ attributes });
+      return [
+        quantity + ' × ' + item.product.title,
+        attributes.find(attr => attr.key === '_lxp_system')?.value,
+        item.sku && 'Part number: ' + item.sku,
+        item.title !== 'Default Title' && item.title,
+        colour && 'Wheel colour: ' + colour,
+        installation?.included && 'Installation requested in Dubai',
+        'https://www.luxuryperformance.com/products/' + item.product.handle + '?variant=' + item.id.split('/').pop()
+          + (colour ? '&colour=' + encodeURIComponent(colour) : ''),
+      ].filter(Boolean).join('\n');
+    }),
   ].join('\n\n');
 }
 
@@ -66,9 +75,10 @@ export function planAddition(lines: CartLine[], variant: Variant,
 }
 
 export function orderLines(merchandiseId: string, quantity: number, group: string,
-  { plan, hasSpecial }: ReturnType<typeof planAddition>, configuration?: string) {
+  { plan, hasSpecial }: ReturnType<typeof planAddition>, configuration?: string, colour?: string) {
   const attributes = [{ key: '_lxp_installation_group', value: group }];
   if (configuration) attributes.push({ key: '_lxp_system', value: configuration });
+  if (colour) attributes.push({ key: 'Wheel colour', value: colour });
   if (!hasSpecial) return [{ merchandiseId, quantity, attributes }];
   return [
     ...(plan.stocked ? [{ merchandiseId, quantity: plan.stocked, attributes }] : []),

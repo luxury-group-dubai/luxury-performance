@@ -1,3 +1,4 @@
+import { wheelColours } from './novitec-wheel-colours';
 import { shopPathFilters } from './routes';
 import { fitLabel, label, tagsFor } from './taxonomy';
 import { novitecListedVariants } from './novitec-variants';
@@ -38,13 +39,14 @@ export function enquiryVehicle(product: Product, from?: string, fit?: string, hu
 }
 
 export function enquiryHref(product: Product, variant: Variant | undefined, vehicle: string,
-  installation: boolean, quantity: number, fit?: string) {
+  installation: boolean, quantity: number, fit?: string, colour?: string) {
   const query = new URLSearchParams({ part: product.handle });
   if (variant) query.set('variant', variant.id.split('/').pop()!);
   if (vehicle) query.set('vehicle', vehicle);
   if (installation) query.set('installation', '1');
   if (quantity > 1) query.set('quantity', String(quantity));
   if (fit) query.set('fit', fit);
+  if (colour) query.set('colour', colour);
   return '/contact?' + query;
 }
 
@@ -57,6 +59,11 @@ export function partEnquiry(product: Product, params: Record<string, unknown>): 
   const quantity = Number(params.quantity);
   const options = variant?.selectedOptions.filter(o => o.value !== 'Default Title')
     .map(o => /^(title|variant)$/i.test(o.name) ? o.value : o.name + ' — ' + o.value);
+  const colour = variant && wheelColours(product.handle, variant)?.find(item => item.name === params.colour);
+  if (colour) {
+    options?.push('Colour — ' + colour.name);
+    query.set('colour', colour.name);
+  }
   // Some NOVITEC titles end in a list of SKUs, e.g. "F1 812 21/ 41/ 71".
   const separator = Math.max(product.title.lastIndexOf(' - '), product.title.lastIndexOf(' – '));
   const reference = product.title.slice(separator + 3).split('/')[0].trim();

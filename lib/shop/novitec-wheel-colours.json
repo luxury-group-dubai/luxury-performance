@@ -1,0 +1,246 @@
+{
+  "solid": [
+    {
+      "name": "Gloss Black",
+      "sheen": "Gloss",
+      "slug": "gloss-black"
+    },
+    {
+      "name": "Satin Black",
+      "sheen": "Satin",
+      "slug": "satin-black"
+    },
+    {
+      "name": "Matte Black",
+      "sheen": "Matte",
+      "slug": "matte-black"
+    },
+    {
+      "name": "Textured Black",
+      "sheen": "Textured",
+      "slug": "textured-black"
+    },
+    {
+      "name": "Gloss Charcoal",
+      "sheen": "Gloss",
+      "slug": "gloss-charcoal"
+    },
+    {
+      "name": "Gloss Gunmetal",
+      "sheen": "Gloss",
+      "slug": "gloss-gunmetal"
+    },
+    {
+      "name": "Matte Gunmetal",
+      "sheen": "Matte",
+      "slug": "matte-gunmetal"
+    },
+    {
+      "name": "Textured Gunmetal",
+      "sheen": "Textured",
+      "slug": "textured-gunmetal"
+    },
+    {
+      "name": "Gloss Silver",
+      "sheen": "Gloss",
+      "slug": "gloss-silver"
+    },
+    {
+      "name": "Satin Silver",
+      "sheen": "Satin",
+      "slug": "satin-silver"
+    },
+    {
+      "name": "Pewter",
+      "sheen": "Gloss",
+      "slug": "pewter"
+    },
+    {
+      "name": "Battleship Grey",
+      "sheen": "Gloss",
+      "slug": "battleship-grey"
+    },
+    {
+      "name": "Espresso",
+      "sheen": "Satin",
+      "slug": "espresso"
+    },
+    {
+      "name": "Gloss Bronze",
+      "sheen": "Gloss",
+      "slug": "gloss-bronze"
+    },
+    {
+      "name": "Satin Bronze",
+      "sheen": "Satin",
+      "slug": "satin-bronze"
+    },
+    {
+      "name": "Textured Bronze",
+      "sheen": "Textured",
+      "slug": "textured-bronze"
+    },
+    {
+      "name": "Butterscotch",
+      "sheen": "Satin",
+      "slug": "butterscotch"
+    },
+    {
+      "name": "Heritage Gold",
+      "sheen": "Gloss",
+      "slug": "heritage-gold"
+    },
+    {
+      "name": "Gloss Gold",
+      "sheen": "Gloss",
+      "slug": "gloss-gold"
+    },
+    {
+      "name": "Satin Gold",
+      "sheen": "Satin",
+      "slug": "satin-gold"
+    },
+    {
+      "name": "Denim Blue",
+      "sheen": "Textured",
+      "slug": "denim-blue"
+    },
+    {
+      "name": "Ultraviolet",
+      "sheen": "Satin",
+      "slug": "ultraviolet"
+    },
+    {
+      "name": "Fire Red",
+      "sheen": "Gloss",
+      "slug": "fire-red"
+    },
+    {
+      "name": "Miami White",
+      "sheen": "Gloss",
+      "slug": "miami-white"
+    }
+  ],
+  "transparent": [
+    {
+      "name": "Midnight Smoke",
+      "sheen": "Gloss",
+      "slug": "midnight-smoke"
+    },
+    {
+      "name": "Dark Smoke",
+      "sheen": "Gloss",
+      "slug": "dark-smoke"
+    },
+    {
+      "name": "Light Smoke",
+      "sheen": "Gloss",
+      "slug": "light-smoke"
+    },
+    {
+      "name": "Gloss Clear",
+      "sheen": "Gloss",
+      "slug": "gloss-clear"
+    },
+    {
+      "name": "Stealth Grey",
+      "sheen": "Matte",
+      "slug": "stealth-grey"
+    },
+    {
+      "name": "Space Grey",
+      "sheen": "Matte",
+      "slug": "space-grey"
+    },
+    {
+      "name": "Platinum",
+      "sheen": "Gloss",
+      "slug": "platinum"
+    },
+    {
+      "name": "Matte Clear",
+      "sheen": "Matte",
+      "slug": "matte-clear"
+    },
+    {
+      "name": "Patina Gold",
+      "sheen": "Gloss",
+      "slug": "patina-gold"
+    },
+    {
+      "name": "Honeycomb",
+      "sheen": "Gloss",
+      "slug": "honeycomb"
+    },
+    {
+      "name": "Champagne",
+      "sheen": "Gloss",
+      "slug": "champagne"
+    },
+    {
+      "name": "Vintage Rosé",
+      "sheen": "Gloss",
+      "slug": "vintage-rose"
+    },
+    {
+      "name": "Amber Tone",
+      "sheen": "Gloss",
+      "slug": "amber-tone"
+    },
+    {
+      "name": "Copper Penny",
+      "sheen": "Gloss",
+      "slug": "copper-penny"
+    },
+    {
+      "name": "Brickell Bronze",
+      "sheen": "Gloss",
+      "slug": "brickell-bronze"
+    },
+    {
+      "name": "Imperial Gold",
+      "sheen": "Gloss",
+      "slug": "imperial-gold"
+    },
+    {
+      "name": "Merlot",
+      "sheen": "Gloss",
+      "slug": "merlot"
+    },
+    {
+      "name": "Vossen Red",
+      "sheen": "Gloss",
+      "slug": "vossen-red"
+    },
+    {
+      "name": "Scarlet Red",
+      "sheen": "Matte",
+      "slug": "scarlet-red"
+    },
+    {
+      "name": "Flamingo Pink",
+      "sheen": "Gloss",
+      "slug": "flamingo-pink"
+    },
+    {
+      "name": "Deco Teal",
+      "sheen": "Gloss",
+      "slug": "deco-teal"
+    },
+    {
+      "name": "Fountain Blue",
+      "sheen": "Gloss",
+      "slug": "fountain-blue"
+    },
+    {
+      "name": "Biscayne Blue",
+      "sheen": "Matte",
+      "slug": "biscayne-blue"
+    },
+    {
+      "name": "Limelight",
+      "sheen": "Gloss",
+      "slug": "limelight"
+    }
+  ]
+}
