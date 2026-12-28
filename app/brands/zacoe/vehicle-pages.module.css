@@ -9,21 +9,16 @@
 .vehicleHeroPhoto[data-studio] img { object-fit:contain; background:#f4f4f4; }
 .heroLinks { display:flex; flex-wrap:wrap; gap:clamp(12px,2vw,25px); }
 .trail { flex-wrap:wrap; }
-.programmes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--brand-card-gap); max-width:900px; margin-top:18px; }
-.programmes a { min-width:0; border-radius:var(--brand-card-radius); corner-shape:squircle; background:#fff; overflow:hidden; }
-.programmes img { display:block; width:100%; height:auto; aspect-ratio:1.85; object-fit:cover; object-position:center; }
-.programmes a span { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; font-size:14px; font-weight:700; gap:6px; }
 .modelGallery { padding-top:8px; }
 .modelFeature { padding-bottom:clamp(30px,3vw,52px); }
 .modelFeature button { background:#f4f4f4; }
-.modelFeature a:focus-visible,.programmes a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.modelFeature a:focus-visible,.vehicleGrid a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
 .loading { min-height:360px; background:var(--paper); }
 @media(max-width:700px) {
   .vehicleHero { min-height:0; }
   .vehicleHeroPhoto[data-studio] img { transform:none; }
   .cardEmblem { --brand-mark-height:18px; width:20px; height:20px; }
   .cardLabel { gap:5px; }
-  .programmes a span { padding:10px; font-size:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .vehiclePhoto img { transition:none; } }
 
