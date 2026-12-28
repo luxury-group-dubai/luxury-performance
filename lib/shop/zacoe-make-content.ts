@@ -27,7 +27,7 @@ export const zacoeMakeContent: Record<string, { title: string; description: stri
     ],
   },
   bmw: {
-    title: 'ZACOE BMW M2 G87 Widebody Kits in Dubai',
+    title: 'ZACOE BMW Body Kits & Carbon Fibre Parts in Dubai',
     description: 'Discover the ZACOE BMW M2 G87 Meister widebody programme in Dubai, with carbon fibre or FRP fenders, front scoop options and individual aerodynamic parts.',
     paragraphs: [
       'The ZACOE Meister widebody programme for the BMW M2 G87 brings a wider stance and DTM-inspired styling to the modern M car. The range includes wider front and rear fenders, front lip, front scoop, side skirts, spoiler lip and rear wing.',
@@ -40,7 +40,7 @@ export const zacoeMakeContent: Record<string, { title: string; description: stri
     ],
   },
   mclaren: {
-    title: 'ZACOE McLaren 720S Carbon Fibre Widebody Kits in Dubai',
+    title: 'ZACOE McLaren Widebody Kits & Carbon Fibre Parts in Dubai',
     description: 'Explore the ZACOE Galaxy McLaren 720S carbon fibre widebody aero kit and separate hood configuration, with fitment and ordering support from Luxury Performance Dubai.',
     paragraphs: [
       'ZACOE’s Galaxy widebody programme for the McLaren 720S reshapes the car’s proportions through sculpted carbon fibre bodywork and matching aerodynamic components.',
@@ -51,5 +51,32 @@ export const zacoeMakeContent: Record<string, { title: string; description: stri
       {file:'720s-widebody-front.webp',alt:'ZACOE McLaren 720S Galaxy widebody front view'},
       {file:'720s-widebody-rear.webp',alt:'ZACOE McLaren 720S Galaxy widebody rear view'},
     ],
+  },
+};
+
+export const zacoeModelContent: Record<string, { title: string; description: string }> = {
+  revuelto: {
+    title: 'ZACOE Lamborghini Revuelto Widebody Kit UAE',
+    description: 'See the ZACOE Revuelto widebody kit price in AED. Explore the carbon fibre fenders, dual-level rear wing and individual parts with fitting support in Dubai.',
+  },
+  temerario: {
+    title: 'ZACOE Lamborghini Temerario Soft Kit & Widebody Kit UAE',
+    description: 'Compare ZACOE Temerario soft and widebody kits, AED prices and galleries. Choose carbon fibre parts for the original or widened arches with GCC delivery.',
+  },
+  sf90: {
+    title: 'ZACOE Ferrari SF90 Stradale Carbon Fibre Soft Kit UAE',
+    description: 'Explore the ZACOE SF90 Stradale soft kit and compare AED prices for the front lip, side skirts, diffuser extensions and spoiler. Get fitting advice in Dubai.',
+  },
+  '296-gtb': {
+    title: 'ZACOE Ferrari 296 GTB Carbon Fibre Soft Kit UAE',
+    description: 'Shop the ZACOE 296 GTB soft kit or choose individual carbon fibre parts, from front lips to the rear wing. See AED prices and arrange GCC delivery.',
+  },
+  'm2-g87': {
+    title: 'ZACOE BMW M2 G87 Meister Widebody Kit UAE',
+    description: 'Compare ZACOE Meister widebody kit options for the BMW M2 G87, including carbon fibre or FRP fenders and the optional front scoop. See prices in AED.',
+  },
+  '720s': {
+    title: 'ZACOE McLaren 720S Galaxy Widebody Kit UAE',
+    description: 'See the ZACOE Galaxy widebody kit for the McLaren 720S. Check AED pricing for the aero kit and separate carbon fibre hood, with fitting support in Dubai.',
   },
 };

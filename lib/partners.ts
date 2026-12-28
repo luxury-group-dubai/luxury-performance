@@ -38,11 +38,11 @@ export const partners: Partner[] = [
     image: '/images/partners/gintani/hero.webp', imageAlt: '', focus: 'Exhaust systems', vehicleHeading: 'Find your vehicle', supplier: 'gintani' },
 
   { slug: 'zacoe', name: 'ZACOE', seo: {
-    title: 'ZACOE UAE & GCC — Carbon Fibre Body Kits & Widebody',
-    description: 'Explore ZACOE carbon fibre body kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren. Enquire about fitment, pricing and installation in Dubai.',
-    heading: 'ZACOE carbon fibre body kits in Dubai',
+    title: 'ZACOE Body Kits & Widebody Kits UAE & GCC',
+    description: 'Compare ZACOE carbon fibre body kits and widebody kits for Lamborghini, Ferrari, BMW and McLaren. See AED prices, Dubai fitting options and GCC delivery.',
+    heading: 'ZACOE carbon fibre body kits and widebody kits in the UAE and GCC',
   }, label: 'Carbon fibre body styling.', headline: 'Redefine your vehicle.',
-    intro: 'Explore ZACOE carbon fibre soft kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren, with fitment and installation support in Dubai.',
+    intro: 'Shop ZACOE carbon fibre body kits and individual parts for Lamborghini, Ferrari, BMW and McLaren. Get fitting advice in Dubai and delivery across the GCC.',
     detail: 'Choose your vehicle to explore the ZACOE body kit range and discuss configuration, materials and fitment with our team.',
     image: '/images/partners/zacoe/official-temerario-hero.webp', imageAlt: 'ZACOE Lamborghini Temerario widebody, rear three-quarter view', focus: 'Widebody / Soft kits / Carbon fibre', vehicleHeading: 'Find your vehicle', supplier: 'zacoe' },
 

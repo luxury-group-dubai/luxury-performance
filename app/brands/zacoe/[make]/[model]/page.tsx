@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { zacoeModelContent } from '@/lib/shop/zacoe-make-content';
 import { zacoeBrandPath, zacoeModel, zacoeModels } from '@/lib/shop/zacoe-range';
 import { ZacoeModelPage } from '../../vehicle-pages';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
@@ -10,8 +11,9 @@ export async function generateMetadata({params,searchParams}:Props):Promise<Meta
   if (!vehicle) return {};
   const {filtered,suffix,titleSuffix}=catalogueMetadata(await searchParams);
   const name=vehicle.makeName + ' ' + vehicle.modelName;
-  return {title:'ZACOE ' + name + ' Carbon Fibre Kits in Dubai' + titleSuffix,
-    description:'Explore official ZACOE galleries, body kits and individual compatible parts for the ' + name + ' in the UAE and GCC.',
+  const copy = zacoeModelContent[vehicle.model];
+  return {title:(copy?.title ?? 'ZACOE ' + name + ' Carbon Fibre Kits in Dubai') + titleSuffix,
+    description:copy?.description ?? 'Explore official ZACOE galleries, body kits and individual compatible parts for the ' + name + ' in the UAE and GCC.',
     alternates:{canonical:zacoeBrandPath(make,vehicle.model) + suffix},robots:{index:process.env.SHOP_SEO_LIVE === 'true' && !filtered,follow:true}};
 }
 export default async function Page({params,searchParams}:Props) {

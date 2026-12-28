@@ -1,12 +1,13 @@
 import Image from 'next/image';
 import { Suspense, type ReactNode } from 'react';
 import { CatalogueHero } from '../multi-make/catalogue';
-import { UpgradeQuoteCard } from '@/components/partners/upgrade-quote-card';
+import Link from 'next/link';
+import { ZacoeFaq } from './faq';
 import type { Partner } from '@/lib/partners';
 import { ZacoeRange } from './catalogue';
 import { getZacoeProducts } from '@/lib/shop/zacoe-draft-preview';
 import { zacoeScope } from '@/lib/shop/zacoe-catalogue';
-import { zacoeMakes, zacoeModels } from '@/lib/shop/zacoe-range';
+import { zacoeBrandPath, zacoeMakes, zacoeModels } from '@/lib/shop/zacoe-range';
 import { ZacoeVehicleCards } from './vehicle-cards';
 import { ProductListing } from '@/app/shop/product-listing';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
@@ -49,15 +50,15 @@ export function ZacoeCatalogue({ brand }: { brand: Partner }) {
       <section className={shared.guide} aria-labelledby="zacoe-guide">
         <div>
           <h2 id="zacoe-guide">ZACOE in the UAE &amp; GCC</h2>
-          <p>ZACOE’s vehicle-specific carbon fibre programmes range from soft kits that retain the original body width to widebody conversions with revised fenders and sculpted aerodynamic components.</p>
-          <p>Explore the Lamborghini Revuelto and Temerario, Ferrari SF90 Stradale and 296 GTB, BMW M2 G87 and McLaren 720S. We can help confirm the exact material, component list, fitment and installation requirements for your car.</p>
-          <p>For a full build or individual components, speak to our Dubai team to discuss your specification and request a quote.</p>
+          <p>ZACOE designs its body kits in Taipei, Taiwan. The choice starts with how much of the original car you want to keep. The <Link href={zacoeBrandPath('ferrari', '296-gtb')}>Ferrari 296 GTB</Link> and <Link href={zacoeBrandPath('ferrari', 'sf90')}>SF90 Stradale</Link> soft kits add carbon fibre details while keeping the factory body width.</p>
+          <p>For a wider stance, explore the <Link href={zacoeBrandPath('lamborghini', 'revuelto')}>Lamborghini Revuelto</Link>, <Link href={zacoeBrandPath('bmw', 'm2-g87')}>BMW M2 G87 Meister</Link> and <Link href={zacoeBrandPath('mclaren', '720s')}>McLaren 720S Galaxy</Link> widebody kits. The <Link href={zacoeBrandPath('lamborghini', 'temerario')}>Lamborghini Temerario</Link> is available in both styles, so you can compare the arches, aero parts and prices on the same car.</p>
+          <p>Send our Dubai team your model year, wheel sizes and delivery city. We’ll check panel fitment, wheel clearance and any bodywork needed, then quote for the parts, fitting in Dubai or shipping across the GCC.</p>
         </div>
         <div className={gallery.guideGallery} aria-label="ZACOE official hero gallery">
           {heroPhotos.map(photo => <Image key={photo.file} src={`/images/partners/zacoe/${photo.file}`} alt={photo.alt} width={1600} height={900} sizes="(max-width: 700px) 46vw, 23vw" quality={90} />)}
         </div>
       </section>
-      <UpgradeQuoteCard brandName="ZACOE" heading="Plan your ZACOE build" shopHref="#parts" />
+      <Suspense fallback={null}><ZacoeFaq /></Suspense>
     </div>
   </>;
 }
