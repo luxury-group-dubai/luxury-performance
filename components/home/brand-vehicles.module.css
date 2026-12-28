@@ -40,8 +40,9 @@
 .section[id="fi-exhaust"] li:first-child img { object-position: center 82%; }
 
 .section[id="zacoe"] h3 { white-space: pre-line; }
-/* Blend the light grey studio backdrops into the same surface as the product cards. */
-.section[id="zacoe"] [data-preview-photo] img { filter: brightness(1.09); }
+/* The darkest studio edges are ~226/255. Lift them to white so multiply leaves
+   the card gradient uninterrupted, including the side and rear views. */
+.section[id="zacoe"] [data-preview-photo] img { filter: brightness(1.14); }
 /* Keep the booth sign and car above the caption, with the photo's footer outside the crop. */
 .section[id="zacoe"] li:first-child img { transform: scale(1.14); transform-origin: 50% 38%; }
 
