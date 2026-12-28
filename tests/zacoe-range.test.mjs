@@ -73,7 +73,10 @@ test('dedicated make and model directories cover exactly the six supplied models
     for (const kit of model.kits) {
       const photos=zacoeKitGallery(kit);
       assert.equal(photos.length, 5);
-      for(const photo of photos) assert.ok(existsSync(resolve(root,'public'+photo)),photo);
+      for(const photo of photos) {
+        assert.ok(existsSync(resolve(root,'public'+photo)),photo);
+        assert.ok(existsSync(resolve(root,'public/images/home/zacoe-masks',photo.split('/').pop())),photo);
+      }
     }
   }
   assert.equal(zacoeModel('lamborghini','temerario').kits.length, 2);
