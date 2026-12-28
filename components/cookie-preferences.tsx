@@ -124,7 +124,8 @@ export function CookiePreferences() {
       <SpeedInsights beforeSend={event => readAnalyticsConsent() === 'accepted' ? { ...event, url: analyticsUrl(event.url) } : null} />
     </>}
     {(choice === null || managing) && (
-      <section className={styles.panel} aria-label="Cookie settings" data-cookie-banner={!managing || undefined} data-lenis-prevent
+      <section className={managing ? `${styles.panel} ${styles.settings}` : styles.panel}
+        aria-label="Cookie settings" data-cookie-banner={!managing || undefined} data-lenis-prevent
         onKeyDown={event => { if (event.key === 'Escape') dismiss(); }}>
         {managing && <h2 ref={heading} tabIndex={-1}>Cookie settings</h2>}
         <p>{managing
@@ -137,12 +138,11 @@ export function CookiePreferences() {
         </p>}
         <div className={styles.choices}>
           <button type="button" onClick={() => choose('rejected')}>Reject</button>
-          <button type="button" onClick={() => choose('accepted')}>Accept</button>
+          <button type="button" className={styles.accept} onClick={() => choose('accepted')}>Accept</button>
         </div>
-        <button className={styles.close} type="button" onClick={dismiss}
-          aria-label={managing ? 'Close cookie settings' : 'Dismiss and keep analytics off'}>
+        {managing && <button className={styles.close} type="button" onClick={closeSettings} aria-label="Close cookie settings">
           <X size={18} aria-hidden="true" />
-        </button>
+        </button>}
       </section>
     )}
   </>;
