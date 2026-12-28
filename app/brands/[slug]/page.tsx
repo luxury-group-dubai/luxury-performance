@@ -12,6 +12,7 @@ import { Suspense } from 'react';
 import Image, { getImageProps } from 'next/image';
 import { MultiMakeCatalogue } from '../multi-make/catalogue';
 import { FiCatalogue } from '../fi/catalogue';
+import { ZacoeCatalogue } from '../zacoe/page-content';
 import { TechartCatalogue } from '../techart/catalogue';
 import { hasPartnerHeroOverlay, partnerHeroImages } from '@/lib/brand-hero-images';
 import Link from 'next/link';
@@ -56,7 +57,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { slug } = await params;
   const p = partners.find(p => p.slug === slug);
   if (!p) return { title: 'Partner not found' };
-  const { filtered, suffix, titleSuffix } = catalogueMetadata(['novitec', 'techart', 'valvetronic', 'capristo', 'gintani', 'fi-exhaust'].includes(slug) ? await searchParams : {});
+  const query = ['novitec', 'techart', 'valvetronic', 'capristo', 'gintani', 'fi-exhaust', 'zacoe'].includes(slug) ? await searchParams : {};
+  const { filtered, suffix, titleSuffix } = catalogueMetadata(slug === 'zacoe' ? { make: query.make, model: query.model, category: query.kit } : query);
   return { title: (p.seo?.title || `${p.name} in Dubai`) + titleSuffix, description: p.seo?.description || p.intro + ' ' + p.detail, alternates: { canonical: `/brands/${p.slug}` + suffix }, robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true }, openGraph: { title: p.seo?.title || `${p.name} | Luxury Performance`, description: p.seo?.description || p.intro, images: [defaultSocialImage] } };
 }
 export default async function PartnerPage({ params, searchParams }: Props) {
@@ -64,6 +66,7 @@ export default async function PartnerPage({ params, searchParams }: Props) {
   const p = partners.find(partner => partner.slug === slug);
   if (!p) notFound();
   if (p.slug === 'fi-exhaust') return <FiCatalogue brand={p} />;
+  if (p.slug === 'zacoe') return <ZacoeCatalogue brand={p} />;
   if (p.slug === 'techart') {
     const query = Object.fromEntries(Object.entries(await searchParams).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]));
     if (query.model || query.fit || query.generation) {

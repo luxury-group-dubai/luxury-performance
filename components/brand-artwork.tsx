@@ -9,6 +9,7 @@ const artwork: Record<string, { name: string; src: string; width: number; height
   'fi-exhaust': { name: 'FI Exhaust', src: '/brand/fi-exhaust.svg', width: 163, height: 64 },
   capristo: { name: 'Capristo', src: '/brand/capristo.svg', width: 537, height: 116 },
   gintani: { name: 'Gintani', src: '/brand/gintani.png', width: 2193, height: 665 },
+  zacoe: { name: 'ZACOE', src: '/brand/zacoe.png', width: 754, height: 108 },
   'liberty-walk': { name: 'Liberty Walk', src: '/brand/liberty-walk-symbol.png', width: 163, height: 177 },
   voltrix: { name: 'Voltrix', src: '/brand/voltrix.jpg', width: 1600, height: 260 },
   urban: { name: 'URBAN Automotive', src: '/brand/urban.svg', width: 644, height: 102 },

@@ -22,7 +22,7 @@ function brandHrefWithFilters(path: string, filters: ShopRouteFilters, omit: str
 // Make/model selectors for other suppliers still have their own fitment context.
 const brandDirectories = new Set([
   '/shop/novitec', '/shop/novitec/ferrari', '/shop/novitec/lamborghini',
-  '/shop/capristo', '/shop/gintani', '/shop/valvetronic', '/shop/fi-exhaust',
+  '/shop/capristo', '/shop/gintani', '/shop/valvetronic', '/shop/fi-exhaust', '/shop/zacoe',
 ]);
 
 export function brandDirectoryPath(path: string, params?: URLSearchParams) {
@@ -35,6 +35,12 @@ export function brandDirectoryPath(path: string, params?: URLSearchParams) {
 
 export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
   if (brand === 'collectibles') return brandHrefWithFilters('/collectibles', { category: values.category });
+  if (brand === 'zacoe') {
+    const query = new URLSearchParams();
+    if (values.make) query.set('make', values.make);
+    if (values.make && values.model) query.set('model', values.model);
+    return '/brands/zacoe' + (query.size ? '?' + query : '');
+  }
   const filters = normalizeNovitecFilters({ ...values, brand, ...(brand === 'valvetronic' && values.model ? { model: valvetronicModelKey(values.model) } : {}) });
   if (brand === 'techart' && (!filters.make || filters.make === 'porsche')) return brandHrefWithFilters(techartPath(normalizeTechartRoute(filters), values.choose === '1'), filters, ['fit', 'generation', 'choose']);
   const path = ['/shop', slug(brand), ...(filters.make ? [slug(filters.make)] : []), ...(filters.make && filters.model ? [slug(filters.model)] : []), ...(filters.make && filters.model && filters.body ? [slug(filters.body)] : [])].join('/');
@@ -67,6 +73,7 @@ export function vehicleBrowseHref(make?: string, model?: string, body?: string, 
   return path + (params.size ? '?' + params : '');
 }
 export function supplierVehicleHref(supplier: string, make: string, model: string, body?: string, upgrade?: string, submodel?: string) {
+  if (supplier === 'zacoe') return shopBrandHref('zacoe', { make, model });
   if (supplier === 'novitec' && hasNovitecProgramme(make, model, body, submodel)) {
     const path = [make, model, body, submodel].filter((s): s is string => !!s).map(slug).join('/');
     return withShopUpgrade('/brands/novitec/' + path, upgrade);

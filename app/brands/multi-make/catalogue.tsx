@@ -49,8 +49,8 @@ const cardProfiles: Record<string, string | undefined> = {
   mclaren: vehicleModelProfile('mclaren', '570s'),
 };
 
-function usesStickyFinder(slug: MultiMakeBrand | 'fi-exhaust') {
-  return slug === 'capristo' || slug === 'gintani';
+function usesStickyFinder(slug: MultiMakeBrand | 'fi-exhaust' | 'zacoe') {
+  return slug === 'capristo' || slug === 'gintani' || slug === 'zacoe';
 }
 
 const copy = {
@@ -185,10 +185,10 @@ async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
 }
 
 export function CatalogueHero({ slug, image, alt, heading, name, intro, children }: {
-  slug: MultiMakeBrand | 'fi-exhaust'; image: string; alt: string; heading: string;
+  slug: MultiMakeBrand | 'fi-exhaust' | 'zacoe'; image: string; alt: string; heading: string;
   name: string; intro: string; children: React.ReactNode;
 }) {
-  return (<header className={landing.hero}>
+  return (<header className={landing.hero} data-catalogue-hero={slug}>
     <div className={usesStickyFinder(slug) ? landing.heroVisual + ' ' + s.finderHero : landing.heroVisual}>
       <div className={landing.heroCar + ' ' + s.heroPhoto}>
         <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />

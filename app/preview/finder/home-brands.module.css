@@ -76,3 +76,8 @@
     .card .logo { transition: filter .18s ease; }
   }
 }
+
+/* Supplier studio renders use a light backdrop rather than transparent cutouts. */
+.card[data-brand="zacoe"] .product { inset: 16% 4% 12%; filter: none; mix-blend-mode: multiply; }
+.card[data-brand="zacoe"] .detail { object-fit: contain; background: #f5f5f5; }
+.card[data-brand="zacoe"] .logo { filter: url('#home-brand-logo-on-paper'); }
