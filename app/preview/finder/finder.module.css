@@ -197,12 +197,11 @@
 }
 
 .vehicleSection {
-  background:var(--paper);
+  background:#1b1c1e;
   padding:clamp(24px,3.5svh,40px) var(--pad);
   scroll-margin-top:var(--site-header-height);
 }
 .vehicleSection .finder[data-catalogue] {
-  color:var(--ink);
   background:none;
   backdrop-filter:none;
   border:0;
@@ -210,24 +209,8 @@
   padding:0;
 }
 .vehicleSection .catalogueTitle {font-size:clamp(16px,1.6vw,28px);letter-spacing:-.03em;}
-.vehicleSection .catalogueIntro p {font-size:13px;color:#525459;}
-.vehicleSection .field .select,
-.vehicleSection .options {
-  background:#fff;
-  color:var(--ink);
-  border-color:#d9dbde;
-}
-.vehicleSection .fieldLabel {color:#585b61;}
-.vehicleSection .field .select:disabled {color:#74777c;}
-.vehicleSection .select:is(:enabled:hover,[aria-expanded=true]) {border-color:#85888e;}
-.vehicleSection .options {
-  max-height:min(335px,40svh,var(--menu-space,40svh));
-  box-shadow:0 12px 32px #1112;
-  scrollbar-color:#a5a7ab transparent;
-}
-.vehicleSection .options button:is(:hover,:focus-visible) {background:var(--paper);}
-.vehicleSection .finder :is(a,button):focus-visible {outline-color:var(--ink);}
-.vehicleSection .primary:hover {background:var(--accent-ink);color:var(--on-accent);}
+.vehicleSection .catalogueIntro p {font-size:13px;}
+.vehicleSection .options {max-height:min(335px,40svh,var(--menu-space,40svh));}
 .vehicleSection .options:not([data-below]) { top:auto; bottom:calc(100% + 9px); }
 @media(min-width:761px) and (max-width:900px) {
   .vehicleSection .catalogueIntro { max-width:none; }
