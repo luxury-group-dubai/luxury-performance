@@ -7,7 +7,8 @@
 .panel[data-state=closed][data-morph-ready=true] { animation:collapseToLauncher .28s cubic-bezier(.4,0,.6,1) both; pointer-events:none; }
 .panel[data-state=open][data-morph-ready=true] > :not(.morphOrb) { animation:revealChat .38s ease both; }
 .panel[data-state=closed] > :not(.morphOrb) { animation:hideChat .12s ease both; }
-.morphOrb { position:absolute; z-index:5; left:50%; top:50%; width:48px; height:48px; opacity:0; pointer-events:none; transform:translate(-50%,-50%); }
+.morphOrb { position:absolute; z-index:5; left:50%; top:50%; width:calc(var(--floating-action-size) * .85); height:calc(var(--floating-action-size) * .85); opacity:0; pointer-events:none; transform:translate(-50%,-50%); }
+.morphOrb > svg { width:100%; height:100%; }
 .panel[data-state=open][data-morph-ready=true] > .morphOrb { animation:releaseOrb .38s cubic-bezier(.2,.8,.2,1) both; }
 .panel[data-state=closed] > .morphOrb { animation:restoreOrb .28s cubic-bezier(.4,0,.6,1) both; }
 .header { display:flex; flex-shrink:0; align-items:center; justify-content:space-between; gap:12px; padding:21px 18px; border-bottom:1px solid rgb(255 255 255 / 8%); background:transparent; color:#fff; }
@@ -39,7 +40,7 @@
 .channelCopy { min-width:0; }
 .channelCopy strong { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:600; }
 .channelCopy small { display:block; margin-top:6px; font-size:10px; color:#bcb7b1; line-height:1.5; }
-.channelBadge { font-size:8px; color:#ff9ca7; background:#e2001a24; border-radius:4px; padding:3px 5px; font-weight:500; }
+.channelBadge { font-size:8px; color:color-mix(in srgb, var(--accent) 50%, white); background:color-mix(in srgb, var(--accent) 14%, transparent); border-radius:4px; padding:3px 5px; font-weight:500; }
 .homeFoot { display:block; margin-top:24px; color:#b6b0a9; font-size:8px; text-align:center; letter-spacing:.07em; }
 .teamFooter { display:flex; justify-content:center; margin-top:6px; }
 .teamFooter .teamLink { min-height:36px; }
@@ -114,7 +115,7 @@
 .input { display:block; width:100%; min-width:0; resize:none; border:0; background:transparent; color:#f3f2ee; padding:7px 0; font-size:12px; line-height:1.6; outline:none; }
 /* The composer border provides the focus indicator instead of the global input ring. */
 .composer .input:focus-visible { outline:none!important; box-shadow:none!important; }
-.send { display:grid; place-items:center; flex-shrink:0; width:34px; height:34px; border-radius:10px; background:#d6192c; color:#fff; }
+.send { display:grid; place-items:center; flex-shrink:0; width:34px; height:34px; border-radius:10px; background:var(--accent); color:var(--on-accent); }
 .send:disabled { background:#ffffff0d; color:#aaa49d; }
 .privacy { margin:2px 0 0; text-align:center; font-size:8px; color:#b6b0a9; line-height:1.6; }
 .privacy summary { display:flex; align-items:center; justify-content:center; gap:5px; min-height:24px; list-style:none; cursor:pointer; }

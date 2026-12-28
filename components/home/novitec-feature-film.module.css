@@ -17,7 +17,7 @@
 .collaboration { margin: 4% 0; color: #bfc3c7; font-size: clamp(13px, 1.7vw, 25px); line-height: 1; font-weight: 300; }
 .thumbnailCopy .purosangueMark { width: 100%; height: auto; }
 .thumbnailLocation { margin-top: 6%; }
-.thumbnailCredit { margin-top: 7%; padding-left: 14px; border-left: 2px solid #e3232b; color: #d4d7d8; font-size: clamp(7px, .8vw, 11px); line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; }
+.thumbnailCredit { margin-top: 7%; padding-left: 14px; border-left: 2px solid var(--accent); color: #d4d7d8; font-size: clamp(7px, .8vw, 11px); line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; }
 .play { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid #ffffff80; border-radius: 50%; background: #101112c7; backdrop-filter: blur(8px); transition: background 180ms ease; }
 .play svg { margin-left: 3px; }
 .poster:hover .play { background: #222426; }

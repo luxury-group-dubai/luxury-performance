@@ -10,13 +10,13 @@ import { MoneyAmount } from '@/components/shop/money-amount';
 import type { SystemRequest } from '@/lib/shop/capristo-system';
 import type { Cart, CartLine, CartReply, OrderPlan } from '@/lib/shop/types';
 import { installationFor } from '@/lib/shop/installation';
-import { deliveryRequest, needsTiming } from '@/lib/shop/order-policy';
+import { deliveryRequest, lineColour, needsTiming } from '@/lib/shop/order-policy';
 import { contact } from '@/lib/content';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { readAnalyticsConsent } from '@/lib/analytics-consent';
 import styles from './cart-drawer.module.css';
 import stockStyles from './stock-status.module.css';
-type AddRequest={handle:string;variantId:string;quantity:number;title:string;variantTitle:string;confirmSpecial?:number;installation?:boolean;parentLineId?:string};
+type AddRequest={handle:string;variantId:string;quantity:number;title:string;variantTitle:string;colour?:string;confirmSpecial?:number;installation?:boolean;parentLineId?:string};
 type Context={addSystem:(system:SystemRequest,confirmedSkus:string[])=>Promise<string[] | undefined>;add:(request:AddRequest)=>Promise<void>;open:()=>void;busy:boolean;count:number};
 const CartContext=createContext<Context|null>(null);
 
@@ -80,6 +80,7 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
   const image = merchandise.image ?? product.featuredImage;
   const serviceLine = installationFor(line);
   const specialOrder = needsTiming(line);
+  const colour = lineColour(line);
   const system = line.attributes.find(attribute => attribute.key === '_lxp_system')?.value;
 
   return (
@@ -88,8 +89,9 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
         {image && <img src={image.url} alt="" loading="lazy" />}
       </div>
       <div className={styles.itemDetails}>
-        <h3><Link href={`/products/${product.handle}` + (system ? '?variant=' + merchandise.id.split('/').pop() : '')} onClick={onClose}>{product.title}</Link></h3>
+        <h3><Link href={`/products/${product.handle}` + (system || colour ? '?variant=' + merchandise.id.split('/').pop() : '') + (colour ? '&colour=' + encodeURIComponent(colour) : '')} onClick={onClose}>{product.title}</Link></h3>
         {merchandise.title !== 'Default Title' && <p className={styles.variant}>{merchandise.title}</p>}
+        {colour && <p className={styles.variant}>Wheel colour: {colour}</p>}
         {system && <p className={styles.variant}>{system}</p>}
         {serviceLine ? (
           <span className={`shop-stock ${styles.installationStatus}`}>Installation</span>

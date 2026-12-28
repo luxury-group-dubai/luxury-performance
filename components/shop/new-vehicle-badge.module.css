@@ -4,8 +4,8 @@
   top: 0;
   right: 0;
   padding: 6px 9px;
-  background: #e2001a;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 10px;
   letter-spacing: .08em;
 }

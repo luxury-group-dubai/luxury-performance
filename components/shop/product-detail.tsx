@@ -4,6 +4,8 @@ import type { ProductCrumb } from '@/lib/shop/product-breadcrumbs';
 import { ActionArrow } from '@/components/action-arrow';
 import '@/app/shop-product.css';
 import { galleryImageSources } from '@/lib/shop/gallery-images';
+import { WheelColours } from './wheel-colours';
+import { wheelColours } from '@/lib/shop/novitec-wheel-colours';
 import { useEffect, useState, type ReactNode } from 'react';
 import { vehicleBackLabel } from '@/lib/shop/routes';
 import { enquiryHref, enquiryVehicle } from '@/lib/shop/part-enquiry';
@@ -41,7 +43,7 @@ const galleryImageSizes = [
   'calc(50vw - 118px)',
 ].join(', ');
 
-export function ProductDetail({children,fitmentLinks,product,backLink,initialVariant,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{children?:ReactNode;fitmentLinks?:ReactNode;product:Product;backLink?:ProductCrumb;initialVariant?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
+export function ProductDetail({children,fitmentLinks,product,backLink,initialVariant,initialColour,installations,videos,preview=false,previewPath,previewLabel='Used parts preview',detailsContent,vehicleFitment,configurations,initialFit}:{children?:ReactNode;fitmentLinks?:ReactNode;product:Product;backLink?:ProductCrumb;initialVariant?:string;initialColour?:string;installations:Record<string,InstallationService>;videos:string[];preview?:boolean;previewPath?:string;previewLabel?:string;detailsContent?:ProductDetailsContent;vehicleFitment?:string;configurations?:Record<string,VariantConfiguration>;initialFit?:string}){
  const [returnHref, setReturnHref] = useState<string>();
  useEffect(() => {
   // Read the destination after navigation has committed the new history entry.
@@ -70,6 +72,10 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
  const [withInstallation,setWithInstallation]=useState(false);
  const [variantId,setVariantId]=useState(initial.id),[photo,setPhoto]=useState(initial.image?.url || product.images.nodes[0]?.url || product.featuredImage?.url),[quantity,setQuantity]=useState(1);
  const variant=variants.find(v=>v.id===variantId) ?? initial, cart=useShopCart();
+ const palette = wheelColours(product, variant);
+ const [colourName, setColourName] = useState(initialColour);
+ const colour = palette?.find(item => item.name === colourName);
+ const needsColour = !!palette && !colour;
  const selectedConfiguration = fitmentRequired ? undefined : configurations?.[variant.id];
  const matchingImages = selectedConfiguration ? allImages.filter(image => image.url === variant.image?.url || selectedConfiguration.photos.includes(image.url)) : [];
  const images = selectedConfiguration ? matchingImages : configurations && variant.image ? [variant.image] : allImages;
@@ -84,6 +90,10 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   setPhoto(next.image?.url || product.featuredImage?.url || allImages[0]?.url);
   setWithInstallation(false);
   const url = new URL(location.href);
+  if (palette && (!colour || !wheelColours(product, next)?.includes(colour))) {
+   setColourName(undefined);
+   url.searchParams.delete('colour');
+  }
   if (requiresVehicleSelection) {
    if (nextFit) url.searchParams.set('fit', nextFit);
    else url.searchParams.delete('fit');
@@ -102,7 +112,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
  const installation=installations[variant.id];
  const askHref = enquiryHref(product, fitmentRequired ? undefined : variant,
   enquiryVehicle(product, returnHref ?? backLink?.href, fitment, vehicleFitment),
-  withInstallation && !!installation, quantity, fitment);
+  withInstallation && !!installation, quantity, fitment, colour?.name);
  const optionFields=productOptionFields(variants, hideFixedOptions).filter(name => !combinedJaguar || name !== 'Drivetrain');
  const category = categoryOf(product);
  const exhaust = /exhaust/i.test(`${category} ${product.productType}`);
@@ -164,7 +174,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
     if ((combinedJaguar || hideFixedOptions) && choices.length <= 1) return null;
     return <ProductSelect
      key={name}
-     label={productOptionLabel(name, exhaust)}
+     label={palette && name === 'Variant' ? 'Tyres' : productOptionLabel(name, exhaust)}
      value={variant.selectedOptions.find(option => option.name === name)!.value}
      disabled={cart.busy}
      choices={choices.map(option => ({
@@ -186,11 +196,18 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
     }))}
     onChange={select}
    />}
+   {palette && <WheelColours options={palette} solidOnly={!optionFields.includes('Finish')} selected={colour} disabled={cart.busy} onChange={choice => {
+    setColourName(choice.name);
+    const url = new URL(location.href);
+    url.searchParams.set('variant', variant.id.split('/').pop()!);
+    url.searchParams.set('colour', choice.name);
+    history.replaceState(history.state, '', url);
+   }} />}
    {variantNotes}
   </div>}
   {variants.length === 1 && variantNotes && <div className="shop-product-options">{variantNotes}</div>}
   {installation && <label className="shop-installation-option"><input type="checkbox" checked={withInstallation} disabled={cart.busy || !variant.availableForSale} onChange={e=>setWithInstallation(e.target.checked)}/><span><strong>Add installation in Dubai <span>+ <MoneyAmount price={{ ...installation.price, amount: String(Number(installation.price.amount) * quantity) }} /></span></strong><small>{installation.title}{quantity>1?` · ${quantity} units`:''}</small><small>We’ll contact you to arrange the appointment.</small></span></label>}
-  {product.variants.pageInfo.hasNextPage?<p>Please <a href={`https://lxpforged.com/products/${product.handle}`}>view all configurations in our existing store</a>.</p>:<div className="shop-purchase-row">{!setOnly && !previewPath && <div className="shop-quantity"><button disabled={quantity<=1||cart.busy} aria-label="Decrease quantity" onClick={()=>setQuantity(q=>q-1)}><Minus size={16}/></button><input aria-label="Quantity" type="number" min={1} max={99} value={quantity} onChange={e=>setQuantity(Math.max(1,Math.min(99,Number(e.target.value)||1)))}/><button disabled={quantity>=99||cart.busy} aria-label="Increase quantity" onClick={()=>setQuantity(q=>q+1)}><Plus size={16}/></button></div>}<button className="shop-button" disabled={preview||fitmentRequired||!variant.availableForSale||cart.busy} onClick={()=>!preview&&!fitmentRequired&&cart.add({handle:product.handle,variantId:variant.id,quantity,title:product.title,variantTitle:variant.title,installation:withInstallation && !!installation})}><ActionLabel>{preview?'Preview only':fitmentRequired?'Select your vehicle':cart.busy?'Adding…':variant.availableForSale?'Add to cart':'Out of stock'}</ActionLabel><ActionArrow direction="right" size={18} /></button></div>}
+  {product.variants.pageInfo.hasNextPage?<p>Please <a href={`https://lxpforged.com/products/${product.handle}`}>view all configurations in our existing store</a>.</p>:<div className="shop-purchase-row">{!setOnly && !previewPath && <div className="shop-quantity"><button disabled={quantity<=1||cart.busy} aria-label="Decrease quantity" onClick={()=>setQuantity(q=>q-1)}><Minus size={16}/></button><input aria-label="Quantity" type="number" min={1} max={99} value={quantity} onChange={e=>setQuantity(Math.max(1,Math.min(99,Number(e.target.value)||1)))}/><button disabled={quantity>=99||cart.busy} aria-label="Increase quantity" onClick={()=>setQuantity(q=>q+1)}><Plus size={16}/></button></div>}<button className="shop-button" disabled={preview||fitmentRequired||needsColour||!variant.availableForSale||cart.busy} onClick={()=>!preview&&!fitmentRequired&&cart.add({handle:product.handle,variantId:variant.id,colour:colour?.name,quantity,title:product.title,variantTitle:variant.title,installation:withInstallation && !!installation})}><ActionLabel>{preview?'Preview only':fitmentRequired?'Select your vehicle':cart.busy?'Adding…':!variant.availableForSale?'Out of stock':needsColour?'Select a colour':'Add to cart'}</ActionLabel><ActionArrow direction="right" size={18} /></button></div>}
   {used && <ProductOffer key={variant.id + ':' + quantity} product={product} variant={variant} quantity={setOnly ? 1 : quantity} setSize={groupSize} />}
   <p className="shop-delivery-note">{preview?'Review only. Purchasing is disabled in this preview.':variant.currentlyNotInStock?
    <>Allow extra time for supplier delivery and preparation in Dubai. <Link href={askHref} prefetch={false}>Check availability</Link></>

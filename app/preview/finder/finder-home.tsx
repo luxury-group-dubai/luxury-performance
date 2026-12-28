@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from '@/components/icons';
 import { VehicleFinder } from './vehicle-form';
 import type { VehicleChoices } from '../shop/vehicle-navigation';
+import rail from '@/components/home/home-rail.module.css';
 import s from './finder.module.css';
 
 const slides = [
@@ -28,9 +29,13 @@ export function FinderHome({ models, children }: { models: VehicleChoices; child
       </div>
       <div className={s.controls}>
         <Link href={'/brands/' + current.brand}>{current.label} <ArrowUpRight size={14}/></Link>
-        <button aria-label="Previous photo" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}><ChevronLeft size={18}/></button>
-        <button aria-label="Next photo" onClick={()=>setSlide((slide+1)%slides.length)}><ChevronRight size={18}/></button>
+        <div className={rail.controls}>
+          <button type="button" aria-label="Previous photo" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}><ChevronLeft size={20} strokeWidth={2.5} aria-hidden /></button>
+          <button type="button" aria-label="Next photo" onClick={()=>setSlide((slide+1)%slides.length)}><ChevronRight size={20} strokeWidth={2.5} aria-hidden /></button>
+        </div>
       </div>
+    </section>
+    <section id="shop-by-vehicle" aria-label="Shop by vehicle" className={s.vehicleSection}>
       <VehicleFinder models={models} />
     </section>
     {children}

@@ -417,7 +417,7 @@
 .review p:first-of-type { margin-bottom: 18px; }
 .thumb { width: clamp(44px, 13vw, 60px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 9px; }
 .review > div > a { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: clamp(6px, 2vw, 12px); font-size: 13px; font-weight: 600; padding-block: 16px; border-bottom: 1px solid #ffffff1a; }
-.review > div > a:hover { color: #ff6864; }
+.review > div > a:hover { color: var(--accent); }
 .review small { display: block; font-weight: 500; margin-top: 4px; color: var(--upgrade-muted); }
 .total { font-size: 15px; margin-top: 22px; font-weight: 600; }
 .review .notice { margin-top: 16px; padding: 12px 14px; color: #eee; background: #ffffff0e; border-radius: 14px; }

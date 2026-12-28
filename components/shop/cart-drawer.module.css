@@ -292,7 +292,7 @@
   margin-block: 16px 0;
   padding: 11px 12px;
   border-inline-start: 2px solid var(--accent);
-  background: rgb(226 0 26 / 16%);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: #ffd4d9;
   font-size: 12px;
   line-height: 1.5;

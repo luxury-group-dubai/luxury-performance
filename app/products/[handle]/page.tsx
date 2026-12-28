@@ -19,7 +19,7 @@ import { getProductVideos } from '@/lib/shop/videos-server';
 import { ProductDetail } from '@/components/shop/product-detail';
 import { getProductDetailsContent, getVariantConfigurations, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
 const configurableCapristoHandles = [...jaguarExhaustHandles, audiC8ExhaustHandle, ...r8DraftHandles, ...capristoProductGroups.map(group => group.handle)];
-type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;from?:string;fit?:string;fitment?:string}>};
+type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;colour?:string;from?:string;fit?:string;fitment?:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const live=await getProduct(handle);const p=live ?? (configurableCapristoHandles.includes(handle) ? (await getCapristoDraftExhausts(handle)).find(item=>item.handle===handle) : await getFiDraft(handle));return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:[defaultSocialImage]}:undefined,robots:{index:!!live&&process.env.SHOP_SEO_LIVE==='true',follow:true}};}
 export default async function ProductPage({ params, searchParams }: Props) {
   const { handle } = await params;
@@ -37,7 +37,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   } : found;
   const p = process.env.NODE_ENV === 'development' && handle === r8ReplacementPipesHandle
     ? { ...listing, title: r8ReplacementPipesTitle } : listing;
-  const { variant, from, fit, fitment } = await searchParams;
+  const { variant, colour, from, fit, fitment } = await searchParams;
   const context = matchingContext(p, fitment ?? from);
   const selectedHuracan = context && huracanVersion(context);
   const allowedSkus = selectedHuracan && huracanProductSkus(context, handle);
@@ -71,7 +71,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     {!draft && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />}
     <ProductDetail key={selectedHuracan ? `${p.id}-${selectedHuracan.name}` : p.id} product={product}
       fitmentLinks={models.length ? <ProductModelLinks models={models} /> : undefined}
-      vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom, models)} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
+      vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom, models)} initialColour={colour} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}
       configurations={configurations} initialFit={fit ?? context?.fit} preview={!!draft} previewPath={previewPath}
       previewLabel={draft ? 'Catalogue preview' : undefined}>

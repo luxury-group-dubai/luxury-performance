@@ -11,7 +11,7 @@
   display: grid;
   grid-template-rows: 1fr auto auto;
   isolation: isolate;
-  background: radial-gradient(ellipse 65% 52% at 72% -8%, #8c0a16a6, transparent 98%);
+  background: radial-gradient(ellipse 65% 52% at 72% -8%, color-mix(in srgb, var(--accent) 39%, transparent), transparent 98%);
   container-type: inline-size;
   min-height: 100vh;
   min-height: 100dvh;

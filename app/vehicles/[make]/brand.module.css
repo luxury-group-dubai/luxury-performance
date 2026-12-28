@@ -228,7 +228,7 @@
   text-transform: uppercase;
   transition: color .25s, background .25s;
 }
-.focusActions a:first-child { background: var(--accent); padding: 0 22px; color: white; }
+.focusActions a:first-child { background: var(--accent); padding: 0 22px; color: var(--on-accent); }
 .focusActions a:first-child:is(:hover, :focus-visible) { background: white; color: #171819; }
 @media (max-width: 760px) {
   .spotlight {

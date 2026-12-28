@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkoutLines, checkoutIssue, needsTiming, deliveryRequest } from '../lib/shop/order-policy.ts';
+import { lineColour, orderLines, planAddition, checkoutLines, checkoutIssue, needsTiming, deliveryRequest } from '../lib/shop/order-policy.ts';
 
 const part = {
   quantity: 1, attributes: [],
@@ -11,6 +11,14 @@ const part = {
 const supplier = { ...part, attributes:[{key:'_lxp_fulfillment',value:'special_order'}] };
 const service = { ...part, attributes:[{key:'_installation_for',value:'group'}],
   merchandise:{...part.merchandise, requiresShipping:false, currentlyNotInStock:true} };
+
+test('Both stock and supplier lines retain the wheel colour for checkout and WhatsApp', () => {
+  const allocation = planAddition([], part.merchandise, {tracked:true, quantity:1, policy:'continue'}, 2, false);
+  const lines = orderLines(part.merchandise.id, 2, 'wheel-set', allocation, undefined, 'Satin Gold');
+  assert.deepEqual(lines.map(lineColour), ['Satin Gold', 'Satin Gold']);
+  assert.match(deliveryRequest([{...part, ...lines[1]}]), /Wheel colour: Satin Gold/);
+  assert.equal(lineColour(orderLines(part.merchandise.id, 2, 'standard', allocation)[0]), undefined);
+});
 
 test('Acknowledged supplier orders keep the timing notice and can check out alone or with stocked items', async () => {
   for (const rows of [[supplier], [part,supplier], [supplier,service]]) {

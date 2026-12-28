@@ -54,7 +54,8 @@
   --product-control-border: #7a8084;
   --product-control-radius: 12px;
   --product-panel-radius: clamp(20px, 2vw, 32px);
-  --product-action-ink: #b90018;
+  --product-action-ink: var(--accent-ink);
+  --stock-special-ink: var(--accent-ink);
   color: var(--ink);
   color-scheme: light;
 }

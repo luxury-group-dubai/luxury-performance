@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown } from '@/components/icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { categoryHref } from '@/lib/shop/category-pages';
 import { vehicleFinderHref, vehicleManufacturers, type VehicleChoices } from '../shop/vehicle-navigation';
 import s from './finder.module.css';
@@ -105,6 +105,20 @@ export function FinderFields({ fields, select, href, prefetch, onCurrent, onNavi
     setMenu(menu => menu.field === next ? menu : { field: next, closing: menu.field });
   }, []);
   const root = useRef<HTMLDivElement>(null);
+  // The standalone homepage finder can be near either edge after scrolling.
+  useLayoutEffect(() => {
+    if (field < 0 || !root.current?.closest('#shop-by-vehicle')) return;
+    const trigger = root.current.querySelector<HTMLButtonElement>('button[aria-expanded="true"]');
+    const options = trigger?.nextElementSibling;
+    if (!trigger || !(options instanceof HTMLElement)) return;
+    const { top, bottom } = trigger.getBoundingClientRect();
+    const header = document.querySelector('.site-header')?.clientHeight ?? 0;
+    const above = top - header;
+    const below = window.innerHeight - bottom;
+    options.toggleAttribute('data-below', below > above);
+    options.style.setProperty('--menu-space', `${Math.max(above, below) - 16}px`);
+  }, [field]);
+
   function focusField(index: number) {
     root.current?.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')[index]?.focus({ preventScroll: true });
   }
