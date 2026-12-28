@@ -11,6 +11,7 @@ type Logo = Pick<ValvetronicVehicleBrand, 'logo' | 'monochrome' | 'lightLogo' | 
 const bmwRoundel = '/brand/crests/bmw-classic-roundel.webp';
 
 const manufacturerLogos: Record<string, Logo> = {
+  land_rover: { logo: '/brand/tuning-vehicles/land-rover-logo.svg' },
   mini: { logo: '/brand/navigation/mini.svg' },
   audi: { logo: '/brand/navigation/audi.svg', monochrome: true },
   bmw: { logo: bmwRoundel },

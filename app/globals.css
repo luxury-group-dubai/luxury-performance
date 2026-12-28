@@ -69,7 +69,7 @@ html[data-lxp-intro="wings"] .site-header .company-emblem{animation:intro-wings 
 @keyframes intro-wings{from{clip-path:inset(0 50%)}to{clip-path:inset(0 0)}}
 @media(max-width:700px){.intro-mark-position{width:76vw}.intro-caption{top:calc(46% + 9.8vw + 32px);font-size:6px;gap:12px;letter-spacing:.16em}.intro-caption-rule{width:20px}.intro-topline{top:30px;font-size:6px}.intro-bottomline{bottom:22px;font-size:6px;letter-spacing:.12em}.intro-bottomline button{font-size:10px;gap:16px}}
 @media(prefers-reduced-motion:reduce){html[data-lxp-intro] .brand-intro{display:none}html[data-lxp-intro] #site-shell{opacity:1;animation:none;transition:none}html[data-lxp-intro] .site-header .company-emblem{clip-path:none;animation:none}}
-:root{--accent:#f43f75;--on-accent:#141014;--accent-ink:#b81b50;--ease-out:cubic-bezier(.22,.68,0,1.01)}
+:root{--accent:#db2068;--on-accent:#fff;--accent-ink:#b5125c;--ease-out:cubic-bezier(.22,.68,0,1.01)}
 .site-header{background:transparent;isolation:isolate;border-bottom:0;transition:box-shadow .45s}
 .site-header:before{content:'';position:absolute;inset:0;z-index:-1;background:rgb(16 16 16 / calc(1 - var(--glass-progress,0) * .16));-webkit-backdrop-filter:blur(calc(var(--glass-progress,0) * 20px)) brightness(calc(1 - var(--glass-progress,0) * .25));backdrop-filter:blur(calc(var(--glass-progress,0) * 20px)) brightness(calc(1 - var(--glass-progress,0) * .25))}
 .site-header.is-scrolled{border-bottom:0;box-shadow:0 12px 36px #0000000c}
