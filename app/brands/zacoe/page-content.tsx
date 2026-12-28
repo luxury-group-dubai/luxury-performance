@@ -6,22 +6,25 @@ import { ZacoeFaq } from './faq';
 import type { Partner } from '@/lib/partners';
 import { ZacoeRange } from './catalogue';
 import { getZacoeProducts } from '@/lib/shop/zacoe-draft-preview';
-import { zacoeScope } from '@/lib/shop/zacoe-catalogue';
+import { zacoeNavigation, zacoeScope } from '@/lib/shop/zacoe-catalogue';
 import { zacoeBrandPath, zacoeMakes, zacoeModels } from '@/lib/shop/zacoe-range';
 import { ZacoeVehicleCards } from './vehicle-cards';
 import { ProductListing } from '@/app/shop/product-listing';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
 
 export async function ZacoeLiveRange({ make, modelTag, modelName, makeName, beforeProducts }: { make?: string; modelTag?: string; modelName?: string; makeName?: string; beforeProducts?: ReactNode } = {}) {
-  const { cards, fitments, availability } = zacoeScope(await getZacoeProducts(), make, modelTag);
+  const products = await getZacoeProducts();
+  const { cards, fitments, availability } = zacoeScope(products, make, modelTag);
   // Unpublished products stay private in production; scoped programme cards still support enquiries.
   if (!cards.length) return <ZacoeRange makeScope={make} modelScope={modelTag} beforeProducts={beforeProducts} />;
-  const scoped = !!modelTag;
+  const navigation = zacoeNavigation(products, make, modelTag);
+  const hasProgrammes = navigation.models.some(model =>
+    model.make === make && model.slug === navigation.model && model.versions.length > 1);
   return <div className={shop.page + ' ' + shared.catalogue}
-    data-catalogue-brand="zacoe" data-vehicle-finder={!scoped || undefined}>
-    <ProductListing brand={scoped ? "version" : "makes"} stickyFinder={!scoped} beforeProducts={beforeProducts}
-      products={cards} fitments={fitments} availability={availability}
-      programme={['ZACOE', makeName, modelName].filter(Boolean).join(' ')} featuredMakes={['lamborghini','ferrari','bmw','mclaren']} />
+    data-catalogue-brand="zacoe" data-vehicle-finder>
+    <ProductListing brand={modelTag ? "version" : make ? "marque" : "makes"} stickyFinder navigation={navigation} beforeProducts={beforeProducts}
+      products={cards} fitments={hasProgrammes ? fitments : undefined} availability={availability}
+      programme={['ZACOE', makeName, modelName].filter(Boolean).join(' ')} />
   </div>;
 }
 import landing from '@/app/vehicles/[make]/brand.module.css';

@@ -160,12 +160,13 @@
   .bar > .fields .trigger { transition:background-color .18s ease; }
 }
 .bar button:disabled { cursor:default; }
-.mobileTools, .productTools, .columnPicker { display:none; }
+.mobileTools, .productTools, .columnPicker, .revealTools { display:none; }
 .placeholder > div[data-catalogue] { display:block; background:none; border:none; box-shadow:none; padding:0; backdrop-filter:none; }
-/* Reserve the extra opening space outside the sticky box so the film pushes
-   the compact row up only when it reaches the row's visible bottom edge. */
-[data-catalogue-brand="gintani"] .sticky { height:var(--vehicle-row-height, 72px); }
+/* Reserve the expanded height outside the sticky box so the next section
+   pushes the compact finder up at its visible bottom edge. */
+:is([data-catalogue-brand="gintani"], [data-catalogue-brand="zacoe"]) .sticky { height:var(--vehicle-row-height, 72px); }
 [data-catalogue-brand="gintani"] .sticky + div { padding-top:26px; }
+[data-catalogue-brand="zacoe"] .sticky + :is(section, div) { margin-top:26px; }
 @media(min-width:1051px) {
   /* Reserve the expanded height so compacting the bar doesn't pull the page upward. */
   .sticky { height:98px; pointer-events:none; }
@@ -176,6 +177,7 @@
   /* Reserve the expanded height so switching to the pinned layout never shifts products. */
   .sticky { height:68px; pointer-events:none; }
   [data-catalogue-brand="gintani"] .sticky + div { padding-top:24px; }
+  [data-catalogue-brand="zacoe"] .sticky + :is(section, div) { margin-top:24px; }
   .bar { box-shadow:0 -1px #111214; }
   .bar[data-building] { box-shadow:0 -1px #111214, 0 6px 16px #0002; }
   .bar, .placeholder { padding-block:10px 0; pointer-events:auto; }
@@ -197,6 +199,40 @@
     grid-template-columns:max-content max-content 1fr;
     align-items:center;
     font-size:clamp(10px,2.9vw,12px);
+  }
+  /* When vehicle cards precede the grid, reveal sorting only as the last card clears the finder. */
+  .revealTools {
+    display:block;
+    position:sticky;
+    top:var(--builder-offset);
+    z-index:35;
+    height:44px;
+    pointer-events:none;
+  }
+  /* Keep the overlap on the listing so the sticky row stops at the catalogue edge. */
+  .revealTools + section[id="parts"] {
+    margin-top:-24px;
+    scroll-margin-top:calc(var(--finder-offset) - 24px);
+  }
+  .revealTools .productTools {
+    /* Hold the exit against the finder as the wrapper scrolls back down with the cards. */
+    position:fixed;
+    inset:var(--builder-offset) 0 auto;
+    transform:translateY(-100%);
+    box-shadow:0 -1px #111214, 0 6px 16px #0002;
+    visibility:hidden;
+  }
+  .revealTools[data-pinned] .productTools {
+    position:static;
+    transform:none;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .revealTools .productTools {
+      transition:transform .24s cubic-bezier(.2,.75,.25,1), visibility 0s .24s;
+    }
+    .revealTools[data-pinned] .productTools { transition-delay:0s; }
   }
   .mobileTools .summary, .categories {
     display:flex; align-items:center; gap:8px;
@@ -241,15 +277,14 @@
   .columnPicker {
     grid-column:3;
     justify-self:end;
-    --target-width:clamp(36px,11vw,44px);
     display:flex;
-    /* Align the 22px icon to the inset while retaining the full button target. */
-    margin-inline-end:calc((22px - var(--target-width)) / 2);
+    /* Match the mobile Search and Cart spacing while keeping the catalogue inset. */
+    margin-inline-end:-10px;
   }
   .columnPicker button {
     display:grid;
     place-items:center;
-    width:var(--target-width);
+    width:40px;
     height:44px;
     padding:0;
     border:0;

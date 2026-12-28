@@ -3,9 +3,11 @@ import { FaqSection } from '@/components/partners/partner-faq';
 import { MoneyAmount } from '@/components/shop/money-amount';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { getZacoeProducts } from '@/lib/shop/zacoe-draft-preview';
-import { zacoeBrandPath } from '@/lib/shop/zacoe-range';
+import { zacoeBrandPath, type ZacoeModel } from '@/lib/shop/zacoe-range';
+import { zacoeMakeQuestions } from './make-faq';
+import { zacoeModelQuestions } from './model-faq';
 
-export async function ZacoeFaq() {
+export async function ZacoeFaq({ make, vehicle }: { make?: { slug: string; name: string }; vehicle?: ZacoeModel }) {
   // Share the catalogue request with the grid. Never quote a missing or unavailable part.
   const products = await getZacoeProducts();
   function example(handle: string, name: string) {
@@ -16,7 +18,7 @@ export async function ZacoeFaq() {
     return <>The <ShopProductLink handle={handle} prefetch={false}>{name}</ShopProductLink> starts at <MoneyAmount price={price} />. </>;
   }
 
-  const entries = [
+  const entries = vehicle ? zacoeModelQuestions(vehicle, example) : make ? zacoeMakeQuestions(make, example) : [
     {
       question: 'How much does a ZACOE body kit cost in the UAE?',
       answer: <>
@@ -68,5 +70,6 @@ export async function ZacoeFaq() {
     },
   ];
 
-  return <FaqSection entries={entries} group="zacoe-faq" headingId="partner-faq-title" enquirySubject="ZACOE" quoteHref="#parts" />;
+  return <FaqSection entries={entries} group="zacoe-faq" headingId="partner-faq-title"
+    enquirySubject={vehicle ? 'ZACOE ' + vehicle.makeName + ' ' + vehicle.modelName : make ? 'ZACOE ' + make.name : 'ZACOE'} quoteHref="#parts" />;
 }

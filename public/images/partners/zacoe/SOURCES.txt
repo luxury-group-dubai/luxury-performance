@@ -69,3 +69,27 @@ products/ferrari-296-gtb-carbon-fibre-front-lip-set-installed.webp : crop of ZAC
 products/ferrari-296-gtb-carbon-fibre-side-skirt-set-installed.webp : crop of ZACOE official gallery-296-side image (full source listed above)
 products/ferrari-296-gtb-carbon-fibre-rear-side-flap-set-installed.webp : crop of ZACOE official gallery-296-rear-detail image (full source listed above)
 products/mclaren-720s-carbon-fibre-hood-installed.webp : crop of ZACOE official gallery-mclaren-front-detail image (full source listed above)
+
+ZACOE make and model heroes from https://www.zacoe.com/blogs/media/media and its project pages
+media-ferrari.webp: https://www.zacoe.com/cdn/shop/files/IMG_2917_ac8a9b26-e932-44c9-9a2a-11292a3c14df.jpg?v=1770619044&width=1800
+media-sf90.webp: https://www.zacoe.com/cdn/shop/files/IMG_0574_6f9dcf05-e521-49dd-b5d4-1fba4d2813bc.jpg?v=1770619044&width=1800
+media-mclaren.jpg: https://www.zacoe.com/cdn/shop/files/720s_x_cb_x_aj_101_3104dabb-fde2-4267-98e2-6b2e83d6ba2e.jpg?v=1765865747&width=1800
+media-720s.webp: https://www.zacoe.com/cdn/shop/files/720s_x_cb_x_aj_67.jpg?v=1763364847&width=1800
+media-lamborghini.webp: https://www.zacoe.com/cdn/shop/files/revuelto-cb-garage-2.webp?v=1773020605&width=1800
+media-m2-g87.webp: https://www.zacoe.com/cdn/shop/files/DSC06263-Enhanced-NR_30575101-dbf7-4e22-8a01-516c20ef121b.jpg?v=1770616840&width=1800
+media-revuelto.webp: https://www.zacoe.com/cdn/shop/files/2_5b668028-25c1-4f60-bdb8-80ca21a6c136.webp?v=1773019172&width=1800
+media-bmw.webp: https://www.zacoe.com/cdn/shop/files/6.webp?v=1770962212&width=1800
+media-296-gtb.webp: https://www.zacoe.com/cdn/shop/files/ferrari-296-gtb-body-kit-photography-01_webp_468f0498-1451-421f-9cfe-176948a4b1b3.webp?v=1776047034&width=3840
+
+Make guide photography from ZACOE Media and the Ferrari 296 GTB soft kit product gallery
+guide-sf90-front.webp: https://www.zacoe.com/cdn/shop/files/IMG_0613_862b8fbe-ffa3-439c-a4a3-76c898f0d336.jpg?v=1770619044&width=1200
+guide-revuelto-front.webp: https://www.zacoe.com/cdn/shop/files/revuelto-cb-garage-3.webp?v=1773020725&width=1200
+guide-temerario-rear.webp: https://www.zacoe.com/cdn/shop/files/zacoe-sema-2026-temerario-rear.jpg?v=1796959590&width=1200
+guide-m2-front.webp: https://www.zacoe.com/cdn/shop/files/DSC06206-Enhanced-NR.jpg?v=1770616743&width=1200
+guide-m2-rear.webp: https://www.zacoe.com/cdn/shop/files/DSC06252-Enhanced-NR.jpg?v=1770616744&width=1200
+guide-720s-overhead.webp: https://www.zacoe.com/cdn/shop/files/720s_x_cb_x_aj_13.png?v=1770631240&width=1200
+guide-296-gtb-rear.webp: https://www.zacoe.com/products/ferrari-296-gtb-body-kit (photography spread 03, left panel)
+guide-revuelto-overhead.webp: https://www.zacoe.com/cdn/shop/files/revuelto-cb-garage-1.webp?v=1773020283&width=1200
+guide-temerario-front.webp: https://www.zacoe.com/cdn/shop/files/zacoe-sema-2026-temerario-debut.jpg?v=1796959590&width=1200
+guide-m2-profile.webp: https://www.zacoe.com/cdn/shop/files/g87-m2-format-1.webp?v=1772790024&width=1200
+guide-m2-livery.webp: https://www.zacoe.com/cdn/shop/files/g87-m2-format-3.webp?v=1772790024&width=1200

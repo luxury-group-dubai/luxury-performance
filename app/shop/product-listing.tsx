@@ -197,7 +197,7 @@ export function ProductListing({ products, availability, programme, versions, ra
       <ChevronDown size={14} aria-hidden />
     </button>;
   }
-  const categories = lxpCategories.filter(category =>
+  const categories = isZacoe ? [] : lxpCategories.filter(category =>
     products.some(product => attributes.get(product.id)?.category === category.slug));
   const allFacets: { key: Facet; title: string; options: readonly { slug: string; name: string }[] }[] = [
     { key: 'generation', title: 'Generation', options: fitments?.options.generation ?? [] },
@@ -244,11 +244,6 @@ export function ProductListing({ products, availability, programme, versions, ra
   function filterValues(key: Facet) {
     const values = params.getAll(queryKey(key));
     if (isCapristo && key === 'version') return values.map(capristoVersionKey);
-    if (isZacoe && key === 'generation') return values.map(value => {
-      if (modelByGeneration?.[value]) return value;
-      const model = value === 'm2-g87' ? 'm2' : value === '296-gtb' ? '296' : value;
-      return (params.get('make') ?? '') + '-' + model;
-    });
     if (isZacoe && key === 'version' && !values.length) return params.getAll('kit');
     if (stockOnly) {
       if (key === 'supplier' && !values.length) return params.getAll('brand');
@@ -349,7 +344,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     ...applied,
     vehicle: navigation.make ? [navigation.make] : [],
     generation: navigation.model ? [navigation.model] : [],
-    version: navigation.body ? [navigation.body] : [],
+    version: isZacoe ? applied.version : navigation.body ? [navigation.body] : [],
   } : builder && modelByGeneration ? {
     ...applied,
     upgrade: [],
@@ -466,6 +461,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     if (selection === reset) setPanels({});
     const next = new URLSearchParams(params);
     next.delete('page');
+    if (isZacoe) next.delete('kit');
     if (stockOnly) {
       next.delete('show');
       next.delete('brand');
@@ -633,6 +629,7 @@ export function ProductListing({ products, availability, programme, versions, ra
       const models = navigation.models.filter(item => item.make === filters.vehicle[0]);
       const model = models.find(item => item.slug === filters.generation[0]);
       return { selection: filters, makes: navigation.makes, models, versions: model?.versions ?? [], building: false, routed: true,
+        programmeSelector: isZacoe,
         optionalVersion: mobile && filterMode === 'system' && model?.sharedSystem,
         categories: mobile || categories.length < 2 ? [] : categories.map(({ slug, name }) => ({
           slug, name, count: categoryCounts.get(slug) ?? 0,
@@ -669,9 +666,13 @@ export function ProductListing({ products, availability, programme, versions, ra
     const make = navigation.makes.find(item => item.slug === next.vehicle[0]);
     const model = navigation.models.find(item => item.make === make?.slug && item.slug === next.generation[0]);
     const body = model && model.versions.find(item => item.slug === next.version[0]);
-    const href = (body && body.href) || (model && model.href) || make?.href || '/brands/novitec';
-    if (href === path) return;
+    const href = body?.href || model?.href || make?.href || (isZacoe ? '/brands/zacoe' : '/brands/novitec');
+    if (href === path) {
+      if (isZacoe && body?.slug !== applied.version[0]) apply({ ...applied, version: body ? [body.slug] : [] });
+      return;
+    }
     const query = new URLSearchParams();
+    if (isZacoe && body) query.set('version', body.slug);
     if (sort) query.set('sort', sort);
     const section = listing.current;
     const offset = section ? parseFloat(getComputedStyle(section).scrollMarginTop) : 0;
@@ -724,7 +725,8 @@ export function ProductListing({ products, availability, programme, versions, ra
   const desktopFinder = vehicleFinder(finderSelection);
   const mobileFinder = choosingVehicle && pendingFilters && vehicleFinder(draft, true);
   const showCategories = !stickyFinder && !stockOnly && categories.length > 1;
-  const chipFacets = facets.filter(group => !showCategories || group.key !== 'upgrade').map(group => {
+  const chipFacets = facets.filter(group => (!showCategories || group.key !== 'upgrade') &&
+    !(isZacoe && navigation && group.key === 'version')).map(group => {
     if (stickyFinder && group.key === 'upgrade') return { ...group, options: group.options.map(option =>
       ({ ...option, name: mobileCategoryNames[option.slug] ?? option.name })) };
     if (group.key !== 'version' || !versionGroups.size || !generations.length) return group;
@@ -997,7 +999,8 @@ export function ProductListing({ products, availability, programme, versions, ra
       categoryOf={item => attributes.get(item.id)!.category} renderCard={item => productCard(item, true)} />}
     {stickyFinder ? <div>
       {/* The tools stop at the last product while the vehicle finder continues over the builder. */}
-      <MobileCatalogueTools selectedCategories={categories.length > 1 ? categories.filter(option => applied.upgrade.includes(option.slug)) : null}
+      <MobileCatalogueTools revealWhenPinned={isZacoe && !!beforeProducts}
+        selectedCategories={categories.length > 1 ? categories.filter(option => applied.upgrade.includes(option.slug)) : null}
         openFilters={openFilters} sortMenu={sortMenu} singleColumn={singleColumn} onColumnChange={changeColumns} />
       {productList}
     </div> : productList}

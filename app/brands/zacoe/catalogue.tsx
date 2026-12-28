@@ -2,11 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { ActionArrow } from '@/components/action-arrow';
 import { ChevronDown } from '@/components/icons';
-import { filterZacoeKits, zacoeEnquiryHref, zacoeKitImage, zacoeKits, zacoeSelection, zacoeModel, type ZacoeKit, type ZacoeSelection } from '@/lib/shop/zacoe-range';
+import { zacoeBrandPath, filterZacoeKits, zacoeEnquiryHref, zacoeKitImage, zacoeKits, zacoeSelection, zacoeModel, type ZacoeKit, type ZacoeSelection } from '@/lib/shop/zacoe-range';
 import s from './catalogue.module.css';
 
 const makeOptions = [...new Map(zacoeKits.map(kit => [kit.make, kit.makeName])).entries()];
@@ -48,43 +48,33 @@ function KitCard({ kit }: { kit: ZacoeKit }) {
 
 export function ZacoeRange({ makeScope, modelScope, beforeProducts }: { makeScope?: string; modelScope?: string; beforeProducts?: ReactNode } = {}) {
   const params = useSearchParams();
-  const fixedModel = makeScope && modelScope ? zacoeModel(makeScope, modelScope)?.model : undefined;
-  const selection = zacoeSelection(makeScope ?? params.get('make') ?? '', fixedModel ?? params.get('model') ?? '', params.get('version') ?? params.get('kit') ?? '');
+  const router = useRouter();
+  const vehicle = makeScope && modelScope ? zacoeModel(makeScope, modelScope) : undefined;
+  const programmes = vehicle && vehicle.kits.length > 1 ? vehicle.kits : [];
+  const selection = zacoeSelection(makeScope ?? '', vehicle?.model ?? '',
+    programmes.length ? params.get('version') ?? params.get('kit') ?? '' : '');
   const { make, model, type } = selection;
   const modelOptions = [...new Map(zacoeKits.filter(kit => kit.make === make).map(kit => [kit.model, kit.modelName])).entries()];
-  const typeOptions = [...new Set(filterZacoeKits({ make, model, type: '' }).map(kit => kit.type))];
   const results = filterZacoeKits(selection);
   function update(field: keyof ZacoeSelection | 'clear', value = '') {
-    // Use the current URL, not the previous render's closure: fast successive
-    // selections must retain the model selected just before the kit type.
-    const query = new URLSearchParams(window.location.search);
-    const current = zacoeSelection(makeScope ?? query.get('make') ?? '', fixedModel ?? query.get('model') ?? '', query.get('version') ?? query.get('kit') ?? '');
-    const next = field === 'clear' ? { make: makeScope ?? '', model: fixedModel ?? '', type: '' }
-      : field === 'make' ? { make: value, model: '', type: '' }
-      : field === 'model' ? { ...current, model: value, type: '' }
-      : { ...current, type: value };
-    const valid = zacoeSelection(makeScope ?? next.make, fixedModel ?? next.model, next.type);
-    query.delete("version");
-    for (const [key, selected] of [['make', valid.make], ['model', valid.model], ['kit', valid.type]]) {
-      if (selected) query.set(key, selected);
-      else query.delete(key);
-    }
-    const href = window.location.pathname + (query.size ? '?' + query : '') + window.location.hash;
-    if (href !== window.location.pathname + window.location.search + window.location.hash) window.history.pushState(null, '', href);
+    const href = field === 'clear' ? zacoeBrandPath()
+      : field === 'make' ? zacoeBrandPath(value)
+      : zacoeBrandPath(make, field === 'model' ? value : model);
+    router.push(href + (field === 'type' && value ? '?version=' + value : ''), { scroll: false });
   }
 
   return <div className={s.catalogue} data-catalogue-brand="zacoe">
     <div className={s.sticky}>
       <div className={s.filters} role="group" aria-label="Find your vehicle">
-        <label><span>Make</span><select disabled={!!makeScope} value={make} onChange={event => update('make', event.target.value)}>
+        <label><span>Make</span><select value={make} onChange={event => update('make', event.target.value)}>
           <option value="">All makes</option>{makeOptions.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select><ChevronDown size={15} aria-hidden /></label>
-        <label><span>Model</span><select disabled={!make || !!fixedModel} value={model} onChange={event => update('model', event.target.value)}>
+        <label><span>Model</span><select disabled={!make} value={model} onChange={event => update('model', event.target.value)}>
           <option value="">All models</option>{modelOptions.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select><ChevronDown size={15} aria-hidden /></label>
-        <label><span>Programme</span><select value={type} onChange={event => update('type', event.target.value)}>
-          <option value="">All kits</option>{typeOptions.map(key => <option key={key} value={key}>{typeName[key]}</option>)}
-        </select><ChevronDown size={15} aria-hidden /></label>
+        {programmes.length > 1 && <label><span>Programme</span><select value={type} onChange={event => update('type', event.target.value)}>
+          <option value="">All programmes</option>{programmes.map(({type: key}) => <option key={key} value={key}>{typeName[key]}</option>)}
+        </select><ChevronDown size={15} aria-hidden /></label>}
       </div>
     </div>
     {beforeProducts}
