@@ -8,6 +8,7 @@ import { UpgradeQuoteCard } from '@/components/partners/upgrade-quote-card';
 import { zacoeBrandPath, zacoeKitGallery, zacoeKitImage, type ZacoeModel } from '@/lib/shop/zacoe-range';
 import { ZacoeVehicleCards } from './vehicle-cards';
 import { ZacoeLiveRange } from './page-content';
+import { zacoeMakeContent } from '@/lib/shop/zacoe-make-content';
 import { VersionGallery } from '../novitec/version-gallery';
 import version from '../novitec/version.module.css';
 import shared from '../novitec/catalogue.module.css';
@@ -54,6 +55,27 @@ function VehicleHero({ vehicle, model = false }: { vehicle: ZacoeModel; model?: 
   </header>;
 }
 
+function ZacoeMakeGuide({make,models}: {make:{slug:string;name:string};models:readonly ZacoeModel[]}) {
+  const content=zacoeMakeContent[make.slug];
+  if (!content) return null;
+  const id='zacoe-'+make.slug+'-guide';
+  return <section className={shared.guide + ' ' + s.makeGuide} id="discover" aria-labelledby={id}>
+    <div>
+      <h2 id={id}>ZACOE {make.name} in the UAE &amp; GCC</h2>
+      {content.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      <nav className={s.makeGuideLinks} aria-label={'Explore ZACOE '+make.name+' models'}>
+        {models.map(model => <Link key={model.model} href={zacoeBrandPath(model.make,model.model)} prefetch={false}>
+          {model.makeName} {model.modelName} <ArrowUpRight size={15} aria-hidden />
+        </Link>)}
+      </nav>
+    </div>
+    <div className={s.makeGuidePhotos}>
+      {content.photos.map(photo => <Image key={photo.file} src={photoRoot+photo.file} alt={photo.alt} width={1920} height={1200}
+        quality={90} sizes="(max-width:700px) 46vw, 23vw" />)}
+    </div>
+  </section>;
+}
+
 export function ZacoeMakePage({make,models}: {make:{slug:string;name:string};models:readonly ZacoeModel[]}) {
   const first=models[0];
   return <article className={landing.page} data-partner="zacoe">
@@ -62,7 +84,10 @@ export function ZacoeMakePage({make,models}: {make:{slug:string;name:string};mod
       <ZacoeLiveRange make={make.slug} makeName={make.name}
         beforeProducts={<ZacoeVehicleCards make={make.slug} models={models} />} />
     </Suspense>
-    <div className={partner.page}><UpgradeQuoteCard brandName={'ZACOE '+make.name} heading={'Plan your ZACOE '+make.name+' build'} shopHref="#parts" /></div>
+    <div className={partner.page}>
+      <ZacoeMakeGuide make={make} models={models} />
+      <UpgradeQuoteCard brandName={'ZACOE '+make.name} heading={'Plan your ZACOE '+make.name+' build'} shopHref="#parts" />
+    </div>
   </article>;
 }
 export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
