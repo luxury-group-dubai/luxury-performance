@@ -1,12 +1,10 @@
-import { Suspense } from 'react';
-import { PartsSkeleton } from '../catalogue-skeletons';
+import multi from '../multi-make/catalogue.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
 import { IntentLink } from '@/components/intent-link';
-import { VehicleFinder } from '@/app/preview/finder/vehicle-form';
 import { buildVehicleChoices } from '@/app/preview/shop/vehicle-data';
 import { ModelFinder } from '@/app/vehicles/[make]/model-finder';
-import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
+import { ArrowUpRight, ChevronRight } from '@/components/icons';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import { FaqSection } from '@/components/partners/partner-faq';
 import { UpgradeNews } from '@/components/partners/upgrade-news';
@@ -22,7 +20,6 @@ import type { CatalogProduct } from '@/lib/shop/types';
 import { NovitecParts } from './catalogue';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
-import shortcuts from '@/app/shop/category-shortcuts.module.css';
 import s from './catalogue.module.css';
 
 const lamborghiniQuestions = [
@@ -123,8 +120,8 @@ export function MarqueCatalogue({ catalog, make }: { catalog: CatalogProduct[]; 
 
   return <article className={landing.page} data-partner="novitec">
     <header className={landing.hero}>
-      <div className={landing.heroVisual}>
-        <div className={landing.heroCar}>
+      <div className={landing.heroVisual + ' ' + multi.finderHero}>
+        <div className={landing.heroCar + ' ' + multi.heroPhoto}>
           <Image src={image} alt={alt}
             fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 62vw" />
         </div>
@@ -134,29 +131,23 @@ export function MarqueCatalogue({ catalog, make }: { catalog: CatalogProduct[]; 
           <IntentLink href="/brands/novitec">NOVITEC</IntentLink><ChevronRight size={12} aria-hidden />
           <span aria-current="page">{name}</span>
         </nav>
-        <div className={landing.heroCopy + ' ' + s.marqueCopy}>
+        <div className={landing.heroCopy + ' ' + multi.heroCopy + ' ' + s.marqueCopy}>
           <div className={landing.heroIdentity}>
             <div className={landing.badge} data-make={make}>
               <ManufacturerLogo make={make} name={name} preferEmblem emblemSizes="64px" />
             </div>
             <h1>NOVITEC {name}</h1>
           </div>
-          {make === 'rolls_royce'
+          {make === 'ferrari' ? <p>Find NOVITEC exhausts, carbon fibre, wheels and suspension for your Ferrari in the UAE and GCC.</p>
+            : make === 'rolls_royce'
             ? <p>Shop SPOFEC wheels, suspension, exhausts and widebody kits from NOVITEC’s Rolls-Royce range in Dubai.</p>
             : <p>Shop NOVITEC exhausts, carbon fibre parts, forged wheels and suspension for your {name} in Dubai.</p>}
-          <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>
         </div>
       </div>
-      {models.length > 0 && <div className={landing.heroPicker}>
-        <VehicleFinder compactMobile models={choices} supplier="novitec" current={{ make, model: '' }} />
-      </div>}
     </header>
-    <div className={shop.page + ' ' + s.catalogue + ' ' + s.marque}>
+    <NovitecParts products={products} marque={name} />
+    <div className={shop.page + ' ' + s.catalogue + ' ' + s.marque + ' ' + s.browse}>
       {models.length > 0 && <ModelFinder make={make} name={name} models={models} products={products} supplier="novitec" />}
-      <h2 className={shortcuts.products}>NOVITEC {name} parts</h2>
-      <Suspense fallback={<PartsSkeleton />}>
-        <NovitecParts products={products} marque={name} />
-      </Suspense>
     </div>
     {make === 'ferrari' && <AllocationBanner compact />}
     <UpgradeNews partner={{ slug: 'novitec', name: 'NOVITEC' }} marque={name} />

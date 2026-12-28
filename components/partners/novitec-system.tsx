@@ -1,8 +1,24 @@
 'use client';
 
-import Image from 'next/image';
-import { useLayoutEffect, useState } from 'react';
-import type { ExhaustPart } from '@/lib/shop/novitec-system';
+import type { McLarenSpofecPart } from '@/lib/shop/novitec-mclaren-spofec-system';
+import { CataloguePreview } from './novitec-catalogue-preview';
+import type { LamborghiniPart } from '@/lib/shop/novitec-lamborghini-system';
+import { LamborghiniPreview } from './novitec-lamborghini-preview';
+import { ferrariPreviewParts, imageKey, sharedCutouts, tailpipeFinishes296, tipPreviews } from './novitec-photos';
+import { PurosangueSteelTips, TipPreview } from './novitec-tip-preview';
+import type { FerrariPart } from '@/lib/shop/novitec-ferrari-system';
+import Image, { type StaticImageData } from 'next/image';
+import race296 from '@/public/images/partners/novitec-ferrari-system/29610.webp';
+import valved296 from '@/public/images/partners/novitec-ferrari-system/29611.webp';
+import brandedTwin296 from '@/public/images/partners/novitec-ferrari-system/29628.webp';
+import twin296 from '@/public/images/partners/novitec-ferrari-system/29633.webp';
+import triple296 from '@/public/images/partners/novitec-ferrari-system/29638.webp';
+import catalysts296 from '@/public/images/partners/novitec-ferrari-system/29645.webp';
+import carbon296 from '@/public/images/partners/novitec-ferrari-system/29650.webp';
+import steel296 from '@/public/images/partners/novitec-ferrari-system/29652.webp';
+import grille296 from '@/public/images/partners/novitec-ferrari-system/29660.webp';
+import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { tailpipeOffer, type ExhaustPart } from '@/lib/shop/novitec-system';
 import { money } from '@/lib/shop/types';
 import { partsTotal } from '@/lib/shop/capristo-system';
 import { BuildControls, BuildSection, PartPrice, Summary } from './system-controls';
@@ -12,35 +28,78 @@ import styles from './novitec-system.module.css';
 type Group = ExhaustPart['group'];
 type Choice = Partial<Record<Group, string>> & { preferredTips?: '70' | '11' };
 
-function finishName(part: ExhaustPart) {
+type Part = ExhaustPart | FerrariPart | LamborghiniPart | McLarenSpofecPart;
+
+function finishName(part: Part) {
+  if ('code' in part || part.detail?.startsWith('999 Gold Plated')) return part.detail ?? part.sku;
   return part.detail?.replace(/^Stainless Steel$/i, 'Stainless steel').replace('Gold Plated', 'Gold plated') ?? part.sku;
 }
 
-function PreviewPart({ part, stock }: { part: ExhaustPart; stock: boolean }) {
+// The builder uses transparent renderings independently of the product gallery.
+const cutouts: Partial<Record<string, StaticImageData>> = {
+  '29610': race296, '29611': valved296, '29628': brandedTwin296, '29633': twin296,
+  '29638': triple296, '29645': catalysts296, '29650': carbon296, '29652': steel296,
+};
+
+function PreviewPart({ part, stock, goldGrid }: { part: Part; stock: boolean; goldGrid?: boolean }) {
   const [loaded, setLoaded] = useState(false);
-  const suffix = part.sku.slice(-2);
-  // Inconel shares the stainless geometry. Gold finishes have separate cutouts.
-  const inconel = ['20', '21', '71'].includes(suffix);
-  const photo = inconel ? part.code : suffix;
+  if ('make' in part) return <figure data-group={part.group} data-stock={stock}>
+    <div className={styles.frame}>{part.make === 'lamborghini' ? <LamborghiniPreview part={part} /> : <CataloguePreview part={part} />}</div>
+    <figcaption>{stock ? 'Select a NOVITEC part' : part.title}</figcaption>
+  </figure>;
+  const photo = imageKey(part);
+  const cutout = cutouts[photo];
+  const article = part.group === 'tips' && 'article' in part ? part.article : undefined;
+  const finish = article && tailpipeFinishes296[article];
+  const preview = article && tipPreviews[article];
+  const source = cutout ?? `/images/partners/novitec-ferrari-system/${sharedCutouts[photo] ?? photo}.webp`;
+  const style: CSSProperties = cutout ? {
+    width: `min(100cqw, ${100 * cutout.width / cutout.height}cqh)`,
+    aspectRatio: String(cutout.width / cutout.height), translate: '-50% -50%',
+  } : {
+    width: '100%', height: '100%', objectFit: 'contain', translate: '-50% -50%',
+  };
+  const plated = /gold/i.test(part.detail ?? '');
+  const goldPhoto = ['99910','99915','66630','66631','66614','66618','81270','81271','81272','81273','81274','81275','81276',
+    '09075','09076','09079','44460','44465','44475','44476'].includes(photo);
+  const tone = part.detail === 'Inconel' ? 'inconel'
+    : 'code' in part || part.group === 'tips' ? undefined
+    : goldPhoto && !plated ? 'steel' : !goldPhoto && plated ? 'gold' : undefined;
   return <figure data-group={part.group} data-stock={stock} data-code={photo}>
-    <div className={styles.frame}>
-      <Image src={'/images/partners/novitec-ferrari-system/' + photo + '.webp'} alt="" fill unoptimized
-        style={{ objectFit: 'contain' }} onLoad={() => setLoaded(true)} data-ready={loaded}
-        data-tone={inconel ? 'inconel' : undefined} />
+    <div className={styles.frame} data-outlet={finish ? photo : undefined}>
+      {article === '66617' ? <PurosangueSteelTips src={source} />
+        : preview ? <TipPreview preview={preview} /> : <Image src={source} width={cutout?.width ?? 960} height={cutout?.height ?? 640}
+        unoptimized style={style}
+        onLoad={() => setLoaded(true)} data-ready={loaded} data-tone={tone}
+        alt="" />}
+      {cutout === valved296 && <Image src={cutout} className={styles.hardware}
+        unoptimized style={style} data-ready={loaded} alt="" />}
+      {(cutout === carbon296 || cutout === steel296) && <Image src={grille296} alt="" unoptimized
+        className={styles.grille} data-ready={loaded} data-grid={goldGrid ? 'gold' : 'standard'} style={{ width: style.width }} />}
+      {finish && <div className={styles.outlets} style={style}>
+        <div className={styles.tip}>
+          <Image src={`/images/partners/novitec-ferrari-system/tip-${article}.webp`}
+            alt="" fill unoptimized loading="eager" data-ready={loaded}
+            data-metal={finish.metal} data-cover={finish.cover} />
+        </div>
+      </div>}
     </div>
     <figcaption>{stock ? 'Select a NOVITEC part' : part.group === 'tips' ? 'NOVITEC tips' : part.title}</figcaption>
   </figure>;
 }
 
-function Visualizer({ pictures, stock }: { pictures: ExhaustPart[]; stock: boolean }) {
-  return <div className={s.stage + ' ' + s.studio + ' ' + styles.stage}>
-    <div className={s.catalogueAssembly + ' ' + styles.photos} data-count={pictures.length}>
-      {pictures.map(part => <PreviewPart key={part.sku} part={part} stock={stock} />)}
+export function Visualizer({ pictures, stock, goldGrid }: { pictures: Part[]; stock: boolean; goldGrid?: boolean }) {
+  const previews = pictures.flatMap<Part>(part => 'make' in part || 'code' in part ? [part] : ferrariPreviewParts(part));
+  return (
+    <div className={s.stage + ' ' + s.studio + ' ' + styles.stage}>
+      <div className={s.catalogueAssembly + ' ' + styles.photos} data-count={previews.length}>
+        {previews.map(part => <PreviewPart key={part.group + ('make' in part ? part.article : imageKey(part))} part={part} stock={stock} goldGrid={goldGrid} />)}
+      </div>
     </div>
-  </div>;
+  );
 }
 
-function finishPicker(active: ExhaustPart, options: ExhaustPart[], title: string, change: (part: ExhaustPart) => void) {
+export function finishPicker<T extends Part>(active: T, options: T[], title: string, change: (part: T) => void) {
   return <fieldset className={s.detail + ' ' + styles.material}>
     <legend className="sr-only">{title}</legend>
     <div className={styles.finishes}>
@@ -60,7 +119,25 @@ function finishPicker(active: ExhaustPart, options: ExhaustPart[], title: string
   </fieldset>;
 }
 
-function useConfiguration<T extends object>(model: string, initial: T) {
+export function SystemAddOn({ part, title, enabled, required, onChange, children }: {
+  part: Part; title: string; enabled: boolean; required?: string;
+  onChange: (enabled: boolean) => void; children?: ReactNode;
+}) {
+  return <div className={s.buildSection + ' ' + styles.part + ' ' + styles.addOn}>
+    <label className={styles.toggleRow}>
+      <strong>
+        <span className="sr-only">Add </span>{title}
+        {required && <span className={styles.required}>{required}</span>}
+      </strong>
+      <PartPrice part={part} />
+      <input type="checkbox" role="switch" name={'novitec-' + part.group} checked={enabled} disabled={!!required}
+        onChange={event => onChange(event.target.checked)} />
+    </label>
+    {enabled && children}
+  </div>;
+}
+
+export function useConfiguration<T extends object>(model: string, initial: T) {
   const key = 'lxp:novitec:' + model;
   const [choice, setChoice] = useState<T>(initial);
   useLayoutEffect(() => {
@@ -87,21 +164,27 @@ function useConfiguration<T extends object>(model: string, initial: T) {
   return [choice, setChoice, key] as const;
 }
 
-export function NovitecSystem({ parts, version }: { parts: ExhaustPart[]; version: string }) {
-  const model = 'Ferrari 12Cilindri ' + version;
+export function NovitecSystem({ parts, version }: { parts: ExhaustPart[]; version?: string }) {
+  const model = version ? 'Ferrari 12Cilindri ' + version : 'Ferrari 12Cilindri';
   const [choice, setChoice, key] = useConfiguration<Choice>(model, { rear: parts.find(p => p.code === '70')?.sku });
   const tips = parts.filter(p => p.group === 'tips');
   const rears = parts.filter(p => p.group === 'rear' && (p.code === '70' || tips.length));
   const rear = rears.find(p => p.sku === choice.rear);
-  const tip = rear && rear.code !== '70' ? tips.find(p => p.sku === choice.tips) ?? tips[0] : undefined;
+  const pair = tips.find(p => p.sku === choice.tips) ?? tips[0];
+  const tip = rear && rear.code !== '70' ? pair : undefined;
+  const offer = rear && pair && tailpipeOffer(rears, rear, pair);
   const centres = parts.filter(p => p.group === 'centre');
   const centre = centres.find(p => p.sku === choice.centre);
-  const modules = parts.filter(p => p.group === 'module' && centre?.code === '15' && (rear || p.code === '80'));
-  const electronics = modules.find(p => p.sku === choice.module);
+  const catalysts = parts.filter(p => p.group === 'cats');
+  const cats = catalysts.find(p => p.sku === choice.cats);
+  // The listed GTRONIC is the exhaust + sport catalysts SKU. TECTRONIC
+  // can also be ordered with the catalysts and the factory rear exhaust.
+  const tectronic = cats && parts.find(p => p.group === 'module');
+  const gtronic = cats && rear && parts.find(p => p.group === 'gpf');
   const control = rear && parts.find(p => p.group === 'control');
-  const manual = control && choice.control === control.sku ? control : undefined;
-  const selected = [rear, tip, centre, manual, electronics].filter((part): part is ExhaustPart => !!part);
-  const stock = [!rear ? 'Rear exhaust' : '', !tip ? 'Tailpipes' : '', centre?.code !== '16' ? 'Centre section' : '', centre?.code !== '15' ? 'Catalysts' : ''].filter(Boolean);
+  const selected = [rear, tip, centre, cats, tectronic, gtronic, control].filter((part): part is ExhaustPart =>
+    !!part && (part.group === 'tips' || part.sku === choice[part.group]));
+  const stock = [!rear ? 'Rear exhaust' : '', !tip ? 'Tailpipes' : '', !centre ? 'Centre section' : '', !cats ? 'Catalysts' : ''].filter(Boolean);
   // The standard valved system has two different SKUs per material, depending on
   // the tailpipes. Keep the material when switching between compatible systems.
   function matchingPart(options: ExhaustPart[], code: ExhaustPart['code'], current?: ExhaustPart) {
@@ -121,22 +204,47 @@ export function NovitecSystem({ parts, version }: { parts: ExhaustPart[]; versio
     if (part?.code === '11' || part?.code === '70') next.preferredTips = part.code;
     if (group === 'rear' && !part) {
       delete next.control;
-      if (electronics?.code === '88') delete next.module;
+      delete next.gpf;
     }
-    if (group === 'centre' && part?.code !== '15') delete next.module;
+    if (group === 'cats' && !part) {
+      delete next.module;
+      delete next.gpf;
+    }
     setChoice(next);
   }
-  function radio(group: Group, active: ExhaustPart | undefined, label: string, part?: ExhaustPart, mode: 'price' | 'type' | 'tips' = 'price') {
-    return <label key={mode === 'type' || mode === 'tips' ? label : part?.sku ?? 'stock'}>
-      <input type="radio" name={'novitec-' + group + '-' + mode} checked={active?.sku === part?.sku}
-        onChange={() => select(group, part)} />{label}
-      {mode === 'price' && <PartPrice part={part} />}
+  function rearOption(label: string, part?: ExhaustPart) {
+    return <label key={label}>
+      <input type="radio" name="novitec-rear-type" checked={rear?.sku === part?.sku}
+        onChange={() => select('rear', part)} />{label}
     </label>;
   }
   function finishes(active: ExhaustPart, options: ExhaustPart[], title: string) {
-    return finishPicker(active, options, title, part => select(active.group, part));
+    // Project only the swatch prices. The review, total and cart use the original parts.
+    function display(part: ExhaustPart) {
+      if (part.group === 'rear' && part.code === '11' && pair)
+        return { ...part, price: tailpipeOffer(rears, part, pair).base };
+      if (part.group === 'tips' && rear)
+        return { ...part, price: tailpipeOffer(rears, rear, part).extra };
+      return part;
+    }
+    return finishPicker(display(active), options.map(display), title, part => select(active.group, part));
   }
-  const canChooseTips = !isRace && factoryTips && novitecTips;
+  function addOn(part?: ExhaustPart, options?: ExhaustPart[]) {
+    if (!part) return null;
+    const isPair = part.group === 'tips';
+    const enabled = isPair ? !!tip : choice[part.group] === part.sku;
+    const locked = isPair && !offer?.alternate;
+    return <SystemAddOn key={part.group} part={isPair && offer ? { ...part, price: offer.extra } : part}
+      title={isPair ? 'NOVITEC tailpipes' : part.title} enabled={enabled}
+      required={locked ? (isRace ? 'Required for RACE' : 'Required for this exhaust') : undefined}
+      onChange={checked => {
+        if (isPair) {
+          if (offer?.alternate) select('rear', offer.alternate);
+        } else select(part.group, checked ? part : undefined);
+      }}>
+      {options && options.length > 1 && finishes(part, options, part.title + ' finish')}
+    </SystemAddOn>;
+  }
   const pictures = selected.length ? selected : rears.slice(0, 1);
   return <section id="build-your-system" className={s.builder} aria-labelledby="system-title">
     <div className={s.heading}>
@@ -148,46 +256,18 @@ export function NovitecSystem({ parts, version }: { parts: ExhaustPart[]; versio
       <BuildControls className={styles.panel}>
         <BuildSection className={styles.part} title="Rear exhaust" initiallyOpen selection={rearName}>
           <div className={s.choices + ' ' + styles.options}>
-            {radio('rear', rear, 'Stock', undefined, 'type')}
-            {valved && radio('rear', rear, 'Valved', valved, 'type')}
-            {race && radio('rear', rear, 'RACE valved', race, 'type')}
+            {rearOption('Stock')}
+            {valved && rearOption('Valved', valved)}
+            {race && rearOption('RACE valved', race)}
           </div>
-          {rear && finishes(rear, rears.filter(p => p.code === rear.code), 'Exhaust material')}
-          {isRace && <p>RACE requires NOVITEC tailpipes. The pair is included in your total.</p>}
+          {rear && finishes(rear, rears.filter(p => p.code === rear.code), 'Exhaust finish')}
         </BuildSection>
-        {rear && (canChooseTips || tip) && <BuildSection className={styles.part} title="Tailpipes" initiallyOpen
-          selection={tip ? 'NOVITEC tips' : 'Ferrari tips'}>
-          {canChooseTips && <div className={s.choices + ' ' + styles.options}>
-            {radio('rear', rear, 'Keep Ferrari tips', factoryTips, 'tips')}
-            {radio('rear', rear, 'NOVITEC tips', novitecTips, 'tips')}
-          </div>}
-          {tip && finishes(tip, tips, 'NOVITEC tailpipe finish · pair')}
-          {canChooseTips && <p>Tip choice affects the exhaust price.</p>}
-        </BuildSection>}
-        {centres.length > 0 && <BuildSection className={styles.part} title="Exhaust upgrades" selection={centre?.title ?? 'Stock'}>
-          <div className={s.choices + ' ' + styles.options}>
-            {radio('centre', centre, 'Stock', undefined, 'type')}
-            {(['16', '15'] as const).map(code => {
-              const part = matchingPart(centres, code, centre);
-              return part && radio('centre', centre, part.title, part, 'type');
-            })}
-          </div>
-          {centre && finishes(centre, centres.filter(p => p.code === centre.code),
-            centre.code === '15' ? 'Sport catalyst finish' : 'X-pipe finish')}
-        </BuildSection>}
-        {control && <BuildSection className={styles.part} title="Valve control" selection={manual?.title ?? 'Factory'}>
-          <div className={s.choices + ' ' + s.priced + ' ' + styles.options}>
-            {radio('control', manual, 'Factory')}
-            {radio('control', manual, control.title, control)}
-          </div>
-        </BuildSection>}
-        {modules.length > 0 && <BuildSection className={styles.part} title="Catalyst electronics" selection={electronics?.title ?? 'None'}>
-          <div className={s.choices + ' ' + s.priced + ' ' + styles.options}>
-            {radio('module', electronics, 'None')}
-            {modules.map(part => radio('module', electronics, part.title, part))}
-          </div>
-          <p>{rear && 'GTRONIC requires a NOVITEC exhaust and sport catalysts. '}Confirm the right module with our team.</p>
-        </BuildSection>}
+        {(offer?.alternate || tip) && addOn(pair, tips)}
+        {addOn(centre ?? centres[0], centres)}
+        {addOn(cats ?? catalysts[0], catalysts)}
+        {addOn(tectronic)}
+        {addOn(gtronic)}
+        {addOn(control)}
       </BuildControls>
     </div>
     <Summary brand="NOVITEC" model={model} selected={selected} stock={stock} total={partsTotal(selected)}

@@ -1,4 +1,5 @@
 .hero nav { flex-wrap: wrap; }
+.hero .photo::after { background: linear-gradient(transparent 76%, #111214); }
 @media (max-width: 700px) {
   .hero nav > :nth-child(-n+4) { display: none; }
 }

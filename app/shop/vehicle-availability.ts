@@ -1,4 +1,5 @@
 import 'server-only';
+import { isOfferedVariant } from '@/lib/shop/novitec-paused-variants';
 import { storefront } from '@/lib/shop/storefront';
 import { variantAvailability, type Availability } from '@/lib/shop/vehicle-parts';
 import type { CatalogProduct, Variant } from '@/lib/shop/types';
@@ -7,7 +8,7 @@ import { isZacoeSpecialOrder } from '@/lib/shop/zacoe-stock';
 type StockNode = {
   id: string;
   variants: {
-    nodes: Pick<Variant, 'availableForSale' | 'currentlyNotInStock' | 'sku'>[];
+    nodes: Pick<Variant, 'id' | 'availableForSale' | 'currentlyNotInStock' | 'sku'>[];
     pageInfo: { hasNextPage: boolean; endCursor: string | null };
   };
 };
@@ -16,7 +17,7 @@ const query = `query VehicleAvailability($ids: [ID!]!, $references: Boolean!, $f
   nodes(ids: $ids) {
     ... on Product {
       id
-      variants(first: $first, after: $after) { nodes { availableForSale currentlyNotInStock sku @include(if: $references) } pageInfo { hasNextPage endCursor } }
+      variants(first: $first, after: $after) { nodes { id availableForSale currentlyNotInStock sku @include(if: $references) } pageInfo { hasNextPage endCursor } }
     }
   }
 }`;
@@ -24,7 +25,7 @@ const query = `query VehicleAvailability($ids: [ID!]!, $references: Boolean!, $f
 // Only continue past the batch sample if a later variant could change the label.
 async function cardStatus(product: StockNode): Promise<Availability | undefined> {
   let page = product.variants;
-  let status = variantAvailability(page.nodes);
+  let status = variantAvailability(page.nodes.filter(isOfferedVariant));
   while (page.pageInfo.hasNextPage && status !== 'In Stock') {
     const after = page.pageInfo.endCursor;
     if (!after) return undefined;
@@ -34,7 +35,7 @@ async function cardStatus(product: StockNode): Promise<Availability | undefined>
     const next = result?.nodes[0]?.variants;
     if (!next?.nodes.length || next.pageInfo.endCursor === after) return undefined;
     page = next;
-    const nextStatus = variantAvailability(page.nodes);
+    const nextStatus = variantAvailability(page.nodes.filter(isOfferedVariant));
     if (nextStatus !== 'Out of stock') status = nextStatus;
   }
   return status;
@@ -73,7 +74,7 @@ export async function vehicleCardDetails(products: CatalogProduct[], includeRefe
       const status = await cardStatus(product);
       if (status) statuses[product.id] = zacoeOrders.has(product.id) && status === 'In Stock' ? 'Special Order' : status;
       if (includeReferences) {
-        const skus = [...new Set(nodes.map(variant => variant.sku?.trim()).filter(Boolean))];
+        const skus = [...new Set(nodes.filter(isOfferedVariant).map(variant => variant.sku?.trim()).filter(Boolean))];
         if (skus.length) references[product.id] = skus.slice(0, 2).join(' / ')
           + (skus.length > 2 || pageInfo.hasNextPage ? ' …' : '');
       }

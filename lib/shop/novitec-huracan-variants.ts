@@ -1,10 +1,11 @@
 import 'server-only';
+import { isOfferedVariant } from './novitec-paused-variants';
 import { huracanProductSkus, matchesHuracanSku } from './novitec-huracan-fitment';
 import { storefront } from './storefront';
 import { filterProducts, type Filters } from './taxonomy';
 import type { CatalogProduct, Variant } from './types';
 
-type Match = Pick<Variant, 'sku' | 'price' | 'availableForSale' | 'currentlyNotInStock'>;
+type Match = Pick<Variant, 'id' | 'sku' | 'price' | 'availableForSale' | 'currentlyNotInStock'>;
 type VariantPrices = { id: string; variants: { nodes: Match[]; pageInfo: { hasNextPage: boolean } } };
 type SubmodelScope = Filters & { submodel: string; resultKey?: string };
 
@@ -24,7 +25,7 @@ export async function huracanVariantDetails(products: CatalogProduct[], scopes: 
   const candidates = products.filter(product => scopesById.has(product.id));
   const query = `query HuracanVariantPrices($ids: [ID!]!) {
     nodes(ids: $ids) {
-      ... on Product { id variants(first: 40) { nodes { sku availableForSale currentlyNotInStock price { amount currencyCode } } pageInfo { hasNextPage } } }
+      ... on Product { id variants(first: 40) { nodes { id sku availableForSale currentlyNotInStock price { amount currencyCode } } pageInfo { hasNextPage } } }
     }
   }`;
   for (let index = 0; index < candidates.length; index += 8) {
@@ -36,7 +37,7 @@ export async function huracanVariantDetails(products: CatalogProduct[], scopes: 
       for (const scope of scopesById.get(product.id) ?? []) {
         const allowed = huracanProductSkus(scope, product.handle);
         if (!allowed?.length) continue;
-        const matching = variants.nodes.filter(variant => matchesHuracanSku(allowed, variant.sku));
+        const matching = variants.nodes.filter(variant => isOfferedVariant(variant) && matchesHuracanSku(allowed, variant.sku));
         if (matching.length) details[scope.resultKey ?? scope.submodel][product.handle] = matching;
       }
     }

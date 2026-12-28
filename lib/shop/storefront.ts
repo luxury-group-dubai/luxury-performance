@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { formatDescription } from './description';
+import { isOfferedVariant } from './novitec-paused-variants';
 import { consolidatedCapristoCards } from './capristo-product-groups';
 import { normalizeCatalogPhoto, normalizeProductPhotos } from './product-photos';
 import { approvedWheelOffers, applyWheelOffer, wheelOfferCard } from './used-wheel-offers';
@@ -38,6 +39,7 @@ export const getProduct = cache(async (handle: string, fresh = false) => {
     ({ product } = await storefront<{ product: Product | null }>(PRODUCT_QUERY, { handle }, true));
   }
   if (product?.descriptionHtml) product.descriptionHtml = formatDescription(product.descriptionHtml);
+  if (product) product.variants.nodes = product.variants.nodes.filter(isOfferedVariant);
   const offer = product ? applyWheelOffer(normalizeProductPhotos(product)) : null;
   return offer?.variants.nodes.length ? zacoeOrderProduct(offer) : null;
 });

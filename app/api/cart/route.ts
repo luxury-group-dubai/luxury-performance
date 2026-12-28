@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { isOfferedVariant } from '@/lib/shop/novitec-paused-variants';
 import { storefront, getProduct } from '@/lib/shop/storefront';
 import { CART_QUERY, CART_CREATE, CART_ADD, CART_UPDATE } from '@/lib/shop/queries';
 import { getVariantStock } from '@/lib/shop/inventory';
@@ -6,6 +7,9 @@ import { wheelColours } from '@/lib/shop/novitec-wheel-colours';
 import { lineColour, planAddition, orderLines, checkoutLines, checkoutIssue } from '@/lib/shop/order-policy';
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
+import { validMcLarenSpofecBuild } from '@/lib/shop/novitec-mclaren-spofec-system';
+import { validLamborghiniBuild } from '@/lib/shop/novitec-lamborghini-system';
+import { validFerrariBuild } from '@/lib/shop/novitec-ferrari-system';
 import { validNovitecSystem } from '@/lib/shop/novitec-system';
 import { validSystem, systemVariant } from '@/lib/shop/capristo-system';
 import { capristoCartUpdates, currentCapristoPart } from '@/lib/shop/capristo-retired';
@@ -56,6 +60,11 @@ export async function POST(request:Request){
       if(body.action==='checkout'){
         if(cart?.lines.nodes.some(l=>installationFor(l) && l.quantity!==parentQuantity(cart!.lines.nodes,installationFor(l)!))) return Response.json({message:'Please remove and re-add installation so it matches your exhaust quantity.'},{status:409});
         if (!cart?.totalQuantity) return Response.json({cart: null});
+        const paused = cart.lines.nodes.find(line => !isOfferedVariant(line.merchandise));
+        if (paused) return Response.json({
+          cart: await visible(cart),
+          message: `${paused.merchandise.product.title} (${paused.merchandise.sku}) is temporarily unavailable. Remove it to continue.`,
+        }, { status: 409 });
         const nodes = await checkoutLines(cart.lines.nodes, async line => {
           const product = await getProduct(line.merchandise.product.handle, true);
           const variant = product?.variants.nodes.find(item => item.id === line.merchandise.id);
@@ -100,7 +109,10 @@ export async function POST(request:Request){
       };
       if (body.action === 'add-system') {
         const system = body.system;
-        if (!validSystem(system) && !validNovitecSystem(system)) return Response.json({ message: 'Review your selected parts and try again.' }, { status: 400 });
+        if (!validSystem(system) && !validNovitecSystem(system) && !validFerrariBuild(system) &&
+            !validLamborghiniBuild(system) && !validMcLarenSpofecBuild(system)) {
+          return Response.json({ message: 'Review your selected parts and try again.' }, { status: 400 });
+        }
         const lines = cart?.lines.nodes ?? [];
         if (lines.length + system.parts.length > 100)
           return Response.json({ message: 'Please complete your current order first.' }, { status: 409 });

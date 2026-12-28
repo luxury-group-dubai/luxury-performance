@@ -116,7 +116,7 @@ export default async function NovitecVersionPage({ params }: Props) {
   );
   return <article className={landing.page + ' ' + s.version}>
     <header className={landing.hero + ' ' + s.hero}>
-      <div className={landing.heroVisual}>
+      <div className={landing.heroVisual + ' ' + multi.finderSurface}>
         <div className={landing.heroCar + ' ' + s.heroImage}>
           <Image src={story.image} alt={'NOVITEC Ferrari ' + name} fill loading="eager"
             fetchPriority="high" sizes="(max-width: 760px) 100vw, 62vw" />
