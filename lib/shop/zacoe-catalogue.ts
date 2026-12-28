@@ -2,6 +2,7 @@ import type { CatalogProduct, Money, Photo, Product } from './types';
 import type { CatalogueFitments } from './catalogue-fitments';
 import { tagsFor } from './taxonomy';
 import { zacoeHandles } from './zacoe-artwork';
+import { zacoeBrandPath, zacoeMakes, zacoeModel, zacoeModels } from './zacoe-range';
 
 const names: Record<string, string> = {
   'lamborghini-revuelto':'Revuelto', 'lamborghini-temerario':'Temerario',
@@ -56,6 +57,26 @@ export function zacoeCatalogue(products: ZacoeListingProduct[]) {
   return {cards,fitments,availability};
 }
 
+
+// Count the whole range even when the current page only renders one vehicle.
+export function zacoeNavigation(products: ZacoeListingProduct[], make = '', modelTag = '') {
+  const models = zacoeModels.map(vehicle => {
+    const href = zacoeBrandPath(vehicle.make, vehicle.model);
+    const parts = products.filter(product => product.vendor.toUpperCase() === 'ZACOE' &&
+      tagsFor(product, 'make')[0] === vehicle.make && tagsFor(product, 'model')[0] === vehicle.tag);
+    const programmes = vehicle.kits.map(({ type }) => ({
+      href, slug: type, name: type === 'softkit' ? 'Soft Kit' : 'Widebody Kit',
+      count: parts.filter(part => part.tags.includes('zacoe_' + type)).length,
+    })).filter(option => option.count > 0);
+    return { make: vehicle.make, slug: vehicle.model, name: vehicle.modelName, href,
+      count: parts.length, versions: programmes.length > 1 ? programmes : [] };
+  });
+  const makes = zacoeMakes.map(item => ({
+    ...item, href: zacoeBrandPath(item.slug),
+    count: models.filter(model => model.make === item.slug).reduce((sum, model) => sum + model.count, 0),
+  }));
+  return { makes, models, make, model: zacoeModel(make, modelTag)?.model ?? '', body: '' };
+}
 
 export function zacoeScope(products: ZacoeListingProduct[], make?: string, modelTag?: string) {
   const range = products.filter(product => (!make || tagsFor(product, 'make').includes(make)) &&

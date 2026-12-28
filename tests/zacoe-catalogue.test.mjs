@@ -28,6 +28,22 @@ const product = {id:'gid://shopify/Product/1',handle,title:'ZACOE Lamborghini Te
   {id:'gid://shopify/ProductVariant/2',selectedOptions:[{name:'Programme',value:'Widebody Kit'}],price:price(40700),image:null},
 ],pageInfo:{hasNextPage:false}}};
 
+test('the routed picker counts distinct parts across makes and only offers a real programme choice',()=>{
+  const {zacoeNavigation}=load(resolve(root,'lib/shop/zacoe-catalogue.ts'));
+  const ferrari={...product,id:'2',handle:'296',tags:['make_ferrari','model_296','zacoe_softkit']};
+  const nav=zacoeNavigation([product,ferrari],'ferrari','296');
+  assert.equal(nav.model,'296-gtb');
+  assert.equal(nav.makes.find(m=>m.slug==='ferrari').href,'/brands/zacoe/ferrari');
+  const selected=nav.models.find(m=>m.slug===nav.model);
+  assert.equal(selected.href,'/brands/zacoe/ferrari/296-gtb');
+  assert.deepEqual(selected.versions,[]);
+  const temerario=nav.models.find(m=>m.slug==='temerario');
+  assert.equal(temerario.count,1);
+  assert.deepEqual(temerario.versions.map(v=>[v.slug,v.count]),[['softkit',1],['widebody',1]]);
+  const single=zacoeNavigation([{...product,tags:product.tags.slice(0,-1)}]);
+  assert.deepEqual(single.models.find(m=>m.slug==='temerario').versions,[]);
+});
+
 test('each new product has exact source artwork without raw supplier docs',()=>{
   assert.equal(artwork.zacoeHandles.length,45);
   for(const handle of artwork.zacoeHandles) {
@@ -75,4 +91,34 @@ test('untracked ZACOE supplier orders remain special orders on product pages, wi
   assert.equal(zacoeOrderProduct(p).variants.nodes[0].currentlyNotInStock,true);
   assert.equal(zacoeOrderProduct({...p,vendor:'CAPRISTO'}).variants.nodes[0].currentlyNotInStock,false);
   assert.equal(zacoeOrderProduct({...p,tags:product.tags}).variants.nodes[0].currentlyNotInStock,false);
+});
+
+test('each ZACOE make guide has four local photos linked to models for that make', () => {
+  const { zacoeMakes, zacoeModel } = load(resolve(root, 'lib/shop/zacoe-range.ts'));
+  const { zacoeMakeContent } = load(resolve(root, 'lib/shop/zacoe-make-content.ts'));
+  for (const {slug} of zacoeMakes) {
+    const {photos} = zacoeMakeContent[slug];
+    assert.equal(new Set(photos.map(photo => photo.file)).size, 4);
+    for (const photo of photos) {
+      assert.ok(zacoeModel(slug, photo.model));
+      assert.ok(photo.alt && existsSync(resolve(root, 'public/images/partners/zacoe', photo.file)));
+    }
+  }
+});
+
+test('every ZACOE model has its own search copy, sharing photo and fitting guide for each programme', () => {
+  const { zacoeModels } = load(resolve(root, 'lib/shop/zacoe-range.ts'));
+  const { zacoeModelContent, zacoeKitGuide } = load(resolve(root, 'lib/shop/zacoe-make-content.ts'));
+  const titles = new Set();
+  for (const vehicle of zacoeModels) {
+    const copy = zacoeModelContent[vehicle.model];
+    assert.ok(copy.title.includes(vehicle.makeName + ' ' + vehicle.modelName));
+    assert.ok(copy.description.includes('AED') && copy.intro);
+    titles.add(copy.title);
+    for (const photo of [copy.hero, copy.share ?? copy.hero]) {
+      assert.ok(photo.alt && existsSync(resolve(root, 'public/images/partners/zacoe', photo.file)));
+    }
+    for (const kit of vehicle.kits) assert.ok(zacoeKitGuide[kit.id]?.length);
+  }
+  assert.equal(titles.size, zacoeModels.length);
 });

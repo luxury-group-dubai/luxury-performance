@@ -4,34 +4,32 @@ import { Suspense } from 'react';
 import { IntentLink } from '@/components/intent-link';
 import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
-import { UpgradeQuoteCard } from '@/components/partners/upgrade-quote-card';
 import { zacoeBrandPath, zacoeKitGallery, zacoeKitImage, type ZacoeModel } from '@/lib/shop/zacoe-range';
+import { ZacoeFaq } from './faq';
 import { ZacoeVehicleCards } from './vehicle-cards';
 import { ZacoeLiveRange } from './page-content';
-import { zacoeMakeContent } from '@/lib/shop/zacoe-make-content';
+import { zacoeKitGuide, zacoeMakeContent, zacoeModelContent } from '@/lib/shop/zacoe-make-content';
 import { VersionGallery } from '../novitec/version-gallery';
 import version from '../novitec/version.module.css';
 import shared from '../novitec/catalogue.module.css';
+import multi from '../multi-make/catalogue.module.css';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import partner from '../partners.module.css';
 import s from './vehicle-pages.module.css';
 
 const photoRoot='/images/partners/zacoe/';
-const lifestyle:Record<string,string> = {
-  'lamborghini/revuelto':photoRoot+'official-revuelto-hero.webp',
-  'lamborghini/temerario':photoRoot+'official-temerario-hero.webp',
-  'bmw/m2-g87':photoRoot+'official-bmw-g87-hero.webp',
-};
-
 function VehicleHero({ vehicle, model = false }: { vehicle: ZacoeModel; model?: boolean }) {
-  const {make, makeName, modelName, kits} = vehicle;
+  const {make, makeName, modelName} = vehicle;
   const name = model ? makeName + ' ' + modelName : makeName;
-  const image = lifestyle[make+'/'+vehicle.model] ?? zacoeKitImage(kits[0].id);
+  const { hero: photo, intro } = model ? zacoeModelContent[vehicle.model] : zacoeMakeContent[make];
+  const sizes = photo.split ? '(max-width:700px) 166vw, min(88vw, 1700px)' : '(max-width:700px) 100vw, min(53vw, 1020px)';
+  const image = <Image src={photoRoot + photo.file} alt={photo.alt}
+    style={{ objectPosition: photo.focus }} fill loading="eager" fetchPriority="high"
+    quality={90} sizes={sizes} />;
   return <header className={landing.hero}>
-    <div className={landing.heroVisual + ' ' + s.vehicleHero}>
-      <div className={landing.heroCar + ' ' + s.vehicleHeroPhoto} data-studio={!lifestyle[make+'/'+vehicle.model] || undefined}>
-        <Image src={image} alt={'ZACOE ' + makeName + ' ' + modelName} fill loading="eager" fetchPriority="high"
-          quality={90} sizes="(max-width:700px) 100vw, 62vw" />
+    <div className={landing.heroVisual + ' ' + multi.finderSurface + ' ' + s.vehicleHero}>
+      <div className={landing.heroCar + ' ' + s.vehicleHeroPhoto}>
+        {photo.split ? <div className={s.firstPanel}>{image}</div> : image}
       </div>
       <nav aria-label="Breadcrumb" className={landing.trail + ' ' + s.trail}>
         <IntentLink href="/">Home</IntentLink><ChevronRight size={12} aria-hidden />
@@ -40,12 +38,12 @@ function VehicleHero({ vehicle, model = false }: { vehicle: ZacoeModel; model?: 
         {model && <><IntentLink href={zacoeBrandPath(make)}>{makeName}</IntentLink><ChevronRight size={12} aria-hidden /></>}
         <span aria-current="page">{model ? modelName : makeName}</span>
       </nav>
-      <div className={landing.heroCopy}>
+      <div className={landing.heroCopy + ' ' + s.vehicleCopy}>
         <div className={landing.heroIdentity}>
           <div className={landing.badge} data-make={make}><ManufacturerLogo make={make} name={makeName} preferEmblem emblemSizes="64px" /></div>
           <h1>ZACOE {name}</h1>
         </div>
-        <p>{model ? kits.map(kit => kit.description).join(' ') : 'Explore carbon fibre body kits and individual ZACOE aerodynamic components for your '+makeName+'. Choose your model to see the exact programme.'}</p>
+        <p>{intro}</p>
         <div className={s.heroLinks}>
           <a href={model ? '#parts' : '#models'}>{model ? 'Browse parts' : 'Shop by model'} <ArrowDown size={15} aria-hidden /></a>
           {model && <a href="#gallery">View gallery <ArrowDown size={15} aria-hidden /></a>}
@@ -70,8 +68,11 @@ function ZacoeMakeGuide({make,models}: {make:{slug:string;name:string};models:re
       </nav>
     </div>
     <div className={s.makeGuidePhotos}>
-      {content.photos.map(photo => <Image key={photo.file} src={photoRoot+photo.file} alt={photo.alt} width={1920} height={1200}
-        quality={90} sizes="(max-width:700px) 46vw, 23vw" />)}
+      {content.photos.map(photo => <Link key={photo.file} href={zacoeBrandPath(make.slug, photo.model)} prefetch={false}>
+        <Image src={photoRoot + photo.file} alt={photo.alt} fill quality={90} className={photo.leftPanel ? s.firstSpread : undefined}
+          style={{ objectPosition: photo.focus }}
+          sizes={photo.model === '296-gtb' ? '(max-width:700px) 77vw, 39vw' : '(max-width:700px) 46vw, 23vw'} />
+      </Link>)}
     </div>
   </section>;
 }
@@ -86,12 +87,11 @@ export function ZacoeMakePage({make,models}: {make:{slug:string;name:string};mod
     </Suspense>
     <div className={partner.page}>
       <ZacoeMakeGuide make={make} models={models} />
-      <UpgradeQuoteCard brandName={'ZACOE '+make.name} heading={'Plan your ZACOE '+make.name+' build'} shopHref="#parts" />
+      <Suspense fallback={null}><ZacoeFaq make={make} /></Suspense>
     </div>
   </article>;
 }
 export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
-  const name=vehicle.makeName+' '+vehicle.modelName;
   return <article className={landing.page + ' ' + version.version} data-partner="zacoe">
     <VehicleHero vehicle={vehicle} model />
     <Suspense fallback={<div className={s.loading} aria-busy="true" />}>
@@ -118,8 +118,7 @@ export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
         return <section className={version.feature + ' ' + s.modelFeature} aria-labelledby={'zacoe-'+kit.id} key={kit.id}>
           <h2 id={'zacoe-'+kit.id}>{galleryName}</h2>
           <div className={version.notes}>
-            <p>{kit.description}</p>
-            <p>{kit.type==='widebody'?'For a widebody build, our Dubai team can confirm the components and installation requirements for your exact car.':'The soft kit retains the original body width. Our Dubai team can confirm the components and fitment for your exact car.'}</p>
+            {zacoeKitGuide[kit.id].map(paragraph => <p key={paragraph}>{paragraph}</p>)}
             <Link className={version.textAction} href={'?version='+kit.type+'#parts'}>{'Shop '+(kit.type==='widebody'?'widebody':'soft-kit')+' parts'} <ArrowUpRight size={15} aria-hidden /></Link>
           </div>
           <VersionGallery photos={photos} detail={photos[0]} name={galleryName}
@@ -132,7 +131,7 @@ export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
           </VersionGallery>
         </section>;
       })}
-      <UpgradeQuoteCard brandName={'ZACOE '+name} heading={'Plan your '+vehicle.modelName+' build'} shopHref="#parts" />
+      <Suspense fallback={null}><ZacoeFaq vehicle={vehicle} /></Suspense>
     </div>
   </article>;
 }

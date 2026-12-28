@@ -106,6 +106,24 @@ export function zacoeBrandPath(make?: string, model?: string) {
   const match = model && zacoeModel(make, model);
   return '/brands/zacoe/' + make + (match ? '/' + match.model : '');
 }
+// Old finder links used Shopify model tags, sometimes prefixed with the make.
+export function zacoePickerRedirect(query: Record<string, string | string[] | undefined>, makeScope = '') {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) for (const item of [value].flat()) params.append(key, item);
+  }
+  const model = params.get('model') ?? '';
+  const make = makeScope || params.get('make') || model.split('-')[0];
+  const vehicle = zacoeModel(make, model);
+  const href = zacoeBrandPath(make, model);
+  if (href === zacoeBrandPath(makeScope)) return;
+  const programme = (params.get('version') || params.get('kit'))?.split(':').at(-1);
+  for (const key of ['make', 'model', 'version', 'kit', 'upgrade', 'category']) params.delete(key);
+  if (programme && vehicle && vehicle.kits.length > 1 && vehicle.kits.some(kit => kit.type === programme)) {
+    params.set('version', programme);
+  }
+  return href + (params.size ? '?' + params : '');
+}
 const galleryKey: Record<string, string> = {
   'revuelto-widebody': 'revuelto', 'temerario-softkit': 'temerario-soft',
   'temerario-widebody': 'temerario-wide', 'sf90-softkit': 'sf90',

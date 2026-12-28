@@ -16,6 +16,7 @@ type FieldsProps = {
   onVehicleOpen?: () => void;
   building: boolean;
   routed?: boolean;
+  programmeSelector?: boolean;
   optionalVersion?: boolean;
   onApply?: () => void;
   onSelect: (field: FinderField, slug?: string) => void;
@@ -27,11 +28,39 @@ export const mobileCategoryNames: Record<string, string> = {
   accessories: 'Accessories',
 };
 
+function useStickyPin(enabled = true) {
+  const finder = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = finder.current;
+    if (!enabled || !element) return;
+    let observer: IntersectionObserver;
+    function observe(bar: HTMLDivElement) {
+      observer?.disconnect();
+      const top = parseFloat(getComputedStyle(bar).top);
+      if (!Number.isFinite(top)) return;
+      // Exclude the first pixel of the pinned bar from the observation area.
+      observer = new IntersectionObserver(([entry]) => {
+        // Stay compact while the end of the catalogue pushes the bar behind the header.
+        bar.toggleAttribute('data-pinned', entry.boundingClientRect.top < top + 1);
+      }, { rootMargin: `-${top + 1}px 0px 0px`, threshold: [0, 1] });
+      observer.observe(bar);
+    }
+    const resize = new ResizeObserver(() => observe(element));
+    resize.observe(element);
+    return () => {
+      resize.disconnect();
+      observer?.disconnect();
+    };
+  }, [enabled]);
+
+  return finder;
+}
+
 export function StickyFilters({ openFilters, systemBoundary, ...props }: FieldsProps & {
   systemBoundary?: RefObject<HTMLElement | null>;
   openFilters: (mode: 'vehicle' | 'system') => void;
 }) {
-  const finder = useRef<HTMLDivElement>(null);
+  const finder = useStickyPin();
   const [pastProducts, setPastProducts] = useState(false);
   useEffect(() => {
     const section = systemBoundary?.current;
@@ -58,29 +87,6 @@ export function StickyFilters({ openFilters, systemBoundary, ...props }: FieldsP
   const detail = version && model && version.startsWith(model) ? version : [model, version].filter(Boolean).join(' ');
   const vehicle = [make, detail].filter(Boolean).join(' ');
 
-  useLayoutEffect(() => {
-    const element = finder.current;
-    if (!element) return;
-    let observer: IntersectionObserver;
-    function observe(bar: HTMLDivElement) {
-      observer?.disconnect();
-      const top = parseFloat(getComputedStyle(bar).top);
-      if (!Number.isFinite(top)) return;
-      // Exclude the first pixel of the pinned bar from the observation area.
-      observer = new IntersectionObserver(([entry]) => {
-        // Stay compact while the end of the catalogue pushes the bar behind the header.
-        bar.toggleAttribute('data-pinned', entry.boundingClientRect.top < top + 1);
-      }, { rootMargin: `-${top + 1}px 0px 0px`, threshold: [0, 1] });
-      observer.observe(bar);
-    }
-    const resize = new ResizeObserver(() => observe(element));
-    resize.observe(element);
-    return () => {
-      resize.disconnect();
-      observer?.disconnect();
-    };
-  }, []);
-
   return <div ref={finder} className={s.sticky} role="region" aria-label="Catalogue filters">
     <div className={s.bar} data-sticky-finder="" data-building={building || undefined}>
       <VehicleFilterFields {...props} building={building} mobile={false} />
@@ -95,35 +101,38 @@ export function StickyFilters({ openFilters, systemBoundary, ...props }: FieldsP
   </div>;
 }
 
-export function MobileCatalogueTools({ selectedCategories, openFilters, sortMenu, singleColumn, onColumnChange }: {
+export function MobileCatalogueTools({ revealWhenPinned = false, selectedCategories, openFilters, sortMenu, singleColumn, onColumnChange }: {
+  revealWhenPinned?: boolean;
   selectedCategories: Pick<VehicleOption, 'slug' | 'name'>[] | null;
   openFilters: (mode: 'categories') => void;
   sortMenu: ReactNode;
   singleColumn: boolean;
   onColumnChange: (single: boolean) => void;
 }) {
+  const tools = useStickyPin(revealWhenPinned);
   const categoryLabel = !selectedCategories ? null : selectedCategories.length > 1
     ? `Categories (${selectedCategories.length})`
     : selectedCategories.length === 1
       ? mobileCategoryNames[selectedCategories[0].slug] ?? selectedCategories[0].name
       : 'Categories';
-  return <div className={s.productTools} role="group" aria-label="Product controls">
+  const controls = <div className={s.productTools} role="group" aria-label="Product controls">
     {categoryLabel && <button type="button" className={s.categories} aria-haspopup="dialog" onClick={() => openFilters('categories')}>
       {categoryLabel} <ChevronDown size={13} aria-hidden />
     </button>}
     {sortMenu}
     <div className={s.columnPicker} role="group" aria-label="Product layout">
       <button type="button" aria-label="One column" aria-pressed={singleColumn} onClick={() => onColumnChange(true)}>
-        <SquareSolid size={22} aria-hidden />
+        <SquareSolid size={20} aria-hidden />
       </button>
       <button type="button" aria-label="Two columns" aria-pressed={!singleColumn} onClick={() => onColumnChange(false)}>
-        <GridSolid size={22} aria-hidden />
+        <GridSolid size={20} aria-hidden />
       </button>
     </div>
   </div>;
+  return revealWhenPinned ? <div ref={tools} className={s.revealTools}>{controls}</div> : controls;
 }
 
-export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect, onVehicleClose, onVehicleOpen, building, routed, optionalVersion, onApply }: FieldsProps & { mobile: boolean }) {
+export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect, onVehicleClose, onVehicleOpen, building, routed, programmeSelector, optionalVersion, onApply }: FieldsProps & { mobile: boolean }) {
   const fields = useRef<HTMLDivElement>(null);
   const make = useRef<HTMLButtonElement>(null);
   const model = useRef<HTMLButtonElement>(null);
@@ -155,13 +164,19 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
         if (!fields.current?.querySelector(':popover-open')) onVehicleClose?.();
       }}
       onOpen={onVehicleOpen}
-      searchable={key !== 'upgrade'} onAdvance={key === 'vehicle' || key === 'generation' ? () => advance(key) : undefined} />;
+      searchable={key !== 'upgrade'} onAdvance={key === 'vehicle' || key === 'generation' ? () => {
+        // A conditional Programme field only gets its ref after the Model field's layout effect.
+        if (programmeSelector && key === 'generation') queueMicrotask(() => advance(key));
+        else advance(key);
+      } : undefined} />;
   }
   return <div ref={fields} className={s.fields}>
     {field('vehicle', 'Make', 'makes', makes, make)}
     {!selection.vehicle.includes('universal') && <>
       {field('generation', 'Model', 'models', models, model)}
-      {field('version', 'Version', 'versions', versions, version)}
+      {programmeSelector
+        ? versions.length > 1 && field('version', 'Programme', 'programmes', versions, version)
+        : field('version', 'Version', 'versions', versions, version)}
     </>}
     {!mobile && (building || categories.length > 0) && field('upgrade', 'Category', 'categories', categories, category)}
   </div>;

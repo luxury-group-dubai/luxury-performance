@@ -24,6 +24,17 @@ test('all seven supplied programmes have unique IDs and two actual supplier imag
   }
 });
 
+test('old finder URLs resolve to the vehicle page and keep only applicable programme choices', () => {
+  const {zacoePickerRedirect}=mod.exports;
+  assert.equal(zacoePickerRedirect({make:'ferrari',model:'ferrari-sf90',version:'softkit'}),'/brands/zacoe/ferrari/sf90');
+  assert.equal(zacoePickerRedirect({make:'bmw',model:'bmw-m2',upgrade:'aero'}),'/brands/zacoe/bmw/m2-g87');
+  assert.equal(zacoePickerRedirect({model:'lamborghini-temerario',kit:'widebody',sort:'newest'},'lamborghini'),
+    '/brands/zacoe/lamborghini/temerario?sort=newest&version=widebody');
+  assert.equal(zacoePickerRedirect({make:'ferrari'}),'/brands/zacoe/ferrari');
+  assert.equal(zacoePickerRedirect({},'ferrari'),undefined);
+  assert.equal(zacoePickerRedirect({make:'unknown'}),undefined);
+});
+
 test('vehicle finder keeps Temerario widebody and soft kit distinct', () => {
   const selection = zacoeSelection('lamborghini','temerario','');
   assert.deepEqual(filterZacoeKits(selection).map(kit => kit.id), ['temerario-softkit','temerario-widebody']);
