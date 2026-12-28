@@ -98,10 +98,14 @@ export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
       <ZacoeLiveRange make={vehicle.make} modelTag={vehicle.tag} makeName={vehicle.makeName} modelName={vehicle.modelName}
         beforeProducts={vehicle.kits.length > 1 && <section className={shared.group} aria-labelledby="zacoe-programme">
         <h2 id="zacoe-programme">Choose your programme</h2>
-        <nav className={s.programmes} aria-label="Available kit programmes">
+        <nav className={shared.makes + ' ' + s.vehicleGrid} aria-label="Available kit programmes">
           {vehicle.kits.map(kit => <Link href={'?version='+kit.type+'#parts'} key={kit.id} prefetch={false}>
-            <Image src={zacoeKitImage(kit.id)} alt={kit.title} width={1920} height={1200} quality={90} sizes="(max-width:700px) 42vw, 35vw" />
-            <span>{kit.type==='widebody'?'Widebody Kit':'Soft Kit'}<ArrowUpRight size={17} aria-hidden /></span>
+            <span className={shared.photo + ' ' + s.vehiclePhoto}>
+              <Image src={zacoeKitImage(kit.id)} alt={kit.title} width={1920} height={1200} quality={90} sizes="(max-width:760px) 42vw, 22vw" />
+            </span>
+            <span className={shared.name + ' ' + s.vehicleCaption}><span className={s.cardLabel}>
+              {kit.type==='widebody'?'Widebody Kit':'Soft Kit'}
+            </span><ArrowUpRight size={17} aria-hidden /></span>
           </Link>)}
         </nav>
       </section>} />
