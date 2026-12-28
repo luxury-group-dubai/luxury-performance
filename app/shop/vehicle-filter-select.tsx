@@ -16,6 +16,7 @@ type FieldsProps = {
   onVehicleOpen?: () => void;
   building: boolean;
   routed?: boolean;
+  optionalVersion?: boolean;
   onApply?: () => void;
   onSelect: (field: FinderField, slug?: string) => void;
 };
@@ -28,7 +29,7 @@ export const mobileCategoryNames: Record<string, string> = {
 
 export function StickyFilters({ openFilters, systemBoundary, ...props }: FieldsProps & {
   systemBoundary?: RefObject<HTMLElement | null>;
-  openFilters: (mode: 'vehicle') => void;
+  openFilters: (mode: 'vehicle' | 'system') => void;
 }) {
   const finder = useRef<HTMLDivElement>(null);
   const [pastProducts, setPastProducts] = useState(false);
@@ -84,7 +85,7 @@ export function StickyFilters({ openFilters, systemBoundary, ...props }: FieldsP
     <div className={s.bar} data-sticky-finder="" data-building={building || undefined}>
       <VehicleFilterFields {...props} building={building} mobile={false} />
       <div className={s.mobileTools}>
-        <button type="button" className={s.summary} aria-haspopup="dialog" onClick={() => openFilters('vehicle')}
+        <button type="button" className={s.summary} aria-haspopup="dialog" onClick={() => openFilters(building && props.routed ? 'system' : 'vehicle')}
           aria-label={vehicle ? 'Find your vehicle, ' + vehicle : undefined}>
           <span key={vehicle}>{vehicle || 'Find your vehicle'}</span>
           <ChevronDown size={13} aria-hidden />
@@ -122,7 +123,7 @@ export function MobileCatalogueTools({ selectedCategories, openFilters, sortMenu
   </div>;
 }
 
-export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect, onVehicleClose, onVehicleOpen, building, routed, onApply }: FieldsProps & { mobile: boolean }) {
+export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect, onVehicleClose, onVehicleOpen, building, routed, optionalVersion, onApply }: FieldsProps & { mobile: boolean }) {
   const fields = useRef<HTMLDivElement>(null);
   const make = useRef<HTMLButtonElement>(null);
   const model = useRef<HTMLButtonElement>(null);
@@ -135,7 +136,7 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
     const count = building ? available.length : available.filter(option => option.count > 0).length;
     // The updated selection has rendered. Finish here for makes without
     // models (Universal) and models with no further choice to make.
-    if (!next || count < (field === 'vehicle' ? 1 : 2)) {
+    if (!next || (field === 'generation' && optionalVersion) || count < (field === 'vehicle' ? 1 : 2)) {
       onApply?.();
       return;
     }

@@ -8,13 +8,13 @@ import multi from './multi-make/catalogue.module.css';
 import shared from './novitec/catalogue.module.css';
 import s from './catalogue-skeletons.module.css';
 
-export function FinderSkeleton({ title = 'Find your car', exhausts = false, showButton = true, showCategory = false }: {
-  title?: string; exhausts?: boolean; showButton?: boolean; showCategory?: boolean;
+export function FinderSkeleton({ title = 'Find your car', description, exhausts = false, showButton = true, showCategory = false }: {
+  title?: string; description?: string; exhausts?: boolean; showButton?: boolean; showCategory?: boolean;
 } = {}) {
   return <div className={finder.finder} data-catalogue="" aria-busy="true">
     {showButton && <div className={finder.catalogueIntro}>
       <h2 className={finder.catalogueTitle}>{title}</h2>
-      <p>{exhausts ? 'See compatible exhausts.' : 'See compatible parts.'}</p>
+      <p>{description ?? (exhausts ? 'See compatible exhausts.' : 'See compatible parts.')}</p>
     </div>}
     <div className={finder.fields + ' ' + s.fields} aria-hidden="true">
       {(showCategory ? ['make', 'model', 'version', 'category'] : ['make', 'model', 'version']).map(key => <div key={key} className={finder.field}>
@@ -41,9 +41,9 @@ function ProductCards({ count }: { count: number }) {
   </div>);
 }
 
-function CategorySkeleton() {
-  return <section className={categories.section} aria-busy="true">
-    <div className={categories.header}><h2>Shop by category</h2></div>
+export function CategorySkeleton({ featured = false }: { featured?: boolean } = {}) {
+  return <section id={featured ? 'featured-products' : undefined} className={categories.section} aria-busy="true">
+    <div className={categories.header}><h2>{featured ? 'Featured Products' : 'Shop by category'}</h2></div>
     <div className={categories.options + ' ' + s.options} aria-hidden="true">
       <span /><span /><span /><span />
     </div>

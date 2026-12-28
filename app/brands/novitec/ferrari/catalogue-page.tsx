@@ -7,7 +7,8 @@ import { IntentLink } from '@/components/intent-link';
 import { notFound } from 'next/navigation';
 import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
-import { FeaturedUpgrades } from '@/app/vehicles/[make]/featured-upgrades';
+import { NovitecParts } from '../catalogue';
+import { supportsSystem } from '../system';
 import { RelatedArticles } from '@/app/vehicles/[make]/related-articles';
 import { VersionCards } from '@/app/vehicles/[make]/version-cards';
 import { ActionLabel } from '@/components/action-label';
@@ -21,7 +22,14 @@ import { lxpCategories, lxpCategoryOf } from '@/lib/shop/lxp-categories';
 import { novitecProductsForMake, novitecShopProfile } from '@/lib/shop/novitec-models';
 import { hasNovitecFerrariPage, novitecListedVariants } from '@/lib/shop/novitec-variants';
 import { supplierVehicleHref, vehicleBrowseHref } from '@/lib/shop/routes';
-import { getCatalog } from '@/lib/shop/storefront';
+import { connection } from 'next/server';
+import { ProgrammeSystem } from '@/components/partners/novitec-programme-system';
+import { ferrariSystems, programmeOptions, resolveFerrariParts } from '@/lib/shop/novitec-ferrari-system';
+import { programmeNavigation } from '../navigation';
+import multi from '../../multi-make/catalogue.module.css';
+import partner from '../../partners.module.css';
+import catalogue from '../catalogue.module.css';
+import { getCatalog, getProduct } from '@/lib/shop/storefront';
 import type { CatalogProduct } from '@/lib/shop/types';
 import { ferrariParts, ferrariCardCopy } from '@/lib/shop/vehicle-parts';
 import { buildPhotos, programmes } from './programmes';
@@ -101,7 +109,7 @@ function Hero({ page }: { page: PageData }) {
   const catalogue = !versions.length;
   const cutout = hero?.includes('shop-profiles');
   return <header className={landing.hero + ' ' + s.hero}>
-    <div className={landing.heroVisual}>
+    <div className={landing.heroVisual + ' ' + multi.finderSurface}>
       {hero && <div className={landing.heroCar + ' ' + s.heroImage} data-cutout={cutout || undefined}>
         <Image src={hero} alt={'NOVITEC Ferrari ' + name} fill loading="eager" fetchPriority="high"
           sizes={body === 'speciale_a' ? '(max-width: 700px) 160vw, 75vw' : '(max-width: 700px) 100vw, 62vw'} />
@@ -132,17 +140,21 @@ function Hero({ page }: { page: PageData }) {
 
 function Overview({ page }: { page: PageData }) {
   const { versions, family, model } = page;
-  const shared = versions[0].parts.filter(part => versions.every(v => v.parts.some(p => p.id === part.id)));
-  return <div className={landing.shopping}>
-    <section className={picker.versions + (versions.length > 2 ? ' ' + s.widePicker : '')} id="models" aria-labelledby="model-heading">
-      <div>
-        <h2 id="model-heading">Choose your version</h2>
-        <p>{family.fitment}</p>
-      </div>
-      <VersionCards make="ferrari" makeName="Ferrari" model={model} versions={versions.map(v => v.option)} />
-    </section>
-    <FeaturedUpgrades products={shared} make="ferrari" name="Ferrari" model={family.name} />
-  </div>;
+  const parts = [...new Map(versions.flatMap(v => v.parts).map(part => [part.id, part])).values()];
+  const catalogue = <NovitecParts products={parts} marque="Ferrari" model={model} name={page.name} />;
+  if (supportsSystem({ marque: 'Ferrari', model })) return catalogue;
+  return <>
+    {catalogue}
+    <div className={landing.shopping}>
+      <section className={picker.versions + (versions.length > 2 ? ' ' + s.widePicker : '')} id="models" aria-labelledby="model-heading">
+        <div>
+          <h2 id="model-heading">Shop by version</h2>
+          <p>{family.fitment}</p>
+        </div>
+        <VersionCards make="ferrari" makeName="Ferrari" model={model} versions={versions.map(v => v.option)} />
+      </section>
+    </div>
+  </>;
 }
 
 function partPicks(parts: CatalogProduct[]) {
@@ -180,7 +192,17 @@ function BuildGuide({ products }: { products: { handle: string; cardTitle: strin
 
 async function Catalogue({ page }: { page: PageData }) {
   const { parts, name, model, body, build } = page;
-  const { statuses, references } = await vehicleCardDetails(parts, true);
+  await connection();
+  const route = [model, body].filter(Boolean).join('/');
+  const handles = new Set(parts.map(part => part.handle));
+  const requested = new Set(programmeOptions(route).map(option => option.handle).filter(handle => handles.has(handle)));
+  const [{ statuses, references }, navigation, systems] = await Promise.all([
+    vehicleCardDetails(parts, true),
+    programmeNavigation('ferrari', model, body),
+    Promise.all([...requested].map(handle => getProduct(handle).catch(() => null))),
+  ]);
+  const options = resolveFerrariParts(route, systems);
+  const hasSystem = options.some(option => option.group !== 'module' && option.group !== 'control');
   const products = parts.map(part => {
     const { title, reference } = ferrariCardCopy(part, name);
     return { ...part, cardTitle: title.replace(/^Novitec /i, ''), reference: reference ?? references[part.id] };
@@ -195,8 +217,12 @@ async function Catalogue({ page }: { page: PageData }) {
     </Link>
   </div>;
   return <>
-    <div className={shop.page}>
-      <ProductListing brand="version" availability={statuses} products={products} programme={'NOVITEC Ferrari ' + name} />
+    <div className={shop.page + ' ' + catalogue.catalogue} data-catalogue-brand="novitec" data-vehicle-finder="">
+      <ProductListing brand="version" stickyFinder navigation={navigation} hasSystem={hasSystem}
+        availability={statuses} products={products} programme={'NOVITEC Ferrari ' + name} />
+      {hasSystem && <div className={partner.page + ' ' + multi.editorial} data-partner="novitec">
+        <ProgrammeSystem key={route} model={'Ferrari ' + ferrariSystems[route]} parts={options} />
+      </div>}
     </div>
     <section className={s.feature} aria-labelledby="version-guide">
       <h2 id="version-guide">NOVITEC {name} in Dubai</h2>
@@ -216,8 +242,10 @@ export async function FerrariPage({ params }: Props) {
   const route = await params;
   const page = await getPage(route.model, route.body);
   const { name, family, versions } = page;
+  const shared = versions.length > 0 && Object.hasOwn(ferrariSystems, page.model);
   const questions = [
-    { question: family.question, answer: family.fitment },
+    { question: family.question, answer: shared ? <>{family.fitment} Browse parts for the {versions.map(({ option }, index) =>
+      <span key={option.href}>{index > 0 && ' or '}<Link href={option.href} prefetch={false}>{option.name}</Link></span>)}.</> : family.fitment },
     { question: 'Can I order individual parts for my ' + name + '?',
       answer: 'Yes. Each listing shows the parts supplied. For a package, send us the references together so we can check for missing hardware or overlapping components.' },
     { question: 'How do I check availability in Dubai?',
@@ -230,6 +258,6 @@ export async function FerrariPage({ params }: Props) {
     {versions.length ? <Overview page={page} /> : <Catalogue page={page} />}
     <RelatedArticles articles={articles} makeName="Ferrari" archiveActionClassName={s.textAction} />
     <MoreFromBrands dark className={s.more} supplier="novitec" makes={[{ key: 'ferrari', name: 'Ferrari' }]} />
-    <FaqSection entries={questions} group="novitec-ferrari-faq" headingId="brand-faq" quoteHref={versions.length ? '#models' : '#parts'} enquirySubject={'NOVITEC Ferrari ' + name} />
+    <FaqSection entries={questions} group="novitec-ferrari-faq" headingId="brand-faq" quoteHref="#parts" enquirySubject={'NOVITEC Ferrari ' + name} />
   </article>;
 }

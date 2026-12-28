@@ -1,5 +1,11 @@
+import { cache, Suspense } from 'react';
+import { System, supportsSystem } from './system';
+import { programmeNavigation } from './navigation';
+import { NovitecParts } from './catalogue';
+import multi from '../multi-make/catalogue.module.css';
+import partner from '../partners.module.css';
+import catalogue from './catalogue.module.css';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
-import { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -138,7 +144,7 @@ export async function programmeMetadata(make: Make, { params, searchParams }: Pr
 function Hero({ page }: { page: Page }) {
   const { make, marque, root, href, model, body, submodel, family, group, name, versions, intro, hero, build } = page;
   return <header className={landing.hero + ' ' + s.hero}>
-    <div className={landing.heroVisual}>
+    <div className={landing.heroVisual + ' ' + multi.finderSurface}>
       {hero && <div className={landing.heroCar + ' ' + s.heroImage} data-cutout={!build?.hero || undefined}>
         <Image src={hero} alt={'NOVITEC ' + marque + ' ' + name} fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 62vw" />
       </div>}
@@ -168,17 +174,12 @@ function Hero({ page }: { page: Page }) {
 }
 
 function Overview({ page }: { page: Page }) {
-  const { make, marque, href, model, name, versions, guide } = page;
+  const { make, marque, href, model, name, versions } = page;
   const shared = versions[0].parts.filter(p => versions.every(v => v.parts.some(part => part.id === p.id)));
   // Where no part fits every variant, identify the featured version explicitly.
   const highlighted = !shared.length ? (versions.find(v =>
     v.option.href === href(model, model === 'urus' ? 'se' : 'sto')) ?? versions[0]) : undefined;
-  const columns = versions.length > 4 ? s.threeColumns : versions.length > 2 ? s.widePicker : '';
   return <div className={landing.shopping}>
-    <section className={picker.versions + ' ' + columns} id="models" aria-labelledby="model-heading">
-      <div><h2 id="model-heading">Choose your version</h2>{guide !== page.intro && <p>{guide}</p>}</div>
-      <VersionCards make={make} makeName={marque} model={model} versions={versions.map(v => v.option)} />
-    </section>
     <FeaturedUpgrades products={highlighted?.parts ?? shared} make={make} name={marque}
       model={highlighted?.option.name ?? name} modelHref={highlighted?.option.href} />
   </div>;
@@ -212,6 +213,8 @@ async function Catalogue({ page }: { page: Page }) {
     count: edition.count,
     versionCount: huracanVersions({ brand: 'novitec', make, model, body: edition.slug }).length,
   }));
+  const scope = { marque, model, body: [body, page.submodel].filter(Boolean).join('/') };
+  const hasSystem = supportsSystem(scope);
   const galleryName = page.brand + ' ' + marque + ' ' + (build?.pictured ?? name);
   const links = <div className={s.links}>
     <a className={s.textAction} href="#parts"><ActionLabel>Back to parts</ActionLabel><ArrowUp size={15} aria-hidden /></a>
@@ -223,15 +226,20 @@ async function Catalogue({ page }: { page: Page }) {
   const exhaust = parts.find(p => (make === 'rolls_royce' ? /exhaust/i : /exhaust system/i).test(p.title) && !/module|remote|control|tailpipe/i.test(p.title));
   const aero = parts.find(p => lxpCategoryOf(p).slug === 'body-kits-and-aero');
   return <>
-    {choices.length > 0 && <div className={landing.shopping}>
+    {choices.length > 0 && !hasSystem && <div className={landing.shopping}>
       <section className={picker.versions} data-count={choices.length} id="models" aria-labelledby="model-heading">
         <div><h2 id="model-heading">Choose your version</h2></div>
         <VersionCards make={make} makeName={marque} model={model} versions={choices} />
       </section>
     </div>}
-    <div className={shop.page}>
-      <ProductListing brand="version" huracan={applications} versions={page.editions.length ? page.editions : undefined}
+    <div className={shop.page + ' ' + catalogue.catalogue}
+      data-catalogue-brand="novitec" data-vehicle-finder="">
+      <ProductListing brand="version" stickyFinder hasSystem={hasSystem}
+        navigation={await programmeNavigation(make, model, scope.body)} huracan={applications} versions={page.editions.length ? page.editions : undefined}
         availability={statuses} products={products} programme={'NOVITEC ' + marque + ' ' + name} />
+      {hasSystem && <div className={partner.page + ' ' + multi.editorial} data-partner="novitec">
+        <Suspense fallback={null}><System {...scope} products={parts} /></Suspense>
+      </div>}
     </div>
     <section className={s.feature} aria-labelledby="version-guide">
       <h2 id="version-guide">{page.brand} {name} in Dubai</h2>
@@ -256,17 +264,27 @@ export async function ProgrammePage(make: Make, { params }: Props) {
     : versions.length ? 'Send our team the model year, body style and a photo of the car. We can check the exact version and the NOVITEC reference before you order.' : guide;
   const articles = newsArticles.filter(a => a.marque === marque && (a.slug.includes(model) || (make !== 'rolls_royce' && a.brand === 'NOVITEC')))
     .sort((a,b) => Number(b.slug.includes(model)) - Number(a.slug.includes(model))).slice(0, 2);
+  // Keep direct links to the version galleries when the finder replaces the card grid.
+  const links = page.submodel ? [] : versions.length
+    ? versions.map(v => v.option)
+    : page.body && supportsSystem({ marque, model, body: page.body })
+      ? page.trims.map(trim => ({ href: page.href(model, page.body, trim.key), name: trimName(page.body, trim.key) }))
+      : page.editions.map(edition => ({ href: page.href(model, edition.slug), name: edition.name }));
   const questions = [
-    { question: 'What should I check for my ' + name + '?', answer: check },
+    { question: 'What should I check for my ' + name + '?', answer: links.length ? <>{check} See parts for the{' '}
+      {links.map((link, i) => <span key={link.href}>{i > 0 && (i === links.length - 1 ? ' or ' : ', ')}
+        <Link href={link.href} prefetch={false}>{link.name}</Link></span>)}.</> : check },
     { question: 'Can I order individual NOVITEC parts?', answer: 'Yes. Choose the items you want and share their reference numbers with us if you’re combining parts. We can check what is included with each item.' },
     { question: 'Which parts are available in Dubai?', answer: 'Use the availability filter on the parts list for your car. For special orders, share your preferred finish and part number so we can confirm the lead time.' },
     { question: 'Can you arrange installation in the UAE?', answer: 'Yes. Send your model year, current modifications and the parts you’ve selected to our Al Quoz team to discuss fitting with our UAE partners.' },
   ];
   return <article className={landing.page + ' ' + s.version}>
     <Hero page={page} />
+    {versions.length > 0 && <NovitecParts marque={marque} model={model} name={name}
+      products={[...new Map(versions.flatMap(v => v.parts).map(part => [part.id, part])).values()]} />}
     {versions.length ? <Overview page={page} /> : <Catalogue page={page} />}
     <RelatedArticles articles={articles} makeName={marque} archiveActionClassName={s.textAction} />
     <MoreFromBrands dark className={s.more} supplier="novitec" makes={[{ key: make, name: marque }]} />
-    <FaqSection entries={questions} group={'novitec-' + make + '-faq'} headingId="brand-faq" quoteHref={versions.length ? '#models' : '#parts'} enquirySubject={'NOVITEC ' + marque + ' ' + name} />
+    <FaqSection entries={questions} group={'novitec-' + make + '-faq'} headingId="brand-faq" quoteHref="#parts" enquirySubject={'NOVITEC ' + marque + ' ' + name} />
   </article>;
 }

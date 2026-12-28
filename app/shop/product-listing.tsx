@@ -342,9 +342,9 @@ export function ProductListing({ products, availability, programme, versions, ra
   const panel = useRef<HTMLDialogElement>(null);
   const [pendingFilters, setDraft] = useState<Selection | null>(null);
   const draft = pendingFilters ?? applied;
-  const [filterMode, setFilterMode] = useState<'vehicle' | 'categories'>('vehicle');
+  const [filterMode, setFilterMode] = useState<'vehicle' | 'system' | 'categories'>('vehicle');
   const choosingCategories = stickyFinder && filterMode === 'categories';
-  const choosingVehicle = stickyFinder && filterMode === 'vehicle';
+  const choosingVehicle = stickyFinder && filterMode !== 'categories';
   const finderSelection = navigation ? {
     ...applied,
     vehicle: navigation.make ? [navigation.make] : [],
@@ -357,10 +357,10 @@ export function ProductListing({ products, availability, programme, versions, ra
       vehicle: [modelByGeneration[builder.model]], generation: [builder.model], version: [],
     }),
   } : applied;
-  function openFilters(mode: 'vehicle' | 'categories' = 'vehicle') {
+  function openFilters(mode: typeof filterMode = 'vehicle') {
     setPickerScope(mode === 'vehicle' ? activeBuilder : null);
     setFilterMode(mode);
-    setDraft(mode === 'vehicle' ? finderSelection : applied);
+    setDraft(mode === 'categories' ? applied : finderSelection);
     openDialog(panel.current);
   }
 
@@ -631,8 +631,9 @@ export function ProductListing({ products, availability, programme, versions, ra
   function vehicleFinder(filters: Selection, mobile = false) {
     if (navigation) {
       const models = navigation.models.filter(item => item.make === filters.vehicle[0]);
-      const versions = models.find(item => item.slug === filters.generation[0])?.versions ?? [];
-      return { selection: filters, makes: navigation.makes, models, versions, building: false, routed: true,
+      const model = models.find(item => item.slug === filters.generation[0]);
+      return { selection: filters, makes: navigation.makes, models, versions: model?.versions ?? [], building: false, routed: true,
+        optionalVersion: mobile && filterMode === 'system' && model?.sharedSystem,
         categories: mobile || categories.length < 2 ? [] : categories.map(({ slug, name }) => ({
           slug, name, count: categoryCounts.get(slug) ?? 0,
         })) };
@@ -678,7 +679,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     const build = document.getElementById('build-your-system')?.getBoundingClientRect();
     const inBuild = build && build.top <= offset + 24 && build.bottom > offset;
     const routed = !make || navigation.models.some(item => item.make === make.slug);
-    const supportsBuild = body?.builder;
+    const supportsBuild = body?.builder ?? model?.builder;
     const anchor = inBuild && supportsBuild ? '#build-your-system' : pinned && routed ? '#parts' : '';
     if (routed) {
       for (const category of applied.upgrade) query.append('upgrade', category);

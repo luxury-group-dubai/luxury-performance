@@ -26,9 +26,58 @@
   filter: drop-shadow(0 7px 6px #0005);
 }
 .stage .photos[data-count="2"] figure:last-child .frame { width: 48%; }
-.photos figure:is([data-group="control"], [data-group="module"]) .frame { max-width: 165px; }
+.photos figure:is([data-group="control"], [data-group="module"], [data-group="gpf"]) .frame { max-width: 165px; }
 .photos figure[data-code="80"] .frame { max-width: min(70%, 100px); }
+.frame > img, .frame .outlets {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: none;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
 .photos figure .frame img[data-ready="false"] { opacity: 0; }
+/* The 296 harness and clamps share the photo with the exhaust. Split the
+   layers through the transparent gaps so only the pipes take the finish. */
+.photos [data-code="29611"] .frame {
+  --hardware-edge: 38% 0%, 38% 39%, 32% 56%, 32% 62%, 32.5% 63.5%,
+    32.8% 65%, 34% 69%, 56% 69%, 63% 64%, 67% 43%, 69% 0%;
+}
+.photos [data-code="29611"] img:first-child {
+  clip-path: polygon(0 0, var(--hardware-edge), 100% 0, 100% 100%, 0 100%);
+}
+.frame .hardware { clip-path: polygon(var(--hardware-edge)); }
+.frame .outlets { pointer-events: none; }
+/* Keep the crossover from each kit and place the selected tips beside it. */
+.tip { position: absolute; }
+.tip img { object-fit: contain; }
+.frame[data-outlet="29628"] > img:first-child { clip-path: inset(0 0 0 58.2%); }
+[data-outlet="29628"] .tip { inset: 22% 42.5% 22% 1%; }
+.frame[data-outlet="29633"] > img:first-child { clip-path: inset(0 59.5% 0 0); }
+[data-outlet="29633"] .tip { inset: 26% 1% 18% 41%; }
+.frame[data-outlet="29638"] > img:first-child {
+  clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%, 38% 62%, 62% 20%);
+}
+[data-outlet="29638"] .tip { inset: 4% 43% 5% 1%; }
+/* Both GTB/GTS kits share the same grille. Retain the hanger below it. */
+.frame[data-outlet="29650"] > img:first-child {
+  transform: translateX(6%);
+  clip-path: polygon(0 100%, 39.5% 100%, 39.5% 48%, 31% 48%, 30% 43.7%, 28% 43.6%, 27% 48%, 0 48%);
+}
+.frame[data-outlet="29652"] > img:first-child {
+  transform: translateX(9%);
+  clip-path: polygon(0 100%, 36% 100%, 36% 48%, 26% 48%, 24.3% 41.3%, 23.6% 40.2%, 22.6% 40.2%, 22% 41.4%, 21.7% 43%, 0 43%);
+}
+[data-outlet="29650"] .tip, [data-outlet="29652"] .tip { inset: 46% 18% 9% 47%; }
+.frame img.grille {
+  aspect-ratio: 3;
+  translate: -50% -96%;
+}
+.frame img.grille[data-grid="gold"] {
+  filter: brightness(1.55) sepia(1) saturate(2.5) contrast(1.08);
+}
 .frame img[data-tone="inconel"] { filter: sepia(.38) saturate(.85) brightness(.8) contrast(1.18); }
 .photos.photos figure figcaption {
   min-height: 0;
@@ -71,6 +120,79 @@
   border: none;
 }
 .panel .part + .part { border-top: 1px solid #ffffff13; }
+.panel .part.addOn { padding-block: 0; }
+.toggleRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  min-height: 60px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.toggleRow strong {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  line-height: 1.4;
+}
+.toggleRow:has(input:disabled), .toggleRow input:disabled { cursor: default; }
+.required {
+  display: block;
+  margin-top: 2px;
+  color: #bdbdc2;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.toggleRow small {
+  display: inline-flex;
+  gap: 2px;
+  color: #bdbdc2;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.toggleRow input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 99px;
+  cursor: pointer;
+  background: #505055;
+}
+.toggleRow input::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0003;
+}
+.toggleRow input:checked { background: var(--accent); }
+.toggleRow input:checked::before { transform: translateX(18px); }
+.toggleRow input:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.panel .addOn .material { margin: 0 0 14px; }
+.panel .addOn .options.options { margin: 0 0 14px; }
+.panel .addOn p:last-child { margin: 0 0 14px; }
+.addOn .readout small, .included .readout small { display: none; }
+@media (max-width: 840px) {
+  .toggleRow { min-height: 54px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toggleRow input { transition: background-color .2s ease; }
+  .toggleRow input::before { transition: transform .2s ease; }
+}
+@media (forced-colors: active) {
+  .toggleRow input { appearance: auto; }
+  .toggleRow input::before { display: none; }
+}
 .part fieldset { margin: 0; }
 .part fieldset > legend { font-size: 12px; letter-spacing: .04em; }
 .part .options {
@@ -104,6 +226,10 @@
   display: grid;
   gap: 4px;
   font-size: 13px;
+  font-weight: 500;
+}
+.panel .readout > span {
+  font-size: 14px;
   font-weight: 500;
 }
 .readout small {
@@ -159,4 +285,53 @@
 .swatches label:hover .sample { outline: 1px solid #ffffff80; outline-offset: 3px; }
 .swatches input:checked + .sample { outline: 2px solid white; outline-offset: 3px; }
 .swatches input:focus-visible + .sample { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.frame img[data-tone="matte"] { filter: contrast(.84) brightness(.93); }
+.frame img[data-tone="steel"] { filter: grayscale(1); }
+.frame img[data-tone="gold"] { filter: sepia(1) saturate(2.1) brightness(.93) contrast(1.05); }
+.stage .photos[data-count="6"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.stage .photos[data-count="6"] figure:first-child { grid-column: span 2; }
+.stage .photos[data-count="6"] figure figcaption { min-height: 2lh; }
 .sample[data-finish*="black" i] { background: var(--black-metal); }
+.sample[data-finish*="carbon" i] {
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(#212125 0 25%, #444447 0 50%) 0 0 / 6px 6px;
+}
+.sample[data-finish*="gloss" i] { box-shadow: inset 2px 5px 10px #fffa, inset 0 -6px 10px #0008; }
+.sample[data-finish*="carbon" i]::after {
+  content: '';
+  width: 62.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--black-metal);
+  box-shadow: 0 0 0 1px #000b, inset 0 0 0 1px #ffffff38;
+}
+.sample[data-finish*="carbon" i][data-finish*="gold" i]::after { background: var(--gold-metal); }
+.options.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options.many label:last-child:nth-child(5) { grid-column: 1 / -1; }
+.finishes:has(label:nth-child(5)) { flex-wrap: wrap; row-gap: 6px; }
+.finishes:has(label:nth-child(5)) .swatches { gap: 0; }
+@media (max-width: 480px) {
+  .finishes:has(label:nth-child(5)) .readout { width: 100%; display: flex; gap: 8px; }
+  .swatches { max-width: 100%; }
+  .swatches label { min-width: 38px; }
+}
+.part .options.options + .options.options { margin-top: 10px; }
+@media (max-width: 390px) {
+  .finishes:has(label:nth-child(4)) { flex-wrap: wrap; row-gap: 6px; }
+  .finishes:has(label:nth-child(4)) .readout { width: 100%; display: flex; gap: 8px; }
+}
+
+/* A full system can include four mechanical parts and three controllers. */
+.stage .photos[data-count="7"] { grid-template-rows: 1.3fr 1fr 1fr; gap: 3% 2%; }
+.stage .photos[data-count="7"] figure figcaption { font-size: clamp(9px, .8vw, 12px); }
+.fitment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 4px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.fitment small { color: #bdbdc2; font-size: 12px; }

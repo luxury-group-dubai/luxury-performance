@@ -1,19 +1,22 @@
+import { programmeNavigation } from './navigation';
+import { System, supportsSystem } from './system';
+import multi from '../multi-make/catalogue.module.css';
+import partner from '../partners.module.css';
+import picker from '@/app/shop/vehicle-filter-select.module.css';
 import lineup from '@/public/images/partners/novitec-296-speciale-revuelto-ghost-ii.webp';
 import { Suspense } from 'react';
 import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { IntentLink } from '@/components/intent-link';
-import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
+import { ArrowUpRight, ChevronRight } from '@/components/icons';
 import { BrandArtwork } from '@/components/brand-artwork';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
-import { VehicleFinder } from '@/app/preview/finder/vehicle-form';
-import { buildVehicleChoices } from '@/app/preview/shop/vehicle-data';
 import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
 import { novitecMakes, novitecModelPickerCover } from '@/lib/shop/novitec-models';
 import { tagsFor } from '@/lib/shop/taxonomy';
-import { searchCardCopy } from '@/lib/shop/vehicle-parts';
+import { vehicleCardCopy, searchCardCopy } from '@/lib/shop/vehicle-parts';
 import type { CatalogProduct } from '@/lib/shop/types';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
@@ -27,24 +30,46 @@ const covers = {
   rolls_royce: novitecModelPickerCover('rolls_royce', 'dawn'),
 };
 
-async function Finder({ productsPromise }: Props) {
-  const products = await productsPromise;
-  if (!products.length) return null;
-  return <VehicleFinder models={buildVehicleChoices(products)} supplier="novitec" current={{ make: '', model: '' }} />;
+type Range = { products: CatalogProduct[]; marque?: string; model?: string; body?: string; name?: string };
+
+export function NovitecParts(props: Range) {
+  const { marque, model, body } = props;
+  const programme = ['NOVITEC', marque, props.name].filter(Boolean).join(' ');
+  const hasSystem = supportsSystem({ marque, model, body });
+  return <div className={shop.page + ' ' + s.catalogue} data-catalogue-brand="novitec" data-vehicle-finder="">
+    <Suspense fallback={<PartsLoading programme={programme} />}>
+      <Cards {...props} programme={programme} hasSystem={hasSystem} />
+    </Suspense>
+    {hasSystem && <div className={partner.page + ' ' + multi.editorial} data-partner="novitec">
+      <Suspense fallback={null}><System marque={marque} model={model} body={body} products={props.products} /></Suspense>
+    </div>}
+  </div>;
 }
 
-export async function NovitecParts({ products, marque }: { products: CatalogProduct[]; marque?: string }) {
+function PartsLoading({ programme }: { programme: string }) {
+  return <>
+    <div className={picker.placeholder}><FinderSkeleton showButton={false} showCategory /></div>
+    <PartsSkeleton programme={programme} fullWidth />
+  </>;
+}
+
+async function Cards({ products, marque, model, body, name, programme, hasSystem }: Range & { programme: string; hasSystem: boolean }) {
   if (!products.length) return <p className={s.empty} id="parts">No parts are currently listed online. <Link href="/contact?programme=NOVITEC">Ask our team about availability</Link></p>;
   const { statuses, references } = await vehicleCardDetails(products, true);
   // Lead with a photographed part for each make, then keep catalogue order.
   const featured = marque ? [] : Object.values(novitecMakes).flatMap(({ tag }) =>
     products.find(product => product.featuredImage && tagsFor(product, 'make').includes(tag)) ?? []);
   const cards = [...new Set([...featured, ...products])].map(product => {
+    if (name && marque) {
+      const { title, reference } = vehicleCardCopy(product, marque, name);
+      return { ...product, cardTitle: title.replace(/^Novitec /i, ''), reference: reference ?? references[product.id] };
+    }
     const { title, reference } = searchCardCopy(product, references[product.id]);
     return { ...product, cardTitle: title, reference };
   });
-  return <ProductListing brand={marque ? 'marque' : true} products={cards} availability={statuses}
-    programme={marque ? 'NOVITEC ' + marque : 'NOVITEC'} />;
+  return <ProductListing brand="version" stickyFinder programme={programme}
+    navigation={await programmeNavigation(marque?.toLowerCase() ?? '', model, body)} hasSystem={hasSystem}
+    products={cards} availability={statuses} />;
 }
 
 async function Parts({ productsPromise }: Props) {
@@ -54,8 +79,8 @@ async function Parts({ productsPromise }: Props) {
 export function NovitecCatalogue({ productsPromise }: Props) {
   return <article className={landing.page}>
     <header className={landing.hero}>
-      <div className={landing.heroVisual}>
-        <div className={landing.heroCar}>
+      <div className={landing.heroVisual + ' ' + multi.finderHero}>
+        <div className={landing.heroCar + ' ' + multi.heroPhoto}>
           <Image src="/images/nlargo/hero-front-quarter-red.webp" alt="Ferrari 12Cilindri N-LARGO by NOVITEC"
             fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 62vw" />
         </div>
@@ -64,21 +89,18 @@ export function NovitecCatalogue({ productsPromise }: Props) {
           <IntentLink href="/brands">Brands</IntentLink><ChevronRight size={12} aria-hidden />
           <span aria-current="page">NOVITEC</span>
         </nav>
-        <div className={landing.heroCopy}>
-          <h1><span className="sr-only">NOVITEC performance parts in Dubai</span>
+        <div className={landing.heroCopy + ' ' + multi.heroCopy}>
+          <h1><span className="sr-only">NOVITEC performance parts in the UAE and GCC</span>
             <BrandArtwork brand="novitec" labelled={false} className={s.mark} variant="hero" />
           </h1>
-          <p>Shop NOVITEC exhausts, carbon fibre body kits, forged wheels and suspension for Ferrari, Lamborghini, McLaren and Rolls-Royce.</p>
-          <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>
+          <p>Shop NOVITEC exhausts, carbon fibre, forged wheels and suspension across the UAE and GCC.</p>
         </div>
       </div>
-      <div className={landing.heroPicker}>
-        <Suspense fallback={<FinderSkeleton />}>
-          <Finder productsPromise={productsPromise} />
-        </Suspense>
-      </div>
     </header>
-    <div className={shop.page + ' ' + s.catalogue}>
+    <Suspense fallback={<PartsLoading programme="NOVITEC" />}>
+      <Parts productsPromise={productsPromise} />
+    </Suspense>
+    <div className={shop.page + ' ' + s.browse}>
       <section className={s.group} aria-labelledby="makes-heading">
         <h2 id="makes-heading">Shop by vehicle</h2>
         <nav id="vehicles" className={s.makes} aria-label="NOVITEC by vehicle make">
@@ -91,9 +113,6 @@ export function NovitecCatalogue({ productsPromise }: Props) {
           })}
         </nav>
       </section>
-      <Suspense fallback={<PartsSkeleton programme="NOVITEC" showCategories />}>
-        <Parts productsPromise={productsPromise} />
-      </Suspense>
     </div>
   </article>;
 }

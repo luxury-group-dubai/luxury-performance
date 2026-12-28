@@ -1,8 +1,8 @@
 .mark[data-brand-artwork] { width: clamp(185px, 22vw, 340px); max-width: 100%; height: auto; justify-content: flex-start; }
 .mark[data-brand-artwork] img { width: 100%; height: auto; }
-:global(body):has(.finderHero) :global(.site-header) { box-shadow: none; }
+:global(body):has(.finderHero, .finderSurface) :global(.site-header) { box-shadow: none; }
+header > .finderHero, header > .finderSurface, header.finderSurface { background: #111214; }
 header > .finderHero {
-  background: #111214;
   display: grid;
   grid-template-rows: auto 1fr;
   align-items: center;

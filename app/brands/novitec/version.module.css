@@ -28,7 +28,7 @@
 .version a.textAction:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .hero .heroIntro { padding-bottom: clamp(64px, 6vw, 108px); }
 .hero .heroImage::after {
-  background: linear-gradient(transparent 70%, rgb(10 11 12 / 86%));
+  background: linear-gradient(transparent 70%, #111214);
 }
 .version a.explore {
   position: absolute;
