@@ -31,6 +31,8 @@ export function FinderHome({ models, children }: { models: VehicleChoices; child
         <button aria-label="Previous photo" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}><ChevronLeft size={18}/></button>
         <button aria-label="Next photo" onClick={()=>setSlide((slide+1)%slides.length)}><ChevronRight size={18}/></button>
       </div>
+    </section>
+    <section id="shop-by-vehicle" aria-label="Shop by vehicle" className={s.vehicleSection}>
       <VehicleFinder models={models} />
     </section>
     {children}
