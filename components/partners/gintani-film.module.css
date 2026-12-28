@@ -99,7 +99,7 @@
   .disc, .product { transition: transform .28s, background-color .28s, color .28s; }
   .still img { transition: transform .8s cubic-bezier(.2,.6,.3,1); }
   .cover:has(.play:hover) .still img { transform: scale(1.035); }
-  .play:hover .disc { transform: scale(1.07); background: var(--accent); color: #fff; }
+  .play:hover .disc { transform: scale(1.07); background: var(--accent); color: var(--on-accent); }
   .product:hover { transform: translateY(-3px); background: #111114e6; }
 }
 @media (max-width: 760px) {

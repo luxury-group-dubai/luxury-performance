@@ -18,7 +18,7 @@
 .intro.intro-dark .intro-body p { font-size: var(--home-section-body-size); }
 .intro-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 36px; }
 .intro-brand .intro-story { align-self: center; }
-.intro-story { display: inline-flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 48px; padding: 16px 22px; background: var(--accent); color: #fff; font-size: var(--home-section-action-size); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.intro-story { display: inline-flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 48px; padding: 16px 22px; background: var(--accent); color: var(--on-accent); font-size: var(--home-section-action-size); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .intro-story:hover { background: #fff; color: #111; }
 .intro-dark .intro-copy .arrow-link { margin: 30px 0 0; }
 .intro-dark .intro-emblem {

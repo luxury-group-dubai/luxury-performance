@@ -49,7 +49,7 @@
   bottom: var(--year-center);
   width: 1px;
   background: #b9bab4;
-  color: var(--accent, #e2001a);
+  color: var(--accent);
   /* Clip the progress line to the timeline while keeping the full dot visible at each end. */
   clip-path: inset(calc(var(--dot-size) / -2));
   pointer-events: none;
@@ -147,7 +147,7 @@
 .photo[data-division="lac"] { background-color: #ffcd00; --photo-opacity: .40; }
 :is(.photo, .logoFrame)[data-division="lcg"] { background-color: #000; }
 .photo[data-division="lcg"] { --photo-opacity: .48; }
-.photo[data-division="lxp"] { background-color: #d71920; }
+.photo[data-division="lxp"] { background-color: var(--accent); }
 .photo[data-division] .photoImage {
   filter: grayscale(1);
   mix-blend-mode: luminosity;

@@ -1,4 +1,4 @@
-.film{--film-viewport-height:100svh;--film-scroll-screens:5.5;--film-header:var(--site-header-height);--film-accent:#e2001a;position:relative;background:#0b0c0d;color:#f0f0ec;scroll-margin-top:var(--film-header);isolation:isolate;overflow-anchor:none}
+.film{--film-viewport-height:100svh;--film-scroll-screens:5.5;--film-header:var(--site-header-height);--film-accent:var(--accent);position:relative;background:#0b0c0d;color:#f0f0ec;scroll-margin-top:var(--film-header);isolation:isolate;overflow-anchor:none}
 /* Let the NOVITEC cards clear the viewport before the film reaches its sticky inset. */
 @media(prefers-reduced-motion:no-preference){
  .film{height:calc(var(--film-viewport-height) * var(--film-scroll-screens))}

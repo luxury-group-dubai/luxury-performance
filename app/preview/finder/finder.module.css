@@ -1,5 +1,5 @@
 :global(#main):has(.home) { padding:0; }
-.home { --pad:max(5vw,calc((100vw - 1620px)/2)); --red:#e2001a; color:white; background:#101112; position:relative; }
+.home { --pad:max(5vw,calc((100vw - 1620px)/2)); color:white; background:#101112; position:relative; }
 .hero button, .finder button { background:none; padding:0; color:inherit; }
 :is(.home,.finder) :is(a,button) { transition:color .22s,background-color .22s,opacity .22s; }
 :is(.home,.finder) :is(a,button):focus-visible { outline-color:white; }
@@ -13,14 +13,14 @@
 .art::after {content:'';position:absolute;inset:0; background:linear-gradient(90deg,#060709 0%,#060709 22%,#060709db 32%,#06070957 53%,transparent 72%),linear-gradient(180deg,#060709bc 0%,#06070920 33%,#06070910 51%,#060709e8 97%,#060709);}
 .copy { margin-block:auto; padding-block:30px; }
 .kicker { gap:11px; font-size:10px; font-weight:600; text-transform:uppercase;letter-spacing:.19em; margin-bottom:22px; }
-.kicker::before { content:''; width:32px; height:2px; background:var(--red); }
+.kicker::before { content:''; width:32px; height:2px; background:var(--accent); }
 .kicker span { opacity:.5; }
 :global(#main) .home .copy h1 { font-size:clamp(38px,4.27vw,86px);line-height:1.01;letter-spacing:-.043em; }
 .copy p { font-size:clamp(14px,1.1vw,18px); line-height:1.65; max-width:29em; margin-top:22px; color:#e0e1e3; text-wrap:balance; }
 .controls {justify-content:flex-end;gap:8px;margin-bottom:22px;}
 .controls a {font-size:10px;letter-spacing:.09em;margin-right:9px;}
 .controls button {border-radius:50%;border:1px solid #ffffff70;width:36px;height:36px;display:grid;place-items:center;}
-.finder {--red:#e2001a;color:white;background:linear-gradient(118deg,#ffffff16,#ffffff08),#18191b9e;backdrop-filter:blur(26px);border-radius:24px;border:1px solid #ffffff2b; padding:0 clamp(20px,2vw,36px) clamp(20px,1.8vw,32px); box-shadow:0 12px 48px #0003;}
+.finder {color:white;background:linear-gradient(118deg,#ffffff16,#ffffff08),#18191b9e;backdrop-filter:blur(26px);border-radius:24px;border:1px solid #ffffff2b; padding:0 clamp(20px,2vw,36px) clamp(20px,1.8vw,32px); box-shadow:0 12px 48px #0003;}
 .fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(160px,.72fr);gap:12px;}
 .field {position:relative;}
 .field .select {background:#ffffff0d;color:#fff;border:1px solid #ffffff29;border-radius:13px;padding:0 18px;justify-content:space-between;width:100%;height:54px;font-size:14px;font-weight:500;gap:8px;}
@@ -50,7 +50,7 @@
 .options[inert] { z-index:1; pointer-events:none; animation:optionsOut 150ms ease-in forwards; }
 .options button {display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:13px 12px;font-weight:500;font-size:13px;border-radius:9px;}
 .options button:is(:hover,:focus-visible) {background:#ffffff16;}
-.finder .primary {background:var(--red); border-radius:999px; height:54px;justify-content:center;gap:18px;font-size:12px;}
+.finder .primary {background:var(--accent);color:var(--on-accent); border-radius:999px; height:54px;justify-content:center;gap:18px;font-size:12px;}
 .finder .primary:hover {background:white;color:#111;}
 .categories {padding:clamp(56px,6vw,116px) var(--pad);scroll-margin-top:var(--site-header-height);}
 .categories .categoryCard {

@@ -14,4 +14,4 @@
 }
 
 .label[data-status="in-stock"] { color: var(--stock-status-in-stock, #2f6547); }
-.label[data-status="special"] { color: var(--accent); }
+.label[data-status="special"] { color: var(--stock-special-ink, var(--accent)); }

@@ -234,7 +234,7 @@
 .grid li { scroll-margin-bottom: 80px; }
 .toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 @media (hover:hover) {
-  .toggle:hover { background: var(--accent); color: white; }
+  .toggle:hover { background: var(--accent); color: var(--on-accent); }
 }
 @media (prefers-reduced-motion:no-preference) {
   .toggle { transition: background .2s ease, color .2s ease, box-shadow .2s ease, transform .18s ease; }

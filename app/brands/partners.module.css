@@ -59,7 +59,7 @@
   letter-spacing: .03em;
   text-transform: uppercase;
 }
-.heroFoot .heroCta, .introActions .introCta { background: var(--accent); color: #fff; }
+.heroFoot .heroCta, .introActions .introCta { background: var(--accent); color: var(--on-accent); }
 .introActions .whatsappCta { padding-inline: 4px; gap: 8px; color: var(--upgrade-text); }
 .heroFoot .heroCta:is(:hover, :focus-visible),
 .introActions .introCta:is(:hover, :focus-visible) { background: #fff; color: #111; }

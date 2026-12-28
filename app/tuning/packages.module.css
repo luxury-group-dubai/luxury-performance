@@ -56,7 +56,8 @@
   letter-spacing: .015em;
   transition: background .22s, color .22s;
 }
-.primary, .more { background: var(--accent); padding: 0 24px; }
+.primary, .more { padding: 0 24px; }
+.primary { background: var(--accent); color: var(--on-accent); }
 .more { display: flex; margin: 30px auto 0; background: #303133; border-radius: 99px; }
 .primary:hover, .more:hover { background: white; color: #111; }
 .secondary { gap: 8px; }
@@ -226,7 +227,7 @@
 }
 .package header :is(h3,h4) { font-size: clamp(23px,2vw,36px); }
 .package header span {
-  color: #ff717d;
+  color: color-mix(in srgb, var(--accent) 72%, white);
   background: #ffffff12;
   font-size: 12px;
   padding: 6px 11px;
@@ -258,7 +259,7 @@
       border-radius: inherit;
       corner-shape: inherit;
       padding: 2px;
-      background: conic-gradient(from var(--lxp-stage-angle), transparent 68%, var(--accent) 91%, #ff5656 96%, transparent);
+      background: conic-gradient(from var(--lxp-stage-angle), transparent 68%, var(--accent) 91%, color-mix(in srgb, var(--accent) 78%, white) 96%, transparent);
       mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       mask-composite: exclude;
       animation: stageSweep 6s linear infinite;

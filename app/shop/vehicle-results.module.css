@@ -339,7 +339,7 @@
 .options input[type=text] { min-height:30px; font-size:16px; }
 .actions { margin-top:auto; padding:20px 28px max(20px,env(safe-area-inset-bottom)); border-top:1px solid #ffffff1a; gap:24px; }
 .actions button { font-size:12px; min-height:46px; font-weight:600; }
-.actions button:last-child { flex:1; background:var(--accent); color:white; text-transform:uppercase; border-radius:50px; font-weight:700; }
+.actions button:last-child { flex:1; background:var(--accent); color:var(--on-accent); text-transform:uppercase; border-radius:50px; font-weight:700; }
 
 .results { padding:clamp(16px,2vw,28px) var(--gutter) 0; }
 .categoryPills { composes: options from './category-shortcuts.module.css'; }
