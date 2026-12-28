@@ -12,7 +12,13 @@ import { prepareBrandCatalogue } from '@/app/preview/shop/brand-catalogue';
 import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
 import { newsArticles } from '@/lib/news';
-import { getCatalog } from '@/lib/shop/storefront';
+import { NovitecSystem } from '@/components/partners/novitec-system';
+import { exhaustOptions, exhaustRange } from '@/lib/shop/novitec-system';
+import { programmeNavigation } from '../../../navigation';
+import multi from '../../../../multi-make/catalogue.module.css';
+import partner from '../../../../partners.module.css';
+import catalogue from '../../../catalogue.module.css';
+import { getCatalog, getProduct } from '@/lib/shop/storefront';
 import { supplierOf } from '@/lib/shop/taxonomy';
 import { ferrariCardCopy, ferrariParts } from '@/lib/shop/vehicle-parts';
 import { supplierVehicleHref, vehicleBrowseHref } from '@/lib/shop/routes';
@@ -79,7 +85,17 @@ export default async function NovitecVersionPage({ params }: Props) {
   if (!story) notFound();
   const catalog = prepareBrandCatalogue(await getCatalog());
   const parts = ferrariParts(catalog, '12cilindri', body).filter(part => supplierOf(part) === 'novitec');
-  const { statuses, references } = await vehicleCardDetails(parts, true);
+  const handles = new Set(parts.map(part => part.handle));
+  const eligible = exhaustRange.filter(item => handles.has(item.handle));
+  const [{ statuses, references }, navigation, systems] = await Promise.all([
+    vehicleCardDetails(parts, true),
+    programmeNavigation('ferrari', '12cilindri', body),
+    // A failed detail lookup should not hide the catalogue or offer an unpriced part.
+    Promise.all(eligible.map(item => getProduct(item.handle).catch(() => null))),
+  ]);
+  const options = systems.flatMap(exhaustOptions);
+  const hasTips = options.some(part => part.group === 'tips');
+  const hasSystem = options.some(part => part.group === 'rear' && (part.code === '70' || hasTips));
   const products = parts.map(part => {
     const { title, reference } = ferrariCardCopy(part, '12Cilindri');
     return { ...part, cardTitle: title.replace(/^Novitec /i, ''), reference: reference ?? references[part.id] };
@@ -123,12 +139,16 @@ export default async function NovitecVersionPage({ params }: Props) {
           <p>{version.copy}</p>
         </div>
         <a className={s.textAction + ' ' + s.explore} href="#version-guide">
-          <ActionLabel>Explore the build</ActionLabel><ArrowDown size={15} aria-hidden />
+          <ActionLabel>View gallery</ActionLabel><ArrowDown size={15} aria-hidden />
         </a>
       </div>
     </header>
-    <div className={shop.page}>
-      <ProductListing brand="version" availability={statuses} products={products} programme={'NOVITEC Ferrari ' + name} />
+    <div className={shop.page + ' ' + catalogue.catalogue} data-catalogue-brand="novitec" data-vehicle-finder="">
+      <ProductListing brand="version" stickyFinder navigation={navigation} hasSystem={hasSystem}
+        availability={statuses} products={products} programme={'NOVITEC Ferrari ' + name} />
+      {hasSystem && <div className={partner.page + ' ' + multi.editorial} data-partner="novitec">
+        <NovitecSystem key={body} version={version.name} parts={options} />
+      </div>}
     </div>
     <VersionGuide name={name} spider={body === 'spider'} parts={parts} story={story} gallery={gallery} />
   </article>;

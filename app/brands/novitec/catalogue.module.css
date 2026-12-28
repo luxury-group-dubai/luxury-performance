@@ -91,3 +91,5 @@
   .marqueCopy p { margin-top: 8px; }
   .featuredLinks a { font-size: 13px; padding: 14px 16px; }
 }
+
+.catalogue section[id="build-your-system"]:global(#build-your-system) { scroll-margin-top: var(--builder-offset, var(--finder-offset)); }

@@ -761,3 +761,5 @@
   [data-vehicle-finder] .gridCard :global(.shop-product-view) { right:0; bottom:0; }
 }
 @keyframes openPanel { from { opacity:0; transform:translateY(10px); } }
+
+.results[aria-busy="true"] .grid { opacity: .55; pointer-events: none; }

@@ -1,5 +1,5 @@
 import { openDialog } from '@/lib/open-dialog';
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Check, ChevronDown, GridSolid, Search, SquareSolid, X } from '@/components/icons';
 import { searchVehicleOptions, type VehicleOption } from '@/lib/shop/catalogue-fitments';
 import { useCatalogueDropdown } from './use-catalogue-dropdown';
@@ -15,6 +15,7 @@ type FieldsProps = {
   onVehicleClose?: () => void;
   onVehicleOpen?: () => void;
   building: boolean;
+  routed?: boolean;
   onApply?: () => void;
   onSelect: (field: FinderField, slug?: string) => void;
 };
@@ -25,10 +26,30 @@ export const mobileCategoryNames: Record<string, string> = {
   accessories: 'Accessories',
 };
 
-export function StickyFilters({ openFilters, ...props }: FieldsProps & {
+export function StickyFilters({ openFilters, systemBoundary, ...props }: FieldsProps & {
+  systemBoundary?: RefObject<HTMLElement | null>;
   openFilters: (mode: 'vehicle') => void;
 }) {
   const finder = useRef<HTMLDivElement>(null);
+  const [pastProducts, setPastProducts] = useState(false);
+  useEffect(() => {
+    const section = systemBoundary?.current;
+    if (!section) return;
+    let observer: IntersectionObserver;
+    function observe(element: HTMLElement) {
+      observer?.disconnect();
+      const offset = parseFloat(getComputedStyle(element).scrollMarginTop) + 12;
+      if (!Number.isFinite(offset)) return;
+      observer = new IntersectionObserver(([entry]) => {
+        setPastProducts(entry.boundingClientRect.bottom <= offset + 1);
+      }, { rootMargin: '-' + offset + 'px 0px 0px' });
+      observer.observe(element);
+    }
+    const resize = new ResizeObserver(() => observe(section));
+    resize.observe(section);
+    return () => { resize.disconnect(); observer?.disconnect(); };
+  }, [systemBoundary]);
+  const building = props.building || (!!systemBoundary && pastProducts);
   const make = props.makes.find(option => option.slug === props.selection.vehicle[0])?.name;
   const model = props.models.find(option => option.slug === props.selection.generation[0])?.name;
   const version = props.selection.version.length === 1
@@ -43,6 +64,7 @@ export function StickyFilters({ openFilters, ...props }: FieldsProps & {
     function observe(bar: HTMLDivElement) {
       observer?.disconnect();
       const top = parseFloat(getComputedStyle(bar).top);
+      if (!Number.isFinite(top)) return;
       // Exclude the first pixel of the pinned bar from the observation area.
       observer = new IntersectionObserver(([entry]) => {
         // Stay compact while the end of the catalogue pushes the bar behind the header.
@@ -59,8 +81,8 @@ export function StickyFilters({ openFilters, ...props }: FieldsProps & {
   }, []);
 
   return <div ref={finder} className={s.sticky} role="region" aria-label="Catalogue filters">
-    <div className={s.bar} data-sticky-finder="" data-building={props.building || undefined}>
-      <VehicleFilterFields {...props} mobile={false} />
+    <div className={s.bar} data-sticky-finder="" data-building={building || undefined}>
+      <VehicleFilterFields {...props} building={building} mobile={false} />
       <div className={s.mobileTools}>
         <button type="button" className={s.summary} aria-haspopup="dialog" onClick={() => openFilters('vehicle')}
           aria-label={vehicle ? 'Find your vehicle, ' + vehicle : undefined}>
@@ -100,7 +122,7 @@ export function MobileCatalogueTools({ selectedCategories, openFilters, sortMenu
   </div>;
 }
 
-export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect, onVehicleClose, onVehicleOpen, building, onApply }: FieldsProps & { mobile: boolean }) {
+export function VehicleFilterFields({ mobile, selection, makes, models, versions, categories, onSelect, onVehicleClose, onVehicleOpen, building, routed, onApply }: FieldsProps & { mobile: boolean }) {
   const fields = useRef<HTMLDivElement>(null);
   const make = useRef<HTMLButtonElement>(null);
   const model = useRef<HTMLButtonElement>(null);
@@ -126,7 +148,7 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
 
   function field(key: FinderField, title: string, plural: string, options: VehicleOption[], trigger: Props['trigger']) {
     return <VehicleFilterSelect title={title} plural={plural} options={options} selected={selection[key]}
-      mobile={mobile} trigger={trigger} onSelect={slug => onSelect(key, slug)}
+      mobile={mobile} trigger={trigger} immediate={routed && key !== 'upgrade' && (!mobile || key === 'version')} onSelect={slug => onSelect(key, slug)}
       building={building} onDone={onApply}
       onDismiss={() => {
         if (!fields.current?.querySelector(':popover-open')) onVehicleClose?.();
@@ -145,6 +167,7 @@ export function VehicleFilterFields({ mobile, selection, makes, models, versions
 }
 
 type Props = {
+  immediate?: boolean;
   title: string;
   plural: string;
   options: VehicleOption[];
@@ -160,13 +183,13 @@ type Props = {
   onSelect: (slug?: string) => void;
 };
 
-function VehicleFilterSelect({ title, plural, options, selected, mobile, searchable, building, trigger, onAdvance, onDone, onDismiss, onOpen, onSelect }: Props) {
+function VehicleFilterSelect({ immediate, title, plural, options, selected, mobile, searchable, building, trigger, onAdvance, onDone, onDismiss, onOpen, onSelect }: Props) {
   const id = useId();
   const anchor = '--vehicle-' + plural;
   const dropdown = useRef<HTMLDivElement>(null);
   useCatalogueDropdown(dropdown);
   const pending = useRef<string | null>(null);
-  const multiple = !onAdvance;
+  const multiple = !immediate && !onAdvance;
   const sheet = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const chosen = options.filter(option => selected.includes(option.slug));
@@ -191,10 +214,15 @@ function VehicleFilterSelect({ title, plural, options, selected, mobile, searcha
   }
 
   function choose(slug: string) {
+    if (immediate) {
+      close();
+      onSelect(slug);
+      return;
+    }
     if (!multiple) {
       if (selected.includes(slug)) {
         close();
-        if (mobile) onAdvance();
+        if (mobile) onAdvance?.();
         return;
       }
       pending.current = slug;
@@ -207,7 +235,7 @@ function VehicleFilterSelect({ title, plural, options, selected, mobile, searcha
       <strong tabIndex={mobile ? -1 : undefined}>{title}</strong>
       {(!building || multiple) && <button type="button" disabled={!chosen.length && !(mobile && plural === 'models')}
         onClick={() => {
-          if (mobile && !multiple) close();
+          if (immediate || (mobile && !multiple)) close();
           onSelect();
         }}>{mobile && plural === 'models' ? 'All models' : 'Clear'}</button>}
       {mobile && !multiple && <button type="button" aria-label={'Close ' + title} onClick={close}><X size={18} /></button>}
