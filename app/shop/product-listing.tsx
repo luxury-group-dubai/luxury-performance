@@ -21,6 +21,7 @@ import type { WheelFrame } from '@/lib/shop/stock-thumbnails';
 import { withFeaturedPhoto } from '@/lib/shop/featured-photos';
 import rail from '@/components/home/home-rail.module.css';
 import { ShopProductCard } from '@/components/shop/shop-product-card';
+import { zacoeSelectedOption, type ZacoeProgrammeOption } from '@/lib/shop/zacoe-catalogue';
 import { lxpCategories, lxpCategoryOf } from '@/lib/shop/lxp-categories';
 import { filterProducts, label, supplierOf, suppliers, tagsFor } from '@/lib/shop/taxonomy';
 import { catalogPriceBounds, type CatalogProduct } from '@/lib/shop/types';
@@ -37,7 +38,7 @@ import shop from '../preview/novitec-shop/preview.module.css';
 import { FilterSidebar } from '@/app/shop/filter-sidebar';
 import s from './vehicle-results.module.css';
 
-export type ListingProduct = CatalogProduct & { cardTitle: string; capristoOptions?: CapristoCardOptions; wheelFrame?: WheelFrame; stockedVariantId?: string; reference?: string; fitment?: string; stock?: Availability; fitmentPath?: string; fittedModels?: string[]; rangeIds?: string[]; versions?: string[] };
+export type ListingProduct = CatalogProduct & { cardTitle: string; capristoOptions?: CapristoCardOptions; zacoeProgrammeOptions?: ZacoeProgrammeOption[]; wheelFrame?: WheelFrame; stockedVariantId?: string; reference?: string; fitment?: string; stock?: Availability; fitmentPath?: string; fittedModels?: string[]; rangeIds?: string[]; versions?: string[] };
 type ListingProps = {
   products: ListingProduct[];
   availability: Record<string, Availability>;
@@ -106,6 +107,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const router = useRouter();
   const [navigating, transition] = useTransition();
   const isCapristo = path === '/brands/capristo';
+  const isZacoe = path === '/brands/zacoe';
   const [singleColumn, setSingleColumn] = useState(false);
   const layoutAnchor = useRef<Element | null>(null);
   function changeColumns(single: boolean) {
@@ -128,7 +130,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     layoutAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     layoutAnchor.current = null;
   }, [singleColumn]);
-  const framedGrid = stockOnly || /^\/brands\/(novitec|gintani|capristo)(?:\/|$)/.test(path);
+  const framedGrid = stockOnly || /^\/brands\/(novitec|gintani|capristo|zacoe)(?:\/|$)/.test(path);
   const from = path + (params.size ? '?' + params.toString() : '');
   const returnToBuilder = useRef<string | null>(null);
   const activeBuilder = useContext(ActiveBuilder);
@@ -241,6 +243,12 @@ export function ProductListing({ products, availability, programme, versions, ra
   function filterValues(key: Facet) {
     const values = params.getAll(queryKey(key));
     if (isCapristo && key === 'version') return values.map(capristoVersionKey);
+    if (isZacoe && key === 'generation') return values.map(value => {
+      if (modelByGeneration?.[value]) return value;
+      const model = value === 'm2-g87' ? 'm2' : value === '296-gtb' ? '296' : value;
+      return (params.get('make') ?? '') + '-' + model;
+    });
+    if (isZacoe && key === 'version' && !values.length) return params.getAll('kit');
     if (stockOnly) {
       if (key === 'supplier' && !values.length) return params.getAll('brand');
       if (key === 'upgrade' && !values.length) return categories.filter(item =>
@@ -362,7 +370,8 @@ export function ProductListing({ products, availability, programme, versions, ra
     const editions = huracan?.body ? [huracan.body] : selection.version;
     const refined = huracan ? editions.filter(version => selection.configs[version]) : [];
     const versionCards = hasCapristoOptions && (editions.length > 0 || selection.generation.length > 0);
-    if (!versionCards && !refined.length) return products;
+    const zacoeVersionCards = isZacoe && editions.length > 0;
+    if (!versionCards && !refined.length && !zacoeVersionCards) return products;
     const key = JSON.stringify([editions, selection.generation, selection.configs]);
     const cached = configurations.get(key);
     if (cached) return cached;
@@ -372,6 +381,12 @@ export function ProductListing({ products, availability, programme, versions, ra
         const choice = item.capristoOptions && capristoVariantForFilter(item.capristoOptions, editions, selection.generation);
         return choice ? { ...item, stockedVariantId: choice.variantId, reference: choice.reference,
           priceRange: { minVariantPrice: choice.price }, featuredImage: choice.image ?? item.featuredImage } : item;
+      });
+    }
+    if (zacoeVersionCards) {
+      cards = cards.map(item => {
+        const option = zacoeSelectedOption(item.zacoeProgrammeOptions, editions);
+        return option ? {...item, stockedVariantId: option.variantId, priceRange: {minVariantPrice:option.price}, featuredImage:option.image ?? item.featuredImage} : item;
       });
     }
     if (!huracan || !refined.length) {

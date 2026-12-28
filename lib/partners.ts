@@ -44,7 +44,7 @@ export const partners: Partner[] = [
   }, label: 'Carbon fibre body styling.', headline: 'Redefine your vehicle.',
     intro: 'Explore ZACOE carbon fibre soft kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren, with fitment and installation support in Dubai.',
     detail: 'Choose your vehicle to explore the ZACOE body kit range and discuss configuration, materials and fitment with our team.',
-    image: '/images/partners/zacoe/revuelto-widebody-front.webp', imageAlt: 'ZACOE Lamborghini Revuelto widebody kit, front three-quarter view', focus: 'Widebody / Soft kits / Carbon fibre', vehicleHeading: 'Find your vehicle', supplier: 'zacoe' },
+    image: '/images/partners/zacoe/official-temerario-hero.webp', imageAlt: 'ZACOE Lamborghini Temerario widebody, rear three-quarter view', focus: 'Widebody / Soft kits / Carbon fibre', vehicleHeading: 'Find your vehicle', supplier: 'zacoe' },
 
 ];
 export const partnerForSupplier = (supplier: string) => partners.find(p => p.supplier === supplier);

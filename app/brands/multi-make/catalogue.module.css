@@ -53,5 +53,5 @@ header > .finderHero {
 }
 
 @media (min-width: 701px) {
-  header[data-catalogue-hero="zacoe"] .heroPhoto img { object-position:center 34%; }
+  header[data-catalogue-hero="zacoe"] .heroPhoto img { object-position:right 55%; }
 }

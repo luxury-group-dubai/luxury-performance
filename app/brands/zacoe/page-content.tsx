@@ -4,6 +4,20 @@ import { CatalogueHero } from '../multi-make/catalogue';
 import { UpgradeQuoteCard } from '@/components/partners/upgrade-quote-card';
 import type { Partner } from '@/lib/partners';
 import { ZacoeRange } from './catalogue';
+import { getZacoeProducts } from '@/lib/shop/zacoe-draft-preview';
+import { zacoeCatalogue } from '@/lib/shop/zacoe-catalogue';
+import { ProductListing } from '@/app/shop/product-listing';
+import shop from '@/app/preview/novitec-shop/preview.module.css';
+
+async function LiveRange() {
+  const { cards, fitments, availability } = zacoeCatalogue(await getZacoeProducts());
+  if (!cards.length) return <ZacoeRange/>;
+  return <div id="vehicles" className={shop.page + ' ' + shared.catalogue}
+    data-catalogue-brand="zacoe" data-vehicle-finder>
+    <ProductListing brand="makes" stickyFinder products={cards} fitments={fitments}
+      availability={availability} programme="ZACOE" featuredMakes={['lamborghini','ferrari','bmw','mclaren']} />
+  </div>;
+}
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import shared from '../novitec/catalogue.module.css';
 import partner from '../partners.module.css';
@@ -15,7 +29,7 @@ export function ZacoeCatalogue({ brand }: { brand: Partner }) {
       <CatalogueHero slug="zacoe" image={brand.image} alt={brand.imageAlt}
         heading={brand.seo?.heading ?? brand.name} name={brand.name} intro={brand.intro}>{null}</CatalogueHero>
       <Suspense fallback={<div aria-busy="true" style={{ minHeight: '360px', background: 'var(--paper)' }} />}>
-        <ZacoeRange />
+        <LiveRange />
       </Suspense>
     </article>
     <div className={partner.page + ' ' + landing.page + ' ' + s.editorial} data-partner="zacoe">

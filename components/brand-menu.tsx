@@ -44,7 +44,7 @@ const previews: Record<string, Preview> = {
     description: 'Explore valved exhaust systems and compare exhaust tip finishes for your model.',
   },
   zacoe: {
-    image: '/images/partners/zacoe/revuelto-widebody-front.webp',
+    image: '/images/partners/zacoe/official-temerario-hero.webp',
     description: 'Carbon fibre soft kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren.',
   },
   'liberty-walk': {

@@ -1,0 +1,57 @@
+import type { CatalogProduct, Money, Photo, Product } from './types';
+import type { CatalogueFitments } from './catalogue-fitments';
+import { tagsFor } from './taxonomy';
+import { zacoeHandles } from './zacoe-artwork';
+
+const names: Record<string, string> = {
+  'lamborghini-revuelto':'Revuelto', 'lamborghini-temerario':'Temerario',
+  'ferrari-sf90':'SF90 Stradale','ferrari-296':'296 GTB','bmw-m2':'M2 G87','mclaren-720s':'720S',
+};
+export const zacoeProductOrder = [...zacoeHandles.filter(handle => /(?:widebody(?:-aero)?-kit|soft-kit)$/.test(handle)), ...zacoeHandles.filter(handle => !/(?:widebody(?:-aero)?-kit|soft-kit)$/.test(handle))];
+export type ZacoeProgrammeOption = { key: 'softkit' | 'widebody'; variantId: string; price: Money; image: Photo | null };
+export type ZacoeListingProduct = CatalogProduct & { zacoeProgrammeOptions?: ZacoeProgrammeOption[] };
+export function withZacoeProgrammeOptions(product: Product): ZacoeListingProduct {
+  const choices = product.variants.nodes.flatMap(variant => {
+    const selected = variant.selectedOptions.find(option => option.name === 'Programme')?.value;
+    const key = selected === 'Soft Kit' ? 'softkit' as const : selected === 'Widebody Kit' ? 'widebody' as const : undefined;
+    return key ? [{key, variantId:variant.id.split('/').pop()!, price:variant.price, image:variant.image}] : [];
+  });
+  return choices.length ? {...product, zacoeProgrammeOptions:choices} : product;
+}
+export function zacoeSelectedOption(options: ZacoeProgrammeOption[] | undefined, versions: string[]) {
+  const keys = [...new Set(versions.map(value => value.split(':').at(-1)))];
+  return keys.length === 1 ? options?.find(option => option.key === keys[0]) : undefined;
+}
+export function zacoeCatalogue(products: ZacoeListingProduct[]) {
+  const generation = new Map<string, string>();
+  const version = new Map<string, string>();
+  const modelByGeneration: Record<string, string> = {};
+  const byHandle: CatalogueFitments['byHandle'] = {};
+  const rank = new Map(zacoeProductOrder.map((handle,index)=>[handle,index]));
+  const cards = [...products].filter(item => item.vendor.toUpperCase() === 'ZACOE').sort((a,b)=>
+    (rank.get(a.handle) ?? 999) - (rank.get(b.handle) ?? 999)).flatMap(product => {
+    const make = tagsFor(product,'make')[0];
+    const model = tagsFor(product,'model')[0];
+    const key = make + '-' + model;
+    if (!names[key]) return [];
+    generation.set(key,names[key]);
+    modelByGeneration[key] = make;
+    const types = ['softkit','widebody'].filter(type => product.tags.includes('zacoe_' + type));
+    if (!types.length) byHandle[product.handle] = [{generation:key}];
+    else {
+      byHandle[product.handle] = types.map(type => {
+        const keyVersion = type === 'softkit' ? 'softkit' : 'widebody';
+        version.set(keyVersion,type === 'softkit' ? 'Soft Kit' : 'Widebody Kit');
+        return {generation:key,version:keyVersion};
+      });
+    }
+    const cardTitle = product.title.replace(/^ZACOE\s+/i,'') + (/bmw-m2-g87-widebody-(?:front|rear)-fenders$/.test(product.handle) ? ' (Singles & Set)' : '');
+    return [{...product,cardTitle,fittedModels:[make]}];
+  });
+  const fitments: CatalogueFitments = {modelByGeneration,byHandle,options:{
+    generation:[...generation].map(([slug,name])=>({slug,name})),
+    version:[...version].map(([slug,name])=>({slug,name})), body_style:[],
+  }};
+  const availability = Object.fromEntries(cards.map(product => [product.id, 'Special Order' as const]));
+  return {cards,fitments,availability};
+}

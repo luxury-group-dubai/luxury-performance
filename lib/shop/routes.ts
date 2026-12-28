@@ -38,7 +38,7 @@ export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
   if (brand === 'zacoe') {
     const query = new URLSearchParams();
     if (values.make) query.set('make', values.make);
-    if (values.make && values.model) query.set('model', values.model);
+    if (values.make && values.model) query.set('model', values.make + '-' + values.model);
     return '/brands/zacoe' + (query.size ? '?' + query : '');
   }
   const filters = normalizeNovitecFilters({ ...values, brand, ...(brand === 'valvetronic' && values.model ? { model: valvetronicModelKey(values.model) } : {}) });
