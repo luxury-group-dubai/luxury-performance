@@ -70,6 +70,7 @@ function ZacoeKits() {
     label: 'Shop ZACOE ' + kit.title,
     preview: zacoeKitGallery(kit).map((image, index) => ({
       image, label: kit.title, alt: 'ZACOE ' + kit.title + ', view ' + (index + 1),
+      framing: { maskImage: 'url(/images/home/zacoe-masks/' + image.split('/').pop() + ')' },
     })),
   }));
 
