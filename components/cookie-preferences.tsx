@@ -119,19 +119,23 @@ export function CookiePreferences() {
       <SpeedInsights beforeSend={event => readAnalyticsConsent() === 'accepted' ? { ...event, url: analyticsUrl(event.url) } : null} />
     </>}
     {(choice === null || managing) && (
-      <section className={styles.panel} aria-labelledby="cookie-preferences-title" data-lenis-prevent
+      <section className={styles.panel} aria-label="Cookie settings" data-cookie-banner={!managing || undefined} data-lenis-prevent
         onKeyDown={event => { if (managing && event.key === 'Escape') closeSettings(); }}>
-        <h2 id="cookie-preferences-title" ref={heading} tabIndex={-1}>Cookie settings</h2>
+        {managing && <h2 ref={heading} tabIndex={-1}>Cookie settings</h2>}
         {managing && <button className={styles.close} aria-label="Close cookie settings" type="button" onClick={closeSettings}>
           <X size={18} aria-hidden="true" />
         </button>}
-        <p>Essential cookies keep your cart working. Optional analytics help us understand how people use the site. <Link href="/policies/privacy" onClick={closeSettings}>Privacy policy</Link></p>
+        <p>{managing
+          ? 'Essential cookies keep your cart working. Analytics cookies are optional.'
+          : 'Allow analytics cookies to improve our site?'}{' '}
+          <Link href="/policies/privacy" onClick={closeSettings}>Privacy policy</Link>
+        </p>
         {managing && choice && choice !== 'loading' && <p className={styles.status}>
           {choice === 'accepted' ? 'Analytics are on. Turning them off refreshes this page.' : 'Analytics are off.'}
         </p>}
         <div className={styles.choices}>
-          <button type="button" onClick={() => choose('rejected')}>Reject optional</button>
-          <button type="button" onClick={() => choose('accepted')}>Accept optional</button>
+          <button type="button" onClick={() => choose('rejected')}>Reject</button>
+          <button type="button" onClick={() => choose('accepted')}>Accept</button>
         </div>
       </section>
     )}

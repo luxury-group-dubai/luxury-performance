@@ -6,10 +6,10 @@
   z-index: 85;
   inset-inline-start: max(var(--gutter), env(safe-area-inset-left));
   bottom: max(20px, env(safe-area-inset-bottom));
-  width: min(400px, calc(100% - 2 * var(--gutter)));
+  width: min(344px, calc(100% - 2 * var(--gutter)));
   max-height: 80svh;
   overflow: auto;
-  padding: 20px 22px;
+  padding: 16px;
   border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 24px;
   background: #181818;
@@ -44,15 +44,15 @@
   margin: 0;
   color: #c4c5c6;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.4;
 }
-.panel p a { color: #f6f6f4; text-decoration: underline; text-underline-offset: 3px; }
+.panel p a { white-space: nowrap; color: #f6f6f4; text-decoration: underline; text-underline-offset: 3px; }
 .panel .status { margin-top: 8px; color: #f6f6f4; }
 .choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .choices button {
   min-height: 44px;
@@ -99,14 +99,16 @@
   color: var(--paper);
   background: var(--news-paper-ink);
 }
-@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .panel {
-    inset: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-      max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    margin: auto;
-    width: auto;
-    max-width: 400px;
-    height: fit-content;
-    padding: 18px 20px;
+    inset-inline-start: max(12px, env(safe-area-inset-left));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: min(344px, calc(100% - 24px));
   }
+  .panel[data-cookie-banner] {
+    width: min(344px, calc(100% - 96px));
+    padding: 12px;
+  }
+  .panel[data-cookie-banner] p { font-size: 12px; }
+  .choices { margin-top: 10px; }
 }

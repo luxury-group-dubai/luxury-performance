@@ -6,7 +6,7 @@
 .controls,.controls a,.select,.primary,.kicker,.head,.tiles span {display:flex;align-items:center;}
 .primary,.controls a {text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.04em;gap:8px;}
 .controls button:hover {background:white;color:black;}
-.hero { min-height:clamp(685px,86svh,1050px); position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:center; padding:130px var(--pad) clamp(38px,5.6svh,88px); background:#060709; }
+.hero { --hero-height:clamp(685px,86svh,1050px); min-height:var(--hero-height); position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:center; padding:130px var(--pad) clamp(38px,5.6svh,88px); background:#060709; }
 .art {position:absolute;inset:0;overflow:hidden;z-index:-1;}
 .art img.photo { width:78%!important;left:auto!important;object-fit:cover;object-position:center 65%;height:93%!important;top:-9%!important;mask-image:linear-gradient(black 78%,transparent 100%); }
 .art img[data-brand="novitec"] {object-position:center 66%; }
@@ -126,12 +126,22 @@
   .fields {gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));}
   .field .select {padding:0 12px;font-size:13px;}
 }
+/* Leave the first-visit cookie choices clear of the vehicle controls. */
+@media(min-width:761px) and (max-height:810px) {
+  :global(body:has([data-cookie-banner])) .hero {
+    padding-bottom:clamp(50px, var(--hero-height) + 160px - 100svh, 160px);
+  }
+  :global(body:has([data-cookie-banner])) .copy {padding-block:10px;}
+}
 @media(max-width:760px){
   .home {--pad:5vw;}
   .hero {
     min-height:100svh;
     padding:94px var(--pad) calc(32px + env(safe-area-inset-bottom, 0px));
     justify-content:space-between;
+  }
+  :global(body:has([data-cookie-banner])) .hero {
+    padding-bottom:calc(140px + env(safe-area-inset-bottom, 0px));
   }
   .art img.photo {width:100%!important;height:58%!important;top:6%!important;object-position:56% 52%;}
   .art img[data-brand="novitec"] {object-position:51% 63%;}
@@ -160,6 +170,16 @@
   .hero {padding-top:78px;}
   .hero .catalogueIntro p {display:none;}
   .hero .finder[data-catalogue] {padding-top:12px;gap:10px;}
+}
+
+@media(max-width:760px) and (max-height:680px) {
+  :global(body:has([data-cookie-banner])) .hero {padding-top:78px;}
+  :global(body:has([data-cookie-banner])) .catalogueIntro p {display:none;}
+  :global(body:has([data-cookie-banner])) .hero .finder[data-catalogue] {padding-top:12px;gap:10px;}
+}
+@media(max-width:760px) and (max-height:605px) {
+  :global(body:has([data-cookie-banner])) .hero .kicker {display:none;}
+  :global(body:has([data-cookie-banner])) .hero .controls {margin-bottom:6px;}
 }
 
 @media(max-width:760px) and (max-height:540px) {
