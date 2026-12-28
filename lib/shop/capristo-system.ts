@@ -108,10 +108,10 @@ export function systemVariant(product: Product, part: SystemRequest['parts'][num
     Math.round(Number(variant.price.amount) * 100) === part.fils) return variant;
 }
 
-export function systemEnquiry(configuration: string, selected: ReviewPart[]) {
+export function systemEnquiry(configuration: string, selected: ReviewPart[], brand = 'CAPRISTO') {
   const amount = (price: Money) => 'AED ' + Number(price.amount).toLocaleString('en-US', { maximumFractionDigits: 2 });
   return [
-    'Hi Luxury Performance, could you confirm fitment, availability and delivery timing for this CAPRISTO system?',
+    'Hi Luxury Performance, could you confirm fitment, availability and delivery timing for this ' + brand + ' system?',
     configuration,
     ...selected.map(part => [
       part.title + ' — ' + amount(part.price),

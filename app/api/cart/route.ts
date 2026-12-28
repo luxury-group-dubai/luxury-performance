@@ -6,6 +6,7 @@ import { wheelColours } from '@/lib/shop/novitec-wheel-colours';
 import { lineColour, planAddition, orderLines, checkoutLines, checkoutIssue } from '@/lib/shop/order-policy';
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
+import { validNovitecSystem } from '@/lib/shop/novitec-system';
 import { validSystem, systemVariant } from '@/lib/shop/capristo-system';
 import { capristoCartUpdates, currentCapristoPart } from '@/lib/shop/capristo-retired';
 import type { Cart } from '@/lib/shop/types';
@@ -99,7 +100,7 @@ export async function POST(request:Request){
       };
       if (body.action === 'add-system') {
         const system = body.system;
-        if (!validSystem(system)) return Response.json({ message: 'Review your selected parts and try again.' }, { status: 400 });
+        if (!validSystem(system) && !validNovitecSystem(system)) return Response.json({ message: 'Review your selected parts and try again.' }, { status: 400 });
         const lines = cart?.lines.nodes ?? [];
         if (lines.length + system.parts.length > 100)
           return Response.json({ message: 'Please complete your current order first.' }, { status: 409 });

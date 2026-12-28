@@ -2,8 +2,9 @@
 
 import { openDialog } from '@/lib/open-dialog';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { Fragment, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import type { ProgrammeNavigation } from '@/app/brands/novitec/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Fragment, useContext, useId, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { ActiveBuilder, type BuilderFinder } from '@/components/partners/capristo-finder';
 import { ArrowUpRight, Check, ChevronDown, GearSolid, SlidersHorizontal, X } from '@/components/icons';
 import { revealSelection } from './category-preview';
@@ -50,6 +51,8 @@ type ListingProps = {
   search?: boolean;
   catalogue?: boolean;
   stickyFinder?: boolean;
+  navigation?: ProgrammeNavigation;
+  hasSystem?: boolean;
   stock?: { pills: ReactNode; vehicleMakes: string[] };
   brand?: boolean | 'makes' | 'models' | 'marque' | 'version';
 };
@@ -69,7 +72,7 @@ function partCount(count: number) {
   return count + (count === 1 ? ' part' : ' parts');
 }
 
-export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, search = false, catalogue = false, stickyFinder = false, stock, brand = false }: ListingProps) {
+export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, search = false, catalogue = false, stickyFinder = false, navigation, hasSystem, stock, brand = false }: ListingProps) {
   const stockOnly = !!stock;
   const vehicleMakes = stock?.vehicleMakes;
   const multiple = products.length > 1;
@@ -100,6 +103,8 @@ export function ProductListing({ products, availability, programme, versions, ra
   const listing = sectionRef ?? fallbackRef;
   const params = useSearchParams();
   const path = usePathname();
+  const router = useRouter();
+  const [navigating, transition] = useTransition();
   const isCapristo = path === '/brands/capristo';
   const [singleColumn, setSingleColumn] = useState(false);
   const layoutAnchor = useRef<Element | null>(null);
@@ -170,6 +175,7 @@ export function ProductListing({ products, availability, programme, versions, ra
 
   // Only shorten the visible controls. URL validation, counts and chips need the full list.
   function visibleControls(selection: Selection) {
+    if (navigation) return [];
     if (stickyFinder && modelByGeneration) return controls.filter(group => group.key !== 'vehicle' && group.key !== 'upgrade');
     if (!featuredMakes || !limitMakes) return controls;
     const priority = new Map(featuredMakes.map((slug, index) => [slug, index]));
@@ -330,7 +336,12 @@ export function ProductListing({ products, availability, programme, versions, ra
   const [filterMode, setFilterMode] = useState<'vehicle' | 'categories'>('vehicle');
   const choosingCategories = stickyFinder && filterMode === 'categories';
   const choosingVehicle = stickyFinder && filterMode === 'vehicle';
-  const finderSelection = builder && modelByGeneration ? {
+  const finderSelection = navigation ? {
+    ...applied,
+    vehicle: navigation.make ? [navigation.make] : [],
+    generation: navigation.model ? [navigation.model] : [],
+    version: navigation.body ? [navigation.body] : [],
+  } : builder && modelByGeneration ? {
     ...applied,
     upgrade: [],
     ...(!generations.length && {
@@ -602,6 +613,14 @@ export function ProductListing({ products, availability, programme, versions, ra
   const sortMenu = multiple && <VehicleSort defaultLabel={search ? 'Relevance' : 'Featured'}
     sort={sort} onSort={value => apply(applied, value)} />;
   function vehicleFinder(filters: Selection, mobile = false) {
+    if (navigation) {
+      const models = navigation.models.filter(item => item.make === filters.vehicle[0]);
+      const versions = models.find(item => item.slug === filters.generation[0])?.versions ?? [];
+      return { selection: filters, makes: navigation.makes, models, versions, building: false, routed: true,
+        categories: mobile || categories.length < 2 ? [] : categories.map(({ slug, name }) => ({
+          slug, name, count: categoryCounts.get(slug) ?? 0,
+        })) };
+    }
     if (!stickyFinder || !modelByGeneration || !fitments) return null;
     const selection = !mobile && builderMake
       ? { ...filters, vehicle: [builderMake], generation: [], version: [] } : filters;
@@ -627,8 +646,44 @@ export function ProductListing({ products, availability, programme, versions, ra
     };
   }
 
+  function navigateProgramme(next: Selection) {
+    if (!navigation) return;
+    panel.current?.close();
+    const make = navigation.makes.find(item => item.slug === next.vehicle[0]);
+    const model = navigation.models.find(item => item.make === make?.slug && item.slug === next.generation[0]);
+    const body = model && model.versions.find(item => item.slug === next.version[0]);
+    const href = (body && body.href) || (model && model.href) || make?.href || '/brands/novitec';
+    if (href === path) return;
+    const query = new URLSearchParams();
+    if (sort) query.set('sort', sort);
+    const section = listing.current;
+    const offset = section ? parseFloat(getComputedStyle(section).scrollMarginTop) : 0;
+    const pinned = section && section.getBoundingClientRect().top <= offset + 1;
+    const build = document.getElementById('build-your-system')?.getBoundingClientRect();
+    const inBuild = build && build.top <= offset + 24 && build.bottom > offset;
+    const routed = !make || navigation.models.some(item => item.make === make.slug);
+    const supportsBuild = body?.builder;
+    const anchor = inBuild && supportsBuild ? '#build-your-system' : pinned && routed ? '#parts' : '';
+    if (routed) {
+      for (const category of applied.upgrade) query.append('upgrade', category);
+    }
+    transition(() => router.push(href + (query.size ? '?' + query : '') + anchor, { scroll: !!anchor || !!pinned }));
+  }
+
   function selectVehicle(selection: Selection, mobile: boolean, key: FinderField, slug?: string) {
     const value = slug ? [slug] : [];
+    if (navigation && key === 'upgrade') {
+      apply(slug ? toggle(applied, 'upgrade', slug) : { ...applied, upgrade: [] });
+      return;
+    }
+    if (navigation) {
+      const next = { ...selection, [key]: value };
+      if (key === 'vehicle') next.generation = [];
+      if (key !== 'version') next.version = [];
+      if (mobile && slug && key !== 'version') setDraft(next);
+      else navigateProgramme(next);
+      return;
+    }
     const building = !mobile && !!builder;
     // The desktop finder opens Model immediately after Make. Committing
     // just the make would unmount the builder before a model was chosen.
@@ -663,20 +718,28 @@ export function ProductListing({ products, availability, programme, versions, ra
       return { slug, name: generations.length > 1 ? prefix + ' ' + title : title };
     }) };
   });
-  const showChips = active > (showCategories ? applied.upgrade.length : 0);
+  const routeChips = navigation && desktopFinder ? (['vehicle', 'generation', 'version'] as const).flatMap((key, index) => {
+    const option = [desktopFinder.makes, desktopFinder.models, desktopFinder.versions][index]
+      .find(item => item.slug === finderSelection[key][0]);
+    return option ? [<button key={key} data-finder-chip={key} aria-label={'Remove ' + option.name + ' filter'}
+      onClick={() => selectVehicle(finderSelection, false, key)}>{option.name} <X size={13} aria-hidden /></button>] : [];
+  }) : [];
+  const showChips = routeChips.length > 0 || active > (showCategories ? applied.upgrade.length : 0);
   if (stickyFinder) chipFacets.sort((a, b) => Number(b.key === 'vehicle') - Number(a.key === 'vehicle'));
-  const builderLink = isCapristo && applied.generation.length === 1 && applied.vehicle.length === 1 && (
+  const builderLink = (hasSystem || (isCapristo && applied.generation.length === 1 && applied.vehicle.length === 1)) && (
     <a className={s.builderLink} href="#build-your-system">
       <GearSolid size={17} aria-hidden /> Build your system
     </a>
   );
 
   function showResults() {
+    if (navigation && choosingVehicle) return navigateProgramme(draft);
     if (builder ? !draft.generation.length : !draftCount) return;
     finishFilters(draft);
   }
 
   function dismissFilters() {
+    if (navigation && choosingVehicle) return navigateProgramme(draft);
     // A make is a complete catalogue filter even if the shopper skips Model.
     // A build still needs a specific model, and versions require Done.
     if (choosingVehicle && !builder && draft.vehicle[0] && draft.vehicle[0] !== applied.vehicle[0]) {
@@ -757,7 +820,7 @@ export function ProductListing({ products, availability, programme, versions, ra
         </details>}
       </FilterSidebar>}
       {stickyFinder ? <div className={s.catalogueHeading}>
-        <h2>{programme} products <span aria-live="polite">({shown.length})</span></h2>
+        <h2>{programme} products&nbsp;<span aria-live="polite">({shown.length})</span></h2>
         {builderLink}
         {sortMenu}
       </div> : <div className={s.toolbar}>
@@ -850,7 +913,7 @@ export function ProductListing({ products, availability, programme, versions, ra
               setLow={value => setDraft({ ...draft, low: value })} setHigh={value => setDraft({ ...draft, high: value })}
               apply={showResults} />
           </div>}
-          {!builder && !applied.availability.includes('order') && availabilityChoices.stock &&
+          {!navigation && !builder && !applied.availability.includes('order') && availabilityChoices.stock &&
             <label><input type="checkbox" checked={draft.availability.includes('stock')}
               onChange={() => {
                 const next = toggle(draft, 'availability', 'stock');
@@ -859,6 +922,8 @@ export function ProductListing({ products, availability, programme, versions, ra
               }} /> In stock only</label>}
         </div>}
         {choosingVehicle ? <>
+          {navigation && draft.vehicle.length > 0 && <button className={s.vehicleAction}
+            onClick={() => navigateProgramme(reset)}>Clear vehicle</button>}
           {!builder && applied.vehicle.length > 0 && <button className={s.vehicleAction}
             onClick={() => finishFilters({ ...applied, vehicle: [], generation: [], version: [] })}>Clear vehicle</button>}
         </> : <div className={s.actions}>
@@ -872,9 +937,10 @@ export function ProductListing({ products, availability, programme, versions, ra
           </button>
         </div>}
       </dialog>
-      <div className={s.results} data-single-column={stickyFinder && singleColumn || undefined}>
+      <div className={s.results} aria-busy={navigating || undefined} data-single-column={stickyFinder && singleColumn || undefined}>
         {showChips && <div className={s.chips} data-range={applied.range.length || undefined}
           role={stickyFinder ? 'group' : undefined} aria-label={stickyFinder ? 'Active filters' : undefined}>
+          {routeChips}
           {chipFacets.map(({ key, options }) => options.filter(option => applied[key].includes(option.slug)).map(option =>
             <button key={key + ':' + option.slug} data-finder-chip={stickyFinder && ['vehicle', 'generation', 'version', 'upgrade'].includes(key) ? key : undefined}
               aria-label={stickyFinder ? 'Remove ' + option.name + ' filter' : undefined}
@@ -902,7 +968,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     </section>;
 
   return <>
-    {desktopFinder && <StickyFilters {...desktopFinder} openFilters={openFilters}
+    {desktopFinder && <StickyFilters {...desktopFinder} systemBoundary={navigation && hasSystem ? listing : undefined} openFilters={openFilters}
       onSelect={(key, slug) => selectVehicle(desktopFinder.selection, false, key, slug)}
       onVehicleOpen={() => setPickerScope(scope => scope === undefined ? activeBuilder : scope)}
       onVehicleClose={() => {
