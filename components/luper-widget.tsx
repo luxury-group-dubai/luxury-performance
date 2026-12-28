@@ -158,7 +158,7 @@ export function LuperWidget({ initialOpen = false }: { initialOpen?: boolean } =
         </AssistantModalPrimitive.Trigger>
       </AssistantModalPrimitive.Anchor>
       <AssistantModalPrimitive.Content ref={attachPanel} className={styles.panel} data-view="luper" data-lxp-chat=""
-        side="top" align="end" sideOffset={mobile ? -56 : -60} collisionPadding={12} aria-label="LXP Luper AI concierge"
+        side="top" align="end" collisionPadding={12} aria-label="LXP Luper AI concierge"
         onOpenAutoFocus={event => {
           if (mobile || !matchMedia('(prefers-reduced-motion: reduce)').matches) { event.preventDefault(); content.current?.focus(); }
         }}

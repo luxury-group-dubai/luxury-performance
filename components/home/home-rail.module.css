@@ -15,7 +15,7 @@ h2 + .controls { flex: none; margin-top: 0; }
 .controls button:disabled { opacity:.45; }
 .cards {
   --studio-background: radial-gradient(ellipse at 27% 38%, #fff 2%, #f4f5f6 44%, #d7d9dc 100%);
-  --action-size: 40px;
+  --action-size: var(--circle-action-size);
   --gap:clamp(14px,1.5vw,26px);
   --bleed:min(var(--rail-inset, var(--pad)),5vw);
   display:grid;
@@ -59,8 +59,8 @@ h2 + .controls { flex: none; margin-top: 0; }
 .controls button, .action, :is(.cards, .slot) :global(.shop-product-view) {
   display: grid;
   place-items: center;
-  width: var(--action-size, 40px);
-  height: var(--action-size, 40px);
+  width: var(--action-size, var(--circle-action-size));
+  height: var(--action-size, var(--circle-action-size));
   border: 0;
   border-radius: 50%;
   background: var(--rail-action-bg, #e5e5e7);
@@ -80,7 +80,7 @@ h2 + .controls { flex: none; margin-top: 0; }
   .cards { grid-auto-columns:calc(43% - var(--gap)); }
 }
 @media (max-width:760px) {
-  .cards { --gap:12px; --action-size:32px; }
+  .cards { --gap:12px; }
   .controls svg, .action svg, :is(.cards, .slot) :global(.shop-product-view) svg { transform: scale(.85); }
   .footer { justify-content:center; margin-top:10px; }
   .controls { justify-content:center; gap:4px; margin-top:10px; }
@@ -89,7 +89,7 @@ h2 + .controls { flex: none; margin-top: 0; }
     box-sizing:border-box;
     width:44px;
     height:44px;
-    border:6px solid transparent;
+    border:calc((44px - var(--circle-action-size)) / 2) solid transparent;
     background-clip:padding-box;
   }
 }

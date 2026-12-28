@@ -120,7 +120,7 @@
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .panel[data-cookie-banner] {
     /* Reserve space for the chat launcher beside the banner. */
-    width: min(344px, calc(var(--available-width) - 72px));
+    width: min(344px, calc(var(--available-width) - var(--circle-action-size) - 16px));
   }
 }
 @media (max-width: 359px) {

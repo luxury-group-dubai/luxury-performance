@@ -4,6 +4,10 @@
   color: var(--home-white, #faf9f6);
   scroll-margin-top: var(--site-header-height);
 }
+@media (min-width: 761px) {
+  /* The first row of arrows can land beside the floating chat on page load. */
+  .section { --rail-controls-inset: calc(var(--circle-action-size) + 12px); }
+}
 .card {
   position: relative;
   isolation: isolate;

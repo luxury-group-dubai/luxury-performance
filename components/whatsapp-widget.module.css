@@ -1,5 +1,4 @@
 .widget {
-  --widget-size: 56px;
   position: fixed;
   translate: var(--footer-controls-shift, none);
   right: var(--floating-right);
@@ -7,8 +6,8 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  width: var(--widget-size);
-  height: var(--widget-size);
+  width: var(--circle-action-size);
+  height: var(--circle-action-size);
   border: 1px solid #ffffff35;
   border-radius: 50%;
   background: #151515;
@@ -19,7 +18,7 @@
 .widget:hover { border-color: #ffffff70; }
 .widget:focus-visible { outline: 2px solid #c9b594; outline-offset: 5px; }
 .back {
-  margin-bottom: calc(var(--widget-size) + 12px);
+  margin-bottom: calc(var(--circle-action-size) + 12px);
   color: #fff;
   visibility: hidden;
   opacity: 0;
@@ -58,26 +57,15 @@
 :global(html[data-lxp-intro]) .widget,
 :global(body:has(.site-header.menu-is-open)) .widget,
 :global(body:has(dialog[open])) .widget { display: none; }
-@media (max-width: 700px) {
-  .widget { --widget-size: 52px; }
-  .widget svg { width: 26px; height: 26px; }
-}
+/* Extend the hit area without moving the visible circle. */
+.widget::before { content: ""; position: absolute; place-self: center; width: 44px; height: 44px; }
+.widget svg { width: calc(var(--circle-action-size) * .55); height: auto; }
 @media (hover: none) { .label { display: none; } }
 @media (prefers-reduced-motion: reduce) { .widget, .label { transition: none; } }
 
 /* Match the chat anchor so the direct contact button sits above it. */
-.widget[data-above-luper] { bottom:calc(var(--floating-bottom) + var(--widget-size) + 12px); --widget-size:60px; z-index:70; }
+.widget[data-above-luper] { bottom:calc(var(--floating-bottom) + var(--circle-action-size) + 12px); z-index:70; }
 :global(body:has([data-lxp-chat])) .widget[data-above-luper] { visibility:hidden; pointer-events:none; }
-@media(max-width:600px) {
-  .widget[data-above-luper] { --widget-size:56px; }
-}
-@media(max-width:700px) {
-  :global(body:has([data-vehicle-finder])) .widget[data-above-luper] {
-    --widget-size:44px;
-    bottom:calc(var(--floating-bottom) + var(--widget-size) + 8px);
-  }
-  :global(body:has([data-vehicle-finder])) .widget svg { width:22px; height:22px; }
-}
 
 /* The studio has its own enquiry action. Leave every swatch accessible. */
 @media (max-width: 1200px) {
