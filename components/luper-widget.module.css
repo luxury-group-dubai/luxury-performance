@@ -7,7 +7,7 @@
 .panel[data-state=closed][data-morph-ready=true] { animation:collapseToLauncher .28s cubic-bezier(.4,0,.6,1) both; pointer-events:none; }
 .panel[data-state=open][data-morph-ready=true] > :not(.morphOrb) { animation:revealChat .38s ease both; }
 .panel[data-state=closed] > :not(.morphOrb) { animation:hideChat .12s ease both; }
-.morphOrb { position:absolute; z-index:5; left:50%; top:50%; width:calc(var(--circle-action-size) * .85); height:calc(var(--circle-action-size) * .85); opacity:0; pointer-events:none; transform:translate(-50%,-50%); }
+.morphOrb { position:absolute; z-index:5; left:50%; top:50%; width:calc(var(--floating-action-size) * .85); height:calc(var(--floating-action-size) * .85); opacity:0; pointer-events:none; transform:translate(-50%,-50%); }
 .morphOrb > svg { width:100%; height:100%; }
 .panel[data-state=open][data-morph-ready=true] > .morphOrb { animation:releaseOrb .38s cubic-bezier(.2,.8,.2,1) both; }
 .panel[data-state=closed] > .morphOrb { animation:restoreOrb .28s cubic-bezier(.4,0,.6,1) both; }

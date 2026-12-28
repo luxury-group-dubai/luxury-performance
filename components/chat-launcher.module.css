@@ -1,9 +1,9 @@
 /* Anchor the panel at the bottom edge, independent of the launcher diameter. */
 .anchor { position:fixed; pointer-events:none; right:var(--floating-right); bottom:var(--floating-bottom); z-index:70; }
 @media (prefers-reduced-motion: no-preference) { .launcher { transition:translate 220ms ease; } }
-.launcher { position:absolute; right:0; bottom:0; translate:var(--footer-controls-shift, none); pointer-events:auto; display:flex; align-items:center; justify-content:center; width:var(--circle-action-size); height:var(--circle-action-size); padding:0; background:#151515; color:#fff; border:1px solid #ffffff35; border-radius:50%; box-shadow:0 6px 24px #0003,inset 0 1px 0 #ffffff12; }
+.launcher { position:absolute; right:0; bottom:0; translate:var(--footer-controls-shift, none); pointer-events:auto; display:flex; align-items:center; justify-content:center; width:var(--floating-action-size); height:var(--floating-action-size); padding:0; background:#151515; color:#fff; border:1px solid #ffffff35; border-radius:50%; box-shadow:0 6px 24px #0003,inset 0 1px 0 #ffffff12; }
 .launcher::before { content:""; position:absolute; width:44px; height:44px; }
-.launcher > svg { width:calc(var(--circle-action-size) * .85); height:auto; }
+.launcher > svg { width:calc(var(--floating-action-size) * .85); height:auto; }
 .launcher:hover { border-color:#ffffff70; }
 /* The closing chat still uses this box to position itself behind an open overlay. */
 :global(html[data-lxp-intro]) .anchor,:global(body:has(.site-header.menu-is-open)) .anchor,:global(body:has(dialog[open])) .anchor { visibility:hidden; pointer-events:none; }

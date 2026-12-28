@@ -4,13 +4,14 @@
 @keyframes hero-settle{from{transform:scale(1.04)}to{transform:scale(1)}}@keyframes photo-in{from{opacity:.3;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
 @media(max-width:1000px){:root{--gutter:5vw}}
 @media(max-width:650px){:root{--gutter:24px}}
-/* Shared visible diameter for rail arrows and floating controls. */
+/* The dark floating controls need a slightly larger edge beside solid rail arrows. */
 :root { --circle-action-size: 40px; }
 @media (max-width: 760px) {
   :root { --circle-action-size: 32px; }
 }
 /* Align the consent banner and contact controls to the same page edges. */
 body {
+  --floating-action-size: calc(var(--circle-action-size) + 4px);
   --floating-gutter: var(--gutter);
   --floating-left: max(var(--floating-gutter), env(safe-area-inset-left, 0px));
   --floating-right: max(var(--floating-gutter), env(safe-area-inset-right, 0px));
