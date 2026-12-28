@@ -2,6 +2,12 @@ import { catalogueSource } from '@/lib/shop/product-return';
 
 export const featuredReturnHref = '/#featured-products';
 export const collectiblesReturnHref = '/#collectibles';
+export const zacoeReturnHref = '/#zacoe';
+export const zacoeRailId = 'zacoe-kit-cards';
+
+export function isHomeProductReturn(value: unknown) {
+  return value === featuredReturnHref || value === collectiblesReturnHref || value === zacoeReturnHref;
+}
 const pendingKey = 'lxp:product-return';
 const entryKey = '__lxpProductReturn';
 const positionKey = '__lxpCataloguePosition';
@@ -36,7 +42,7 @@ function returnPosition(href: string) {
 // it on navigation. Restore the exact URL before matching the saved position.
 function normalizeCatalogueHref() {
   const { pathname, search, hash } = window.location;
-  const anchor = hash.replace(/^(#(?:parts|build-your-system|featured-products|collectibles))\1+$/, '$1');
+  const anchor = hash.replace(/^(#(?:parts|build-your-system|featured-products|collectibles|zacoe))\1+$/, '$1');
   const href = pathname + search + anchor;
   if (anchor !== hash) window.history.replaceState(window.history.state, '', href);
   return href;
@@ -54,7 +60,7 @@ export function featuredPosition(href = featuredReturnHref): { slug: string; lef
 }
 
 function shopPath(value: unknown): value is string {
-  if (value === featuredReturnHref || value === collectiblesReturnHref) return true;
+  if (isHomeProductReturn(value)) return true;
   return typeof value === 'string' && !value.includes('\\') && catalogueSource(value.split(/[?#]/, 1)[0]);
 }
 
@@ -65,9 +71,10 @@ export function rememberProductReturn(handle: string, fallback?: string) {
   try {
     const end = Number(document.querySelector<HTMLElement>('#parts [data-catalogue-end]')?.dataset.catalogueEnd);
     const rail = href === collectiblesReturnHref ? document.getElementById('collectibles-row')
+      : href === zacoeReturnHref ? document.getElementById(zacoeRailId)
       : href === featuredReturnHref && document.querySelector<HTMLElement>('[data-featured-category]');
     const position = rail
-      ? { href, slug: rail.dataset.featuredCategory ?? 'collectibles', left: rail.scrollLeft }
+      ? { href, slug: rail.dataset.featuredCategory ?? href.slice(2), left: rail.scrollLeft }
       : end && current === href ? { href, end, scroll: window.scrollY } : undefined;
     if (position) window.history.replaceState({ ...window.history.state, [positionKey]: position }, '');
     sessionStorage.setItem(pendingKey, JSON.stringify({ handle, href, position, createdAt: Date.now() }));
