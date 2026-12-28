@@ -31,7 +31,8 @@
   --home-short: 180ms;
 }
 
-/* Keep the shared FAQ and footer aligned with the homepage rails. */
+/* Keep the floating controls, FAQ and footer aligned with the homepage rails. */
+body:has([data-home-faq]) { --floating-gutter: var(--home-gutter); }
 [data-home-faq],
 #main:has([data-home-faq]) + #footer { --gutter: var(--home-gutter); }
 

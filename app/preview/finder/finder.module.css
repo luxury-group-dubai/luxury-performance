@@ -141,7 +141,7 @@
     justify-content:space-between;
   }
   :global(body:has([data-cookie-banner])) .hero {
-    padding-bottom:calc(140px + env(safe-area-inset-bottom, 0px));
+    padding-bottom:calc(146px + var(--floating-bottom));
   }
   .art img.photo {width:100%!important;height:58%!important;top:6%!important;object-position:56% 52%;}
   .art img[data-brand="novitec"] {object-position:51% 63%;}
@@ -194,6 +194,10 @@
     visibility:hidden;
     pointer-events:none;
   }
+}
+
+@supports (corner-shape: superellipse(1.5)) {
+  .finder { border-radius:clamp(30px, 8vw, 36px); corner-shape:superellipse(1.5); }
 }
 
 /* The homepage finder sits at the bottom of the hero, so open its menus upward. */
