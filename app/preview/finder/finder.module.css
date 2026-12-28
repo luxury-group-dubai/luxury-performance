@@ -128,7 +128,11 @@
 }
 @media(max-width:760px){
   .home {--pad:5vw;}
-  .hero {padding:94px var(--pad) 24px;min-height:calc(100svh - 52px - env(safe-area-inset-bottom, 0px));justify-content:space-between;}
+  .hero {
+    min-height:100svh;
+    padding:94px var(--pad) calc(76px + env(safe-area-inset-bottom, 0px));
+    justify-content:space-between;
+  }
   .art img.photo {width:100%!important;height:58%!important;top:6%!important;object-position:56% 52%;}
   .art img[data-brand="novitec"] {object-position:51% 63%;}
   .art::after {background:linear-gradient(180deg,#060709 0%,#060709 6%,#060709ae 21%,#0607090a 38%,#06070916 44%,#060709cb 61%,#060709 68%);}
@@ -159,7 +163,7 @@
 }
 
 @media(max-width:760px) and (max-height:540px) {
-  .hero {padding-top:70px;}
+  .hero {padding-block:70px calc(72px + env(safe-area-inset-bottom, 0px));}
   .hero .kicker,.hero .controls {margin-bottom:6px;}
   .hero .finder[data-catalogue] {padding-block:8px;gap:6px;}
 }
