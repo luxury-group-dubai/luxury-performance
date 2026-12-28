@@ -9,6 +9,7 @@ import { BrandRail } from './brand-rail';
 import rail from '@/components/home/home-rail.module.css';
 import s from './home-brands.module.css';
 
+const cardSizes = '(max-width: 760px) 74vw, (max-width: 1050px) 40vw, (min-width: 1800px) 480px, 27vw';
 const photos: Record<string, { product: string; detail: string }> = {
   novitec: { product: 'novitec-12cilindri-gold-exhaust.webp', detail: 'novitec-12cilindri-gold-enhanced.webp' },
   techart: { product: 'techart-formula-ix-front.jpg', detail: 'techart-formula-ix-detail.webp' },
@@ -27,10 +28,10 @@ export function HomeBrands() {
         <div className={rail.slot} key={slug}>
           <Link className={s.card} href={'/brands/' + slug} prefetch={false}
             data-brand={slug} aria-label={'Shop ' + name}>
-            <Image className={s.detail} src={'/images/partners/' + photos[slug].detail} alt="" fill unoptimized loading="lazy" />
+            <Image className={s.detail} src={'/images/partners/' + photos[slug].detail} alt="" fill quality={90} sizes={cardSizes} loading="lazy" />
             <BrandArtwork brand={slug} labelled={false} className={s.logo} loading="lazy" sizes="160px" />
             <span className={s.product}>
-              <Image src={'/images/partners/' + photos[slug].product} alt="" fill sizes="(max-width: 760px) 74vw, (max-width: 1050px) 40vw, (min-width: 1800px) 480px, 27vw" />
+              <Image src={'/images/partners/' + photos[slug].product} alt="" fill sizes={cardSizes} />
             </span>
             <span className={rail.action} aria-hidden="true"><ChevronRight size={20} strokeWidth={2.5} /></span>
           </Link>

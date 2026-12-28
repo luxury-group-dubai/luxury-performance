@@ -22,6 +22,10 @@ export function PageScrollbar() {
       frame = 0;
       const enhanced = desktop.matches && !forcedColors.matches;
       root.toggleAttribute('data-lxp-scrollbar', enhanced);
+      if (!enhanced) {
+        track.hidden = true;
+        return;
+      }
       const viewport = root.clientHeight;
       const total = root.scrollHeight;
       const max = Math.max(0, total - viewport);
@@ -30,12 +34,15 @@ export function PageScrollbar() {
       const position = max ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       metrics = { max, travel, height, top: position * travel };
       const locked = ['hidden', 'clip'].includes(getComputedStyle(root).overflowY) || ['hidden', 'clip'].includes(getComputedStyle(document.body).overflowY);
-      track.hidden = !enhanced || !max || locked;
+      track.hidden = !max || locked;
       thumb.style.height = `${height}px`;
       thumb.style.transform = `translateY(${metrics.top}px)`;
       track.setAttribute('aria-valuenow', String(Math.round(position * 100)));
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+    function onScroll() {
+      if (desktop.matches && !forcedColors.matches) schedule();
+    }
     function scrollTo(top: number) {
       const destination = Math.max(0, Math.min(metrics.max, top));
       // SmoothScroll handles this when Lenis is active; otherwise stay native.
@@ -82,7 +89,7 @@ export function PageScrollbar() {
     const mutations = new MutationObserver(schedule);
     mutations.observe(root, { attributes: true, attributeFilter: ['style', 'class'] });
     mutations.observe(document.body, { attributes: true, attributeFilter: ['style', 'class'] });
-    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', schedule);
     desktop.addEventListener('change', schedule); forcedColors.addEventListener('change', schedule);
     track.addEventListener('pointerdown', down); track.addEventListener('pointermove', move);
@@ -91,7 +98,7 @@ export function PageScrollbar() {
     update();
     return () => {
       release(); cancelAnimationFrame(frame); resize.disconnect(); mutations.disconnect();
-      window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', schedule);
       desktop.removeEventListener('change', schedule); forcedColors.removeEventListener('change', schedule);
       track.removeEventListener('pointerdown', down); track.removeEventListener('pointermove', move);
       track.removeEventListener('pointerup', release); track.removeEventListener('pointercancel', release);

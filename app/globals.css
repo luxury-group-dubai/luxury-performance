@@ -86,13 +86,20 @@ html[data-lxp-intro="wings"] .site-header .company-emblem{animation:intro-wings 
 @keyframes intro-wings{from{clip-path:inset(0 50%)}to{clip-path:inset(0 0)}}
 @media(max-width:700px){.intro-mark-position{width:76vw}.intro-caption{top:calc(46% + 9.8vw + 32px);font-size:6px;gap:12px;letter-spacing:.16em}.intro-caption-rule{width:20px}.intro-topline{top:30px;font-size:6px}.intro-bottomline{bottom:22px;font-size:6px;letter-spacing:.12em}.intro-bottomline button{font-size:10px;gap:16px}}
 @media(prefers-reduced-motion:reduce){html[data-lxp-intro] .brand-intro{display:none}html[data-lxp-intro] #site-shell{opacity:1;animation:none;transition:none}html[data-lxp-intro] .site-header .company-emblem{clip-path:none;animation:none}}
-:root{--accent:#db2068;--on-accent:#fff;--accent-ink:#b5125c;--ease-out:cubic-bezier(.22,.68,0,1.01)}
+:root{--accent:#ff3061;--on-accent:#fff;--accent-ink:#b5125c;--ease-out:cubic-bezier(.22,.68,0,1.01)}
 .site-header{background:transparent;isolation:isolate;border-bottom:0;transition:box-shadow .45s}
 .site-header:before{content:'';position:absolute;inset:0;z-index:-1;background:rgb(16 16 16 / calc(1 - var(--glass-progress,0) * .16));-webkit-backdrop-filter:blur(calc(var(--glass-progress,0) * 20px)) brightness(calc(1 - var(--glass-progress,0) * .25));backdrop-filter:blur(calc(var(--glass-progress,0) * 20px)) brightness(calc(1 - var(--glass-progress,0) * .25))}
 .site-header.is-scrolled{border-bottom:0;box-shadow:0 12px 36px #0000000c}
 .site-header.menu-is-open:before{background:rgba(16,16,16,.84);-webkit-backdrop-filter:blur(24px) saturate(1.15);backdrop-filter:blur(24px) saturate(1.15)}
 .reading-progress{position:fixed;left:0;right:0;top:0;height:2px;background:var(--accent);z-index:80;transform:scaleX(var(--reading-progress,0));transform-origin:left;pointer-events:none}
 html[data-lxp-intro] .reading-progress{opacity:0}
+@supports (animation-timeline: scroll(root)) {
+  @keyframes home-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .reading-progress[data-home] {
+    animation: home-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
 @supports not (backdrop-filter:blur(1px)){.site-header.is-scrolled:before{background:#151514f5}}
 @keyframes cinema-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes cinema-photo{from{opacity:0;clip-path:inset(7% 3% 0)}to{opacity:1;clip-path:inset(0)}}

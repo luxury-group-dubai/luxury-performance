@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { HomeFinder } from './preview/finder/home-finder';
 import './home-tokens.css';
@@ -72,7 +73,7 @@ export default function Home() {
     {showHomeScrollFeatures && <PurosangueFilm />}
     {showHomeFeatureFilms && <NovitecFeatureFilm />}
     <ValvetronicVehicles />
-    <AdditionalBrandVehicles />
+    <Suspense fallback={null}><AdditionalBrandVehicles /></Suspense>
     <InstagramPosts />
     <div className={upgradeTheme.panels} data-home-faq>
       <HomeFaq />

@@ -44,11 +44,13 @@ export function VehiclePhotoRail({ id, heading, label, all, cards, productCards 
       if (warmedMedia.current.size === track.children.length) return;
       const bounds = track.getBoundingClientRect();
       if (!visibility && (bounds.top > window.innerHeight + 500 || bounds.bottom < -500)) return;
+      // Warm one adjacent card instead of several offscreen phone images.
+      const buffer = Math.min(420, bounds.width * .65);
       let changed = false;
       Array.from(track.children).forEach((card, index) => {
         if (warmedMedia.current.has(index)) return;
         const cardBounds = card.getBoundingClientRect();
-        if (cardBounds.right < bounds.left - 600 || cardBounds.left > bounds.right + 600) return;
+        if (cardBounds.right < bounds.left - buffer || cardBounds.left > bounds.right + buffer) return;
         warmedMedia.current.add(index);
         changed = true;
       });

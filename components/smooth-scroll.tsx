@@ -1,11 +1,15 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import type Lenis from 'lenis';
 
 /** Keep touch and reduced-motion scrolling native. */
 export function SmoothScroll() {
+  const home = usePathname() === '/';
   useEffect(() => {
+    // Leave the homepage wheel and trackpad input on the browser's scroll path.
+    if (home) return;
     const preference = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     let instance: Lenis | undefined;
     let generation = 0;
@@ -62,6 +66,6 @@ export function SmoothScroll() {
       events.forEach(event => window.removeEventListener(event, onIntent));
       preference.removeEventListener('change', reset);
     };
-  }, []);
+  }, [home]);
   return null;
 }
