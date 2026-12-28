@@ -40,9 +40,24 @@
 .section[id="fi-exhaust"] li:first-child img { object-position: center 82%; }
 
 .section[id="zacoe"] h3 { white-space: pre-line; }
-/* The darkest studio edges are ~226/255. Lift them to white so multiply leaves
-   the card gradient uninterrupted, including the side and rear views. */
-.section[id="zacoe"] [data-preview-photo] img { filter: brightness(1.14); }
+/* On iOS the photo can composite separately from the gradient. Match the
+   studio white first, then shade the whole card in one continuous layer. */
+.section[id="zacoe"] article {
+  --studio-background: #fff;
+  --photo-blend: normal;
+}
+.section[id="zacoe"] article::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 27% 38%, transparent 2%, rgb(11 33 55 / 4.5%) 44%, rgb(5 18 36 / 16%) 100%);
+}
+.section[id="zacoe"] [data-preview-photo] img {
+  /* Include the padding in the same filtered surface as the photo. */
+  background: #fff;
+  filter: brightness(1.14);
+}
 /* Keep the booth sign and car above the caption, with the photo's footer outside the crop. */
 .section[id="zacoe"] li:first-child img { transform: scale(1.14); transform-origin: 50% 38%; }
 

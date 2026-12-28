@@ -51,7 +51,7 @@
   background: var(--studio-background);
   color: #171819;
 }
-.products .image { background: transparent; mix-blend-mode: multiply; }
+.products .image { background: transparent; mix-blend-mode: var(--photo-blend, multiply); }
 .products .image::after { content: none; }
 .products .image img { object-fit: contain; padding: 22% 3% 24%; }
 .products .emblem { filter: none; }
