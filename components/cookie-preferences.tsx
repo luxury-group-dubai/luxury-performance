@@ -113,6 +113,11 @@ export function CookiePreferences() {
     syncChoice();
   }
 
+  function dismiss() {
+    if (managing) closeSettings();
+    else choose('rejected');
+  }
+
   return <>
     {choice === 'accepted' && <>
       <EnquiryAnalytics />
@@ -120,14 +125,11 @@ export function CookiePreferences() {
     </>}
     {(choice === null || managing) && (
       <section className={styles.panel} aria-label="Cookie settings" data-cookie-banner={!managing || undefined} data-lenis-prevent
-        onKeyDown={event => { if (managing && event.key === 'Escape') closeSettings(); }}>
+        onKeyDown={event => { if (event.key === 'Escape') dismiss(); }}>
         {managing && <h2 ref={heading} tabIndex={-1}>Cookie settings</h2>}
-        {managing && <button className={styles.close} aria-label="Close cookie settings" type="button" onClick={closeSettings}>
-          <X size={18} aria-hidden="true" />
-        </button>}
         <p>{managing
           ? 'Essential cookies keep your cart working. Analytics cookies are optional.'
-          : 'Allow analytics cookies to improve our site?'}{' '}
+          : 'Allow analytics cookies?'}{' '}
           <Link href="/policies/privacy" onClick={closeSettings}>Privacy policy</Link>
         </p>
         {managing && choice && choice !== 'loading' && <p className={styles.status}>
@@ -137,6 +139,10 @@ export function CookiePreferences() {
           <button type="button" onClick={() => choose('rejected')}>Reject</button>
           <button type="button" onClick={() => choose('accepted')}>Accept</button>
         </div>
+        <button className={styles.close} type="button" onClick={dismiss}
+          aria-label={managing ? 'Close cookie settings' : 'Dismiss and keep analytics off'}>
+          <X size={18} aria-hidden="true" />
+        </button>
       </section>
     )}
   </>;
