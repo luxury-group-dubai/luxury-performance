@@ -28,6 +28,7 @@
   width: max-content;
   animation: drift var(--partner-duration, 42s) linear infinite;
 }
+.section:not([data-running]) .track { animation-play-state: paused; }
 .reverse .track { animation-direction: reverse; }
 .group {
   display: flex;

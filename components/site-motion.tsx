@@ -8,8 +8,9 @@ export function SiteMotion() {
   const pathname = usePathname();
   const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // The homepage has its own hero motion. Its reading line starts at zero,
-    // so no document-wide layout measurement is needed before the first scroll.
+    // The homepage only needs the progress bar. Use the browser's scroll
+    // timeline where available, without measuring the page on every frame.
+    if (pathname === '/' && CSS.supports('animation-timeline: scroll(root)')) return;
     const root = document.documentElement;
     // Keep per-frame style changes on the bar, outside the document-wide cascade.
     const bar = progress.current;
@@ -54,5 +55,5 @@ export function SiteMotion() {
       motion.removeEventListener('change', resetMotion);
     };
   }, [pathname]);
-  return <div ref={progress} className="reading-progress" aria-hidden="true" />;
+  return <div ref={progress} className="reading-progress" data-home={pathname === '/' || undefined} aria-hidden="true" />;
 }

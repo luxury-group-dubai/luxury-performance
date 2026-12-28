@@ -35,15 +35,15 @@ export function PartnerMarquee() {
     const section = sectionRef.current;
     if (!section) return;
     if (typeof IntersectionObserver === 'undefined') {
+      section.setAttribute('data-running', '');
       const frame = requestAnimationFrame(() => setLogosReady(true));
       return () => cancelAnimationFrame(frame);
     }
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0)) {
-        setLogosReady(true);
-        observer.disconnect();
-      }
-    }, { threshold: .01 });
+      const visible = entries[entries.length - 1].isIntersecting;
+      section.toggleAttribute('data-running', visible);
+      if (visible) setLogosReady(true);
+    }, { rootMargin: '120px 0px' });
     observer.observe(section);
     return () => observer.disconnect();
   }, []);

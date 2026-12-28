@@ -65,11 +65,6 @@ export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emb
   const mouseDown = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
 
-  function warmHover() {
-    onMediaIntent();
-    setHoverEnabled(true);
-  }
-
   function request(index: number) {
     if (requestedPhoto.current === index) return;
     onMediaIntent();
@@ -99,6 +94,12 @@ export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emb
     const next = (index + images.length) % images.length;
     request(next);
     if (announce) setAnnouncement(`${images[next].label}, image ${next + 1} of ${images.length}.`);
+  }
+
+  // Keep both sides of the crossfade mounted until the requested photo decodes.
+  function needsPhoto(index: number) {
+    if (index === 0) return mediaReady || hoverEnabled;
+    return index === requested || index === active || index === preview.previous;
   }
 
   function previewAt(event: PointerEvent<HTMLElement>) {
@@ -134,7 +135,7 @@ export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emb
     aria-label={`${name} photo preview`}
     data-preview-index={active}
     data-preview-effect={effect}
-    onFocusCapture={warmHover}
+    onFocusCapture={onMediaIntent}
     onPointerMove={previewAt}
     onPointerLeave={event => { if (event.pointerType === 'mouse') { mouseDown.current = null; request(0); } }}
     onPointerDown={event => { dragged.current = false; mouseDown.current = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null; }}
@@ -147,7 +148,7 @@ export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emb
       <Link href={href} className={styles.previewLink} prefetch={false} aria-label={linkLabel} aria-describedby={hintId} onKeyDown={previewKey}>
         <span className="sr-only">{linkLabel}</span>
         {effect === 'fade' ? (hoverEnabled ? images : images.slice(0, 1)).map((photo, index) => <span key={photo.image} className={styles.previewFadeFrame} data-preview-photo={index} data-active={active === index} aria-hidden={active !== index}>
-          <DeferredModelImage productCard={productCard} enabled={index === 0 ? mediaReady || hoverEnabled : hoverEnabled} src={photo.image} alt={photo.alt} framing={photo.framing} fallback={index === 0}/>
+          <DeferredModelImage productCard={productCard} enabled={needsPhoto(index)} src={photo.image} alt={photo.alt} framing={photo.framing} fallback={index === 0}/>
         </span>) : <>
           <span className={styles.previewTrack} style={{ transform: `translateX(${-(preview.hover - 1) * 100}%)`, transitionDuration: slideDuration }}>
             {hoverEnabled && images.slice(1).map((photo, index) => <span key={photo.image} className={styles.previewFrame} data-preview-photo={index + 1} aria-hidden={active !== index + 1}>
