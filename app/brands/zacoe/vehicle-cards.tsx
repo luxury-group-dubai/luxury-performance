@@ -28,7 +28,7 @@ export function ZacoeVehicleCards({ makes, models, make }: {
           <Image src={item.image} alt={item.alt} width={1920} height={1200} quality={90}
             sizes="(max-width: 760px) 42vw, 22vw" />
         </span>
-        <span className={shared.name}><span className={s.cardLabel}>
+        <span className={shared.name + ' ' + s.vehicleCaption}><span className={s.cardLabel}>
           {!make && <span className={s.cardEmblem}><ManufacturerLogo make={item.make} name={item.name} preferEmblem paper emblemSizes="32px" /></span>}{item.name}
         </span><ArrowUpRight size={17} aria-hidden /></span>
       </Link>)}

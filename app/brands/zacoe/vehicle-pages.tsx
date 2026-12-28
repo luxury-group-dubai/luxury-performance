@@ -13,7 +13,6 @@ import version from '../novitec/version.module.css';
 import shared from '../novitec/catalogue.module.css';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import partner from '../partners.module.css';
-import shop from '@/app/preview/novitec-shop/preview.module.css';
 import s from './vehicle-pages.module.css';
 
 const photoRoot='/images/partners/zacoe/';
@@ -59,11 +58,9 @@ export function ZacoeMakePage({make,models}: {make:{slug:string;name:string};mod
   const first=models[0];
   return <article className={landing.page} data-partner="zacoe">
     <VehicleHero vehicle={first} />
-    <div className={shop.page + ' ' + shared.catalogue}>
-      <ZacoeVehicleCards make={make.slug} models={models} />
-    </div>
     <Suspense fallback={<div className={s.loading} aria-busy="true" />}>
-      <ZacoeLiveRange make={make.slug} makeName={make.name} />
+      <ZacoeLiveRange make={make.slug} makeName={make.name}
+        beforeProducts={<ZacoeVehicleCards make={make.slug} models={models} />} />
     </Suspense>
     <div className={partner.page}><UpgradeQuoteCard brandName={'ZACOE '+make.name} heading={'Plan your ZACOE '+make.name+' build'} shopHref="#parts" /></div>
   </article>;
@@ -72,8 +69,9 @@ export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
   const name=vehicle.makeName+' '+vehicle.modelName;
   return <article className={landing.page + ' ' + version.version} data-partner="zacoe">
     <VehicleHero vehicle={vehicle} model />
-    <div className={shop.page + ' ' + shared.catalogue}>
-      {vehicle.kits.length > 1 && <section className={shared.group} aria-labelledby="zacoe-programme">
+    <Suspense fallback={<div className={s.loading} aria-busy="true" />}>
+      <ZacoeLiveRange make={vehicle.make} modelTag={vehicle.tag} makeName={vehicle.makeName} modelName={vehicle.modelName}
+        beforeProducts={vehicle.kits.length > 1 && <section className={shared.group} aria-labelledby="zacoe-programme">
         <h2 id="zacoe-programme">Choose your programme</h2>
         <nav className={s.programmes} aria-label="Available kit programmes">
           {vehicle.kits.map(kit => <Link href={'?version='+kit.type+'#parts'} key={kit.id} prefetch={false}>
@@ -81,10 +79,7 @@ export function ZacoeModelPage({ vehicle }: {vehicle:ZacoeModel}) {
             <span>{kit.type==='widebody'?'Widebody Kit':'Soft Kit'}<ArrowUpRight size={17} aria-hidden /></span>
           </Link>)}
         </nav>
-      </section>}
-    </div>
-    <Suspense fallback={<div className={s.loading} aria-busy="true" />}>
-      <ZacoeLiveRange make={vehicle.make} modelTag={vehicle.tag} makeName={vehicle.makeName} modelName={vehicle.modelName} />
+      </section>} />
     </Suspense>
     <div className={partner.page + ' ' + s.modelGallery}>
       {vehicle.kits.map((kit,index) => {

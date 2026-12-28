@@ -47,6 +47,7 @@ type ListingProps = {
   featuredMakes?: readonly string[];
   huracan?: { body?: string; matches: Record<string, HuracanMatch[]> };
   sectionRef?: RefObject<HTMLElement | null>;
+  beforeProducts?: ReactNode;
   programme: string;
   versions?: { slug: string; name: string }[];
   search?: boolean;
@@ -73,7 +74,7 @@ function partCount(count: number) {
   return count + (count === 1 ? ' part' : ' parts');
 }
 
-export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, search = false, catalogue = false, stickyFinder = false, navigation, hasSystem, stock, brand = false }: ListingProps) {
+export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, beforeProducts, search = false, catalogue = false, stickyFinder = false, navigation, hasSystem, stock, brand = false }: ListingProps) {
   const stockOnly = !!stock;
   const vehicleMakes = stock?.vehicleMakes;
   const multiple = products.length > 1;
@@ -990,6 +991,7 @@ export function ProductListing({ products, availability, programme, versions, ra
         setBuilderMake(undefined);
         setPickerScope(undefined);
       }} />}
+    {beforeProducts}
     {!stickyFinder && (brand === true || brand === 'models' || brand === 'makes') && <CategoryShortcuts key={params.get('upgrade')} programme={programme} products={matching({ ...applied, upgrade: [] })}
       categoryOf={item => attributes.get(item.id)!.category} renderCard={item => productCard(item, true)} />}
     {stickyFinder ? <div>

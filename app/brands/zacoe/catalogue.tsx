@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActionArrow } from '@/components/action-arrow';
 import { ChevronDown } from '@/components/icons';
 import { filterZacoeKits, zacoeEnquiryHref, zacoeKitImage, zacoeKits, zacoeSelection, zacoeModel, type ZacoeKit, type ZacoeSelection } from '@/lib/shop/zacoe-range';
@@ -46,7 +46,7 @@ function KitCard({ kit }: { kit: ZacoeKit }) {
   </article>;
 }
 
-export function ZacoeRange({ makeScope, modelScope }: { makeScope?: string; modelScope?: string } = {}) {
+export function ZacoeRange({ makeScope, modelScope, beforeProducts }: { makeScope?: string; modelScope?: string; beforeProducts?: ReactNode } = {}) {
   const params = useSearchParams();
   const fixedModel = makeScope && modelScope ? zacoeModel(makeScope, modelScope)?.model : undefined;
   const selection = zacoeSelection(makeScope ?? params.get('make') ?? '', fixedModel ?? params.get('model') ?? '', params.get('version') ?? params.get('kit') ?? '');
@@ -87,6 +87,7 @@ export function ZacoeRange({ makeScope, modelScope }: { makeScope?: string; mode
         </select><ChevronDown size={15} aria-hidden /></label>
       </div>
     </div>
+    {beforeProducts}
     <section id="parts" className={s.results} aria-labelledby="zacoe-parts">
       <div className={s.heading}>
         <div><h2 id="zacoe-parts">Explore the range</h2><p role="status">{results.length} {results.length === 1 ? 'programme' : 'programmes'}</p></div>
