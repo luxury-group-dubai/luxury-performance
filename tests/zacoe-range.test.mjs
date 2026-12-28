@@ -15,8 +15,10 @@ const { zacoeKits, zacoeSelection, filterZacoeKits, zacoeEnquiryHref, zacoeKitIm
 test('all seven supplied programmes have unique IDs and two actual supplier images', () => {
   assert.equal(zacoeKits.length, 7);
   assert.equal(new Set(zacoeKits.map(kit => kit.id)).size, 7);
+  assert.equal(new Set(zacoeKits.map(kit => kit.handle)).size, 7);
   assert.equal(new Set(zacoeKits.map(kit => kit.make)).size, 4);
   for (const kit of zacoeKits) {
+    assert.ok(kit.handle.startsWith('zacoe-' + kit.make + '-'));
     assert.ok(kit.components.length > 0);
     for (const angle of ['front','rear']) {
       assert.ok(existsSync(resolve(root, 'public' + zacoeKitImage(kit.id, angle))));

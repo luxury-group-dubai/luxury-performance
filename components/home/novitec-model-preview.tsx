@@ -51,9 +51,9 @@ export function DeferredModelImage({ framing, enabled, src, alt, fallback = fals
   </>;
 }
 
-type Props = { productCard?: boolean; href: string; linkLabel: string; name: string; make: string; emblem?: ReactNode; images: readonly ModelPreviewImage[]; effect?: 'slide' | 'fade'; mediaReady: boolean; onMediaIntent: () => void; hintId: string };
+type Props = { productCard?: boolean; href: string; onNavigate?: () => void; linkLabel: string; name: string; make: string; emblem?: ReactNode; images: readonly ModelPreviewImage[]; effect?: 'slide' | 'fade'; mediaReady: boolean; onMediaIntent: () => void; hintId: string };
 
-export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emblem, images, effect = 'slide', mediaReady, onMediaIntent, hintId }: Props) {
+export function ModelPreviewCard({ productCard, href, onNavigate, linkLabel, name, make, emblem, images, effect = 'slide', mediaReady, onMediaIntent, hintId }: Props) {
   const card = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState({ active: 0, previous: 0, hover: 1 });
   const [requested, setRequested] = useState(0);
@@ -123,7 +123,7 @@ export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emb
     }
   }
 
-  if (images.length === 1) return <Link className={styles.card} href={href} prefetch={false} aria-label={linkLabel}
+  if (images.length === 1) return <Link className={styles.card} href={href} onNavigate={onNavigate} prefetch={false} aria-label={linkLabel}
     onPointerEnter={onMediaIntent} onFocus={onMediaIntent}>
     <div className={styles.image}><DeferredModelImage productCard={productCard} enabled={mediaReady} src={images[0].image} alt={images[0].alt} framing={images[0].framing} fallback /></div>
     <div className={styles.caption}><ModelCaption title={name} make={make} emblem={emblem} /></div>
@@ -145,7 +145,7 @@ export function ModelPreviewCard({ productCard, href, linkLabel, name, make, emb
     onDragStart={event => event.preventDefault()}
   >
     <div className={`${styles.image} ${styles.previewImage}`}>
-      <Link href={href} className={styles.previewLink} prefetch={false} aria-label={linkLabel} aria-describedby={hintId} onKeyDown={previewKey}>
+      <Link href={href} onNavigate={onNavigate} className={styles.previewLink} prefetch={false} aria-label={linkLabel} aria-describedby={hintId} onKeyDown={previewKey}>
         <span className="sr-only">{linkLabel}</span>
         {effect === 'fade' ? (hoverEnabled ? images : images.slice(0, 1)).map((photo, index) => <span key={photo.image} className={styles.previewFadeFrame} data-preview-photo={index} data-active={active === index} aria-hidden={active !== index}>
           <DeferredModelImage productCard={productCard} enabled={needsPhoto(index)} src={photo.image} alt={photo.alt} framing={photo.framing} fallback={index === 0}/>

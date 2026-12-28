@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from '@/components/icons';
+import { featuredPosition, rememberProductReturn } from '@/components/shop/product-navigation';
 import styles from './novitec-models.module.css';
 import homeRail from './home-rail.module.css';
 import { DeferredModelImage, ModelCaption, ModelPreviewCard, type ModelPreviewImage } from './novitec-model-preview';
@@ -13,11 +14,12 @@ type PhotoRailProps = {
   heading: ReactNode;
   label: string;
   productCards?: boolean;
+  productReturnHref?: string;
   all: { href: string; title: string; label: string; image: string; alt: string };
-  cards: { name: string; make: string; emblem?: ReactNode; href: string; label: string; preview: readonly ModelPreviewImage[] }[];
+  cards: { name: string; make: string; emblem?: ReactNode; href: string; productHandle?: string; label: string; preview: readonly ModelPreviewImage[] }[];
 };
 
-export function VehiclePhotoRail({ id, heading, label, all, cards, productCards = false }: PhotoRailProps) {
+export function VehiclePhotoRail({ id, heading, label, all, cards, productCards = false, productReturnHref }: PhotoRailProps) {
   const hintId = useId();
   const rail = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
@@ -29,6 +31,21 @@ export function VehiclePhotoRail({ id, heading, label, all, cards, productCards 
     warmedMedia.current.add(index);
     setMedia([...warmedMedia.current]);
   }
+
+  // The homepage may stream this section after the browser follows the fragment.
+  useLayoutEffect(() => {
+    if (!productReturnHref) return;
+    const frame = requestAnimationFrame(() => {
+      const track = rail.current;
+      if (!track) return;
+      const saved = featuredPosition(productReturnHref);
+      if (saved) track.scrollLeft = saved.left;
+      if (!window.scrollY && (saved || window.location.pathname + window.location.hash === productReturnHref)) {
+        track.closest('section')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [productReturnHref]);
 
   useEffect(() => {
     const track = rail.current;
@@ -104,6 +121,7 @@ export function VehiclePhotoRail({ id, heading, label, all, cards, productCards 
         <ModelPreviewCard
           hintId={hintId}
           href={model.href}
+          onNavigate={model.productHandle && productReturnHref ? () => rememberProductReturn(model.productHandle!, productReturnHref) : undefined}
           linkLabel={model.label}
           name={model.name}
           make={model.make}

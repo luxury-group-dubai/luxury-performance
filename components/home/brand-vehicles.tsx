@@ -4,7 +4,9 @@ import { fiCatalogue } from '@/lib/shop/fi-catalogue';
 import { getVehicleCatalog } from '@/lib/shop/fi-drafts';
 import { CollectiblesRail } from './collectibles-rail';
 import { ShopProductCard } from '@/components/shop/shop-product-card';
-import { collectiblesReturnHref } from '@/components/shop/product-navigation';
+import { collectiblesReturnHref, zacoeRailId, zacoeReturnHref } from '@/components/shop/product-navigation';
+import { zacoeBrandPath, zacoeKitGallery, zacoeKits } from '@/lib/shop/zacoe-range';
+import { productHref } from '@/lib/shop/routes';
 import rail from './home-rail.module.css';
 import { label, supplierOf } from '@/lib/shop/taxonomy';
 import { brandGalleries } from './brand-galleries';
@@ -60,6 +62,34 @@ function BrandVehicles({ slug, available }: { slug: Brand; available?: Set<strin
   </section>;
 }
 
+function ZacoeKits() {
+  const cards = zacoeKits.map(kit => ({
+    name: kit.modelName + '\n' + (kit.type === 'widebody' ? 'Widebody Kit' : 'Soft Kit'),
+    make: kit.make, emblem: cardEmblem(kit.make),
+    href: productHref(kit.handle), productHandle: kit.handle,
+    label: 'Shop ZACOE ' + kit.title,
+    preview: zacoeKitGallery(kit).map((image, index) => ({
+      image, label: kit.title, alt: 'ZACOE ' + kit.title + ', view ' + (index + 1),
+    })),
+  }));
+
+  return <section id="zacoe" className={styles.section} aria-labelledby="zacoe-kits-title">
+    <VehiclePhotoRail
+      id={zacoeRailId}
+      productCards
+      productReturnHref={zacoeReturnHref}
+      label="ZACOE kits"
+      heading={<h2 id="zacoe-kits-title"><BrandArtwork brand="zacoe" className={styles.logo} loading="lazy" /></h2>}
+      all={{
+        image: '/images/partners/zacoe/guide-temerario-front.webp',
+        alt: 'Silver Lamborghini Temerario at the ZACOE and FI Exhaust stand at SEMA',
+        href: zacoeBrandPath(), title: 'All ZACOE', label: 'Shop all ZACOE parts',
+      }}
+      cards={cards}
+    />
+  </section>;
+}
+
 export async function AdditionalBrandVehicles() {
   // Share the homepage catalogue. FI drafts are available only in local development.
   const products = await getVehicleCatalog().catch(() => []);
@@ -69,6 +99,7 @@ export async function AdditionalBrandVehicles() {
     <BrandVehicles slug="techart" />
     <BrandVehicles slug="capristo" />
     <BrandVehicles slug="fi-exhaust" available={new Set(fi.makes.map(make => make.key))} />
+    <ZacoeKits />
     <BrandVehicles slug="gintani" />
     {collectibles.length > 0 && <CollectiblesRail>
       {collectibles.map(product => <div className={rail.slot} key={product.id}>

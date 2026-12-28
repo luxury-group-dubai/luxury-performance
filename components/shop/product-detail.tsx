@@ -9,7 +9,7 @@ import { wheelColours } from '@/lib/shop/novitec-wheel-colours';
 import { useEffect, useState, type ReactNode } from 'react';
 import { vehicleBackLabel } from '@/lib/shop/routes';
 import { enquiryHref, enquiryVehicle } from '@/lib/shop/part-enquiry';
-import { collectiblesReturnHref, featuredReturnHref, prepareCatalogueReturn, productReturnForEntry } from './product-navigation';
+import { isHomeProductReturn, prepareCatalogueReturn, productReturnForEntry } from './product-navigation';
 import Link from 'next/link';
 import { ArrowLeft, BadgeCheck, LockKeyhole, Minus, Plus, Toolbox } from '@/components/icons';
 import type { Product, InstallationService, ProductDetailsContent, VariantConfiguration } from '@/lib/shop/types';
@@ -50,7 +50,7 @@ export function ProductDetail({children,fitmentLinks,product,backLink,initialVar
   const frame = requestAnimationFrame(() => setReturnHref(productReturnForEntry(product.handle)));
   return () => cancelAnimationFrame(frame);
  }, [product.handle]);
- const backLabel = returnHref === featuredReturnHref || returnHref === collectiblesReturnHref ? 'Back to home' : returnHref?.startsWith('/brands/fi-exhaust') ? 'Back to FI Exhaust' : returnHref?.startsWith('/brands/gintani') ? 'Back to Gintani' : returnHref?.startsWith('/brands/zacoe') ? 'Back to ZACOE' : returnHref?.startsWith('/brands/capristo') ? 'Back to CAPRISTO' : returnHref?.startsWith('/brands/valvetronic') ? 'Back to Valvetronic' : returnHref?.startsWith('/brands/techart') ? 'Back to TECHART' : returnHref?.startsWith('/brands/novitec/lamborghini') ? 'Back to NOVITEC Lamborghini' : returnHref?.startsWith('/brands/novitec/ferrari') ? 'Back to NOVITEC Ferrari' : returnHref?.startsWith('/brands/novitec') ? 'Back to NOVITEC' : returnHref?.split(/[?#]/)[0] === '/shop' ? 'Back to shop' : returnHref?.startsWith('/in-stock') ? 'Back to in stock' : (returnHref?.startsWith('/categories/') || returnHref?.startsWith('/search?')) ? 'Back to results' : vehicleBackLabel(returnHref) ?? backLink?.label;
+ const backLabel = isHomeProductReturn(returnHref) ? 'Back to home' : returnHref?.startsWith('/brands/fi-exhaust') ? 'Back to FI Exhaust' : returnHref?.startsWith('/brands/gintani') ? 'Back to Gintani' : returnHref?.startsWith('/brands/zacoe') ? 'Back to ZACOE' : returnHref?.startsWith('/brands/capristo') ? 'Back to CAPRISTO' : returnHref?.startsWith('/brands/valvetronic') ? 'Back to Valvetronic' : returnHref?.startsWith('/brands/techart') ? 'Back to TECHART' : returnHref?.startsWith('/brands/novitec/lamborghini') ? 'Back to NOVITEC Lamborghini' : returnHref?.startsWith('/brands/novitec/ferrari') ? 'Back to NOVITEC Ferrari' : returnHref?.startsWith('/brands/novitec') ? 'Back to NOVITEC' : returnHref?.split(/[?#]/)[0] === '/shop' ? 'Back to shop' : returnHref?.startsWith('/in-stock') ? 'Back to in stock' : (returnHref?.startsWith('/categories/') || returnHref?.startsWith('/search?')) ? 'Back to results' : vehicleBackLabel(returnHref) ?? backLink?.label;
  const previewHome = previewPath ?? '/in-stock';
  const productVariants = product.variants.nodes;
  const requiresVehicleSelection = !!configurations && jaguarExhaustHandles.includes(product.handle);

@@ -3,6 +3,7 @@
 // prices here. Full-kit contents and fitment are confirmed before quoting.
 export type ZacoeKit = {
   id: string;
+  handle: string;
   make: string;
   makeName: string;
   model: string;
@@ -16,36 +17,42 @@ export type ZacoeKit = {
 
 export const zacoeKits: readonly ZacoeKit[] = [
   {
+    handle: 'zacoe-lamborghini-revuelto-carbon-fibre-widebody-kit',
     id: 'revuelto-widebody', make: 'lamborghini', makeName: 'Lamborghini',
     model: 'revuelto', modelName: 'Revuelto', type: 'widebody', title: 'Lamborghini Revuelto Widebody Kit',
     description: 'A visible carbon fibre widebody programme with widened fenders and a distinctive dual-level rear wing.',
     components: ['Front lip set', 'Hood', 'Front fender set', 'Door blades', 'Side skirts', 'Rear fender set', 'Engine air intakes', 'Spoiler lip', 'Rear wing', 'Rear bumper'],
   },
   {
+    handle: 'zacoe-lamborghini-temerario-carbon-fibre-soft-kit',
     id: 'temerario-softkit', make: 'lamborghini', makeName: 'Lamborghini',
     model: 'temerario', modelName: 'Temerario', type: 'softkit', title: 'Lamborghini Temerario Soft Kit',
     description: 'Carbon fibre aerodynamic styling that retains the factory body width.',
     components: ['Front lip set', 'Hood', 'Side skirts', 'Engine air intakes', 'Spoiler', 'Rear wing', 'Rear diffuser'],
   },
   {
+    handle: 'zacoe-lamborghini-temerario-carbon-fibre-widebody-kit',
     id: 'temerario-widebody', make: 'lamborghini', makeName: 'Lamborghini',
     model: 'temerario', modelName: 'Temerario', type: 'widebody', title: 'Lamborghini Temerario Widebody Kit',
     description: 'An expanded carbon fibre aero programme with widened front and rear arches.',
     components: ['Front lip set', 'Hood', 'Front fender set', 'Side skirts', 'Rear fender set', 'Engine air intakes', 'Spoiler', 'Rear wing', 'Rear diffuser'],
   },
   {
+    handle: 'zacoe-ferrari-sf90-stradale-carbon-fibre-soft-kit',
     id: 'sf90-softkit', make: 'ferrari', makeName: 'Ferrari',
     model: 'sf90', modelName: 'SF90 Stradale', type: 'softkit', title: 'Ferrari SF90 Stradale Soft Kit',
     description: 'Visible carbon fibre front lip, side skirts, diffuser and spoiler for the SF90 Stradale.',
     components: ['Front lip set', 'Side skirt set', 'Rear diffuser', 'Spoiler lip set'],
   },
   {
+    handle: 'zacoe-ferrari-296-gtb-carbon-fibre-soft-kit',
     id: '296-gtb-softkit', make: 'ferrari', makeName: 'Ferrari',
     model: '296-gtb', modelName: '296 GTB', type: 'softkit', title: 'Ferrari 296 GTB Soft Kit',
     description: 'Carbon fibre aero components designed around the standard 296 GTB body.',
     components: ['Front lip', 'Front lip 2', 'Side skirts', 'Rear side flaps', 'Rear wing', 'Spoiler lip', 'Front trunk air splitter'],
   },
   {
+    handle: 'zacoe-bmw-m2-g87-widebody-kit',
     id: 'bmw-g87-widebody', make: 'bmw', makeName: 'BMW',
     model: 'm2-g87', modelName: 'M2 G87', type: 'widebody', title: 'BMW M2 G87 Widebody Kit',
     description: 'A wider stance with a choice of carbon fibre or FRP fenders and carbon fibre aero details.',
@@ -53,6 +60,7 @@ export const zacoeKits: readonly ZacoeKit[] = [
     options: ['Carbon fibre fenders – with front scoop', 'Carbon fibre fenders – without front scoop', 'FRP front/rear fenders – with carbon fibre front scoop', 'FRP front/rear fenders – without front scoop'],
   },
   {
+    handle: 'zacoe-mclaren-720s-carbon-fibre-widebody-aero-kit',
     id: '720s-widebody', make: 'mclaren', makeName: 'McLaren',
     model: '720s', modelName: '720S', type: 'widebody', title: 'McLaren 720S Widebody Kit',
     description: 'The Galaxy widebody programme, with hood and exhaust-kit options specified separately.',
