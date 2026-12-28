@@ -69,8 +69,20 @@
 /* Match the chat anchor so the direct contact button sits above it. */
 .widget[data-above-luper] { right:max(24px,env(safe-area-inset-right)); --widget-bottom:96px; --widget-size:60px; z-index:70; }
 :global(body:has([data-lxp-chat])) .widget[data-above-luper] { visibility:hidden; pointer-events:none; }
+/* Keep WhatsApp in its usual upper slot over the home picker even without Luper. */
+@media(max-width:760px) {
+  :global(body:has([data-home-finder][data-in-view])) .widget[data-enquiry-source="floating_whatsapp"] {
+    --widget-bottom:96px;
+    z-index:70;
+  }
+}
 @media(max-width:600px) {
-  .widget[data-above-luper] { right:max(16px,env(safe-area-inset-right)); --widget-bottom:86px; --widget-size:56px; }
+  .widget[data-above-luper],
+  :global(body:has([data-home-finder][data-in-view])) .widget[data-enquiry-source="floating_whatsapp"] {
+    right:max(16px,env(safe-area-inset-right));
+    --widget-bottom:86px;
+    --widget-size:56px;
+  }
 }
 @media(max-width:700px) {
   :global(body:has([data-vehicle-finder])) .widget[data-above-luper] {

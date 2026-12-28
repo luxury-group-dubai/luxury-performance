@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from '@/components/icons';
-import { VehicleFinder } from './vehicle-form';
+import { useFinderVisibility, VehicleFinder } from './vehicle-form';
 import type { VehicleChoices } from '../shop/vehicle-navigation';
 import s from './finder.module.css';
 
@@ -16,8 +16,9 @@ const slides = [
 export function FinderHome({ models, children }: { models: VehicleChoices; children: ReactNode }) {
   const [slide, setSlide] = useState(0);
   const current = slides[slide];
+  const hero = useFinderVisibility();
   return <div className={s.home}>
-    <section className={s.hero}>
+    <section ref={hero} className={s.hero} data-home-finder data-in-view="">
       <div className={s.art}>
         <Image key={current.image} src={current.image} alt={current.label} className={s.photo} data-brand={current.brand} fill priority unoptimized/>
       </div>
