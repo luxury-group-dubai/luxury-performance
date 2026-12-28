@@ -11,7 +11,7 @@
 .trail { flex-wrap:wrap; }
 .programmes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--brand-card-gap); max-width:900px; margin-top:18px; }
 .programmes a { min-width:0; border-radius:var(--brand-card-radius); corner-shape:squircle; background:#fff; overflow:hidden; }
-.programmes img { display:block; width:100%; height:auto; aspect-ratio:1.85; object-fit:contain; mix-blend-mode:multiply; }
+.programmes img { display:block; width:100%; height:auto; aspect-ratio:1.85; object-fit:cover; object-position:center; }
 .programmes a span { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; font-size:14px; font-weight:700; gap:6px; }
 .modelGallery { padding-top:8px; }
 .modelFeature { padding-bottom:clamp(30px,3vw,52px); }
