@@ -5,6 +5,7 @@ import { consolidatedCapristoCards } from './capristo-product-groups';
 import { normalizeCatalogPhoto, normalizeProductPhotos } from './product-photos';
 import { approvedWheelOffers, applyWheelOffer, wheelOfferCard } from './used-wheel-offers';
 import type { CatalogProduct, Product } from './types';
+import { zacoeOrderProduct } from './zacoe-stock';
 import { CATALOG_QUERY, COLLECTION_QUERY, COLLECTIONS_QUERY, PRODUCT_QUERY } from './queries';
 const domain = process.env.SHOPIFY_STORE_DOMAIN || 'krtymq-v4.myshopify.com';
 export async function storefront<T>(query: string, variables: Record<string, unknown> = {}, fresh = false): Promise<T> {
@@ -38,7 +39,7 @@ export const getProduct = cache(async (handle: string, fresh = false) => {
   }
   if (product?.descriptionHtml) product.descriptionHtml = formatDescription(product.descriptionHtml);
   const offer = product ? applyWheelOffer(normalizeProductPhotos(product)) : null;
-  return offer?.variants.nodes.length ? offer : null;
+  return offer?.variants.nodes.length ? zacoeOrderProduct(offer) : null;
 });
 async function hydrateWheelCards(products: CatalogProduct[]): Promise<CatalogProduct[]> {
   const cards = await Promise.all(products.map(async p => approvedWheelOffers[p.id] ? wheelOfferCard(p, await getProduct(p.handle)) : p));

@@ -52,7 +52,7 @@ export function zacoeCatalogue(products: ZacoeListingProduct[]) {
     generation:[...generation].map(([slug,name])=>({slug,name})),
     version:[...version].map(([slug,name])=>({slug,name})), body_style:[],
   }};
-  const availability = Object.fromEntries(cards.map(product => [product.id, 'Special Order' as const]));
+  const availability = Object.fromEntries(cards.map(product => [product.id, product.availableForSale ? 'Special Order' as const : 'Out of stock' as const]));
   return {cards,fitments,availability};
 }
 

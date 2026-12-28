@@ -67,3 +67,12 @@ test('dedicated model page excludes other makes and models while preserving exac
   assert.equal(zacoeSelectedOption(cards[0].zacoeProgrammeOptions,['widebody']).price.amount,'40700');
   assert.equal(zacoeScope([card,ferrari,revuelto],'lamborghini').cards.length,2);
 });
+
+test('untracked ZACOE supplier orders remain special orders on product pages, without changing other brands',()=>{
+  const {zacoeOrderProduct}=load(resolve(root,'lib/shop/zacoe-stock.ts'));
+  const variant={...product.variants.nodes[0],availableForSale:true,currentlyNotInStock:false,requiresShipping:true};
+  const p={...product,tags:[...product.tags,'special_order'],variants:{nodes:[variant],pageInfo:{hasNextPage:false}}};
+  assert.equal(zacoeOrderProduct(p).variants.nodes[0].currentlyNotInStock,true);
+  assert.equal(zacoeOrderProduct({...p,vendor:'CAPRISTO'}).variants.nodes[0].currentlyNotInStock,false);
+  assert.equal(zacoeOrderProduct({...p,tags:product.tags}).variants.nodes[0].currentlyNotInStock,false);
+});
