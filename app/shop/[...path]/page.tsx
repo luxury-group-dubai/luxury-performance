@@ -57,6 +57,7 @@ export default async function Page({ params, searchParams }: Props) {
   if (isHuracan && path[4] && !huracanVersion(scope)) notFound();
   if (scope.brand === 'techart' && (scope.generation === 'invalid' || scope.make && scope.make !== 'porsche')) notFound();
   const query = Object.fromEntries(Object.entries(await searchParams).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]));
+  if (scope.brand === 'zacoe') permanentRedirect(shopBrandHref('zacoe', { ...query, ...scope }));
   if (scope.view === 'stock') {
     if (path.length !== 1) notFound();
     return <ShopEntryPage inStock />;

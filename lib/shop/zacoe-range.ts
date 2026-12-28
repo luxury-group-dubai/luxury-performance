@@ -86,3 +86,32 @@ export function zacoeEnquiryHref(kit: ZacoeKit, configuration = '') {
     interest: 'Body Kits & Aero',
   });
 }
+
+
+// Stable vehicle directories reflect the supplied, currently offered range.
+export type ZacoeModel = { make: string; makeName: string; model: string; modelName: string; tag: string; kits: readonly ZacoeKit[] };
+export const zacoeModels: readonly ZacoeModel[] = [...new Map(zacoeKits.map(kit => [kit.make + '/' + kit.model, kit])).values()].map(kit => ({
+  make: kit.make, makeName: kit.makeName, model: kit.model, modelName: kit.modelName,
+  tag: kit.model === '296-gtb' ? '296' : kit.model === 'm2-g87' ? 'm2' : kit.model,
+  kits: zacoeKits.filter(item => item.make === kit.make && item.model === kit.model),
+}));
+export const zacoeMakes = [...new Map(zacoeModels.map(model => [model.make, { slug: model.make, name: model.makeName }])).values()];
+export function zacoeModel(make: string, model: string) {
+  const normalized = model.toLowerCase().replaceAll('_', '-');
+  const key = normalized.startsWith(make + '-') ? normalized.slice(make.length + 1) : normalized;
+  return zacoeModels.find(item => item.make === make && (item.model === key || item.tag === key));
+}
+export function zacoeBrandPath(make?: string, model?: string) {
+  if (!make || !zacoeMakes.some(item => item.slug === make)) return '/brands/zacoe';
+  const match = model && zacoeModel(make, model);
+  return '/brands/zacoe/' + make + (match ? '/' + match.model : '');
+}
+const galleryKey: Record<string, string> = {
+  'revuelto-widebody': 'revuelto', 'temerario-softkit': 'temerario-soft',
+  'temerario-widebody': 'temerario-wide', 'sf90-softkit': 'sf90',
+  '296-gtb-softkit': '296', 'bmw-g87-widebody': 'bmw', '720s-widebody': 'mclaren',
+};
+export function zacoeKitGallery(kit: ZacoeKit) {
+  const base = '/images/partners/zacoe/gallery/' + galleryKey[kit.id];
+  return [zacoeKitImage(kit.id), zacoeKitImage(kit.id, 'rear'), ...['side', 'front-detail', 'rear-detail'].map(angle => base + '-' + angle + '.webp')];
+}

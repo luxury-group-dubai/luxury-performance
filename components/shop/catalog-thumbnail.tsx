@@ -8,7 +8,7 @@ export function CatalogThumbnail({ src, alt, sizes, preview = false }: {
 }) {
   const sources = galleryImageSources(src, widths, 640);
   if (!sources.srcSet) {
-    return <Image src={src} alt={alt} width={700} height={700} sizes={sizes} unoptimized={preview} quality={75} loading="lazy" />;
+    return <Image src={src} alt={alt} width={700} height={700} sizes={sizes} unoptimized={preview} quality={src.startsWith('/images/partners/zacoe/') ? 95 : 75} loading="lazy" />;
   }
   // Shopify already serves the responsive sizes in srcSet.
   // eslint-disable-next-line @next/next/no-img-element

@@ -54,3 +54,16 @@ test('draft data is guarded against non-development access and does not query su
   assert.match(source,/process\.env\.NODE_ENV !== 'development'/);
   assert.doesNotMatch(source,/unitCost|inventoryItem\s*\{\s*cost/);
 });
+
+test('dedicated model page excludes other makes and models while preserving exact variant-specific pricing',()=>{
+  const {zacoeScope}=load(resolve(root,'lib/shop/zacoe-catalogue.ts'));
+  const card=withZacoeProgrammeOptions(artwork.zacoeProductPhotos(product));
+  const ferrari={...card,id:'2',handle:'zacoe-ferrari-sf90-stradale-carbon-fibre-soft-kit',tags:['make_ferrari','model_sf90','zacoe_softkit']};
+  const revuelto={...card,id:'3',handle:'zacoe-lamborghini-revuelto-carbon-fibre-widebody-kit',tags:['make_lamborghini','model_revuelto','zacoe_widebody']};
+  const {cards,fitments}=zacoeScope([card,ferrari,revuelto],'lamborghini','temerario');
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].handle,handle);
+  assert.deepEqual(fitments.byHandle[handle],[{version:'softkit'},{version:'widebody'}]);
+  assert.equal(zacoeSelectedOption(cards[0].zacoeProgrammeOptions,['widebody']).price.amount,'40700');
+  assert.equal(zacoeScope([card,ferrari,revuelto],'lamborghini').cards.length,2);
+});

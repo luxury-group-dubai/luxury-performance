@@ -55,3 +55,17 @@ export function zacoeCatalogue(products: ZacoeListingProduct[]) {
   const availability = Object.fromEntries(cards.map(product => [product.id, 'Special Order' as const]));
   return {cards,fitments,availability};
 }
+
+
+export function zacoeScope(products: ZacoeListingProduct[], make?: string, modelTag?: string) {
+  const range = products.filter(product => (!make || tagsFor(product, 'make').includes(make)) &&
+    (!modelTag || tagsFor(product, 'model').includes(modelTag)));
+  const result = zacoeCatalogue(range);
+  if (!modelTag) return result;
+  // The model is already fixed in the route. Show a flat kit-version selector
+  // so the two Temerario programmes use their own exact price and image.
+  const fitments: CatalogueFitments = { options: { generation: [], version: result.fitments.options.version, body_style: [] },
+    byHandle: Object.fromEntries(Object.entries(result.fitments.byHandle).map(([handle, rows]) =>
+      [handle, rows.map(row => ({ version: row.version }))])) };
+  return { ...result, fitments };
+}

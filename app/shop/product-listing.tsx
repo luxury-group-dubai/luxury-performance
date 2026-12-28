@@ -107,7 +107,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const router = useRouter();
   const [navigating, transition] = useTransition();
   const isCapristo = path === '/brands/capristo';
-  const isZacoe = path === '/brands/zacoe';
+  const isZacoe = path === '/brands/zacoe' || path.startsWith('/brands/zacoe/');
   const [singleColumn, setSingleColumn] = useState(false);
   const layoutAnchor = useRef<Element | null>(null);
   function changeColumns(single: boolean) {

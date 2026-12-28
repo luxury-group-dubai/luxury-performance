@@ -15,6 +15,7 @@ import { novitecModelKeys, novitecModelPath, novitecProductsForMake } from '@/li
 import { newsArticles } from '@/lib/news';
 import { categoryHref, categoryPages } from '@/lib/shop/category-pages';
 import { policyDefinitions } from '@/lib/shop/policies';
+import { zacoeBrandPath, zacoeMakes, zacoeModels } from '@/lib/shop/zacoe-range';
 
 import tuningMakes from './tuning/packages.json';
 
@@ -67,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const route of shopRoutes) routes.push(brandDirectoryPath(route) ?? route);
     const lamborghiniModels = novitecModelKeys(novitecProductsForMake(products, 'lamborghini'), 'lamborghini');
     routes.push(...lamborghiniModels.filter(model => Object.hasOwn(lamborghiniVariantFamilies, model)).map(model => novitecModelPath('lamborghini', model)));
+    routes.push(...zacoeMakes.map(make => zacoeBrandPath(make.slug)), ...zacoeModels.map(model => zacoeBrandPath(model.make, model.model)));
     routes.push('/news/archive', '/brands', ...partners.map(p => `/brands/${p.slug}`), ...['ferrari', 'lamborghini', 'mclaren', 'rolls-royce'].map(make => `/brands/novitec/${make}`), ...newsArticles.map(story => `/news/${story.slug}`), '/shop', ...products.map(p => `/products/${p.handle}`));
   }
 

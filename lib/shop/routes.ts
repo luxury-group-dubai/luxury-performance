@@ -3,6 +3,7 @@ import { vehicleModelKey } from './vehicle-model-key';
 import { hasNovitecProgramme, hasNovitecLamborghiniPage, normalizeNovitecFilters, novitecListedVariants } from './novitec-variants';
 import { valvetronicModelKey } from './valvetronic-models';
 import { normalizeTechartRoute, parseTechartPath, techartPath } from './techart-routes';
+import { zacoeBrandPath } from './zacoe-range';
 
 export type ShopRouteFilters = Filters & { choose?: string; view?: string; stock_group?: string; show?: string };
 const slug = (value: string) => encodeURIComponent(value.replaceAll('_', '-'));
@@ -35,12 +36,7 @@ export function brandDirectoryPath(path: string, params?: URLSearchParams) {
 
 export function shopBrandHref(brand: string, values: ShopRouteFilters = {}) {
   if (brand === 'collectibles') return brandHrefWithFilters('/collectibles', { category: values.category });
-  if (brand === 'zacoe') {
-    const query = new URLSearchParams();
-    if (values.make) query.set('make', values.make);
-    if (values.make && values.model) query.set('model', values.make + '-' + values.model);
-    return '/brands/zacoe' + (query.size ? '?' + query : '');
-  }
+  if (brand === 'zacoe') return brandHrefWithFilters(zacoeBrandPath(values.make, values.model), values);
   const filters = normalizeNovitecFilters({ ...values, brand, ...(brand === 'valvetronic' && values.model ? { model: valvetronicModelKey(values.model) } : {}) });
   if (brand === 'techart' && (!filters.make || filters.make === 'porsche')) return brandHrefWithFilters(techartPath(normalizeTechartRoute(filters), values.choose === '1'), filters, ['fit', 'generation', 'choose']);
   const path = ['/shop', slug(brand), ...(filters.make ? [slug(filters.make)] : []), ...(filters.make && filters.model ? [slug(filters.model)] : []), ...(filters.make && filters.model && filters.body ? [slug(filters.body)] : [])].join('/');

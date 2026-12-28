@@ -7,7 +7,7 @@ import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = readFileSync(resolve(root, 'lib/shop/zacoe-range.ts'), 'utf8');
-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const mod = { exports: {} };
 new Function('module', 'exports', compiled)(mod, mod.exports);
 const { zacoeKits, zacoeSelection, filterZacoeKits, zacoeEnquiryHref, zacoeKitImage } = mod.exports;
@@ -44,4 +44,24 @@ test('enquiry preserves the exact BMW material and front scoop choice and does n
     assert.ok(url.searchParams.get('programme').length <= 100);
   }
   assert.doesNotMatch(source,/US\$|AED\s*\d/);
+});
+
+test('dedicated make and model directories cover exactly the six supplied models with verified gallery images', () => {
+  const { zacoeModels, zacoeMakes, zacoeBrandPath, zacoeModel, zacoeKitGallery } = mod.exports;
+  assert.equal(zacoeMakes.length, 4);
+  assert.equal(zacoeModels.length, 6);
+  assert.equal(zacoeBrandPath('ferrari','296'), '/brands/zacoe/ferrari/296-gtb');
+  assert.equal(zacoeBrandPath('bmw','m2'), '/brands/zacoe/bmw/m2-g87');
+  assert.equal(zacoeBrandPath('lamborghini','lamborghini-temerario'), '/brands/zacoe/lamborghini/temerario');
+  assert.equal(zacoeModel('bmw', 'sf90'), undefined);
+  assert.equal(zacoeBrandPath('porsche','911'), '/brands/zacoe');
+  for (const model of zacoeModels) {
+    assert.equal(zacoeModel(model.make,model.tag),model);
+    for (const kit of model.kits) {
+      const photos=zacoeKitGallery(kit);
+      assert.equal(photos.length, 5);
+      for(const photo of photos) assert.ok(existsSync(resolve(root,'public'+photo)),photo);
+    }
+  }
+  assert.equal(zacoeModel('lamborghini','temerario').kits.length, 2);
 });

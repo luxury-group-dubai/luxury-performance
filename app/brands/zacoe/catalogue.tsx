@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ActionArrow } from '@/components/action-arrow';
 import { ChevronDown } from '@/components/icons';
-import { filterZacoeKits, zacoeEnquiryHref, zacoeKitImage, zacoeKits, zacoeSelection, type ZacoeKit, type ZacoeSelection } from '@/lib/shop/zacoe-range';
+import { filterZacoeKits, zacoeEnquiryHref, zacoeKitImage, zacoeKits, zacoeSelection, zacoeModel, type ZacoeKit, type ZacoeSelection } from '@/lib/shop/zacoe-range';
 import s from './catalogue.module.css';
 
 const makeOptions = [...new Map(zacoeKits.map(kit => [kit.make, kit.makeName])).entries()];
@@ -46,9 +46,10 @@ function KitCard({ kit }: { kit: ZacoeKit }) {
   </article>;
 }
 
-export function ZacoeRange() {
+export function ZacoeRange({ makeScope, modelScope }: { makeScope?: string; modelScope?: string } = {}) {
   const params = useSearchParams();
-  const selection = zacoeSelection(params.get('make') ?? '', params.get('model') ?? '', params.get('kit') ?? '');
+  const fixedModel = makeScope && modelScope ? zacoeModel(makeScope, modelScope)?.model : undefined;
+  const selection = zacoeSelection(makeScope ?? params.get('make') ?? '', fixedModel ?? params.get('model') ?? '', params.get('version') ?? params.get('kit') ?? '');
   const { make, model, type } = selection;
   const modelOptions = [...new Map(zacoeKits.filter(kit => kit.make === make).map(kit => [kit.model, kit.modelName])).entries()];
   const typeOptions = [...new Set(filterZacoeKits({ make, model, type: '' }).map(kit => kit.type))];
@@ -57,12 +58,13 @@ export function ZacoeRange() {
     // Use the current URL, not the previous render's closure: fast successive
     // selections must retain the model selected just before the kit type.
     const query = new URLSearchParams(window.location.search);
-    const current = zacoeSelection(query.get('make') ?? '', query.get('model') ?? '', query.get('kit') ?? '');
-    const next = field === 'clear' ? { make: '', model: '', type: '' }
+    const current = zacoeSelection(makeScope ?? query.get('make') ?? '', fixedModel ?? query.get('model') ?? '', query.get('version') ?? query.get('kit') ?? '');
+    const next = field === 'clear' ? { make: makeScope ?? '', model: fixedModel ?? '', type: '' }
       : field === 'make' ? { make: value, model: '', type: '' }
       : field === 'model' ? { ...current, model: value, type: '' }
       : { ...current, type: value };
-    const valid = zacoeSelection(next.make, next.model, next.type);
+    const valid = zacoeSelection(makeScope ?? next.make, fixedModel ?? next.model, next.type);
+    query.delete("version");
     for (const [key, selected] of [['make', valid.make], ['model', valid.model], ['kit', valid.type]]) {
       if (selected) query.set(key, selected);
       else query.delete(key);
@@ -74,10 +76,10 @@ export function ZacoeRange() {
   return <div className={s.catalogue} data-catalogue-brand="zacoe">
     <div className={s.sticky}>
       <div className={s.filters} role="group" aria-label="Find your vehicle">
-        <label><span>Make</span><select value={make} onChange={event => update('make', event.target.value)}>
+        <label><span>Make</span><select disabled={!!makeScope} value={make} onChange={event => update('make', event.target.value)}>
           <option value="">All makes</option>{makeOptions.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select><ChevronDown size={15} aria-hidden /></label>
-        <label><span>Model</span><select disabled={!make} value={model} onChange={event => update('model', event.target.value)}>
+        <label><span>Model</span><select disabled={!make || !!fixedModel} value={model} onChange={event => update('model', event.target.value)}>
           <option value="">All models</option>{modelOptions.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select><ChevronDown size={15} aria-hidden /></label>
         <label><span>Programme</span><select value={type} onChange={event => update('type', event.target.value)}>

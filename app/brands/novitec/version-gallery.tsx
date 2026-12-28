@@ -23,9 +23,11 @@ type Props = {
   children: ReactNode;
   portraitPhotos?: readonly string[];
   productNames?: readonly string[];
+  galleryId?: string;
+  quality?: number;
 };
 
-export function VersionGallery({ photos, name, detail, detailAlt, children, portraitPhotos, productNames }: Props) {
+export function VersionGallery({ photos, name, detail, detailAlt, children, portraitPhotos, productNames, galleryId = "gallery", quality }: Props) {
   // Use the visible reading order for thumbnails, the counter and keyboard navigation.
   const slides = photos.map((src, index) => ({ src, alt: productNames?.[index] }));
   const featured = photos.indexOf(detail);
@@ -43,14 +45,14 @@ export function VersionGallery({ photos, name, detail, detailAlt, children, port
     return <button key={src} className={large ? s.detailPhoto : grid.galleryFrame}
       aria-label={`Enlarge ${name} photo ${index + 1}`} aria-haspopup="dialog"
       onClick={() => { setCurrent(index); openDialog(viewer.current); }}>
-      <Image src={src} fill data-product={productNames ? true : undefined}
+      <Image src={src} fill quality={quality} data-product={productNames ? true : undefined}
         alt={alt ?? (large ? detailAlt : `${name}, view ${index + 1}`)}
         sizes={large ? '(max-width: 760px) 100vw, 42vw' : '(max-width: 700px) 66vw, 25vw'} />
     </button>;
   }
   return <>
     {featured >= 0 && thumbnail(0)}
-    <section id="gallery" className={s.gallery} aria-label={name + ' gallery'}>
+    <section id={galleryId} className={s.gallery} aria-label={name + ' gallery'}>
       {slides.length > 1 && <div className={grid.galleryGrid} data-count={slides.length - (featured >= 0 ? 1 : 0)}>
         {slides.map((_, index) => (featured < 0 || index > 0) && thumbnail(index))}
       </div>}
@@ -65,7 +67,7 @@ export function VersionGallery({ photos, name, detail, detailAlt, children, port
       onClick={event => { if (event.target === event.currentTarget) viewer.current?.close(); }}>
       <div className={s.frame}>
         <button className={s.close} aria-label="Close gallery" onClick={() => viewer.current?.close()}><X size={20} aria-hidden /></button>
-        {current !== null && active && <Image key={active.src} src={active.src} alt={active.alt ?? `${name}, view ${current + 1}`}
+        {current !== null && active && <Image key={active.src} src={active.src} quality={quality} alt={active.alt ?? `${name}, view ${current + 1}`}
           width={portrait ? 960 : 1440} height={portrait ? 1440 : 960} data-portrait={portrait || undefined}
           sizes={portrait ? 'min(90vw, 45.33dvh, 480px)' : '(max-width: 760px) 90vw, min(76vw, 960px)'} loading="eager" />}
         <div className={s.controls}>

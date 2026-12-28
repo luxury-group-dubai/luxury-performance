@@ -29,6 +29,7 @@ const upgradeMarks: Record<string, Mark> = {
   valvetronic: { src: '/brand/valvetronic.png', label: 'Valvetronic' },
   capristo: { src: '/brand/capristo-c.svg', label: 'Capristo' },
   gintani: { src: '/brand/gintani-g.webp' },
+  zacoe: { src: '/brand/crests/zacoe-emblem.webp', ink: true },
   urban: { src: '/brand/urban.svg', label: 'Urban Automotive', wordmark: true, ink: true },
   'fi-exhaust': { src: '/brand/fi-exhaust.svg' },
   'liberty-walk': { src: '/brand/selectors/liberty-walk-symbol.webp', ink: true },
