@@ -43,6 +43,10 @@ const previews: Record<string, Preview> = {
     image: '/images/partners/fi-exhaust-m-performance.webp',
     description: 'Explore valved exhaust systems and compare exhaust tip finishes for your model.',
   },
+  zacoe: {
+    image: '/images/partners/zacoe/official-temerario-hero.webp',
+    description: 'Carbon fibre soft kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren.',
+  },
   'liberty-walk': {
     image: '/brand/liberty-walk-symbol.png',
     description: 'Planning a widebody build? Talk to our team about Liberty Walk kits and fitment for your car.',

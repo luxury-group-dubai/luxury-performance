@@ -9,6 +9,7 @@ export const brandMenu: ShopMenuItem[] = [
   { name: 'FI Exhaust', href: '/brands/fi-exhaust#top', artwork: 'fi-exhaust' },
   { name: 'Capristo', href: '/brands/capristo', artwork: 'capristo' },
   { name: 'Gintani', href: '/brands/gintani', artwork: 'gintani' },
+  { name: 'ZACOE', href: '/brands/zacoe', artwork: 'zacoe' },
   { name: 'Liberty Walk', href: '/contact?programme=Liberty%20Walk', artwork: 'liberty-walk' },
   { name: 'Voltrix', href: '/brands/voltrix', artwork: 'voltrix' },
   { name: 'LXP Tuning', href: '/tuning', artwork: 'lxp-tuning' },

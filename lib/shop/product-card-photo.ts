@@ -1,3 +1,4 @@
+import { zacoeCardPhoto } from './zacoe-artwork';
 import type { CatalogProduct } from './types';
 
 // Card artwork is separate from the Shopify gallery and variant photos.
@@ -575,5 +576,5 @@ export function productCardPhoto(product: CatalogProduct & { reference?: string;
     ? capristoPartPhoto(product.handle, reference) : capristoPhotos.get(product.handle);
   if (capristo) return { url: capristo, altText: null };
   const name = collectiblePhotos.get(product.handle);
-  return name ? { url: `/images/collectibles/${name}.webp`, altText: null } : product.featuredImage;
+  return name ? { url: `/images/collectibles/${name}.webp`, altText: null } : zacoeCardPhoto(product).featuredImage;
 }

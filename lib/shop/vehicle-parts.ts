@@ -44,7 +44,8 @@ export function ferrariParts(products: CatalogProduct[], model: string, body?: s
     && (!body || matchesVehicleVersion(p, 'ferrari', model, body)));
   const fi = eligible.filter(p => supplierOf(p) === 'fi-exhaust' && matchesVehicleModel(p, 'ferrari', model)
     && (!body || matchesVehicleVersion(p, 'ferrari', model, body)));
-  const groups = [novitec, capristo, valvetronic, gintani, fi];
+  const zacoe = eligible.filter(p => supplierOf(p) === 'zacoe' && matchesVehicleModel(p, 'ferrari', model) && (!body || matchesVehicleVersion(p, 'ferrari', model, body)));
+  const groups = [novitec, capristo, valvetronic, gintani, fi, zacoe];
   return interleave(groups);
 }
 

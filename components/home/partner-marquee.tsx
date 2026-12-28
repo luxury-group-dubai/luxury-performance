@@ -15,6 +15,7 @@ const partners: PartnerLogo[] = [
   { name: 'TECHART', slug: 'techart' },
   { name: 'FI Exhaust', slug: 'fi-exhaust' },
   { name: 'Gintani', slug: 'gintani', href: '/brands/gintani', label: 'Explore Gintani' },
+  { name: 'ZACOE', slug: 'zacoe', href: '/brands/zacoe', label: 'Explore ZACOE' },
   { name: 'Liberty Walk', slug: 'liberty-walk', href: '/contact?programme=Liberty%20Walk', label: 'Enquire about Liberty Walk' },
   { name: 'Voltrix', slug: 'voltrix', label: 'Preview Voltrix colours' },
 ];

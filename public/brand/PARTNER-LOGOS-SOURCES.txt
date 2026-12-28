@@ -20,3 +20,5 @@ LXP Used navigation: existing approved lettering-only lxp-white.svg, replacing t
 
 Capristo navigation artwork — 30 October 2026
 Original transparent vector used by the official German website header: https://www.capristo.de/wp-content/uploads/2019/10/capristo-logo-m-Automotive.svg, linked from https://www.capristo.de/. Saved unchanged as capristo.svg (viewBox 537.41×116.27); monochrome artwork displayed in white on dark glass using CSS.
+
+ZACOE product badge — official shield favicon, https://www.zacoe.com/cdn/shop/files/zacoe_logo_e494a5bb-c67f-4cfb-ad07-015b00e35206.png?v=1776322083, linked from https://www.zacoe.com/. White background removed for monochrome contrast on both badge themes.

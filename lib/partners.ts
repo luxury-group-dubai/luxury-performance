@@ -37,5 +37,14 @@ export const partners: Partner[] = [
     detail: 'Tell our Dubai team what you drive and the sound you’re after. We’ll help confirm fitment, configuration and availability.',
     image: '/images/partners/gintani/hero.webp', imageAlt: '', focus: 'Exhaust systems', vehicleHeading: 'Find your vehicle', supplier: 'gintani' },
 
+  { slug: 'zacoe', name: 'ZACOE', seo: {
+    title: 'ZACOE UAE & GCC — Carbon Fibre Body Kits & Widebody',
+    description: 'Explore ZACOE carbon fibre body kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren. Enquire about fitment, pricing and installation in Dubai.',
+    heading: 'ZACOE carbon fibre body kits in Dubai',
+  }, label: 'Carbon fibre body styling.', headline: 'Redefine your vehicle.',
+    intro: 'Explore ZACOE carbon fibre soft kits and widebody programmes for Lamborghini, Ferrari, BMW and McLaren, with fitment and installation support in Dubai.',
+    detail: 'Choose your vehicle to explore the ZACOE body kit range and discuss configuration, materials and fitment with our team.',
+    image: '/images/partners/zacoe/official-temerario-hero.webp', imageAlt: 'ZACOE Lamborghini Temerario widebody, rear three-quarter view', focus: 'Widebody / Soft kits / Carbon fibre', vehicleHeading: 'Find your vehicle', supplier: 'zacoe' },
+
 ];
 export const partnerForSupplier = (supplier: string) => partners.find(p => p.supplier === supplier);

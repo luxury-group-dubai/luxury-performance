@@ -2,6 +2,7 @@ import 'server-only';
 import { storefront } from '@/lib/shop/storefront';
 import { variantAvailability, type Availability } from '@/lib/shop/vehicle-parts';
 import type { CatalogProduct, Variant } from '@/lib/shop/types';
+import { isZacoeSpecialOrder } from '@/lib/shop/zacoe-stock';
 
 type StockNode = {
   id: string;
@@ -47,6 +48,7 @@ export async function vehicleCardDetails(products: CatalogProduct[], includeRefe
   const statuses: Record<string, Availability> = {};
   const references: Record<string, string> = {};
   const ids: string[] = [];
+  const zacoeOrders = new Set(products.filter(isZacoeSpecialOrder).map(product => product.id));
   for (const product of products) {
     if ('draftReference' in product && typeof product.draftReference === 'string' &&
         'draftAvailability' in product && (product.draftAvailability === 'Special Order' ||
@@ -69,7 +71,7 @@ export async function vehicleCardDetails(products: CatalogProduct[], includeRefe
       if (!product?.variants.nodes.length) continue;
       const { nodes, pageInfo } = product.variants;
       const status = await cardStatus(product);
-      if (status) statuses[product.id] = status;
+      if (status) statuses[product.id] = zacoeOrders.has(product.id) && status === 'In Stock' ? 'Special Order' : status;
       if (includeReferences) {
         const skus = [...new Set(nodes.map(variant => variant.sku?.trim()).filter(Boolean))];
         if (skus.length) references[product.id] = skus.slice(0, 2).join(' / ')

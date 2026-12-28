@@ -9,6 +9,7 @@ export const previewShopTabs: { key: PreviewShopTab; label: string; href: string
 ];
 export const previewShopBrands: ShopMenuItem[] = brandMenu.map(item => {
   if (item.artwork === 'liberty-walk') return { ...item, note: 'Private enquiry' };
+  if (item.artwork === 'zacoe') return { ...item, note: 'Enquire for price' };
   return item;
 });
 export const previewPopularVehicles = vehicleMenu;

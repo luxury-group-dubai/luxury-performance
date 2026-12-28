@@ -16,6 +16,7 @@ const photos: Record<string, { product: string; detail: string }> = {
   capristo: { product: 'capristo-720s-exhaust.webp', detail: 'capristo-720s-carbon-tips.webp' },
   'fi-exhaust': { product: 'fi-exhaust-revuelto.webp', detail: 'fi-revuelto-plaque.webp' },
   gintani: { product: 'gintani/gintani-aventador-svj-ultimae.webp', detail: 'gintani-svj-badge.jpg' },
+  zacoe: { product: 'zacoe/revuelto-widebody-front.webp', detail: 'zacoe/revuelto-widebody-rear.webp' },
 };
 
 export function HomeBrands() {

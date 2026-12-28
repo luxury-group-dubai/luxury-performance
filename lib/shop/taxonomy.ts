@@ -16,6 +16,7 @@ export const suppliers = [
   { slug: 'capristo', name: 'CAPRISTO', image: 'ferrari', line: 'Performance and sound.', description: 'Explore exhaust systems, carbon components and performance parts for your vehicle.', categories: ['Exhaust', 'Aerodynamics', 'Wheels', 'Performance', 'Interior'] },
   { slug: 'fi-exhaust', name: 'FI Exhaust', image: 'ferrari', line: 'Valved exhaust systems.', description: 'Discover FI Exhaust systems, downpipes, exhaust tips and valve controls.', categories: ['Exhaust'] },
   { slug: 'gintani', name: 'Gintani', image: 'lamborghini', line: 'Vehicle-specific exhaust systems.', description: 'Explore Gintani exhausts for Lamborghini, Ferrari, McLaren and Porsche.', categories: ['Exhaust'] },
+  { slug: 'zacoe', name: 'ZACOE', image: 'lamborghini', line: 'Carbon fibre body styling.', description: 'Explore vehicle-specific ZACOE soft kits and widebody programmes.', categories: ['Aerodynamics'] },
   { slug: 'urban', name: 'URBAN Automotive', image: 'wheel', line: 'Distinctive details.', description: 'Selected used URBAN components, limited to the stock available.', categories: ['Wheels', 'Aerodynamics', 'Accessories', 'Other parts'] },
   { slug: 'oem', name: 'Genuine OEM', image: 'sf90', line: 'Original engineering.', description: 'Selected original components. Review the individual listing for condition, included parts and vehicle compatibility.', categories: ['Exhaust', 'Aerodynamics', 'Performance', 'Other parts'] },
   { slug: 'collectibles', name: 'Collectibles', image: 'mclaren', line: 'Performance, in another form.', description: 'Scale models and automotive pieces for your collection.', categories: ['Model Cars', 'Model Engines'] },
@@ -26,6 +27,7 @@ export function supplierOf(p: CatalogProduct) {
   if (v.includes('capristo')) return 'capristo'; if (v.includes('urban')) return 'urban';
   if (v === 'fi exhaust') return 'fi-exhaust';
   if (v.includes('gintani')) return 'gintani';
+  if (v.includes('zacoe')) return 'zacoe';
   if (v.includes('collectible')) return 'collectibles'; return 'oem';
 }
 const exact: Record<string, string> = { mini: 'MINI', bmw: 'BMW', amg: 'AMG', mclaren: 'McLaren', rolls_royce: 'Rolls-Royce', mercedes: 'Mercedes-Benz', mercedes_benz: 'Mercedes-Benz', porsche: 'Porsche', audi: 'Audi', f12: 'F12', f8: 'F8', sf90: 'SF90', '812_gts': '812 GTS', '812_superfast': '812 Superfast', '12cilindri': '12Cilindri', '911': '911', gt3: 'GT3', g63: 'G63', m3: 'M3', m4: 'M4', m5: 'M5', x5: 'X5', x6: 'X6' };

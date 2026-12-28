@@ -2,6 +2,7 @@ import type { CatalogProduct } from './types';
 import { filterProducts, label, supplierOf, suppliers, tagsFor, type Filters } from './taxonomy';
 import { novitecHuracanContext, vehicleBackLabel, productModelHref, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
 import { catalogueSource } from './product-return';
+import { zacoeBrandPath, zacoeModel } from './zacoe-range';
 import { isUsedPart } from './used-parts';
 import { normalizeNovitecFilters } from './novitec-variants';
 import { categoryPages, inShopCategory } from './category-pages';
@@ -47,6 +48,13 @@ export function productBreadcrumbs(product: CatalogProduct, from?: string, verif
   if (brand === 'collectibles') return [{ label: 'Home', href: '/' }, { label: 'LXP Collectibles', href: '/collectibles' }];
   if (brand === 'urban' || brand === 'oem') return [{ label: 'SHOP', href: '/shop' }];
   const crumbs: ProductCrumb[] = [{ label: 'SHOP', href: '/shop' }, { label: suppliers.find(item => item.slug === brand)?.name || product.vendor, href: '/brands/' + brand }];
+  if (brand === 'zacoe') {
+    const make = tagsFor(product, 'make')[0];
+    const model = zacoeModel(make || '', tagsFor(product, 'model')[0] || '');
+    if (model) crumbs.push({ label: model.makeName, href: zacoeBrandPath(model.make) },
+      { label: model.modelName, href: zacoeBrandPath(model.make, model.model) });
+    return crumbs;
+  }
   if (verifiedModels) {
     if (verifiedModels.length === 1) {
       const [model] = verifiedModels;
@@ -75,8 +83,16 @@ export function productBackLink(product: CatalogProduct, from?: string, models?:
     if (path === '/shop' || path === '/search') return { label: path === '/shop' ? 'Back to shop' : 'Back to results', href: from };
     const brand = supplierOf(product);
     if (path.startsWith('/brands/') && catalogueSource(path) && path.split('/')[2] === brand) {
-      const name = suppliers.find(item => item.slug === brand)?.name ?? product.vendor;
-      return { label: 'Back to ' + name, href: from };
+      if (brand === 'zacoe') {
+        const [, , , make, model] = path.split('/');
+        const scope = model && zacoeModel(make || '', model);
+        if ((!make || tagsFor(product, 'make').includes(make)) && (!model || (scope && tagsFor(product, 'model').includes(scope.tag)))) {
+          return { label: 'Back to ' + (scope ? scope.modelName + ' parts' : make ? label(make) + ' parts' : 'ZACOE'), href: from };
+        }
+      } else {
+        const name = suppliers.find(item => item.slug === brand)?.name ?? product.vendor;
+        return { label: 'Back to ' + name, href: from };
+      }
     }
     const category = categoryAt(path);
     if (category && inShopCategory(product, category.slug)) {

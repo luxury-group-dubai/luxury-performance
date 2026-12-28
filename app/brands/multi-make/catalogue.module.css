@@ -51,3 +51,7 @@ header > .finderHero {
     padding-bottom: var(--photo-height);
   }
 }
+
+@media (min-width: 701px) {
+  header[data-catalogue-hero="zacoe"] .heroPhoto img { object-position:right 55%; }
+}

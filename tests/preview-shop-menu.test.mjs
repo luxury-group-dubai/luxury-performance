@@ -42,10 +42,10 @@ const props = { selected: 'brands', select() {}, close() {} };
 const render = overrides => renderToStaticMarkup(React.createElement(PreviewShopMenu, { ...props, ...overrides }));
 
 test('shop brands link to shopping or explicitly labelled enquiries', () => {
-  for (const brand of ['novitec', 'capristo', 'valvetronic', 'gintani', 'techart', 'fi-exhaust', 'voltrix']) {
+  for (const brand of ['novitec', 'capristo', 'valvetronic', 'gintani', 'techart', 'fi-exhaust', 'voltrix', 'zacoe']) {
     const item = previewShopBrands.find(item => item.artwork === brand);
     assert.equal(item.href.split('#')[0], '/brands/' + brand);
-    assert.equal(item.note, undefined);
+    assert.equal(item.note, brand === "zacoe" ? "Enquire for price" : undefined);
   }
   const enquiry = previewShopBrands.find(item => item.artwork === 'liberty-walk');
   assert.ok(enquiry.href.startsWith('/contact?programme='));
@@ -157,12 +157,12 @@ test('desktop brand menu retains enquiry and in-house destinations', () => {
   assert.ok(desktopBrands('/collectibles').includes('lxp-collectibles-jesko.webp'));
 });
 
-test('mobile brand logos link directly to all eleven destinations without a preview step', () => {
+test('mobile brand logos link directly to all twelve destinations without a preview step', () => {
   const html = renderToStaticMarkup(React.createElement(MobileBrandMenu, { onBack() {} }));
   const [upgrades, inHouse] = html.split('<h2>Luxury Performance</h2>');
   assert.ok(upgrades.includes('<h2>Upgrade brands</h2>'));
   assert.ok(upgrades.includes('href="/brands"'));
-  assert.equal(upgrades.match(/<a [^>]*aria-label=/g)?.length, 8);
+  assert.equal(upgrades.match(/<a [^>]*aria-label=/g)?.length, 9);
   assert.equal(inHouse.match(/<a [^>]*aria-label=/g)?.length, 3);
   for (const item of brandMenu) {
     const group = ['collectibles', 'lxp-tuning', 'lxp-used'].includes(item.artwork) ? inHouse : upgrades;
