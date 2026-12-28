@@ -9,13 +9,17 @@
 @media (max-width: 760px) {
   :root { --circle-action-size: 32px; }
 }
-/* Align the consent banner and contact controls to the same page edges. */
+/* Align the consent banner and contact controls on mobile. */
 body {
   --floating-action-size: calc(var(--circle-action-size) + 4px);
   --floating-gutter: var(--gutter);
   --floating-left: max(var(--floating-gutter), env(safe-area-inset-left, 0px));
   --floating-right: max(var(--floating-gutter), env(safe-area-inset-right, 0px));
   --floating-bottom: calc(min(24px, var(--floating-gutter)) + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 761px) {
+  /* The custom scrollbar occupies the outermost 16px. */
+  body { --floating-right: max(16px, env(safe-area-inset-right, 0px)); }
 }
 @media(max-width:900px){.desktop-nav,.header-contact{display:none}.menu-toggle{display:flex}.section-pad{padding-top:75px;padding-bottom:75px}}
 @media(max-width:700px){h2{font-size:38px}.section-pad{padding-top:62px;padding-bottom:62px}.brand img{width:74px}.brand{gap:16px}.brand-wordmark{font-size:8px;padding-left:16px}.eyebrow{font-size:8px;margin-bottom:28px}.page-intro{padding-top:45px;padding-bottom:42px}.page-intro .eyebrow{margin-bottom:35px}.page-intro h1{font-size:14vw}.page-intro-bottom{display:block;margin-top:30px}.page-intro-bottom p{font-size:11px}.page-intro-bottom .tiny-label{margin-top:25px;display:block}}

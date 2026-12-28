@@ -1,11 +1,10 @@
 :global(#main):has(.home) { padding:0; }
 .home { --pad:max(5vw,calc((100vw - 1620px)/2)); color:white; background:#101112; position:relative; }
-.hero button, .finder button { background:none; padding:0; color:inherit; }
+.finder button { background:none; padding:0; color:inherit; }
 :is(.home,.finder) :is(a,button) { transition:color .22s,background-color .22s,opacity .22s; }
 :is(.home,.finder) :is(a,button):focus-visible { outline-color:white; }
 .controls,.controls a,.select,.primary,.kicker,.head,.tiles span {display:flex;align-items:center;}
 .primary,.controls a {text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.04em;gap:8px;}
-.controls button:hover {background:white;color:black;}
 /* Reserve room for the full finder and the floating controls on desktop. */
 .hero {
   min-height:min(75svh, 100svh - 264px, 940px);
@@ -28,7 +27,7 @@
 .copy p { font-size:clamp(14px,1.1vw,18px); line-height:1.65; max-width:29em; margin-top:22px; color:#e0e1e3; text-wrap:balance; }
 .controls {justify-content:flex-end;gap:8px;}
 .controls a {font-size:10px;letter-spacing:.09em;margin-right:9px;}
-.controls button {border-radius:50%;border:1px solid #ffffff70;width:36px;height:36px;display:grid;place-items:center;}
+.controls > div {margin-top:0;}
 .finder {color:white;background:linear-gradient(118deg,#ffffff16,#ffffff08),#18191b9e;backdrop-filter:blur(26px);border-radius:24px;border:1px solid #ffffff2b; padding:0 clamp(20px,2vw,36px) clamp(20px,1.8vw,32px); box-shadow:0 12px 48px #0003;}
 .fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(160px,.72fr);gap:12px;}
 .field {position:relative;}
@@ -161,7 +160,6 @@
   :global(#main) .home .copy h1 {font-size:clamp(26px,8.5vw,50px);line-height:1.04;}
   .copy p {display:none;}
   .controls {margin-top:auto;}
-  .controls button {width:32px;height:32px;}
   .controls a {font-size:9px;}
   .finder {padding:0 14px 14px;border-radius:20px;}
   .fields {grid-template-columns:1fr;gap:8px;}
@@ -202,6 +200,7 @@
   scroll-margin-top:var(--site-header-height);
 }
 .vehicleSection .finder[data-catalogue] {
+  margin-inline-end:var(--rail-controls-inset, 0px);
   background:none;
   backdrop-filter:none;
   border:0;

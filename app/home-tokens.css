@@ -33,6 +33,12 @@
 
 /* Keep the floating controls, FAQ and footer aligned with the homepage rails. */
 body:has([data-home-faq]) { --floating-gutter: var(--home-gutter); }
+@media (min-width: 761px) {
+  /* Only reserve extra space when the page gutter cannot fit the chat buttons. */
+  body:has([data-home-faq]) {
+    --rail-controls-inset: max(0px, var(--floating-right) + var(--floating-action-size) + 8px - var(--home-gutter));
+  }
+}
 [data-home-faq],
 #main:has([data-home-faq]) + #footer { --gutter: var(--home-gutter); }
 
