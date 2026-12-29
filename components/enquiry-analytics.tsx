@@ -15,7 +15,7 @@ export function EnquiryAnalytics() {
       if (!channel) return;
       const source = enquirySource(link.dataset.enquirySource) ||
         (link.closest('footer') ? 'footer' : window.location.pathname === '/contact' ? 'contact_page' : 'site');
-      trackEnquiryEvent(channel === 'whatsapp' ? 'whatsapp_click' : 'phone_click', { source });
+      trackEnquiryEvent(`${channel}_click`, { source });
     }
     function onSubmit(event: SubmitEvent) {
       const form = event.target;

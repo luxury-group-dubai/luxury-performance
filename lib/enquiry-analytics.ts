@@ -1,7 +1,8 @@
 import { track } from '@vercel/analytics';
-import { readAnalyticsConsent } from './analytics-consent';
+import { isLiveAnalyticsHost, readAnalyticsConsent } from './analytics-consent';
 
-type EnquiryEvent = 'whatsapp_click' | 'phone_click' | 'luper_open' | 'luper_message_sent' | 'luper_reply_received' | 'luper_error';
+type ContactChannel = 'whatsapp' | 'phone' | 'email';
+type EnquiryEvent = `${ContactChannel}_click` | 'luper_open' | 'luper_message_sent' | 'luper_reply_received' | 'luper_error';
 export const enquirySources = ['floating_whatsapp', 'luper_reply', 'luper_footer', 'contact_form', 'product_offer', 'allocation_form', 'contact_page', 'footer', 'site'] as const;
 export type EnquirySource = typeof enquirySources[number];
 
@@ -12,7 +13,7 @@ export function trackEnquiryEvent(event: EnquiryEvent, details: { source?: Enqui
   // Analytics must never prevent opening WhatsApp or sending a chat message.
   try { track(event, properties); } catch { /* Analytics can be blocked. */ }
   // Keep local/preview checks out of the live Google property.
-  if (!['luxuryperformance.com', 'www.luxuryperformance.com'].includes(window.location.hostname)) return;
+  if (!isLiveAnalyticsHost(window.location.hostname)) return;
   try {
     const analytics = window as Window & { gtag?: (...args: unknown[]) => void };
     analytics.gtag?.('event', event, {
@@ -22,10 +23,11 @@ export function trackEnquiryEvent(event: EnquiryEvent, details: { source?: Enqui
   } catch { /* Contact actions work even when Google tracking is unavailable. */ }
 }
 
-export function contactChannel(href: string): 'whatsapp' | 'phone' | undefined {
+export function contactChannel(href: string): ContactChannel | undefined {
   try {
     const url = new URL(href);
     if (url.protocol === 'tel:') return 'phone';
+    if (url.protocol === 'mailto:') return 'email';
     if (url.protocol === 'https:' && (url.hostname === 'wa.me' ||
       (url.hostname === 'api.whatsapp.com' && url.pathname === '/send'))) return 'whatsapp';
   } catch { /* Ignore unrelated and malformed links. */ }

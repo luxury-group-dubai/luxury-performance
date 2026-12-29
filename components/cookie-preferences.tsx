@@ -6,11 +6,13 @@ import { X } from '@/components/icons';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { EnquiryAnalytics } from '@/components/enquiry-analytics';
 import { analyticsUrl } from '@/lib/enquiry-analytics';
-import { clearAnalyticsCookies, consentStorageKey, readAnalyticsConsent, saveAnalyticsConsent, type AnalyticsConsent } from '@/lib/analytics-consent';
+import { clearAnalyticsCookies, consentStorageKey, isLiveAnalyticsHost, readAnalyticsConsent, saveAnalyticsConsent, type AnalyticsConsent } from '@/lib/analytics-consent';
 import styles from './cookie-preferences.module.css';
 
 const settingsEvent = 'lxp:open-cookie-settings';
-const googleMeasurementSwitch = 'ga-disable-G-MKG2EN84JK';
+// The published container configures GA4. A second gtag config would duplicate page views.
+const googleContainer = 'GTM-PX273G5V';
+const googleMeasurementSwitch = 'ga-disable-G-W3LLB6ZWKS';
 
 type TagWindow = Window & {
   dataLayer?: unknown[];
@@ -21,8 +23,7 @@ type TagWindow = Window & {
 function startGoogleAnalytics() {
   if (document.getElementById('lxp-tag-manager')) return;
   const target = window as TagWindow;
-  // Do not count previews against the live Google property.
-  target[googleMeasurementSwitch] = !['luxuryperformance.com', 'www.luxuryperformance.com'].includes(window.location.hostname);
+  target[googleMeasurementSwitch] = false;
   const queue = target.dataLayer ??= [];
   // eslint-disable-next-line prefer-rest-params -- Google's tag command queue expects the arguments object.
   target.gtag = function () { queue.push(arguments); };
@@ -37,7 +38,7 @@ function startGoogleAnalytics() {
   script.id = 'lxp-tag-manager';
   script.async = true;
   script.fetchPriority = 'low';
-  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PQPMSFG2';
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${googleContainer}`;
   document.head.append(script);
 }
 
@@ -92,7 +93,7 @@ export function CookiePreferences() {
   }, []);
 
   useEffect(() => {
-    if (choice !== 'accepted' || readAnalyticsConsent() !== 'accepted') return;
+    if (choice !== 'accepted' || !isLiveAnalyticsHost(window.location.hostname) || readAnalyticsConsent() !== 'accepted') return;
     started.current = true;
     startGoogleAnalytics();
   }, [choice]);
