@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -68,12 +69,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const version = versionFor(body);
   const query = await searchParams;
   const { filtered, suffix, titleSuffix } = catalogueMetadata(query);
-  return {
+  return withSharing({
     title: 'NOVITEC Ferrari 12Cilindri ' + version.name + ' Parts Dubai' + titleSuffix,
     description: version.copy,
     alternates: { canonical: href(body) + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
-  };
+  });
 }
 
 export default async function NovitecVersionPage({ params }: Props) {

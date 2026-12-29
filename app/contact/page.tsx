@@ -1,7 +1,7 @@
+import { withSharing } from '@/lib/share-metadata';
 import './contact.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { defaultSocialImage } from '@/lib/social-images';
 import { Mail, MapPin, Phone } from '@/components/icons';
 import { ActionArrow } from '@/components/action-arrow';
 import { SocialIcon } from '@/components/social-links';
@@ -13,11 +13,10 @@ import { getProduct } from '@/lib/shop/storefront';
 import { enquiryVehicle, partEnquiry, partMessage } from '@/lib/shop/part-enquiry';
 const title = 'Contact Luxury Performance | Dubai';
 const description = 'Contact Luxury Performance in Al Quoz, Dubai for auto parts, vehicle fitment, stock and installation enquiries. Call, email, WhatsApp or get directions.';
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: { absolute: title }, description, alternates: { canonical: '/contact' },
-  openGraph: { title, description, url: '/contact', type: 'website', images: [defaultSocialImage] },
-  twitter: { card: 'summary_large_image', title, description, images: [defaultSocialImage.url] },
-};
+  openGraph: { title, description, url: '/contact', type: 'website' },
+});
 export default async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
   const handle = typeof query.part === 'string' && /^[a-z0-9-]{1,255}$/.test(query.part) ? query.part : '';

@@ -1,5 +1,5 @@
+import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
-import { defaultSocialImage } from '@/lib/social-images';
 import { PartnerBreadcrumbs } from '@/components/partner-breadcrumbs';
 import { novitecModelFamily } from '@/lib/shop/novitec-models';
 /* eslint-disable @next/next/no-img-element */
@@ -60,7 +60,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!p) return { title: 'Partner not found' };
   const query = ['novitec', 'techart', 'valvetronic', 'capristo', 'gintani', 'fi-exhaust', 'zacoe'].includes(slug) ? await searchParams : {};
   const { filtered, suffix, titleSuffix } = catalogueMetadata(slug === 'zacoe' ? { ...query, category: query.kit ?? query.category } : query);
-  return { title: (p.seo?.title || `${p.name} in Dubai`) + titleSuffix, description: p.seo?.description || p.intro + ' ' + p.detail, alternates: { canonical: `/brands/${p.slug}` + suffix }, robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true }, openGraph: { title: p.seo?.title || `${p.name} | Luxury Performance`, description: p.seo?.description || p.intro, images: [defaultSocialImage] } };
+  return withSharing({ title: (p.seo?.title || `${p.name} in Dubai`) + titleSuffix, description: p.seo?.description || p.intro + ' ' + p.detail, alternates: { canonical: `/brands/${p.slug}` + suffix }, robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true }, openGraph: { title: p.seo?.title || `${p.name} | Luxury Performance`, description: p.seo?.description || p.intro } });
 }
 export default async function PartnerPage({ params, searchParams }: Props) {
   const { slug } = await params;

@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,11 +16,11 @@ import landing from '../vehicles/[make]/brand.module.css';
 import shell from '../preview/preview-shell.module.css';
 import s from './collectibles.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: 'LXP Collectibles | Scale Model Cars & Engines in Dubai',
   description: 'Explore 1:8 scale cars and miniature engines from LXP Collectibles in Dubai, including the Koenigsegg Jesko, Regera and Aston Martin Valkyrie.',
   alternates: { canonical: '/collectibles' },
-};
+});
 
 export default async function Collectibles({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const [catalogue, { category }] = await Promise.all([getCatalog(), searchParams]);

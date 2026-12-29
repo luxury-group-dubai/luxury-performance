@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
@@ -16,12 +17,12 @@ function getModel(slug: string) {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const model = getModel((await params).model);
   const { filtered, suffix, titleSuffix } = catalogueMetadata(await searchParams);
-  return {
+  return withSharing({
     title: 'TECHART Porsche ' + cars[model].name + ' Parts in Dubai' + titleSuffix,
     description: cars[model].description,
     alternates: { canonical: '/brands/techart/' + model + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
-  };
+  });
 }
 
 export default async function TechartModelPage({ params }: Props) {

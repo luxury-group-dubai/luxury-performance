@@ -106,10 +106,11 @@ export function buildVehicleChoices(products: CatalogProduct[], artwork: 'factor
     const models: VehicleChoice[] = [...modelTags.keys()].map(slug => {
       const family = novitecListedVariants(make, slug);
       // Only NOVITEC's own catalogue should illustrate the tuner builds and body variants.
-      const profile = artwork === 'novitec' ? novitecModelPickerCover(make, slug) : vehicleModelProfile(make, slug);
+      const profile = (artwork === 'novitec' ? novitecModelPickerCover(make, slug) : undefined)
+        ?? vehicleModelProfile(make, slug);
       const variants = family.map(variant => ({
         slug, body: variant.key, name: variant.name,
-        profile: artwork === 'novitec' ? novitecShopProfile(slug, variant.key)?.src : undefined,
+        profile: artwork === 'novitec' ? novitecShopProfile(slug, variant.key)?.src ?? profile : undefined,
         brands: brandsFor(slug, variant.key, variant.tag),
       })).filter(variant => variant.brands.length);
       const displayName = family.length || (make === 'ferrari' && slug === 'daytona_sp3') || (make === 'mclaren' && slug === 'gt') ? novitecModelName(slug) : brandVehicleName(slug).replace(/\bGt(\d+)rs\b/gi, 'GT$1 RS').replace(/\bGt(\d+)\b/gi, 'GT$1').replace(/\bGts\b/gi, 'GTS');

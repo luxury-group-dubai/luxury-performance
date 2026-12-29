@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { IntentLink } from '@/components/intent-link';
@@ -24,12 +25,12 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   const query = await searchParams;
   const page = Number(first(query.page));
   const filtered = Object.keys(query).some(key => key !== 'page');
-  return {
+  return withSharing({
     title: entry.name + ' in Dubai' + (!filtered && page > 1 ? ' | Page ' + page : ''),
     description: entry.intro,
     alternates: { canonical: categoryHref(category) + (!filtered && page > 1 ? '?page=' + page : '') },
     robots: { index: !filtered && process.env.SHOP_SEO_LIVE === 'true', follow: true },
-  };
+  });
 }
 
 export default async function CategoryPage({ params, searchParams }: Params) {

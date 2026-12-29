@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
@@ -7,12 +8,12 @@ import logoSelection from '@/components/shop/logo-selection.module.css';
 import { carBrandPath, getCarBrands } from './catalogue';
 import styles from '../preview/shop/shop-entry.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: 'Shop by Vehicle | Performance Parts in Dubai',
   description: 'Browse performance parts and upgrades by car brand. Choose your make and model to find compatible parts from Luxury Performance in Dubai.',
   alternates: { canonical: '/vehicles' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-};
+});
 
 const questions = [
   {

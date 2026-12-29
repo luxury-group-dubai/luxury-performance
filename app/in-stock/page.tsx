@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import { getCatalog } from '@/lib/shop/storefront';
 import { stockCollections } from '@/lib/shop/stock-collections';
@@ -16,12 +17,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     if (!stockFailed) total = stockCollections(stockProducts, usedStockProducts).counts.all;
   }
   const { filtered, suffix, titleSuffix } = stockPageMetadata(query, total);
-  return {
+  return withSharing({
     title: 'In-Stock Performance Parts in Dubai' + titleSuffix,
     description: 'Browse available performance upgrades, used OEM parts and URBAN kits at Luxury Performance in Dubai.',
     alternates: { canonical: inStockShopPath + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
-  };
+  });
 }
 
 export default function InStock() {

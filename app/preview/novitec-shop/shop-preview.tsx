@@ -14,6 +14,7 @@ import { ArrowUpRight, RotateCcw, Search, X } from '@/components/icons';
 import type { CatalogProduct, Money } from '@/lib/shop/types';
 import { ShopProductCard } from '@/components/shop/shop-product-card';
 import { categoryOf, filterProducts, type Filters } from '@/lib/shop/taxonomy';
+import { vehicleModelProfile } from '../shop/model-profile';
 import { novitecModelPickerCover, novitecMakes, novitecModelCover, novitecModelKeys, novitecModelName, novitecProductsForMake, novitecShopProfile } from '@/lib/shop/novitec-models';
 import { novitecVariantFamilies } from '@/lib/shop/novitec-variants';
 import { huracanVersions, huracanVersion } from '@/lib/shop/novitec-huracan-fitment';
@@ -75,7 +76,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
       return (variants?.length ? variants.map(variant => ({ body: variant.key, name: variant.name, soldOut: variant.soldOut, isNew: variant.isNew })) : [{ body: undefined, name: novitecModelName(model) }])
         .map(version => {
           const profile = novitecShopProfile(model, version.body);
-          return { make: make.tag, marque: make.name, model, ...version, image: profile?.src, separateShadow: profile?.separateShadow,
+          return { make: make.tag, marque: make.name, model, ...version, image: profile?.src ?? vehicleModelProfile(make.tag, model), separateShadow: profile ? profile.separateShadow : true,
             cover: novitecModelCover(version.body ? `${model}_${version.body}` : model),
             count: filterProducts(inventory, { brand: 'novitec', make: make.tag, model, body: version.body }).length };
         })
@@ -190,7 +191,7 @@ export function NovitecShopPreview({ products, huracanPrices, huracanCounts }: {
           const versions = listedCars.filter(car => car.make === make.tag && car.model === key);
           const first = versions[0];
           const isFamily = Object.hasOwn(novitecVariantFamilies[make.tag] ?? {}, key);
-          const cover = novitecModelPickerCover(make.tag, key, first.body);
+          const cover = novitecModelPickerCover(make.tag, key, first.body) ?? first.image;
           const versionCount = versions.length + Number(key === '12cilindri');
           const label = isFamily
             ? `${versionCount} ${versionCount === 1 ? 'version' : 'versions'}`

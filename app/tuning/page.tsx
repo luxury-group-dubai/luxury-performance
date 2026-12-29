@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import hero from './novitec-296-speciale-engine.jpg';
 import Image from 'next/image';
@@ -9,7 +10,6 @@ import { modelAnchor, resolveTuningModel, tuningPath } from './tuning-path';
 import { ActionArrow } from '@/components/action-arrow';
 import { ActionLabel } from '@/components/action-label';
 import { BrandArtwork } from '@/components/brand-artwork';
-import { defaultSocialImage } from '@/lib/social-images';
 import obdKillerPhoto from './obd-killer-overview-cutout.webp';
 import { PackageFinder } from './package-finder';
 import s from './packages.module.css';
@@ -17,12 +17,12 @@ import s from './packages.module.css';
 const title = 'LXP Tuning | Performance Packages & OBD-Killer PRO in Dubai';
 const description = 'Explore LXP Tuning packages by make, model and engine. Compare prices, power and torque in Dubai or explore OBD-Killer PRO.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title,
   description,
   alternates: { canonical: '/tuning' },
-  openGraph: { title, description, url: '/tuning', type: 'website', images: [defaultSocialImage] },
-};
+  openGraph: { title, description, url: '/tuning', type: 'website' },
+});
 
 export default async function TuningPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // Preserve saved links from the original single-page finder.

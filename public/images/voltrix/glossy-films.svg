@@ -1,0 +1,61 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <linearGradient id="curve" x1="0" y1="0" x2=".1" y2=".97">
+    <stop offset="0" stop-color="#05050b" stop-opacity="0.92"/>
+    <stop offset="0.28" stop-color="#060510" stop-opacity="0.62"/>
+    <stop offset="0.43" stop-color="#ffffff" stop-opacity="0.1"/>
+    <stop offset="0.475" stop-color="#ffffff" stop-opacity="0.84"/>
+    <stop offset="0.49" stop-color="#ffffff" stop-opacity="0.28"/>
+    <stop offset="0.55" stop-color="#010114" stop-opacity="0.32"/>
+    <stop offset="0.68" stop-color="#000510" stop-opacity="0.72"/>
+    <stop offset="0.78" stop-color="#000000" stop-opacity="0.63"/>
+    <stop offset="0.92" stop-color="#ffffff" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#111216" stop-opacity="0.92"/>
+  </linearGradient>
+
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#000000" stop-opacity="0.65"/>
+    <stop offset="0.03" stop-color="#0a0a12" stop-opacity="0.17"/>
+    <stop offset="0.22" stop-color="#ffffff" stop-opacity="0.14"/>
+    <stop offset="0.82" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="0.97" stop-color="#000" stop-opacity="0.25"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0.56"/>
+  </linearGradient>
+</defs><rect width="1200" height="630" fill="#121319"/>
+<g transform="rotate(29 600 315)">
+<g transform="translate(-168 -418)">
+<rect width="129" height="1500" fill="#03157D"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(-40 -407.0884308780918)">
+<rect width="129" height="1500" fill="#01A8CE"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(88 -427.08162994369513)">
+<rect width="129" height="1500" fill="#69F8EB"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(216 -421.3529859783871)">
+<rect width="129" height="1500" fill="#06493B"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(344 -406.1277010405194)">
+<rect width="129" height="1500" fill="#FDA901"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(472 -424.52825333067244)">
+<rect width="129" height="1500" fill="#FB4D22"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(600 -424.4388750160052)">
+<rect width="129" height="1500" fill="#D7151D"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(728 -406.11271173166153)">
+<rect width="129" height="1500" fill="#DD2173"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(856 -421.4548397999808)">
+<rect width="129" height="1500" fill="#5C19F1"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(984 -427.0118469612601)">
+<rect width="129" height="1500" fill="#03157D"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(1112 -407.0446569912685)">
+<rect width="129" height="1500" fill="#01A8CE"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g>
+<g transform="translate(1240 -418.1062157114848)">
+<rect width="129" height="1500" fill="#69F8EB"/><rect width="129" height="1500" fill="url(#curve)"/><rect width="129" height="1500" fill="url(#edge)"/>
+</g></g></svg>

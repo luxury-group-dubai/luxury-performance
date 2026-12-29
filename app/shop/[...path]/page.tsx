@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { novitecModelShopMetadata } from '@/lib/shop/novitec-model-seo';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -33,20 +34,20 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { path } = await params;
   const pathname = '/shop/' + path.join('/');
   const scope = shopPathFilters(pathname);
-  if (scope.brand === 'techart' && (!scope.make || scope.make === 'porsche')) return techartShopMetadata(scope, await searchParams, process.env.SHOP_SEO_LIVE === 'true');
+  if (scope.brand === 'techart' && (!scope.make || scope.make === 'porsche')) return withSharing(techartShopMetadata(scope, await searchParams, process.env.SHOP_SEO_LIVE === 'true'));
   const live = process.env.SHOP_SEO_LIVE === 'true';
   const hasListings = !scope.submodel || (huracanVersion(scope) && filterProducts(await getCatalog(), scope).length > 0);
   const modelMetadata = novitecModelShopMetadata(scope, await searchParams, live && Boolean(hasListings));
-  if (modelMetadata) return modelMetadata;
+  if (modelMetadata) return withSharing(modelMetadata);
   if (scope.view === 'vehicles' && !scope.model) {
-    return { title: scope.make ? `Shop ${label(scope.make)} Parts` : 'Shop by Car Brand', alternates: { canonical: scope.make ? carBrandPath(scope.make) : '/vehicles' }, robots: { index: live && !(await searchParams).upgrade, follow: true } };
+    return withSharing({ title: scope.make ? `Shop ${label(scope.make)} Parts` : 'Shop by Car Brand', alternates: { canonical: scope.make ? carBrandPath(scope.make) : '/vehicles' }, robots: { index: live && !(await searchParams).upgrade, follow: true } });
   }
   const brand = suppliers.find(item => item.slug === scope.brand);
   const name = [brand?.name, scope.make && label(scope.make), scope.model && label(scope.model), scope.body && label(scope.body)].filter(Boolean).join(' ');
   const title = scope.view === 'stock' ? 'In Stock' : scope.view === 'vehicles' ? `Shop by Vehicle${name ? ` — ${name}` : ''}` : `${name} Parts`;
   const directory = brandDirectoryPath(pathname);
   const filtered = !!directory || Object.keys(await searchParams).some(key => ['q', 'upgrade', 'category', 'sort', 'choose', 'fit', 'generation', 'view', 'stock_group', 'show', 'page'].includes(key));
-  return { title, description: `Explore ${name || 'performance'} parts at Luxury Performance, Dubai. Choose your vehicle and discover compatible programmes.`, alternates: { canonical: directory ?? pathname }, robots: { index: !filtered, follow: true } };
+  return withSharing({ title, description: `Explore ${name || 'performance'} parts at Luxury Performance, Dubai. Choose your vehicle and discover compatible programmes.`, alternates: { canonical: directory ?? pathname }, robots: { index: !filtered, follow: true } });
 }
 export default async function Page({ params, searchParams }: Props) {
   const { path } = await params;

@@ -1,4 +1,4 @@
-import { defaultSocialImage } from '@/lib/social-images';
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ActionArrow } from '@/components/action-arrow';
@@ -15,12 +15,11 @@ import styles from '@/components/nlargo/nlargo.module.css';
 const description = nlargoAvailable
   ? 'Discover Luxury Performance’s private NOVITEC Ferrari 12Cilindri N-LARGO allocation. First reveal vehicle secured for Dubai. Enquire privately.'
   : 'Luxury Performance’s NOVITEC Ferrari 12Cilindri N-LARGO conversion allocation is fully allocated. Discover the project and enquire about future opportunities.';
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: nlargoAvailable ? 'Ferrari 12Cilindri N-LARGO | Private Allocation' : 'Ferrari 12Cilindri N-LARGO | Fully Allocated', description,
   alternates: { canonical: nlargoPath },
-  openGraph: { title: 'Ferrari 12Cilindri N-LARGO — Luxury Performance', description, url: nlargoPath,
-    images: [defaultSocialImage] },
-};
+  openGraph: { title: 'Ferrari 12Cilindri N-LARGO — Luxury Performance', description, url: nlargoPath },
+});
 
 export default function NlargoAllocationPage() {
   return <div className={styles.page}>

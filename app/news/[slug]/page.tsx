@@ -1,4 +1,4 @@
-import { defaultSocialImage } from '@/lib/social-images';
+import { withSharing } from '@/lib/share-metadata';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
 import { ActionArrow } from '@/components/action-arrow';
 import { NewsStoryMeta, NewsThumbnail } from '@/components/news-card';
@@ -21,7 +21,7 @@ export function generateStaticParams() { return newsArticles.map(story => ({ slu
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params; const story = newsArticles.find(item => item.slug === slug);
   if (!story) return {};
-  return { title: story.title, description: story.description, alternates: { canonical: `/news/${story.slug}` }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true }, openGraph: { title: story.title, description: story.description, type: 'article', url: `/news/${story.slug}`, images: [defaultSocialImage] } };
+  return withSharing({ title: story.title, description: story.description, alternates: { canonical: `/news/${story.slug}` }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true }, openGraph: { title: story.title, description: story.description, type: 'article', url: `/news/${story.slug}` } });
 }
 export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params; const story = newsArticles.find(item => item.slug === slug);

@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { permanentRedirect } from 'next/navigation';
@@ -20,12 +21,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { filtered, suffix, titleSuffix } = catalogueMetadata(await searchParams);
-  return {
+  return withSharing({
     title: 'Shop Performance Parts' + titleSuffix,
     description: 'Find performance parts by brand or vehicle, or explore available stock at Luxury Performance, Dubai.',
     alternates: { canonical: '/shop' + suffix },
     ...(filtered && { robots: { index: false, follow: true } }),
-  };
+  });
 }
 
 export default async function Page({ searchParams }: Props) {

@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import { cache } from 'react';
 import type { Metadata } from 'next';
@@ -96,12 +97,12 @@ export async function ferrariMetadata({ params, searchParams }: Props): Promise<
   const { model, body, name, intro } = await getPage(route.model, route.body);
   const query = await searchParams;
   const { filtered, suffix, titleSuffix } = catalogueMetadata(query);
-  return {
+  return withSharing({
     title: 'NOVITEC Ferrari ' + name + ' Parts & Upgrades in Dubai' + titleSuffix,
     description: intro,
     alternates: { canonical: href(model, body) + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
-  };
+  });
 }
 
 function Hero({ page }: { page: PageData }) {

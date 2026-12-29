@@ -1,7 +1,7 @@
+import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { defaultSocialImage } from '@/lib/social-images';
 import { getCatalog } from '@/lib/shop/storefront';
 import { novitecMake, novitecMakes } from '@/lib/shop/novitec-models';
 import { novitecMarqueContent } from '@/lib/novitec-marques';
@@ -17,7 +17,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const title = copy?.title || `NOVITEC for ${brand.name}`;
   const description = copy?.description || `Explore NOVITEC parts for your ${brand.name}. Choose your model to find the available upgrades.`;
   const { filtered, suffix, titleSuffix } = catalogueMetadata(await searchParams);
-  return { title: title + titleSuffix, description, ...(copy ? { openGraph: { title, description, url: `/brands/novitec/${make}`, images: [defaultSocialImage] } } : {}), alternates: { canonical: `/brands/novitec/${make}` + suffix }, robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true } };
+  return withSharing({ title: title + titleSuffix, description, ...(copy ? { openGraph: { title, description, url: `/brands/novitec/${make}` } } : {}), alternates: { canonical: `/brands/novitec/${make}` + suffix }, robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true } });
 }
 
 export default async function NovitecModelsForMake({ params }: Props) {

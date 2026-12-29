@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { NovitecParts } from '../../catalogue';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -16,12 +17,12 @@ import landing from '@/app/vehicles/[make]/brand.module.css';
 import s from './overview.module.css';
 import multi from '../../../multi-make/catalogue.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: 'NOVITEC Ferrari 12Cilindri Parts & Upgrades in Dubai',
   description: 'Compare NOVITEC exhausts, forged wheels, suspension and carbon fibre parts for the Ferrari 12Cilindri Coupé and Spider in Dubai. Explore the N-LARGO build.',
   alternates: { canonical: supplierVehicleHref('novitec', 'ferrari', '12cilindri') },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-};
+});
 
 const articles = ['novitec-ferrari-12cilindri', 'novitec-ferrari-12cilindri-spider']
   .flatMap(slug => newsArticles.filter(article => article.slug === slug));

@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { cache, Suspense } from 'react';
 import { System, supportsSystem } from './system';
 import { programmeNavigation } from './navigation';
@@ -136,9 +137,9 @@ export async function programmeMetadata(make: Make, { params, searchParams }: Pr
   const { filtered, suffix, titleSuffix } = catalogueMetadata(query);
   const { root, marque } = page;
   const titleName = page.model === 'huracan' && page.body === 'base' && !page.submodel ? 'Huracán LP 580-2 & LP 610-4' : page.name;
-  return { title: 'NOVITEC ' + marque + ' ' + titleName + ' Parts & Upgrades in Dubai' + titleSuffix,
+  return withSharing({ title: 'NOVITEC ' + marque + ' ' + titleName + ' Parts & Upgrades in Dubai' + titleSuffix,
     description: page.intro, alternates: { canonical: root + '/' + path.join('/') + suffix },
-    robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true } };
+    robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true } });
 }
 
 function Hero({ page }: { page: Page }) {

@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { addedFerrariFamilies } from '@/lib/shop/novitec-ferrari-range';
@@ -20,12 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const marque = novitecMake(make)?.name;
   if (!marque || !familyVariants(make, family)) return {};
   const name = novitecModelName(family);
-  return {
+  return withSharing({
     title: `NOVITEC ${marque} ${name} Versions`,
     description: `Choose your ${marque} ${name} version and explore the NOVITEC parts for your car.`,
     alternates: { canonical: novitecModelPath(make, family) },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-  };
+  });
 }
 
 export default async function NovitecFamilyVersions({ params }: Props) {
