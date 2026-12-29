@@ -38,7 +38,7 @@ async function PriceExamples({ brand }: { brand: keyof typeof priceExamples }) {
 
 // Catalogue minimums can include paused NOVITEC finishes. Link to the exact
 // orderable variant used for each example, as on the product page.
-export async function NovitecPartPrice({ handle, label, variants }: {
+async function PartPrice({ handle, label, variants }: {
   handle: string; label: string;
   variants?: readonly Pick<Variant, 'id' | 'price' | 'availableForSale'>[];
 }) {
@@ -54,6 +54,22 @@ export async function NovitecPartPrice({ handle, label, variants }: {
   if (!starting) return null;
   const href = `/products/${handle}?variant=${starting.id.split('/').pop()}`;
   return <>The <ShopProductLink handle={handle} href={href} prefetch={false}>{label}</ShopProductLink> starts at <MoneyAmount price={starting.price} />. </>;
+}
+
+export { PartPrice as NovitecPartPrice };
+
+async function RevueltoPrices() {
+  const handle = 'lamborghini-revuelto-f1-exhaust-package';
+  const product = await getProduct(handle).catch(() => null);
+  const labels: Record<string, string> = {
+    'LAM.REVU.F1.BR': 'Lamborghini Revuelto rear section',
+    'LAM.REVU.F1.FF.BR': 'full Revuelto F1 Race system',
+  };
+  return product?.variants.nodes.map(({ id, sku, price, availableForSale }) => {
+    const label = sku && labels[sku];
+    if (!label || !availableForSale || !validPrice(price)) return null;
+    return <Fragment key={id}>The <ShopProductLink handle={handle} href={`/products/${handle}?variant=${id.split('/').pop()}`} prefetch={false}>{label}</ShopProductLink> costs <MoneyAmount price={price} />. </Fragment>;
+  });
 }
 
 async function SvjPrices() {
@@ -220,8 +236,8 @@ const questions = {
     {
       question: 'How much does a NOVITEC exhaust cost?',
       answer: <><Suspense fallback={null}>
-        <NovitecPartPrice handle="novitec-ferrari-12cilindri-f1-012-70" label="Ferrari 12Cilindri valved exhaust" />
-        <NovitecPartPrice handle="novitec-power-optimized-exhaust-system-with-flap-regulation-stainless-steel-heat-protected-revuelto" label="Lamborghini Revuelto valved exhaust" />
+        <PartPrice handle="novitec-ferrari-12cilindri-f1-012-70" label="Ferrari 12Cilindri valved exhaust" />
+        <PartPrice handle="novitec-power-optimized-exhaust-system-with-flap-regulation-stainless-steel-heat-protected-revuelto" label="Lamborghini Revuelto valved exhaust" />
       </Suspense>Prices depend on the car, finish and components you choose. Check the <a href="#parts">parts for your model</a> and ask for a separate fitting quote.</>,
     },
     {
@@ -244,28 +260,43 @@ const questions = {
   ],
   valvetronic: [
     {
-      question: 'Which Valvetronic exhaust fits my car?',
-      answer: <>Start with the <Link href="/brands/valvetronic#parts">Valvetronic Designs catalogue</Link> and select your vehicle make and model. Fitment depends on your exact year, engine and existing exhaust setup. Browse all <Link href={carBrandPath('bmw')}>BMW upgrades</Link> or <Link href={carBrandPath('lamborghini')}>Lamborghini upgrades</Link> to compare exhaust brands for those makes.</>,
+      question: 'How much does a Valvetronic exhaust cost in the UAE?',
+      answer: <><Suspense fallback={null}>
+        <PartPrice handle="bmw-f90-m5-valved-exhaust" label="BMW F90 M5 valved sport exhaust" />
+        <RevueltoPrices />
+      </Suspense>Choose your car in the <a href="#parts">catalogue</a> to see current prices. Ask us for a quote including fitting and delivery.</>,
     },
     {
-      question: 'How do I control the exhaust valves?',
-      answer: 'Valve controls vary by system. Some applications use the car’s existing controls, while others use a separate controller. Check the product listing or ask us what’s included for your vehicle.',
+      question: 'Are Valvetronic exhausts legal in Dubai and the UAE?',
+      answer: <>It depends on the car and the exact system. Closing the valves alone doesn’t make an exhaust road legal. UAE traffic law prohibits driving a vehicle that makes <a href="https://www.uaelegislation.gov.ae/en/legislations/2598/download#page=5">excessive noise</a>. Under <a href="https://uaelegislation.gov.ae/en/legislations/2598/download#page=13">Article 26</a>, substantial changes to engine power require prior approval from the licensing authority, then inspection and approval before road use. Check the proposed setup with your emirate’s licensing authority before fitting it.</>,
     },
     {
-      question: 'How will it sound on my car?',
-      answer: <>Vehicle, exhaust configuration and recording conditions all affect what you hear. Start with <a href="#hear-the-difference">Hear the difference</a>, then ask us for a comparable setup if cabin sound or drone is a priority.</>,
+      question: 'How does a Valvetronic exhaust work?',
+      answer: <>A valve changes the route exhaust gases take through the system. Closing the valve directs gases through a quieter path in the silencer. Opening it gives the gases a more direct path and the engine a louder note. Use the slider to <a href="#exhaust-comparison">compare the stock and Valvetronic exhausts on a BMW M3</a>.</>,
     },
     {
-      question: 'Can you help with Valvetronic installation in Dubai?',
-      answer: 'Yes. Tell us which system you’re considering and what’s already fitted. We’ll go over compatibility, fitting requirements and available installation options.',
+      question: 'Is Valvetronic Designs a good exhaust brand?',
+      answer: <>It’s a good choice if you want control over how your car sounds. Check the exact system, though. On the Audi R8, the <ShopProductLink handle="audi-r8-valved-exhaust-system">valved exhaust</ShopProductLink> lets you switch between settings, while the <ShopProductLink handle="audi-r8-true-f1-exhaust-system">True F1 system</ShopProductLink> has no valves to close for a quieter drive.</>,
     },
     {
-      question: 'Are Valvetronic exhausts in stock or special order?',
-      answer: 'Availability varies by system and specification. Check the listing for stock status and contact us for the current lead time on special orders.',
+      question: 'Can a Valvetronic exhaust damage my engine?',
+      answer: 'An incorrect fit or a setup that conflicts with your engine calibration can cause problems. A cat-back system replaces the exhaust after the catalytic converters. If you’re also changing downpipes or catalysts, have a specialist check the sensors, heat shielding and any tuning requirements for your engine before installation.',
     },
     {
-      question: 'What warranty applies to my Valvetronic system?',
-      answer: 'Ask us for the warranty terms for your exact system before ordering. Product coverage and installation workmanship may have separate terms.',
+      question: 'How loud is a Valvetronic exhaust with the valves closed?',
+      answer: <>It’s usually quieter than with the valves open. How close it sounds to stock depends on the engine, downpipes and silencers. Listen to the <Link href="/news/valvetronic-huracan-valved-exhaust">Huracán STO in both settings</Link> or explore <a href="#hear-the-difference">Hear the Difference</a> for other cars. An exterior recording can’t tell you the decibel level or how much drone you’ll hear inside.</>,
+    },
+    {
+      question: 'Can I control the exhaust using my factory driving modes or a remote?',
+      answer: <>Some systems support both. For example, the <ShopProductLink handle="bmw-f90-m5-valved-exhaust">BMW F90 M5 exhaust</ShopProductLink> can use the car’s factory valve controls or a separate remote. Tell us your model year and how you want to switch the valves so we can confirm which controller or wiring harness you need.</>,
+    },
+    {
+      question: 'Will a Valvetronic exhaust affect my manufacturer’s warranty?',
+      answer: <>It can. Your carmaker’s terms and the fault you’re claiming for matter. Ask your authorised dealer to confirm coverage in writing for the exact parts and fitting plan. The separate <a href="https://valvetronic.com/policies/refund-policy">Valvetronic Designs warranty</a> covers manufacturing defects for the original buyer. It includes three years for mufflers and resonators and one year for mechanical valves, electronic remotes and controllers, subject to exclusions.</>,
+    },
+    {
+      question: 'Where can I buy and install a Valvetronic exhaust in the UAE or GCC?',
+      answer: <>Buy through Luxury Performance online or <Link href="/contact?programme=Valvetronic%20Designs">contact our Dubai team</Link> to arrange fitting in Dubai. We deliver across the UAE and ship to Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. Send your model, year, engine and city so we can confirm fitment, stock and shipping costs. For special orders, we’ll check supplier lead time as well as delivery time.</>,
     },
   ],
 };

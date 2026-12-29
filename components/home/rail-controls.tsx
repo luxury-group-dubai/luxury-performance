@@ -5,7 +5,7 @@ import s from './home-rail.module.css';
 type Props = {
   row: RefObject<HTMLDivElement | null>;
   id: string;
-  label: 'brands' | 'products' | 'featured products' | 'category cards' | 'Instagram reels' | 'collectibles';
+  label: 'brands' | 'products' | 'featured products' | 'category cards' | 'Instagram reels' | 'exhaust clips' | 'collectibles';
 };
 
 export function useRailEdges(row: Props['row']) {

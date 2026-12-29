@@ -1,6 +1,7 @@
 .section {
   composes: surface from './upgrade-glass.module.css';
   --comparison-muted: #b9babc;
+  scroll-margin-top: var(--site-header-height);
   margin-inline: var(--gutter);
   padding-top: clamp(28px, 4.5vw, 72px);
   overflow: clip;

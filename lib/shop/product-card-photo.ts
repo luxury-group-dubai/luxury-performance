@@ -1,3 +1,4 @@
+import { valvetronicCardPhotos } from './valvetronic-card-photos';
 import { zacoeCardPhoto } from './zacoe-artwork';
 import type { CatalogProduct } from './types';
 
@@ -545,6 +546,13 @@ export function capristoPartPhoto(handle: string, sku: string) {
 }
 
 export function productCardPhoto(product: CatalogProduct & { reference?: string; stockedVariantId?: string }) {
+  const valvetronic = valvetronicCardPhotos.get(product.handle);
+  if (valvetronic) {
+    // These galleries only show the exhaust installed on the vehicle.
+    const rearSection = product.handle === 'range-rover-sport-l494-valved-sport-exhaust-system'
+      || product.handle === 'mercedes-c63-amg-w204-valved-exhaust';
+    return { url: valvetronic, altText: rearSection ? 'Illustration of the Valvetronic rear exhaust section' : null };
+  }
   // The US diaphragm photo covers two arm lengths. Prefer an exact Shopify photo when available.
   if (product.handle === 'capristo-02az00103001' && !product.featuredImage) {
     return { url: catalogueCard('universal-vacuum-actuator'), altText: 'Representative image of a CAPRISTO vacuum actuator' };

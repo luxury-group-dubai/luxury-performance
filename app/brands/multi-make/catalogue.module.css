@@ -17,6 +17,8 @@ header > .finderHero {
 @media (min-width: 701px) {
   .finderHero .heroCopy { width: 43%; }
 }
+/* End short filtered catalogues at the sound gallery, without the shop's 80vh floor. */
+.catalogue[data-catalogue-brand="valvetronic"] { min-height: 0; }
 .vehicles { scroll-margin-top: var(--site-header-height); --brand-card-height: clamp(150px, 14vw, 265px); }
 .vehicles > h2 { margin-bottom: clamp(16px, 1.5vw, 28px); }
 .vehicles li a > span:last-child { font-size: clamp(13px, 1.05vw, 19px); }
