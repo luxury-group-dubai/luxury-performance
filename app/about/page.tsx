@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import './interior.css';
 import './about.css';
 import type { Metadata } from 'next';
@@ -8,17 +9,15 @@ import { NewsSection } from '@/components/news-section';
 import { Reveal } from '@/components/reveal';
 import { contact } from '@/lib/content';
 import { newsArticles } from '@/lib/news';
-import { defaultSocialImage } from '@/lib/social-images';
 import { DivisionsTimeline } from './divisions-timeline';
 import showroomPhoto from '@/public/images/headquarters-forecourt.webp';
 import showroomPortrait from '@/public/images/headquarters-forecourt-portrait.webp';
 const title = 'About Luxury Performance | Our Story';
 const description = 'Meet Luxury Performance in Al Quoz, Dubai. Explore the people and approach behind our exhausts, body kits, carbon fibre parts, wheels and suspension upgrades.';
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: { absolute: title }, description, alternates: { canonical: '/about' },
-  openGraph: { title, description, url: '/about', type: 'website', images: [defaultSocialImage] },
-  twitter: { card: 'summary_large_image', title, description, images: [defaultSocialImage.url] },
-};
+  openGraph: { title, description, url: '/about', type: 'website' },
+});
 export default function About() {
   const { props: portrait } = getImageProps({
     src: showroomPortrait,

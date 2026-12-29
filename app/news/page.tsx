@@ -1,4 +1,4 @@
-import { defaultSocialImage } from '@/lib/social-images';
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import { NewsCard } from '@/components/news-card';
 import { NewsletterCard } from '@/components/newsletter-card';
@@ -7,13 +7,13 @@ import { newsArticles } from '@/lib/news';
 import styles from './news.module.css';
 
 type Props = { searchParams: Promise<{ brand?: string | string[] }> };
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: 'News — Partner Launches & LXP Updates',
   description: 'The latest partner launches, performance upgrades and updates from Luxury Performance in Dubai.',
   alternates: { canonical: '/news' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-  openGraph: { title: 'News | Luxury Performance', description: 'Partner launches and updates from Luxury Performance in Dubai.', url: '/news', images: [defaultSocialImage] },
-};
+  openGraph: { title: 'News | Luxury Performance', description: 'Partner launches and updates from Luxury Performance in Dubai.', url: '/news' },
+});
 const editorPickSlugs = [
   'novitec-ferrari-12cilindri-n-largo',
   'techart-at-luxury-performance',

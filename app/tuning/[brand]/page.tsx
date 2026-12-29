@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TuningBreadcrumbs } from '../tuning-breadcrumbs';
@@ -5,7 +6,6 @@ import { notFound } from 'next/navigation';
 import { ActionLabel } from '@/components/action-label';
 import { ArrowLeft } from '@/components/icons';
 import { SelectorCarCutout } from '@/components/shop/selector-car-cutout';
-import { defaultSocialImage } from '@/lib/social-images';
 import profiles from '../../vehicles/model-profiles.json';
 import catalogue from '../packages.json';
 import { Emblem, BrandPackages } from '../package-finder';
@@ -72,8 +72,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const title = 'Performance Packages for ' + make.name + ' in Dubai';
   const description = introductions[make.slug];
   const url = tuningPath({ make });
-  return { title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'website', images: [defaultSocialImage] } };
+  return withSharing({ title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, type: 'website' } });
 }
 
 export default async function TuningBrandPage(props: Props) {

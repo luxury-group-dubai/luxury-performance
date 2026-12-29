@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from '@/components/icons';
@@ -7,12 +8,12 @@ import { newsCategories, newsStoryTags, storyTypes } from '@/lib/news-taxonomy';
 import styles from '../news.module.css';
 import { ArchiveFilters } from './filters';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: 'News Archive | LXP Builds, Products & Guides',
   description: 'Browse Luxury Performance news by upgrade category, car brand, upgrade brand or story type.',
   alternates: { canonical: '/news/archive' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-};
+});
 
 const stories = newsArticles.map(article => ({ article, tags: newsStoryTags(article) }));
 const options = (values: readonly string[]) =>

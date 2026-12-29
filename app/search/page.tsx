@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { getCatalog } from '@/lib/shop/storefront';
@@ -7,7 +8,7 @@ import { prepareBrandCatalogue } from '../preview/shop/brand-catalogue';
 import { catalogueCards } from '../shop/catalogue-cards';
 import { SearchResults } from '../preview/shop/search/search-results';
 
-export const metadata: Metadata = { title: 'Search performance parts', robots: { index: false, follow: true } };
+export const metadata: Metadata = withSharing({ title: 'Search performance parts', robots: { index: false, follow: true } }, '/search');
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   await connection();

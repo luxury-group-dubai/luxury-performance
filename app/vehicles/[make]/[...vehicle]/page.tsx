@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import { cache } from 'react';
 import type { Metadata } from 'next';
@@ -86,12 +87,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { make, model, canonical, query } = await vehicleRoute(props);
   const { family: { name }, intro, makeName } = await getVehicle(make, model);
   const { filtered, suffix, titleSuffix } = catalogueMetadata(query);
-  return {
+  return withSharing({
     title: `${makeName} ${name} Parts & Upgrades in Dubai` + titleSuffix,
     description: intro,
     alternates: { canonical: canonical + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
-  };
+  });
 }
 
 export default async function VehiclePage(props: Props) {

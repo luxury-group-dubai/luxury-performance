@@ -1,8 +1,8 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CookieSettingsButton } from '@/components/cookie-preferences';
-import { defaultSocialImage } from '@/lib/social-images';
 import { getPolicyBody, indexPolicySections, policyDefinitions } from '@/lib/shop/policies';
 import { PolicyContents } from './policy-contents';
 import styles from './policy.module.css';
@@ -18,7 +18,7 @@ function findPolicy(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const policy = findPolicy((await params).slug);
   const url = `/policies/${policy.slug}`;
-  return {
+  return withSharing({
     metadataBase: new URL('https://www.luxuryperformance.com'),
     title: policy.title,
     description: policy.description,
@@ -28,15 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${policy.title} | Luxury Performance`,
       description: policy.description,
       url,
-      images: [defaultSocialImage],
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${policy.title} | Luxury Performance`,
-      description: policy.description,
-      images: [defaultSocialImage.url],
-    },
-  };
+  });
 }
 
 export default async function PolicyPage({ params }: Props) {

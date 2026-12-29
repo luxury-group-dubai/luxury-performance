@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import novitecPhotos from "./app/share/novitec-photos.json";
 const previewOrigin = process.env.LUPER_PREVIEW_ORIGIN;
 const legacyImagePaths = [
   '/images/divisions/chauffeur-at-the-wheel.webp',
@@ -10,6 +11,23 @@ const legacyImagePaths = [
 ];
 
 const config: NextConfig = {
+  // The social image route composites local assets with Sharp on the server.
+  outputFileTracingIncludes: {
+    '/share/**': [
+      ...Object.values(novitecPhotos).map(({ image }) => './public' + image),
+      './app/Montserrat-Medium.ttf', './public/brand/**/*', './public/images/brand-models/**/*',
+      './public/images/novitec-models/shop-profiles/*', './public/images/novitec-stories/**/*',
+      './public/images/{capristo-stories,valvetronic-stories,nlargo,ferrari-upgrade-categories}/*',
+      './public/images/voltrix/glossy-films.svg',
+      './public/images/home/zacoe-masks/*', './public/images/partners/zacoe/gallery/*',
+      './public/images/partners/zacoe/*-front.webp',
+      './public/images/brand-upgrade-categories/porsche/interior.webp', './public/images/headquarters-forecourt.webp',
+      './public/images/home/featured/{novitec-nf10-angle,amg-22,urus-bumper}.webp',
+      './public/images/in-stock/valvetronic-720s.webp', './public/images/home/techart-gtstreet-r.webp',
+      './public/images/home/techart/{911-gtstreet-studio,cayenne-alpine}.jpg',
+      './public/images/partners/{capristo-720s-carbon-tips,techart-formula-ix-race,novitec-12cilindri-gold-exhaust,valvetronic-huracan-titanium,lxp-collectibles-jesko,gintani-svj-flames-cinematic,techart-gtstreet-r-rear-detail}.webp',
+    ],
+  },
   redirects: async () => [
     { source: '/products', destination: '/shop', permanent: true },
     ...legacyImagePaths.map(destination => ({

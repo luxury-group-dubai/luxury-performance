@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import { zacoeBrandPath } from '@/lib/shop/zacoe-range';
@@ -8,15 +9,12 @@ export function zacoeMetadata(make: string, query: Record<string, string | strin
   const copy = model ? zacoeModelContent[model] : zacoeMakeContent[make];
   const title = copy.title + titleSuffix;
   const canonical = zacoeBrandPath(make, model) + suffix;
-  const photo = copy.share ?? copy.hero;
-  const images = [{ url: '/images/partners/zacoe/' + photo.file, alt: photo.alt }];
-  return {
+  return withSharing({
     title, description: copy.description,
     alternates: { canonical },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
-    openGraph: { type: 'website', locale: 'en_AE', title, description: copy.description, url: canonical, images },
-    twitter: { card: 'summary_large_image', title, description: copy.description, images },
-  };
+    openGraph: { type: 'website', locale: 'en_AE', title, description: copy.description, url: canonical },
+  });
 }
 
 export function ZacoeBreadcrumbs({ make, name, model }: {

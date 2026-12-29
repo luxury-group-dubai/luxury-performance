@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -65,12 +66,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const brand = await getCarBrand((await params).make);
   if (!brand) return {};
   const examples = brand.models.slice(0, 3).map(model => model.name).join(', ');
-  return {
+  return withSharing({
     title: `${brand.name} Performance Parts & Upgrades in Dubai`,
     description: `Explore ${brand.name} performance parts in Dubai. Browse upgrades and fitment for ${examples} at Luxury Performance.`,
     alternates: { canonical: carBrandPath(brand.key) },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-  };
+  });
 }
 
 export default async function CarBrand({ params, searchParams }: Props) {

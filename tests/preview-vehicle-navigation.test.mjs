@@ -49,6 +49,17 @@ test('vehicle cards use factory profiles even when the catalogue only has NOVITE
   }
 });
 
+test('NOVITEC pickers use factory cutouts for models without a tuner profile', () => {
+  const slugs = ['812_competizione', '812_competizione_a', 'monza'];
+  const items = slugs.map(slug => listing(slug, 'NOVITEC', 'ferrari', slug));
+  for (const choices of [buildVehicleChoices(items), buildVehicleChoices(items, 'novitec')]) {
+    for (const slug of slugs) {
+      assert.equal(choices.ferrari.find(car => car.slug === slug)?.profile,
+        '/images/brand-models/ferrari/' + slug.replaceAll('_', '-') + '.webp');
+    }
+  }
+});
+
 test('vehicle brand copy uses distinct parts from the matching selection and preserves the version name', () => {
   const item = (title, category) => ({ ...listing(title, 'NOVITEC', 'lamborghini', 'huracan'), programmeCategory: category });
   const lip = item('Front Spoiler Lip', 'Aerodynamics');
@@ -755,6 +766,19 @@ test('FI 2026 application tags cover every priced vehicle row and no generic con
   assert.equal(models.size, 131);
   assert.deepEqual(fiVehicles(fiPart(999)), []);
   assert.deepEqual(fiVehicles({ ...fiPart(71), vendor: 'Other' }), []);
+});
+
+test('FI vehicle selectors and social previews share the same model cutouts', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  const groups = load(resolve(root, 'lib/shop/fi-data.json'));
+  const choices = buildVehicleChoices(prepareBrandCatalogue(groups.map((_, index) => fiPart(index + 1))));
+  for (const [make, models] of Object.entries(choices)) {
+    for (const { slug, profile } of models) {
+      const path = ('vehicles/' + make + '/' + slug).replaceAll('_', '-');
+      assert.ok(profile, path);
+      assert.equal(shareCard(path)?.image, profile, path);
+    }
+  }
 });
 
 test('FI combined applications preserve model pairs and keep the same Shopify product ID', () => {

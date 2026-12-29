@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TuningBreadcrumbs } from '../tuning-breadcrumbs';
@@ -5,7 +6,6 @@ import { ChevronDown } from '@/components/icons';
 import { ActionArrow } from '@/components/action-arrow';
 import { getProduct } from '@/lib/shop/storefront';
 import { MoneyAmount } from '@/components/shop/money-amount';
-import { defaultSocialImage } from '@/lib/social-images';
 import styles from '../tuning.module.css';
 import { ObdAddToCart } from './add-to-cart';
 import { ProductDetailsTabs } from '@/components/shop/product-details-tabs';
@@ -14,12 +14,12 @@ import { ObdProductGallery } from './product-gallery';
 const title = 'OBD Killer UAE | Catalyst & OPF Faults | Luxury Performance';
 const description = 'Check OBD-Killer PRO fitment in Dubai, UAE for recurring catalyst and OPF/GPF fault codes on compatible Porsche and Lamborghini track cars.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: { absolute: title },
   description,
   alternates: { canonical: '/tuning/obd-killer' },
-  openGraph: { title, description, url: '/tuning/obd-killer', type: 'website', images: [defaultSocialImage] },
-};
+  openGraph: { title, description, url: '/tuning/obd-killer', type: 'website' },
+});
 
 const productHandle = 'obd-killer-pro';
 const fitmentEnquiry = '/contact?programme=OBD-Killer+PRO';

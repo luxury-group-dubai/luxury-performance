@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { BrandArtwork } from '@/components/brand-artwork';
 import { ActionArrow } from '@/components/action-arrow';
 import styles from './directory.module.css';
 
-export const metadata: Metadata = { title: 'Performance Upgrade Brands in Dubai', description: 'Discover NOVITEC, TECHART, Valvetronic Designs, CAPRISTO, FI Exhaust, Gintani and ZACOE with Luxury Performance, Dubai.', alternates: { canonical: '/brands' }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true } };
+export const metadata: Metadata = withSharing({ title: 'Performance Upgrade Brands in Dubai', description: 'Discover NOVITEC, TECHART, Valvetronic Designs, CAPRISTO, FI Exhaust, Gintani and ZACOE with Luxury Performance, Dubai.', alternates: { canonical: '/brands' }, robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true } });
 
 export default function Brands() {
   return <div className={styles.directory}>

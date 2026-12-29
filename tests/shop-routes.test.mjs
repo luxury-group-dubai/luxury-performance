@@ -964,3 +964,208 @@ test('only existing unfiltered stock pages get their own canonical URL', () => {
     assert.deepEqual(stockPageMetadata(query, 44), { filtered: true, suffix: '', titleSuffix: '' });
   }
 });
+
+test('share images follow the canonical path and preserve article and catalogue metadata', () => {
+  const { withSharing } = load(resolve(root, 'lib/share-metadata.ts'));
+  const original = {
+    title: 'Article', alternates: { canonical: '/news/example' },
+    openGraph: { type: 'article', title: 'Article', images: ['old.jpg'] },
+    robots: { index: false, follow: true },
+  };
+  const meta = withSharing(original);
+  assert.equal(meta.openGraph.type, 'article');
+  assert.equal(meta.openGraph.images[0].url, '/share/news/example.jpg');
+  assert.deepEqual(meta.openGraph.images, meta.twitter.images);
+  assert.equal(meta.twitter.card, 'summary_large_image');
+  assert.deepEqual(meta.robots, original.robots);
+  const page = withSharing({ title: 'Shop', alternates: { canonical: '/shop?page=2' } });
+  assert.equal(page.openGraph.images[0].url, '/share/shop.jpg');
+  assert.equal(page.alternates.canonical, '/shop?page=2');
+  assert.equal(withSharing({ alternates: { canonical: '/' } }).twitter.images[0].url, '/share/home.jpg');
+});
+
+test('shop and search share the card layout while in-stock uses its own selection', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  const { withSharing } = load(resolve(root, 'lib/share-metadata.ts'));
+  const shop = { layout: 'shop', title: 'SHOP', detail: 'LUXURY PERFORMANCE' };
+  assert.deepEqual(shareCard('shop'), shop);
+  assert.deepEqual(shareCard('search'), { ...shop, title: 'SEARCH' });
+  assert.deepEqual(shareCard('in-stock'), { ...shop, title: 'IN STOCK', selection: 'stock' });
+  assert.equal(withSharing({}, '/search?q=wheel').openGraph.images[0].url, '/share/search.jpg');
+  assert.equal(withSharing({}, '/in-stock?page=2').openGraph.images[0].url, '/share/in-stock.jpg');
+});
+
+test('the brand directory has its own logo layout and individual brands pair photos with logos', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  assert.deepEqual(shareCard('brands'), { layout: 'brands', title: 'BRANDS', detail: 'LUXURY PERFORMANCE' });
+  assert.deepEqual(shareCard('brands/voltrix'), {
+    layout: 'brand-photo', image: '/images/voltrix/glossy-films.svg', logo: 'selectors/voltrix.webp',
+  });
+  assert.deepEqual(shareCard('brands/capristo'), {
+    layout: 'brand-photo', image: '/images/partners/capristo-720s-carbon-tips.webp', logo: 'capristo.svg',
+  });
+  const { partners } = load(resolve(root, 'lib/partners.ts'));
+  for (const partner of partners.filter(item => !item.stockOnly)) {
+    const card = shareCard('brands/' + partner.slug);
+    assert.ok(card?.image && card.logo, partner.slug);
+  }
+});
+
+test('sharing distinguishes factory cars, tuner profiles, versions and nested Huracán specifications', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  assert.deepEqual(shareCard('vehicles'), { layout: 'vehicles', title: 'VEHICLES', detail: 'LUXURY PERFORMANCE' });
+  assert.equal(shareCard('vehicles/ferrari').image, '/images/brand-models/ferrari/12cilindri.webp');
+  assert.equal(shareCard('vehicles/ferrari').title, 'FERRARI');
+  assert.equal(shareCard('vehicles/ferrari/12cilindri').title, '12CILINDRI');
+  assert.equal(shareCard('vehicles/lamborghini/huracan').title, 'HURACÁN');
+  assert.equal(shareCard('vehicles/porsche/911').title, '911');
+  assert.equal(shareCard('vehicles/mercedes/g63-4x42').title, 'G 63 4×4²');
+  assert.equal(shareCard('vehicles/rolls-royce').title, 'ROLLS-ROYCE');
+  assert.equal(shareCard('brands/novitec/ferrari').title, 'Ferrari');
+  assert.equal(shareCard('brands/novitec').title, undefined);
+  const coupe = shareCard('brands/novitec/ferrari/12cilindri/coupe');
+  const spider = shareCard('brands/novitec/ferrari/12cilindri/spider');
+  assert.equal(coupe.detail, 'Coupé');
+  assert.equal(spider.detail, 'Spider');
+  assert.notEqual(coupe.image, spider.image);
+  assert.equal(shareCard('brands/novitec/lamborghini/huracan/evo/rwd-spyder').detail, 'EVO RWD Spyder');
+  assert.equal(shareCard('brands/novitec/rolls-royce/cullinan/series-ii').detail, 'Series II');
+  const open750 = shareCard('brands/novitec/mclaren/750s/spider');
+  assert.equal(open750.detail, 'Spider');
+  assert.match(open750.image, /shop-profiles\/mclaren-750s-spider\.webp$/);
+  assert.notEqual(open750.image, shareCard('brands/novitec/mclaren/750s/coupe').image);
+  assert.equal(shareCard('shop/capristo/ferrari/12cilindri/spider').logo, 'capristo.svg');
+  assert.equal(shareCard('vehicles/mercedes/c300').image, '/images/brand-models/mercedes/c300.webp');
+  for (const key of ['products/example', 'vehicles/ferrari/bogus', 'brands/novitec/ferrari/296/spider', '../etc', 'news/bogus']) {
+    assert.equal(shareCard(key), undefined, key);
+  }
+});
+
+test('NOVITEC sharing uses framed model photos and version-specific profiles at every depth', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  const { novitecListedVariants, hasNovitecProgramme } = load(resolve(root, 'lib/shop/novitec-variants.ts'));
+  const { huracanVersions } = load(resolve(root, 'lib/shop/novitec-huracan-fitment.ts'));
+  const { supplierVehicleHref } = load(resolve(root, 'lib/shop/routes.ts'));
+  const ranges = {
+    ferrari: load(resolve(root, 'lib/shop/novitec-ferrari-range.ts')).ferrariModelOrder,
+    lamborghini: load(resolve(root, 'lib/shop/novitec-lamborghini-range.ts')).lamborghiniModelOrder,
+    mclaren: load(resolve(root, 'lib/shop/novitec-mclaren-range.ts')).mclarenModelOrder,
+    rolls_royce: load(resolve(root, 'lib/shop/novitec-rolls-royce-range.ts')).rollsRoyceModelOrder,
+  };
+  for (const [make, models] of Object.entries(ranges)) {
+    for (const model of models.filter(model => hasNovitecProgramme(make, model))) {
+      const check = (body, submodel) => {
+        const path = supplierVehicleHref('novitec', make, model, body, undefined, submodel).slice(1);
+        const card = shareCard(path);
+        assert.equal(card?.layout, 'novitec-model', path);
+        assert.ok(card.title && card.logo === 'novitec.svg', path);
+        assert.ok(readFileSync(resolve(root, 'public', card.image.slice(1))).length, path);
+        if (body) {
+          assert.equal(card.photo, undefined, path);
+          assert.match(card.image, /\/shop-profiles\//, path);
+        } else {
+          assert.ok(card.photo?.roof && card.photo.image === card.image, path);
+        }
+      };
+      check();
+      for (const { key: body } of novitecListedVariants(make, model)) {
+        check(body);
+        for (const spec of huracanVersions({ brand: 'novitec', make, model, body })) check(body, spec.key);
+      }
+    }
+  }
+  assert.match(shareCard('brands/novitec/mclaren/750s').image, /750s-coupe-/);
+  assert.equal(shareCard('novitec-12cilindri-n-largo').layout, 'novitec-model');
+  assert.equal(shareCard('shop/novitec/ferrari/ff').layout, 'novitec-model');
+  assert.notEqual(shareCard('brands/novitec/ferrari').layout, 'novitec-model');
+  assert.notEqual(shareCard('vehicles/ferrari/12cilindri').layout, 'novitec-model');
+});
+
+test('about keeps the showroom cover and contact uses a business card', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  assert.deepEqual(shareCard('about'), { layout: 'office', title: 'ABOUT', detail: 'LUXURY PERFORMANCE' });
+  assert.deepEqual(shareCard('contact'), { layout: 'contact', title: 'CONTACT', detail: 'LUXURY PERFORMANCE' });
+});
+
+test('each store policy uses its own document seal and title', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  for (const [policy, title] of Object.entries({
+    privacy: 'PRIVACY POLICY', terms: 'TERMS OF SALE', shipping: 'SHIPPING POLICY', returns: 'RETURNS & REFUNDS',
+  })) {
+    assert.deepEqual(shareCard('policies/' + policy), {
+      layout: 'policy', policy, title, detail: 'LUXURY PERFORMANCE',
+    });
+  }
+  assert.equal(shareCard('policies/unknown'), undefined);
+});
+
+test('news and archive show the latest three stories while articles keep their own covers', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  const { newsArticles } = load(resolve(root, 'lib/news.ts'));
+  const stories = newsArticles.slice(0, 3).map(({ slug, title, summary }) => {
+    const story = shareCard('news/' + slug);
+    assert.equal(story.layout, 'news');
+    assert.equal(story.title, title);
+    return { title, summary, image: story.image };
+  });
+  const cover = { layout: 'news-cover', stories, title: 'NEWS', detail: 'LUXURY PERFORMANCE' };
+  assert.deepEqual(shareCard('news'), cover);
+  assert.deepEqual(shareCard('news/archive'), { ...cover, title: 'NEWS ARCHIVE' });
+});
+
+test('TECHART model shares use the matching Porsche photo and keep the brand cover separate', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  for (const [slug, title, file] of [['911', '911', '911-gtstreet-studio'], ['cayenne', 'Cayenne', 'cayenne-alpine']]) {
+    const card = shareCard('brands/techart/' + slug);
+    assert.equal(card.layout, 'techart-model');
+    assert.equal(card.logo, 'techart.svg');
+    assert.equal(card.title, title);
+    assert.equal(card.photo.image, '/images/home/techart/' + file + '.jpg');
+    assert.ok(card.photo.roof && readFileSync(resolve(root, 'public', card.photo.image.slice(1))).length);
+  }
+  assert.equal(shareCard('brands/techart').photo, undefined);
+  assert.equal(shareCard('brands/techart/taycan'), undefined);
+});
+
+test('ZACOE shares front views for makes and three-quarter kit views for models', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  const { zacoeModels, zacoeBrandPath } = load(resolve(root, 'lib/shop/zacoe-range.ts'));
+  const covers = { lamborghini: 'revuelto', ferrari: 'sf90', bmw: 'bmw', mclaren: 'mclaren' };
+  for (const { make, makeName, model, modelName, kits } of zacoeModels) {
+    const makeCard = shareCard(zacoeBrandPath(make).slice(1));
+    const modelCard = shareCard(zacoeBrandPath(make, model).slice(1));
+    assert.equal(makeCard.layout, 'zacoe-make');
+    assert.equal(makeCard.title, makeName);
+    assert.equal(makeCard.image, '/images/partners/zacoe/gallery/' + covers[make] + '-front-detail.webp');
+    assert.equal(modelCard.layout, 'zacoe-model');
+    assert.equal(modelCard.title, modelName);
+    const kit = model === 'temerario' ? 'temerario-widebody' : kits[0].id;
+    assert.equal(modelCard.image, '/images/partners/zacoe/' + kit + '-front.webp');
+    for (const { image, logo } of [makeCard, modelCard]) {
+      assert.equal(logo, 'zacoe.png');
+      assert.ok(readFileSync(resolve(root, 'public', image.slice(1))).length);
+      assert.ok(readFileSync(resolve(root, 'public/images/home/zacoe-masks', image.split('/').pop())).length);
+    }
+  }
+  assert.equal(shareCard('brands/zacoe').image, '/images/partners/zacoe/gallery/revuelto-side.webp');
+});
+
+test('every known vehicle profile, ZACOE kit, category and news story has local sharing artwork', () => {
+  const { shareCard } = load(resolve(root, 'app/share/cards.ts'));
+  const { zacoeModels } = load(resolve(root, 'lib/shop/zacoe-range.ts'));
+  const { newsArticles } = load(resolve(root, 'lib/news.ts'));
+  const { categoryPages } = load(resolve(root, 'lib/shop/category-pages.ts'));
+  assert.deepEqual(shareCard('categories'), { layout: 'categories', title: 'CATEGORIES', detail: 'LUXURY PERFORMANCE' });
+  const paths = [
+    ...Object.keys(load(resolve(root, 'app/vehicles/model-profiles.json'))).map(key => 'vehicles/' + key),
+    ...zacoeModels.map(({make,model}) => 'brands/zacoe/' + make + '/' + model),
+    ...categoryPages.map(({slug}) => 'categories/' + slug),
+    ...newsArticles.map(({slug}) => 'news/' + slug),
+  ];
+  for (const path of paths) {
+    const card = shareCard(path);
+    assert.ok(card?.image, path);
+    assert.ok(readFileSync(resolve(root, 'public', card.image.slice(1))).length, path);
+    if (card.logo) assert.ok(readFileSync(resolve(root, 'public/brand', card.logo)).length, path);
+  }
+});

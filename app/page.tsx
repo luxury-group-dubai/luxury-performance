@@ -1,3 +1,4 @@
+import { withSharing } from '@/lib/share-metadata';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { HomeFinder } from './preview/finder/home-finder';
@@ -16,7 +17,7 @@ import { contact, showHomeFeatureFilms, showHomeScrollFeatures, socialLinks } fr
 const homeTitle = 'Luxury Performance | Auto Parts & Upgrades in Dubai';
 const homeDescription = 'Shop exhausts, body kits, wheels and suspension from leading brands, including NOVITEC. Expert fitment support in Dubai for customers across the UAE & GCC.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: { absolute: homeTitle },
   description: homeDescription,
   alternates: { canonical: '/' },
@@ -24,9 +25,8 @@ export const metadata: Metadata = {
     title: homeTitle,
     siteName: 'Luxury Performance',
     description: homeDescription,
-    images: [defaultSocialImage],
   },
-};
+});
 
 const websiteSchema = {
   '@context': 'https://schema.org',

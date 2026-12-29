@@ -1,14 +1,15 @@
+import { withSharing } from '@/lib/share-metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryTiles } from './category-tiles';
 import styles from '../preview/shop/shop-entry.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: 'Shop Performance Parts by Category in Dubai',
   description: 'Browse exhausts, body kits, wheels, suspension, interior and accessories. Choose your vehicle to find compatible parts.',
   alternates: { canonical: '/categories' },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
-};
+});
 
 export default function Categories() {
   return <div className={styles.page}>

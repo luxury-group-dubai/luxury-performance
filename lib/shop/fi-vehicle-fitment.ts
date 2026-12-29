@@ -75,6 +75,10 @@ register('toyota', { supra: '238-244', gr86: '245', gr_yaris: '246-247', gr_coro
 register('subaru', { brz: '245' });
 register('volkswagen', { gti: '249', golf_r: '250-251', tiguan: '252' });
 
+export function hasFiModel(make: string, model: string) {
+  return Array.from(applications.values()).some(fits => fits.some(fit => fit.make === make && fit.model === model));
+}
+
 export function fiRows(product: CatalogProduct) {
   if (product.vendor !== 'FI Exhaust' || !product.tags.includes('fi-2026')) return [];
   return product.tags.flatMap(tag => {
