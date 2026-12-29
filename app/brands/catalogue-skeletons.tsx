@@ -53,8 +53,8 @@ export function CategorySkeleton({ featured = false }: { featured?: boolean } = 
   </section>;
 }
 
-export function PartsSkeleton({ programme, showCategories, fullWidth }: {
-  programme?: string; showCategories?: boolean; fullWidth?: boolean;
+export function PartsSkeleton({ programme, showCategories, fullWidth, vehicleLabels }: {
+  programme?: string; showCategories?: boolean; fullWidth?: boolean; vehicleLabels?: string[];
 }) {
   return <>
     {showCategories && <CategorySkeleton />}
@@ -64,12 +64,16 @@ export function PartsSkeleton({ programme, showCategories, fullWidth }: {
         <span /><span /><span /><span />
       </div>}
       {fullWidth ? <div className={results.catalogueHeading}>
-        <h2>{programme} products</h2>
+        <h2>{programme} products{vehicleLabels && <>&nbsp;<span className={s.count} aria-hidden="true" /></>}</h2>
+        {vehicleLabels && <span className={s.sort} aria-hidden="true" />}
       </div> : <div className={results.toolbar + ' ' + s.tools} aria-hidden="true">
         <span /><span /><span />
         <div className={results.categoryPills}><span /><span /><span /></div>
       </div>}
       <div className={results.results} aria-hidden="true">
+        {!!vehicleLabels?.length && <div className={results.chips}>
+          {vehicleLabels.map(label => <span key={label} className={s.chip}>{label}</span>)}
+        </div>}
         <div className={shop.productGrid + ' ' + results.grid}>
           <ProductCards count={fullWidth ? 10 : 8} />
         </div>

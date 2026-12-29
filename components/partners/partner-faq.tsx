@@ -5,7 +5,7 @@ import { MoneyAmount } from '@/components/shop/money-amount';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
 import { getCatalog, getProduct } from '@/lib/shop/storefront';
-import type { Money } from '@/lib/shop/types';
+import type { Money, Variant } from '@/lib/shop/types';
 import { FaqEnquiryForm } from './faq-enquiry-form';
 import { carBrandPath } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
@@ -36,6 +36,26 @@ async function PriceExamples({ brand }: { brand: keyof typeof priceExamples }) {
   });
 }
 
+// Catalogue minimums can include paused NOVITEC finishes. Link to the exact
+// orderable variant used for each example, as on the product page.
+export async function NovitecPartPrice({ handle, label, variants }: {
+  handle: string; label: string;
+  variants?: readonly Pick<Variant, 'id' | 'price' | 'availableForSale'>[];
+}) {
+  // Nested Huracán pages already have a narrower, SKU-checked set.
+  if (!variants) {
+    const product = await getProduct(handle).catch(() => null);
+    if (!product || product.variants.pageInfo.hasNextPage) return null;
+    variants = product.variants.nodes;
+  }
+  const [starting] = variants
+    .filter(variant => variant.availableForSale && validPrice(variant.price))
+    .sort((a, b) => Number(a.price.amount) - Number(b.price.amount));
+  if (!starting) return null;
+  const href = `/products/${handle}?variant=${starting.id.split('/').pop()}`;
+  return <>The <ShopProductLink handle={handle} href={href} prefetch={false}>{label}</ShopProductLink> starts at <MoneyAmount price={starting.price} />. </>;
+}
+
 async function SvjPrices() {
   const handle = 'gintani-aventador-svj-ultimae';
   const product = await getProduct(handle).catch(() => null);
@@ -47,6 +67,17 @@ async function SvjPrices() {
     </Fragment>
   ));
 }
+
+export const novitecWarrantyAndRoadUse = [
+  {
+    question: 'Will NOVITEC modifications affect my manufacturer’s warranty?',
+    answer: 'They can. Coverage depends on your warranty terms, the modification and the fault you’re claiming for. Before ordering, give your authorised dealer the NOVITEC part number and fitting plan. Ask them to confirm in writing which components or claims the change could affect.',
+  },
+  {
+    question: 'Are NOVITEC exhausts road legal in the UAE?',
+    answer: 'It depends on the exact system and vehicle. UAE traffic law prohibits driving a vehicle that makes excessive noise. Under Article 26 of Federal Decree-Law No. 14 of 2024, substantial changes to engine power require prior approval from the licensing authority, then inspection and approval before road use. Check your proposed setup with your emirate’s licensing authority before fitting it.',
+  },
+] as const;
 
 const questions = {
   'fi-exhaust': [
@@ -179,24 +210,36 @@ const questions = {
   ],
   novitec: [
     {
-      question: 'Which cars does NOVITEC support?',
-      answer: <>Explore NOVITEC for <Link href="/brands/novitec/ferrari">Ferrari</Link>, <Link href="/brands/novitec/lamborghini">Lamborghini</Link>, <Link href="/brands/novitec/mclaren">McLaren</Link> and <Link href="/brands/novitec/rolls-royce">Rolls-Royce</Link>. Available parts depend on the model, generation and body style. Choose your exact vehicle before ordering.</>,
+      question: 'What is NOVITEC and where is it from?',
+      answer: <><Link href="/news/novitec-at-luxury-performance">NOVITEC</Link> is a German tuning company. It develops model-specific upgrades, from valved exhausts and lowering springs to carbon fibre widebody conversions.</>,
     },
     {
-      question: 'How do I check whether a NOVITEC part fits my car?',
-      answer: 'Match the listing to your model, year and variant. Share your current wheels, suspension, bodywork or exhaust setup with us if it affects the part you’re considering.',
+      question: 'Where can I buy genuine NOVITEC parts in the UAE?',
+      answer: <>You can order genuine NOVITEC parts from Luxury Performance in Dubai. Choose your car in the <a href="#parts">catalogue</a> to see prices and stock status. For a special order, <a href="#upgrade-cta">ask our team</a> to confirm the supplier lead time before you buy.</>,
     },
     {
-      question: 'Can I buy a single part or plan a complete build?',
-      answer: <>You can order individual NOVITEC <Link href="/brands/novitec?upgrade=body-kits-and-aero#parts">carbon fibre and body kit components</Link>, <Link href="/brands/novitec?upgrade=performance-and-exhausts#parts">exhausts</Link>, <Link href="/brands/novitec?upgrade=wheels#parts">wheels</Link> or <Link href="/brands/novitec?upgrade=suspension#parts">suspension</Link>. For a complete build, our Dubai team can check component compatibility and discuss the fitting requirements. Parts and finishes vary by vehicle.</>,
+      question: 'How much does a NOVITEC exhaust cost?',
+      answer: <><Suspense fallback={null}>
+        <NovitecPartPrice handle="novitec-ferrari-12cilindri-f1-012-70" label="Ferrari 12Cilindri valved exhaust" />
+        <NovitecPartPrice handle="novitec-power-optimized-exhaust-system-with-flap-regulation-stainless-steel-heat-protected-revuelto" label="Lamborghini Revuelto valved exhaust" />
+      </Suspense>Prices depend on the car, finish and components you choose. Check the <a href="#parts">parts for your model</a> and ask for a separate fitting quote.</>,
     },
     {
-      question: 'Can you help with NOVITEC installation in Dubai?',
-      answer: 'Yes. Send us your vehicle details and the parts you have in mind. We’ll discuss the fitting requirements, installation options and timing.',
+      question: 'Which cars does NOVITEC make parts for?',
+      answer: <>Our catalogue covers <Link href="/brands/novitec/ferrari">Ferrari</Link>, <Link href="/brands/novitec/lamborghini">Lamborghini</Link>, <Link href="/brands/novitec/mclaren">McLaren</Link> and <Link href="/brands/novitec/rolls-royce">Rolls-Royce by SPOFEC</Link>. Select your model and version to check which parts fit your car.</>,
     },
     {
-      question: 'How do I check availability and lead times?',
-      answer: 'Check the product listing for its stock status. If a part is on special order or you need it by a specific date, ask us to confirm the current lead time before ordering.',
+      question: 'What is NOVITEC N-LARGO and how limited is it?',
+      answer: <>N-LARGO is NOVITEC’s limited-run widebody programme. Each model has its own production limit. For example, NOVITEC limited the Ferrari F8 Spider N-LARGO to 15 cars worldwide. Explore the <Link href="/news/novitec-ferrari-12cilindri-n-largo">12Cilindri N-LARGO</Link> to see how the wider carbon fibre bodywork changes the wheel fitment.</>,
+    },
+    ...novitecWarrantyAndRoadUse,
+    {
+      question: 'Can you install NOVITEC parts in Dubai?',
+      answer: <>We can help arrange installation in Dubai. <a href="#upgrade-cta">Send our team</a> your model, year, part number and details of any existing upgrades so we can check compatibility, fitting costs and timing.</>,
+    },
+    {
+      question: 'Do you ship NOVITEC parts across the GCC?',
+      answer: <>Yes. We deliver across the UAE and ship to Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. Share your delivery city and the parts you want for a shipping quote. For special orders, we’ll check supplier lead time as well as transit time.</>,
     },
   ],
   valvetronic: [

@@ -2,7 +2,6 @@ import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCatalog } from '@/lib/shop/storefront';
 import { novitecMake, novitecMakes } from '@/lib/shop/novitec-models';
 import { novitecMarqueContent } from '@/lib/novitec-marques';
 import { MarqueCatalogue } from '../marque-catalogue';
@@ -24,5 +23,5 @@ export default async function NovitecModelsForMake({ params }: Props) {
   const { make } = await params;
   const brand = novitecMake(make);
   if (!brand) notFound();
-  return <MarqueCatalogue make={brand.tag} catalog={await getCatalog()} />;
+  return <MarqueCatalogue make={brand.tag} />;
 }
