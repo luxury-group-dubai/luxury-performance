@@ -164,8 +164,8 @@
 .placeholder > div[data-catalogue] { display:block; background:none; border:none; box-shadow:none; padding:0; backdrop-filter:none; }
 /* Reserve the expanded height outside the sticky box so the next section
    pushes the compact finder up at its visible bottom edge. */
-:is([data-catalogue-brand="gintani"], [data-catalogue-brand="zacoe"]) .sticky { height:var(--vehicle-row-height, 72px); }
-[data-catalogue-brand="gintani"] .sticky + div { padding-top:26px; }
+:is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"], [data-catalogue-brand="zacoe"]) .sticky { height:var(--vehicle-row-height, 72px); }
+:is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"]) .sticky + div { padding-top:26px; }
 [data-catalogue-brand="zacoe"] .sticky + :is(section, div) { margin-top:26px; }
 @media(min-width:1051px) {
   /* Reserve the expanded height so compacting the bar doesn't pull the page upward. */
@@ -176,7 +176,7 @@
 @media(max-width:1050px) {
   /* Reserve the expanded height so switching to the pinned layout never shifts products. */
   .sticky { height:68px; pointer-events:none; }
-  [data-catalogue-brand="gintani"] .sticky + div { padding-top:24px; }
+  :is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"]) .sticky + div { padding-top:24px; }
   [data-catalogue-brand="zacoe"] .sticky + :is(section, div) { margin-top:24px; }
   .bar { box-shadow:0 -1px #111214; }
   .bar[data-building] { box-shadow:0 -1px #111214, 0 6px 16px #0002; }

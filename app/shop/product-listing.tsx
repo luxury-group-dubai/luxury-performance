@@ -131,7 +131,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     layoutAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     layoutAnchor.current = null;
   }, [singleColumn]);
-  const framedGrid = stockOnly || /^\/brands\/(novitec|gintani|capristo|zacoe)(?:\/|$)/.test(path);
+  const framedGrid = stockOnly || /^\/brands\/(novitec|gintani|capristo|valvetronic|zacoe)(?:\/|$)/.test(path);
   const from = path + (params.size ? '?' + params.toString() : '');
   const returnToBuilder = useRef<string | null>(null);
   const activeBuilder = useContext(ActiveBuilder);
@@ -415,10 +415,11 @@ export function ProductListing({ products, availability, programme, versions, ra
     return fitted;
   }
 
-  const selectedMake = isCapristo && vehicles[0] ? label(vehicles[0]) : undefined;
+  const contextualTitles = isCapristo || path === '/brands/valvetronic';
+  const selectedMake = contextualTitles && vehicles[0] ? label(vehicles[0]) : undefined;
   const selectedModel = selectedMake && fitments?.options.generation.find(option => option.slug === generations[0])?.name;
   function displayTitle(item: ListingProduct) {
-    if (!isCapristo) return item.cardTitle;
+    if (!contextualTitles) return item.cardTitle;
     const make = item.fittedModels?.length === 1 ? label(item.fittedModels[0]) : undefined;
     return capristoCardTitle(item.cardTitle, selectedMake, selectedModel, make);
   }

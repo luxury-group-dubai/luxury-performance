@@ -32,8 +32,8 @@ import gintaniExhaust from '@/public/images/partners/gintani/gintani-ferrari-pur
 import capristoLineup from '@/public/images/partners/capristo-exhaust-trio.webp';
 import lineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
 import mobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
-import { BrandFinder, MakeLink } from './finder';
-import { FinderSkeleton, PartsSkeleton, VehicleGridSkeleton } from '../catalogue-skeletons';
+import { MakeLink } from './finder';
+import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
 import picker from '@/app/shop/vehicle-filter-select.module.css';
 import landing from '@/app/vehicles/[make]/brand.module.css';
 import grid from '@/app/vehicles/[make]/model-finder.module.css';
@@ -49,10 +49,6 @@ const cardProfiles: Record<string, string | undefined> = {
   mclaren: vehicleModelProfile('mclaren', '570s'),
 };
 
-function usesStickyFinder(slug: MultiMakeBrand | 'fi-exhaust' | 'zacoe') {
-  return slug === 'capristo' || slug === 'gintani' || slug === 'zacoe';
-}
-
 const copy = {
   gintani: {
     name: 'Gintani',
@@ -64,25 +60,12 @@ const copy = {
   },
   valvetronic: {
     name: 'Valvetronic',
-    intro: 'Shop Valvetronic Designs valved exhaust systems for BMW, Porsche, Lamborghini, Ferrari and more. Compare sound clips and find the right fit for your car.',
+    intro: 'Hear Valvetronic Designs exhausts and compare prices for your car. We deliver across the UAE and GCC.',
   },
 };
 
 type Catalogue = ReturnType<typeof multiMakeCatalogue>;
 type Props = { data: Promise<Catalogue>; slug: MultiMakeBrand };
-
-async function Finder({ data, slug }: Props) {
-  const { makes } = await data;
-  if (!makes.length) return null;
-  return <BrandFinder slug={slug} makes={makes.map(({ key, name, models }) => ({ key, name, models }))
-    .sort((a, b) => a.name.localeCompare(b.name))} />;
-}
-
-async function Vehicles({ data, slug }: Props) {
-  const { makes } = await data;
-  if (!makes.length) return null;
-  return <VehicleGrid makes={makes} slug={slug} />;
-}
 
 export function VehicleGrid({ makes, slug }: {
   makes: { key: string; name: string; cover: { slug: string; profile?: string } }[];
@@ -118,9 +101,10 @@ async function Parts({ data, slug }: Props) {
   const cards = ordered.map(product => {
     const { title, reference } = searchCardCopy(product, references[product.id]);
     const card = slug === 'gintani' ? gintaniCard(product.handle, title) : undefined;
-    return { ...product, reference, cardTitle: title, ...card, fittedModels: catalogueMakes(product, slug) };
+    const cardTitle = slug === 'valvetronic' ? title.replace(/^Valvetronic\s+(?=Valved\b)/i, '') : title;
+    return { ...product, reference, cardTitle, ...card, fittedModels: catalogueMakes(product, slug) };
   });
-  return <ProductListing brand="makes" stickyFinder={usesStickyFinder(slug)} products={cards} fitments={fitments}
+  return <ProductListing brand="makes" stickyFinder products={cards} fitments={fitments}
     featuredMakes={featuredMakes}
     availability={statuses} programme={copy[slug].name} />;
 }
@@ -138,8 +122,7 @@ async function SystemBuilder({ data }: Pick<Props, 'data'>) {
     systems={[...ferrariSystems(products, groups), ...models]} /> : null;
 }
 
-async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
-  const { products } = await data;
+function Guide({ slug }: Pick<Props, 'slug'>) {
   if (slug === 'gintani') return <section className={shared.guide} aria-labelledby="gintani-guide">
     <div>
       <h2 id="gintani-guide">Gintani in the UAE &amp; GCC</h2>
@@ -169,9 +152,10 @@ async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
   const mobile = getImageProps({ src: mobileLineup, alt: '', sizes: '100vw', quality: 90 }).props;
   return <section className={shared.guide} aria-labelledby="valvetronic-guide">
     <div>
-      <h2 id="valvetronic-guide">Valvetronic Designs in Dubai</h2>
-      <p>{brand.detail}</p>
-      {products.length > 0 && <p>Tell us your model year, engine and existing exhaust setup. Our Dubai team can check which system fits and how the valves are controlled.</p>}
+      <h2 id="valvetronic-guide">Valvetronic in the UAE &amp; GCC</h2>
+      <p>Valvetronic Designs offers both switchable exhausts and fixed systems. In <a href="#hear-the-difference">Hear the Difference</a>, compare the BMW M5 valved sport exhaust with the Audi R8 True F1 system, then listen to the Ferrari 812 Superfast and Lamborghini Revuelto. Each recording links to the system fitted to that car.</p>
+      <p>To hear what the valves change on the same engine, compare the <Link href="/news/valvetronic-huracan-valved-exhaust">Huracán STO with its valves open and closed</Link>. If you drive long distances, ask about cabin noise at the speed you usually cruise. The pipes and catalysts already on your car can change what you hear inside.</p>
+      <p>Our Dubai team can check your model year, engine and current exhaust before you order. We can arrange fitting in Dubai and quote for delivery across the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain and Oman.</p>
       <Link href="/news/valvetronic-at-luxury-performance" className="action-secondary">
         About Valvetronic <ArrowUpRight size={17} aria-hidden />
       </Link>
@@ -186,10 +170,10 @@ async function Guide({ data, brand, slug }: Props & { brand: Partner }) {
 
 export function CatalogueHero({ slug, image, alt, heading, name, intro, children }: {
   slug: MultiMakeBrand | 'fi-exhaust' | 'zacoe'; image: string; alt: string; heading: string;
-  name: string; intro: string; children: React.ReactNode;
+  name: string; intro: string; children?: React.ReactNode;
 }) {
   return (<header className={landing.hero} data-catalogue-hero={slug}>
-    <div className={usesStickyFinder(slug) ? landing.heroVisual + ' ' + s.finderHero : landing.heroVisual}>
+    <div className={slug !== 'fi-exhaust' ? landing.heroVisual + ' ' + s.finderHero : landing.heroVisual}>
       <div className={landing.heroCar + ' ' + s.heroPhoto}>
         <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
       </div>
@@ -203,7 +187,7 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
           <BrandArtwork brand={slug} labelled={false} className={s.mark} variant="hero" sizes="(max-width:700px) 185px, 24vw" />
         </h1>
         <p>{intro}</p>
-        {!usesStickyFinder(slug) && <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>}
+        {slug === 'fi-exhaust' && <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>}
       </div>
     </div>
     {children && <div className={landing.heroPicker}>{children}</div>}
@@ -217,27 +201,19 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
   const hero = partnerHeroImages[slug]!;
   const { name, intro } = copy[slug];
   const heading = brand.seo?.heading ?? brand.name;
-  const stickyFinder = usesStickyFinder(slug);
   const CatalogueScope = slug === 'capristo' ? CapristoFinderProvider : Fragment;
   return <>
     <article id="top" className={landing.page}>
       <CatalogueHero slug={slug} name={name} heading={heading} intro={intro}
-        image={slug === 'capristo' ? '/images/partners/capristo-hero/f40-1672.webp' : hero.image} alt={hero.alt}>
-        {!stickyFinder && <Suspense fallback={<FinderSkeleton exhausts />}>
-          <Finder data={data} slug={slug} />
-        </Suspense>}
-      </CatalogueHero>
-      <div className={shop.page + ' ' + shared.catalogue} id={stickyFinder ? 'vehicles' : undefined}
-        data-catalogue-brand={slug} data-vehicle-finder={stickyFinder || undefined}>
-        {!stickyFinder && <Suspense fallback={<VehicleGridSkeleton />}>
-          <Vehicles data={data} slug={slug} />
-        </Suspense>}
+        image={slug === 'capristo' ? '/images/partners/capristo-hero/f40-1672.webp' : hero.image} alt={hero.alt} />
+      <div className={shop.page + ' ' + shared.catalogue + ' ' + s.catalogue} id="vehicles"
+        data-catalogue-brand={slug} data-vehicle-finder>
         <CatalogueScope>
           <Suspense fallback={<>
-            {stickyFinder && <div className={picker.placeholder}>
+            <div className={picker.placeholder}>
               <FinderSkeleton showButton={false} showCategory={slug === 'capristo'} />
-            </div>}
-            <PartsSkeleton programme={name} fullWidth={stickyFinder} />
+            </div>
+            <PartsSkeleton programme={name} fullWidth />
           </>}>
             <Parts data={data} slug={slug} />
           </Suspense>
@@ -256,7 +232,7 @@ export function MultiMakeCatalogue({ productsPromise, brand, slug }: {
       </>}
       {slug === 'gintani' && <Suspense fallback={null}><SvjFilm data={data} /></Suspense>}
       <UpgradeNews partner={brand} />
-      <Suspense fallback={null}><Guide data={data} slug={slug} brand={brand} /></Suspense>
+      <Guide slug={slug} />
       <PartnerFaq brand={slug} brandName={brand.name} quoteHref="#parts" />
     </div>
   </>;
