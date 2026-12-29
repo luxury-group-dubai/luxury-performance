@@ -11,7 +11,7 @@ const builds: Record<keyof typeof sources, [number, number, string]> = {
   'ghost-ii-series-ii': [7, 1, 'Look below the grille on the updated Ghost II. The SPOFEC front bumper for this version carries reference R6 111 51. Check that number before matching the front end to the side panels.'],
   'ghost-ii': [7, 2, 'The rear three-quarter view shows the small lip at the edge of the boot. Lower down, the bumper surrounds the exhaust outlets. Compare that area with your own car before choosing a rear bumper.'],
   'ghost-series-ii': [1, 3, 'The side view of this Ghost shows the gap between the tyres and the arches. Compare it with your car at its normal ride height before choosing a wheel set or suspension module.'],
-  'ghost-original': [4, 2, 'The silver Ghost shows how the rear wheel sits beneath the shoulder line. When choosing between SP2, SP3 and SP4 designs, check whether you need the individual wheels or a complete set with tyres.'],
+  'ghost-original': [4, 2, 'The silver Ghost shows how the rear wheel sits beneath the shoulder line. When choosing between SP2, SP3 and SP4 designs, compare the set prices with and without tyres.'],
   'phantom-series-ii': [1, 3, 'Against the red backdrop, the side view shows the line of the lower panels between the wheel arches. Check the wheelbase of your Phantom before ordering a side panel set.'],
   'phantom-original': [1, 2, 'The white Phantom makes the lower edges of the bumpers easy to compare. The slim spoiler at the back sits on the boot lid and can be ordered separately.'],
   wraith: [1, 4, 'The roof of the Wraith slopes down towards the rear wheel. Compare the front and rear arches from the side before deciding how far out you want the wheels to sit.'],

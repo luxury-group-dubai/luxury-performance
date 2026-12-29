@@ -169,7 +169,6 @@
   grid-template-columns: minmax(0, 50fr) minmax(0, 44fr);
   grid-template-rows: auto auto;
   column-gap: 6%;
-  /* Cover the gap between the fixed header and the global anchor offset. */
   padding: clamp(52px, 4vw, 66px) var(--gutter) 0;
 }
 @media (width > 760px) {
@@ -193,6 +192,8 @@
 }
 .detailPhoto img { object-fit: cover; object-position: 48% 53%; }
 .feature h2 {
+  /* The sticky catalogue resets the document’s scroll padding. */
+  scroll-margin-top: calc(var(--site-header-height) + 16px);
   max-width: 22ch;
   font-size: var(--brand-heading);
   letter-spacing: -.035em;

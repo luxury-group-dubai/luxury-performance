@@ -14,7 +14,8 @@ import { RelatedArticles } from '@/app/vehicles/[make]/related-articles';
 import { VersionCards } from '@/app/vehicles/[make]/version-cards';
 import { ActionLabel } from '@/components/action-label';
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronRight } from '@/components/icons';
-import { FaqSection } from '@/components/partners/partner-faq';
+import { FerrariFaq } from './faq';
+import { FerrariOverviewGuide, ferrariIntro } from './guide';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { MoreFromBrands } from '@/components/shop/more-from-brands';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
@@ -70,19 +71,11 @@ const getPage = cache(async (slug: string, version?: string) => {
         href: href(model, item.key), profile: novitecShopProfile(model, item.key)?.src },
     }] : [];
   });
-  const parts = versions.length ? [] : ferrariParts(catalog, model, body);
-  if (!versions.length && !parts.length) notFound();
-  const available = versions.length ? versions.flatMap(v => v.parts) : parts;
-  const categories = lxpCategories.filter(cat => available.some(part => lxpCategoryOf(part) === cat));
-  const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
-  const labels: Record<string, string> = {
-    'performance-and-exhausts': 'performance parts', 'body-kits-and-aero': 'aerodynamic upgrades',
-    wheels: 'wheels', suspension: 'suspension', interior: 'interior trim', accessories: 'accessories',
-  };
-  const range = list.format(categories.slice(0, 4).map(cat => labels[cat.slug] ?? cat.name));
-  const intro = versions.length
-    ? 'Explore NOVITEC upgrades for the Ferrari ' + family.name + ' in Dubai. Compare parts and fitment by version.'
-    : 'Shop NOVITEC ' + range + ' for the Ferrari ' + name + ' in Dubai.';
+  const parts = versions.length
+    ? [...new Map(versions.flatMap(v => v.parts).map(part => [part.id, part])).values()]
+    : ferrariParts(catalog, model, body);
+  if (!parts.length) notFound();
+  const intro = ferrariIntro(model, body);
   const displayBody = body ?? versions.find(v => buildPhotos(model, v.body))?.body;
   const build = buildPhotos(model, displayBody);
   const hero = build?.hero ?? (body === 'speciale_a' ? '/images/novitec-ferrari/296-speciale-a-h.webp'
@@ -98,7 +91,7 @@ export async function ferrariMetadata({ params, searchParams }: Props): Promise<
   const query = await searchParams;
   const { filtered, suffix, titleSuffix } = catalogueMetadata(query);
   return withSharing({
-    title: 'NOVITEC Ferrari ' + name + ' Parts & Upgrades in Dubai' + titleSuffix,
+    title: 'NOVITEC Ferrari ' + name + ' Parts | UAE & GCC' + titleSuffix,
     description: intro,
     alternates: { canonical: href(model, body) + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
@@ -140,8 +133,7 @@ function Hero({ page }: { page: PageData }) {
 }
 
 function Overview({ page }: { page: PageData }) {
-  const { versions, family, model } = page;
-  const parts = [...new Map(versions.flatMap(v => v.parts).map(part => [part.id, part])).values()];
+  const { versions, family, model, parts } = page;
   const catalogue = <NovitecParts products={parts} marque="Ferrari" model={model} name={page.name} />;
   if (supportsSystem({ marque: 'Ferrari', model })) return catalogue;
   return <>
@@ -171,6 +163,22 @@ function partPicks(parts: CatalogProduct[]) {
   }
   return picks;
 }
+
+const fitmentChecks: Record<string, string> = {
+  '296': 'a photo of the centre outlet and your preferred tailpipe finish',
+  '458': 'a rear view showing the exhaust outlets and details of any changes to the bumper',
+  '488': 'your exact 488 version and the front and rear tyre sizes',
+  '812': 'your 812’s model year and whether it has a petrol particulate filter',
+  sf90: 'a daylight photo of the diffuser so we can match the carbon finish',
+  f8: 'photos of the rear bumper and any carbon pieces already fitted',
+  f12: 'your current ride height and details of any front lift system',
+  roma: 'a photo of the rear valance and details of your current exhaust',
+  purosangue: 'your model year and whether the car has ESTESO arches',
+  gtc4_lusso: 'your engine specification and details of any existing exhaust changes',
+  amalfi: 'your wheel sizes and details of the front lift equipment',
+  daytona_sp3: 'your preferred wheel finish and the tyre sizes on both axles',
+  '849_testarossa': 'your preferred tailpipe finish and rear exhaust reference',
+};
 
 function BuildGuide({ products }: { products: { handle: string; cardTitle: string }[] }) {
   function link(pattern: RegExp, label: string) {
@@ -226,10 +234,11 @@ async function Catalogue({ page }: { page: PageData }) {
       </div>}
     </div>
     <section className={s.feature} aria-labelledby="version-guide">
-      <h2 id="version-guide">NOVITEC {name} in Dubai</h2>
+      <h2 id="version-guide">NOVITEC Ferrari {name} in the UAE &amp; GCC</h2>
       <div className={s.notes}>
         {build && <p>{build.lead}</p>}
         <BuildGuide products={products} />
+        <p>For fitting in Dubai or delivery across the GCC, <a href="#upgrade-cta">send our team</a> {fitmentChecks[model]}.</p>
       </div>
       {detail ? <VersionGallery photos={photos} name={'NOVITEC Ferrari ' + name} detail={detail}
         productNames={build ? undefined : picks.map(p => p.title)} portraitPhotos={build?.portraits} detailAlt={build ? 'NOVITEC Ferrari ' + name + ' detail' : picks[0].title}>
@@ -242,23 +251,13 @@ async function Catalogue({ page }: { page: PageData }) {
 export async function FerrariPage({ params }: Props) {
   const route = await params;
   const page = await getPage(route.model, route.body);
-  const { name, family, versions } = page;
-  const shared = versions.length > 0 && Object.hasOwn(ferrariSystems, page.model);
-  const questions = [
-    { question: family.question, answer: shared ? <>{family.fitment} Browse parts for the {versions.map(({ option }, index) =>
-      <span key={option.href}>{index > 0 && ' or '}<Link href={option.href} prefetch={false}>{option.name}</Link></span>)}.</> : family.fitment },
-    { question: 'Can I order individual parts for my ' + name + '?',
-      answer: 'Yes. Each listing shows the parts supplied. For a package, send us the references together so we can check for missing hardware or overlapping components.' },
-    { question: 'How do I check availability in Dubai?',
-      answer: 'Share the part number and finish with our Al Quoz team. We’ll confirm local stock or check the lead time with NOVITEC before you order.' },
-    { question: 'Can you arrange installation in the UAE?',
-      answer: 'Yes. Tell us your model year, factory options and any modifications already fitted. We can check the parts and discuss installation with our UAE partners.' },
-  ];
+  const { name, model, versions, parts, body } = page;
   return <article className={landing.page + ' ' + s.version}>
     <Hero page={page} />
     {versions.length ? <Overview page={page} /> : <Catalogue page={page} />}
     <RelatedArticles articles={articles} makeName="Ferrari" archiveActionClassName={s.textAction} />
+    {versions.length > 0 && <FerrariOverviewGuide model={model} name={name} bodies={versions.map(v => v.body)} />}
     <MoreFromBrands dark className={s.more} supplier="novitec" makes={[{ key: 'ferrari', name: 'Ferrari' }]} />
-    <FaqSection entries={questions} group="novitec-ferrari-faq" headingId="brand-faq" quoteHref="#parts" enquirySubject={'NOVITEC Ferrari ' + name} />
+    <FerrariFaq model={model} name={name} body={body} parts={parts} />
   </article>;
 }

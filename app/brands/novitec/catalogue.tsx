@@ -4,8 +4,8 @@ import multi from '../multi-make/catalogue.module.css';
 import partner from '../partners.module.css';
 import picker from '@/app/shop/vehicle-filter-select.module.css';
 import lineup from '@/public/images/partners/novitec-296-speciale-revuelto-ghost-ii.webp';
-import { Suspense } from 'react';
-import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
+import { Suspense, type ReactNode } from 'react';
+import { PartsSkeleton } from '../catalogue-skeletons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { IntentLink } from '@/components/intent-link';
@@ -32,24 +32,49 @@ const covers = {
 
 type Range = { products: CatalogProduct[]; marque?: string; model?: string; body?: string; name?: string };
 
+function CatalogueFrame({ children }: { children: ReactNode }) {
+  return <div className={shop.page + ' ' + s.catalogue} data-catalogue-brand="novitec" data-vehicle-finder="">
+    {children}
+  </div>;
+}
+
+// Both catalogue fetches and the later availability check use the same grid.
+export function NovitecLoading({ marque }: { marque?: string }) {
+  return <CatalogueFrame><PartsLoading marque={marque} /></CatalogueFrame>;
+}
+
 export function NovitecParts(props: Range) {
   const { marque, model, body } = props;
   const programme = ['NOVITEC', marque, props.name].filter(Boolean).join(' ');
   const hasSystem = supportsSystem({ marque, model, body });
-  return <div className={shop.page + ' ' + s.catalogue} data-catalogue-brand="novitec" data-vehicle-finder="">
-    <Suspense fallback={<PartsLoading programme={programme} />}>
+  return <CatalogueFrame>
+    <Suspense fallback={<PartsLoading marque={marque} name={props.name} />}>
       <Cards {...props} programme={programme} hasSystem={hasSystem} />
     </Suspense>
     {hasSystem && <div className={partner.page + ' ' + multi.editorial} data-partner="novitec">
       <Suspense fallback={null}><System marque={marque} model={model} body={body} products={props.products} /></Suspense>
     </div>}
-  </div>;
+  </CatalogueFrame>;
 }
 
-function PartsLoading({ programme }: { programme: string }) {
+function PartsLoading({ marque, name }: Pick<Range, 'marque' | 'name'>) {
+  const labels = [marque, name].filter((value): value is string => !!value);
   return <>
-    <div className={picker.placeholder}><FinderSkeleton showButton={false} showCategory /></div>
-    <PartsSkeleton programme={programme} fullWidth />
+    <div className={picker.sticky} aria-hidden="true">
+      <div className={picker.bar}>
+        <div className={picker.fields}>
+          {['Make', 'Model', 'Version', 'Category'].map(label => <div key={label} className={picker.field}>
+            <span>{label}</span>
+            <div className={picker.trigger}><span><i className={s.loadingValue} /></span></div>
+          </div>)}
+        </div>
+        <div className={picker.mobileTools}><div className={picker.summary}><i className={s.loadingValue} /></div></div>
+      </div>
+    </div>
+    <div className={picker.productTools + ' ' + s.loadingTools} aria-hidden="true">
+      <i /><i /><span><i /><i /></span>
+    </div>
+    <PartsSkeleton programme={['NOVITEC', ...labels].join(' ')} fullWidth vehicleLabels={labels} />
   </>;
 }
 
@@ -97,7 +122,7 @@ export function NovitecCatalogue({ productsPromise }: Props) {
         </div>
       </div>
     </header>
-    <Suspense fallback={<PartsLoading programme="NOVITEC" />}>
+    <Suspense fallback={<NovitecLoading />}>
       <Parts productsPromise={productsPromise} />
     </Suspense>
     <div className={shop.page + ' ' + s.browse}>
@@ -120,9 +145,10 @@ export function NovitecCatalogue({ productsPromise }: Props) {
 export function NovitecGuide() {
   return <section className={s.guide} id="discover" aria-labelledby="novitec-intro-title">
     <div>
-      <h2 id="novitec-intro-title">NOVITEC in Dubai</h2>
-      <p>NOVITEC develops carbon fibre aerodynamics, forged wheels and performance exhausts for <Link href="/vehicles/ferrari">Ferrari</Link>, <Link href="/vehicles/lamborghini">Lamborghini</Link> and <Link href="/vehicles/mclaren">McLaren</Link>. Its <Link href="/vehicles/rolls-royce">Rolls-Royce</Link> range carries the SPOFEC name.</p>
-      <p>At Luxury Performance in Dubai, we help you choose parts for your exact model and check how they work together, from a single exhaust upgrade to a complete widebody build.</p>
+      <h2 id="novitec-intro-title">NOVITEC in the UAE &amp; GCC</h2>
+      <p>NOVITEC develops performance exhausts, carbon fibre body kits, forged wheels and suspension for <Link href="/brands/novitec/ferrari">Ferrari</Link>, <Link href="/brands/novitec/lamborghini">Lamborghini</Link> and <Link href="/brands/novitec/mclaren">McLaren</Link>. Its <Link href="/brands/novitec/rolls-royce">Rolls-Royce</Link> upgrades carry the SPOFEC name.</p>
+      <p>You can start with a single part or plan a complete exhaust system. On the <Link href="/brands/novitec/ferrari/12cilindri/coupe#build-your-system">Ferrari 12Cilindri Coupé</Link>, for example, you can keep the factory tailpipes or choose NOVITEC tips and see how each choice changes the total.</p>
+      <p>Our Dubai team checks fitment against your model, year and existing modifications. We can arrange installation in Dubai or delivery across the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain and Oman.</p>
       <Link href="/news/novitec-at-luxury-performance" className="action-secondary">About NOVITEC <ArrowUpRight size={17} aria-hidden /></Link>
     </div>
     <Image src={lineup} alt="NOVITEC Ferrari 296 Speciale, Lamborghini Revuelto and SPOFEC Rolls-Royce Ghost II"

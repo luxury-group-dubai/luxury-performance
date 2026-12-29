@@ -1,3 +1,4 @@
+import { ferrariIntro } from '../../guide';
 import { withSharing } from '@/lib/share-metadata';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
 import type { Metadata } from 'next';
@@ -40,14 +41,14 @@ const versions = {
     story: 'novitec-ferrari-12cilindri',
     detail: '/images/novitec-stories/12cilindri-original-4.jpg',
     detailAlt: 'Front wheel, sculpted wing and carbon side skirt of the silver NOVITEC Ferrari 12Cilindri Coupé',
-    copy: 'Explore the NOVITEC 12Cilindri Coupé in detail, from its carbon rear spoiler to forged wheels, sport springs and valved exhausts.',
+    copy: ferrariIntro('12cilindri', 'coupe'),
   },
   spider: {
     name: 'Spider',
     story: 'novitec-ferrari-12cilindri-spider',
     detail: '/images/novitec-stories/12cilindri-spider-gallery-4.jpg',
     detailAlt: 'Exposed carbon across the nose of the NOVITEC Ferrari 12Cilindri Spider',
-    copy: 'See the open-top 12Cilindri on NOVITEC forged wheels and shop exhaust systems, suspension and carbon fibre parts for the Spider.',
+    copy: ferrariIntro('12cilindri', 'spider'),
   },
 };
 
@@ -70,7 +71,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const query = await searchParams;
   const { filtered, suffix, titleSuffix } = catalogueMetadata(query);
   return withSharing({
-    title: 'NOVITEC Ferrari 12Cilindri ' + version.name + ' Parts Dubai' + titleSuffix,
+    title: 'NOVITEC Ferrari 12Cilindri ' + version.name + ' Parts | UAE & GCC' + titleSuffix,
     description: version.copy,
     alternates: { canonical: href(body) + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },

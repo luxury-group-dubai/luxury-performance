@@ -49,6 +49,7 @@
 }
 
 .guide {
+  scroll-margin-top: var(--site-header-height);
   display: grid;
   grid-template-columns: 1fr 1.1fr;
   align-items: center;
@@ -61,6 +62,13 @@
 .guide p a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .guide div > a { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 12px; }
 .guide img { width: 100%; height: auto; max-height: 320px; object-fit: contain; }
+.guide .marquePhoto {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  object-fit: cover;
+  border-radius: var(--brand-card-radius);
+  corner-shape: squircle;
+}
 @media (max-width: 700px) {
   .guide { grid-template-columns: 1fr; gap: 24px; padding-bottom: 0; }
   .guide p { font-size: 13px; }
@@ -70,26 +78,9 @@
   padding-block: clamp(10px, 1.4vw, 24px) 0;
   scroll-margin-top: var(--site-header-height);
 }
-.featuredLinks { display: grid; gap: 8px; }
-.featuredLinks a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  border-radius: 18px;
-  corner-shape: squircle;
-  background: #ffffff0b;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
-}
-.featuredLinks svg { flex: none; }
-.featuredLinks a:is(:hover, :focus-visible) { background: #ffffff16; }
 @media (max-width: 700px) {
   .marqueCopy h1 { text-wrap: balance; }
   .marqueCopy p { margin-top: 8px; }
-  .featuredLinks a { font-size: 13px; padding: 14px 16px; }
 }
 
 .systemIntro {
@@ -119,3 +110,18 @@
   .systemIntro[id] { display: grid; align-items: center; min-height: clamp(300px, 25vw, 510px); }
   .systemIntro[id] > img { width: 72% !important; left: auto !important; object-position: center 55%; mask-image: linear-gradient(90deg,transparent,black 35%); }
 }
+
+.marqueTitle { text-wrap: balance; }
+.marqueTitle span { white-space: nowrap; }
+.loadingValue, .loadingTools i {
+  display: block;
+  height: 10px;
+  width: min(95px, 65%);
+  background: #ffffff26;
+  border-radius: 8px;
+}
+.loadingTools { gap: 24px; }
+.loadingTools > i { width: 78px; }
+.loadingTools > i + i { width: 56px; }
+.loadingTools span { display: flex; justify-content: flex-end; gap: 16px; }
+.loadingTools span i { width: 16px; height: 16px; border-radius: 4px; }

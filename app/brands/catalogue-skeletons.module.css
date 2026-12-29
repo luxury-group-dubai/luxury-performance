@@ -44,3 +44,19 @@
   }
 }
 @keyframes pulse { to { opacity: .5; } }
+
+.count, .sort, .chip { background: #e5e7ea; border-radius: 999px; }
+.count { display: inline-block; width: 2.4em; height: .8em; }
+.sort { width: 106px; height: 14px; }
+.chip { font-size: 12px; line-height: 36px; padding-inline: 22px; color: transparent; }
+@media (max-width: 1050px) {
+  .sort { display: none; }
+}
+
+/* Match the price row on NOVITEC cards, which have no reference line. */
+[data-catalogue-brand="novitec"] .card span:last-child {
+  margin-top: calc(var(--action-size) - 18px);
+}
+@media (max-width: 700px) {
+  [data-catalogue-brand="novitec"] .card span:last-child { margin-top: 10px; }
+}

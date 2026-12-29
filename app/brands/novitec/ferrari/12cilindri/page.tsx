@@ -6,7 +6,8 @@ import { IntentLink } from '@/components/intent-link';
 import { RelatedArticles } from '@/app/vehicles/[make]/related-articles';
 import { ChevronRight } from '@/components/icons';
 import { AllocationBanner } from '@/components/nlargo/allocation-banner';
-import { FaqSection } from '@/components/partners/partner-faq';
+import { FerrariFaq } from '../faq';
+import { FerrariOverviewGuide, ferrariIntro } from '../guide';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { newsArticles } from '@/lib/news';
 import { supplierVehicleHref } from '@/lib/shop/routes';
@@ -18,8 +19,8 @@ import s from './overview.module.css';
 import multi from '../../../multi-make/catalogue.module.css';
 
 export const metadata: Metadata = withSharing({
-  title: 'NOVITEC Ferrari 12Cilindri Parts & Upgrades in Dubai',
-  description: 'Compare NOVITEC exhausts, forged wheels, suspension and carbon fibre parts for the Ferrari 12Cilindri Coupé and Spider in Dubai. Explore the N-LARGO build.',
+  title: 'NOVITEC Ferrari 12Cilindri Parts | UAE & GCC',
+  description: ferrariIntro('12cilindri'),
   alternates: { canonical: supplierVehicleHref('novitec', 'ferrari', '12cilindri') },
   robots: { index: process.env.SHOP_SEO_LIVE === 'true', follow: true },
 });
@@ -27,33 +28,11 @@ export const metadata: Metadata = withSharing({
 const articles = ['novitec-ferrari-12cilindri', 'novitec-ferrari-12cilindri-spider']
   .flatMap(slug => newsArticles.filter(article => article.slug === slug));
 
-const questions = [
-  {
-    question: 'Which NOVITEC parts fit both versions of the 12Cilindri?',
-    answer: <>The sport springs and several exhaust systems fit both the <IntentLink href={supplierVehicleHref('novitec', 'ferrari', '12cilindri', 'coupe')}>12Cilindri Coupé</IntentLink> and <IntentLink href={supplierVehicleHref('novitec', 'ferrari', '12cilindri', 'spider')}>12Cilindri Spider</IntentLink>. Bodywork can differ. For example, NOVITEC lists the F6 012 25 carbon rear spoiler for the Coupé only.</>,
-  },
-  {
-    question: 'Can I keep the factory exhaust tips?',
-    answer: 'Yes. The F1 012 70 system uses the original Ferrari tips. If you prefer NOVITEC tips, look for the F1 012 11 system and check which tips to order with it.',
-  },
-  {
-    question: 'Does a front camera affect which spoiler I need?',
-    answer: 'Yes. The F6 012 21 front lip has an opening for the camera. For a car without a front camera, choose F6 012 31. Our team can check a photo of the front bumper if you’re unsure.',
-  },
-  {
-    question: 'Do I need an N-LARGO conversion to order individual parts?',
-    answer: 'No. The Coupé and Spider catalogues cover upgrades for the standard body. The N-LARGO is a separate widebody project with its own wheels and bodywork.',
-  },
-  {
-    question: 'Can you arrange installation in Dubai?',
-    answer: 'Yes. Send our Al Quoz team your model year, body style and the parts you have in mind. We’ll check compatibility and confirm fitting options with our UAE installation partners.',
-  },
-];
-
 export default async function Novitec12CilindriOverview() {
   const catalog = (await getCatalog()).filter(product => supplierOf(product) === 'novitec');
-  const versions = ['coupe', 'spider'].flatMap(body => ferrariParts(catalog, '12cilindri', body));
-  const parts = [...new Map(versions.map(part => [part.id, part])).values()];
+  const versions = ['coupe', 'spider'].map(body => ({ body, parts: ferrariParts(catalog, '12cilindri', body) }))
+    .filter(version => version.parts.length);
+  const parts = [...new Map(versions.flatMap(v => v.parts).map(part => [part.id, part])).values()];
 
   return <article className={landing.page}>
     <header className={landing.heroVisual + ' ' + s.hero + ' ' + multi.finderSurface}>
@@ -76,13 +55,13 @@ export default async function Novitec12CilindriOverview() {
           </div>
           <h1>NOVITEC Ferrari<br />12Cilindri</h1>
         </div>
-        <p>Explore NOVITEC exhausts, carbon fibre parts, forged wheels and suspension for the 12Cilindri Coupé and Spider in Dubai.</p>
+        <p>{ferrariIntro('12cilindri')}</p>
       </div>
     </header>
     <NovitecParts products={parts} marque="Ferrari" model="12cilindri" name="12Cilindri" />
     <AllocationBanner compact view="rear" />
     <RelatedArticles articles={articles} makeName="Ferrari" />
-    <FaqSection entries={questions} group="novitec-12cilindri-faq" headingId="brand-faq"
-      quoteHref="#parts" enquirySubject="NOVITEC Ferrari 12Cilindri" />
+    <FerrariOverviewGuide model="12cilindri" name="12Cilindri" bodies={versions.map(v => v.body)} />
+    <FerrariFaq model="12cilindri" name="12Cilindri" parts={parts} />
   </article>;
 }
