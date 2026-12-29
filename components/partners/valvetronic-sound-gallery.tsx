@@ -8,7 +8,7 @@ import rail from '@/components/home/home-rail.module.css';
 import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { ChevronRight, Play } from '@/components/icons';
-import { useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import styles from './valvetronic-sound-gallery.module.css';
 
@@ -58,6 +58,14 @@ const clips = [
 ];
 
 export function ValvetronicSoundGallery() {
+  return (
+    <Suspense fallback={<SoundRail recordings={clips} />}>
+      <VehicleSoundRail />
+    </Suspense>
+  );
+}
+
+function VehicleSoundRail() {
   const params = useSearchParams();
   const make = params.get('make');
   const model = params.get('model');
