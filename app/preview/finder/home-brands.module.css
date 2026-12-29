@@ -77,7 +77,13 @@
   }
 }
 
-/* Supplier studio renders use a light backdrop rather than transparent cutouts. */
-.card[data-brand="zacoe"] .product { inset: 16% 4% 12%; filter: none; mix-blend-mode: multiply; }
-.card[data-brand="zacoe"] .detail { object-fit: contain; background: #f5f5f5; }
+/* Keep each silhouette aligned with its contained image as the card changes size. */
+.card[data-brand="zacoe"] .product { inset: 16% 4% 12%; filter: none; }
+.card[data-brand="zacoe"] .product img {
+  mask: url('/images/home/zacoe-masks/revuelto-widebody-front.webp') center / contain no-repeat;
+}
+.card[data-brand="zacoe"] .detail {
+  object-fit: contain;
+  mask: url('/images/home/zacoe-masks/revuelto-widebody-rear.webp') center / contain no-repeat;
+}
 .card[data-brand="zacoe"] .logo { filter: url('#home-brand-logo-on-paper'); }
