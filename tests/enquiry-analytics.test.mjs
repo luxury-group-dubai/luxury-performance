@@ -6,12 +6,12 @@ import ts from 'typescript';
 const calls = [];
 let failVercel = false;
 function loadModule(name, requireModule) {
-  const module = { exports: {} };
+  const testModule = { exports: {} };
   const code = ts.transpileModule(readFileSync(new URL(`../lib/${name}.ts`, import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  new Function('require', 'module', 'exports', code)(requireModule, module, module.exports);
-  return module.exports;
+  new Function('require', 'module', 'exports', code)(requireModule, testModule, testModule.exports);
+  return testModule.exports;
 }
 const consent = loadModule('analytics-consent');
 const { contactChannel, enquirySource, analyticsUrl, trackEnquiryEvent } = loadModule('enquiry-analytics', name => {
@@ -27,11 +27,21 @@ test('recognizes contact links without accepting lookalike WhatsApp hosts', () =
   assert.equal(contactChannel('https://wa.me/971565155886?text=private'), 'whatsapp');
   assert.equal(contactChannel('https://api.whatsapp.com/send?phone=123'), 'whatsapp');
   assert.equal(contactChannel('tel:+971565155886'), 'phone');
+  assert.equal(contactChannel('mailto:info@luxuryperformance.com?subject=private'), 'email');
   for (const href of ['https://wa.me.evil.test', 'https://example.com/?next=https://wa.me', 'javascript:alert(1)', '/contact', 'bad']) {
     assert.equal(contactChannel(href), undefined);
   }
   assert.equal(enquirySource('luper_reply'), 'luper_reply');
   assert.equal(enquirySource('customer private text'), undefined);
+});
+
+test('Google analytics runs only on the two production storefront hosts', () => {
+  for (const host of ['luxuryperformance.com', 'www.luxuryperformance.com']) {
+    assert.equal(consent.isLiveAnalyticsHost(host), true);
+  }
+  for (const host of ['localhost', 'preview.vercel.app', 'lxpforged.com', 'checkout.luxuryperformance.com', 'luxuryperformance.com.example.org']) {
+    assert.equal(consent.isLiveAnalyticsHost(host), false);
+  }
 });
 
 test('removes prefilled enquiry details from analytics URLs', () => {

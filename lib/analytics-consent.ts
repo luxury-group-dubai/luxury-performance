@@ -1,6 +1,10 @@
 export const consentStorageKey = 'lxp:analytics-consent:v1';
 export type AnalyticsConsent = 'accepted' | 'rejected';
 
+export function isLiveAnalyticsHost(hostname: string) {
+  return hostname === 'luxuryperformance.com' || hostname === 'www.luxuryperformance.com';
+}
+
 let memoryChoice: AnalyticsConsent | null = null;
 
 export function readAnalyticsConsent(): AnalyticsConsent | null {
