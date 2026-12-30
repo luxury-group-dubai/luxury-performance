@@ -15,6 +15,14 @@ export function vehicleManufacturers(models: VehicleChoices) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Only the model catalogue needs the detailed version and supplier data.
+export function vehicleDirectory(choices: VehicleChoices) {
+  const makes = vehicleManufacturers(choices).map(({ key, name }) => ({ slug: key, name }));
+  const models = Object.fromEntries(makes.map(({ slug: make }) =>
+    [make, choices[make].map(({ slug, name }) => ({ slug, name }))]));
+  return { makes, models };
+}
+
 export function vehicleStepHref(make: string, model?: string, body?: string, upgrade?: string) {
   return vehicleBrowseHref(make, model, body, upgrade);
 }

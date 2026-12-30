@@ -193,12 +193,14 @@ test('NOVITEC Ferrari catalogue headers have current cutouts for the available v
   for (const [model, body] of selections) {
     const profile = novitecShopProfile(model, body);
     assert.ok(profile?.separateShadow, [model, body].filter(Boolean).join('/'));
-    assert.match(profile.src, /-profile-v3\.webp$/);
+    if (model === '812' && ['competizione', 'competizione_a'].includes(body)) {
+      assert.equal(profile.src, '/images/brand-models/ferrari/812-' + body.replaceAll('_', '-') + '.webp');
+    } else assert.match(profile.src, /-profile-v3\.webp$/);
     assert.ok(existsSync(resolve(root, 'public', '.' + profile.src)), profile.src);
     assert.ok(novitecPlaceholders[profile.src], profile.src);
     profiles.add(profile.src);
   }
-  assert.equal(profiles.size, 29);
+  assert.equal(profiles.size, 31);
 });
 
 test('NOVITEC Rolls-Royce groups matching catalogue variants and uses distinct header cutouts', () => {
@@ -327,7 +329,8 @@ test('NOVITEC shop groups mixed models without changing other supplier tabs or c
 test('legacy 812 links select the family and correct variant, including exclusive fitment', () => {
   const filters = normalizeNovitecFilters({ brand: 'novitec', make: 'ferrari', model: '812_gts', category: 'Aerodynamics' });
   assert.deepEqual(filters, { brand: 'novitec', make: 'ferrari', model: '812', body: 'gts', category: 'Aerodynamics' });
-  assert.deepEqual(novitecFilterVariants(filters).map(v => v.name), ['812 GTS', '812 Superfast']);
+  assert.deepEqual(novitecFilterVariants(filters).map(v => v.name),
+    ['812 GTS', '812 Superfast', '812 Competizione', '812 Competizione A']);
   const shared = { ...programmePart('F6 812 01', 'Aerodynamics'), title: 'Front spoiler for 812 Superfast and GTS', tags: ['car_ferrari', 'model_812_superfast', 'model_812_gts'] };
   const coupe = { ...shared, title: 'Rear spoiler for 812 Superfast' };
   const spider = { ...shared, title: 'Rear spoiler for 812 GTS' };

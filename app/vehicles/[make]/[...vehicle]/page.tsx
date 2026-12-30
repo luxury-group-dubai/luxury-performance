@@ -6,9 +6,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { prepareBrandCatalogue } from '@/app/preview/shop/brand-catalogue';
 import { buildVehicleChoices } from '@/app/preview/shop/vehicle-data';
 import { vehicleModelKey } from '@/app/preview/shop/vehicle-navigation';
-import { VehicleHero } from '@/app/shop/ferrari-hero';
 import { huracanApplications } from '@/app/shop/huracan-applications';
-import { ProductListing } from '@/app/shop/product-listing';
 import { needs992Confirmation, needsCayenneConfirmation, porscheFitments } from '@/lib/shop/porsche-fitments';
 import { modelCatalogue } from '@/lib/shop/model-catalogue';
 import landing from '../brand.module.css';
@@ -16,8 +14,6 @@ import { versionListings } from '../model-finder';
 import { VehicleUpgradeBrands } from '../upgrade-brand-cards';
 import { ModelSupport } from './model-support';
 import { TwelveCilindriSupport } from './twelve-cilindri';
-import shop from '@/app/preview/novitec-shop/preview.module.css';
-import styles from '@/app/shop/vehicle-results.module.css';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
 import { VehicleResults } from '@/app/shop/vehicle-results';
 import { CatalogueSupport } from './catalogue-support';
@@ -136,14 +132,13 @@ export default async function VehiclePage(props: Props) {
     return { ...product, cardTitle: title, reference: reference ?? references[product.id], versions, fitment };
   });
   const vehicle = { make, makeName, model, family: family.name, name: family.name, intro };
-  return <article className={shop.page + ' ' + landing.page}>
-    <header className={styles.hero}>
-      <VehicleHero vehicle={vehicle} profile={family.profile} />
-    </header>
-    <ProductListing huracan={applications} key={canonical} products={cards} availability={statuses} programme={makeName + ' ' + family.name}
-      versions={versions.map(({ slug, name }) => ({ slug, name }))} />
-    <VehicleUpgradeBrands make={make} model={model} name={family.name} products={modelParts} />
-    {overview ? <TwelveCilindriSupport />
-      : <ModelSupport make={make} makeName={makeName} family={family} products={modelParts} versions={listings} />}
-  </article>;
+  return <VehicleResults key={canonical} models={choices} vehicle={vehicle} profile={family.profile}
+    products={cards} availability={statuses} huracan={applications}
+    versions={versions.map(({ slug, name }) => ({ slug, name }))}>
+    <div className={landing.page}>
+      <VehicleUpgradeBrands make={make} model={model} name={family.name} products={modelParts} />
+      {overview ? <TwelveCilindriSupport />
+        : <ModelSupport make={make} makeName={makeName} family={family} products={modelParts} versions={listings} />}
+    </div>
+  </VehicleResults>;
 }

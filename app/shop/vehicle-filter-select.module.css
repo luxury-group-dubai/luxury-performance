@@ -73,6 +73,14 @@
 .dropdown .list { scrollbar-color:#a2a5a9 transparent; }
 .sheet .list { scrollbar-color:#ffffff66 transparent; }
 .list p { margin:10px 0; font-size:12px; opacity:.7; }
+.nested { display:flex; align-items:center; gap:2px; }
+.nested > :first-child { flex:1; min-width:0; }
+.nested > button:last-child {
+  display:grid; place-items:center; flex:none; width:36px; height:36px;
+  padding:0; background:none; color:inherit; border:0; border-radius:9px;
+}
+.sheet .nested > button:last-child { width:44px; height:44px; }
+.dropdown .nested > button:last-child:hover { background:#f2f3f4; }
 .list strong { margin:12px 0 4px; opacity:.65; }
 .field .list .row {
   display:flex; width:100%; align-items:center; gap:10px; padding:6px 9px;
@@ -164,9 +172,9 @@
 .placeholder > div[data-catalogue] { display:block; background:none; border:none; box-shadow:none; padding:0; backdrop-filter:none; }
 /* Reserve the expanded height outside the sticky box so the next section
    pushes the compact finder up at its visible bottom edge. */
-:is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"], [data-catalogue-brand="zacoe"]) .sticky { height:var(--vehicle-row-height, 72px); }
+:is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"], [data-catalogue-brand="zacoe"], [data-make-page]) .sticky { height:var(--vehicle-row-height, 72px); }
 :is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"]) .sticky + div { padding-top:26px; }
-[data-catalogue-brand="zacoe"] .sticky + :is(section, div) { margin-top:26px; }
+:is([data-catalogue-brand="zacoe"], [data-make-page]) .sticky + :is(section, div) { margin-top:26px; }
 @media(min-width:1051px) {
   /* Reserve the expanded height so compacting the bar doesn't pull the page upward. */
   .sticky { height:98px; pointer-events:none; }
@@ -177,7 +185,7 @@
   /* Reserve the expanded height so switching to the pinned layout never shifts products. */
   .sticky { height:68px; pointer-events:none; }
   :is([data-catalogue-brand="gintani"], [data-catalogue-brand="valvetronic"]) .sticky + div { padding-top:24px; }
-  [data-catalogue-brand="zacoe"] .sticky + :is(section, div) { margin-top:24px; }
+  :is([data-catalogue-brand="zacoe"], [data-make-page]) .sticky + :is(section, div) { margin-top:24px; }
   .bar { box-shadow:0 -1px #111214; }
   .bar[data-building] { box-shadow:0 -1px #111214, 0 6px 16px #0002; }
   .bar, .placeholder { padding-block:10px 0; pointer-events:auto; }
@@ -261,6 +269,14 @@
   .summary span { overflow:hidden; text-overflow:ellipsis; }
   .summary svg { flex:none; }
   .categories { justify-self:start; margin-inline-end:24px; }
+  .productTools[data-has-brands] {
+    grid-template-columns: minmax(0,max-content) minmax(0,max-content) max-content 1fr;
+    column-gap:clamp(10px,3.5vw,22px);
+  }
+  .productTools[data-has-brands] .categories { margin:0; gap:4px; max-width:100%; }
+  .productTools[data-has-brands] .categories span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .productTools[data-has-brands] .categories svg { flex:none; }
+  .productTools[data-has-brands] .columnPicker { grid-column:4; }
   .placeholder::before {
     content:""; display:block; height:52px; margin-bottom:50px;
     border-radius:13px; background:#ffffff12;
@@ -273,6 +289,11 @@
   }
 }
 @keyframes vehicleLabel { from { opacity:0; transform:translateY(4px); } }
+@media(max-width:374px) {
+  .productTools[data-has-brands] { column-gap:7px; }
+  .productTools[data-has-brands] button { gap:3px; }
+  .productTools[data-has-brands] .categories :is(svg, .brandCount) { display:none; }
+}
 @media(max-width:700px) {
   .columnPicker {
     grid-column:3;

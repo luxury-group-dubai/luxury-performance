@@ -5,7 +5,8 @@ import sharp from 'sharp';
 const groups = {
   novitec: (await readdir('public/images/novitec-models/shop-profiles'))
     .filter(name => /(?:-profile-v3|^mclaren-.+-v2|^750s|^senna-graphite)\.webp$/.test(name))
-    .map(name => `/images/novitec-models/shop-profiles/${name}`),
+    .map(name => `/images/novitec-models/shop-profiles/${name}`)
+    .concat('/images/brand-models/ferrari/812-competizione.webp', '/images/brand-models/ferrari/812-competizione-a.webp'),
   porsche: (await readdir('public/vehicle-selector/porsche')).filter(name => name.endsWith('.webp')).map(name => `/vehicle-selector/porsche/${name}`),
 };
 for (const [group, sources] of Object.entries(groups)) {

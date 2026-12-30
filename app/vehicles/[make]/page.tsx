@@ -19,9 +19,9 @@ import { ManufacturerLogo } from '@/components/shop/manufacturer-logo';
 import { ActionArrow } from '@/components/action-arrow';
 import { ActionLabel } from '@/components/action-label';
 import { BrandArtwork } from '@/components/brand-artwork';
-import { vehicleChoiceHref } from '@/app/preview/shop/vehicle-navigation';
-import styles from '../../preview/shop/shop-entry.module.css';
-import { VehicleFinder } from '../../preview/finder/vehicle-form';
+import { vehicleChoiceHref, vehicleDirectory } from '@/app/preview/shop/vehicle-navigation';
+import multi from '@/app/brands/multi-make/catalogue.module.css';
+import { MakeVehicleFinder } from './make-vehicle-finder';
 import { ModelFinder } from './model-finder';
 import { FeaturedUpgrades, VehicleCategories } from './featured-upgrades';
 import landing from './brand.module.css';
@@ -164,10 +164,11 @@ export default async function CarBrand({ params, searchParams }: Props) {
     },
   ];
 
-  return <article className={`${styles.page} ${landing.page}`}>
+  const directory = vehicleDirectory(active ? { ...brand.choices, [brand.key]: active.compatibleModels } : brand.choices);
+  return <article className={`${landing.makePage} ${landing.page}`}>
     <header className={landing.hero}>
-      <div className={landing.heroVisual}>
-        {hero && <div className={landing.heroCar} data-cutout={!heroPhotos[make] || undefined}>
+      <div className={landing.heroVisual + ' ' + multi.finderHero}>
+        {hero && <div className={landing.heroCar + (heroPhotos[make] ? ' ' + multi.heroPhoto : '')} data-cutout={!heroPhotos[make] || undefined}>
           <Image src={hero} alt=""
             fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 100vw, 60vw" />
         </div>}
@@ -187,11 +188,9 @@ export default async function CarBrand({ params, searchParams }: Props) {
             : <a href={hasCategories ? '#upgrades' : '#models'}>{hasCategories ? 'Shop by category' : 'Browse models'} <ArrowDown size={15} aria-hidden /></a>}
         </div>
       </div>
-      <div className={landing.heroPicker}>
-        <VehicleFinder key={brand.key} models={brand.choices} current={{ make: brand.key, model: '' }} />
-      </div>
     </header>
-    <div className={landing.shopping}>
+    <div className={landing.shopping} data-vehicle-finder data-make-page>
+      <MakeVehicleFinder key={brand.key} {...directory} current={brand.key} upgrade={active?.slug} />
       {!active && <FeaturedUpgrades make={brand.key} name={brand.name} products={brand.matchingProducts} modelHref={modelHref} />}
       <div className={landing.selection} id={singleModel ? 'models' : undefined}>
         {!singleModel && <ModelFinder

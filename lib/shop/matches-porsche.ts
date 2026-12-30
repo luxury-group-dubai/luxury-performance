@@ -1,6 +1,17 @@
 import type { PorscheFitments } from './porsche-fitments';
+import type { Choice, VehicleOption } from './catalogue-fitments';
 
 export { matchesFitment as matchesPorsche, catalogueVersionGroups as porscheVersionGroups, scopedVersions } from './catalogue-fitments';
+
+// The same trim name can occur in several generations. Keep its count and
+// selection tied to the exact generation, even when browsing all versions.
+export function porscheVersionOptions(generations: Choice[], selected: string[], groups: Map<string, Choice[]>, counts: Map<string, number>) {
+  const visible = selected.length ? generations.filter(item => selected.includes(item.slug)) : generations;
+  return visible.flatMap(generation => (groups.get(generation.slug) ?? []).map((trim): VehicleOption => {
+    const slug = generation.slug + ':' + trim.slug;
+    return { slug, name: trim.name, group: visible.length > 1 ? generation.name : undefined, count: counts.get(slug) ?? 0 };
+  }));
+}
 
 // The brand catalogue has separate model branches. Keep model-level availability
 // on each card and send only the distinct generation/version pairs to the filters.

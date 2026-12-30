@@ -10,11 +10,8 @@
 }
 .heading .mark[data-brand-artwork] { width: clamp(210px, 25vw, 390px); max-width: 100%; height: auto; justify-content: flex-start; }
 .heading .mark[data-brand-artwork] img { width: 100%; height: auto; }
-.models.models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 761px) {
-  .models.models a { height: clamp(210px, 19vw, 360px); }
-}
 .guide.guide { gap: 12px 4vw; }
+.guide.guide h2[id] { font-size: var(--brand-heading); text-wrap: balance; }
 .guide.guide > :is(img, button) {
   grid-area: auto;
   width: 100%;
@@ -27,5 +24,4 @@
 @media (max-width: 700px) {
   .heading { gap: 8px; }
   .guide.guide > div { margin-bottom: 12px; }
-  .heroPhoto.heroPhoto:not([data-cutout]) img { transform: none; }
 }

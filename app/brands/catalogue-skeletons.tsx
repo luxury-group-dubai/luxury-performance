@@ -3,13 +3,10 @@ import shop from '@/app/preview/novitec-shop/preview.module.css';
 import categories from '@/app/shop/category-shortcuts.module.css';
 import results from '@/app/shop/vehicle-results.module.css';
 import rail from '@/components/home/home-rail.module.css';
-import grid from '@/app/vehicles/[make]/model-finder.module.css';
-import multi from './multi-make/catalogue.module.css';
-import shared from './novitec/catalogue.module.css';
 import s from './catalogue-skeletons.module.css';
 
-export function FinderSkeleton({ title = 'Find your car', description, exhausts = false, showButton = true, showCategory = false }: {
-  title?: string; description?: string; exhausts?: boolean; showButton?: boolean; showCategory?: boolean;
+export function FinderSkeleton({ title = 'Find your car', description, exhausts = false, showButton = true, showCategory = false, showBrand = false }: {
+  title?: string; description?: string; exhausts?: boolean; showButton?: boolean; showCategory?: boolean; showBrand?: boolean;
 } = {}) {
   return <div className={finder.finder} data-catalogue="" aria-busy="true">
     {showButton && <div className={finder.catalogueIntro}>
@@ -17,22 +14,12 @@ export function FinderSkeleton({ title = 'Find your car', description, exhausts 
       <p>{description ?? (exhausts ? 'See compatible exhausts.' : 'See compatible parts.')}</p>
     </div>}
     <div className={finder.fields + ' ' + s.fields} aria-hidden="true">
-      {(showCategory ? ['make', 'model', 'version', 'category'] : ['make', 'model', 'version']).map(key => <div key={key} className={finder.field}>
+      {['make', 'model', 'version', ...(showCategory ? ['category'] : []), ...(showBrand ? ['brand'] : [])].map(key => <div key={key} className={finder.field}>
         <div className={finder.select}><span /></div>
       </div>)}
       {showButton && <div className={finder.primary} />}
     </div>
   </div>;
-}
-
-export function VehicleGridSkeleton({ expandable = true }: { expandable?: boolean }) {
-  return <section id="vehicles" className={shared.group + ' ' + multi.vehicles} aria-busy="true">
-    <h2>Shop by vehicle</h2>
-    <ul className={grid.grid + ' ' + s.vehicles} data-collapsed="" aria-hidden="true">
-      {Array.from({ length: expandable ? 8 : 4 }, (_, index) => <li key={index}><div /><span /></li>)}
-    </ul>
-    {expandable && <div className={s.toggle} aria-hidden="true" />}
-  </section>;
 }
 
 function ProductCards({ count }: { count: number }) {
@@ -64,7 +51,7 @@ export function PartsSkeleton({ programme, showCategories, fullWidth, vehicleLab
         <span /><span /><span /><span />
       </div>}
       {fullWidth ? <div className={results.catalogueHeading}>
-        <h2>{programme} products{vehicleLabels && <>&nbsp;<span className={s.count} aria-hidden="true" /></>}</h2>
+        <h2>{programme ? <>{programme} products</> : <span className={s.count} aria-hidden="true" />}{programme && vehicleLabels && <>&nbsp;<span className={s.count} aria-hidden="true" /></>}</h2>
         {vehicleLabels && <span className={s.sort} aria-hidden="true" />}
       </div> : <div className={results.toolbar + ' ' + s.tools} aria-hidden="true">
         <span /><span /><span />

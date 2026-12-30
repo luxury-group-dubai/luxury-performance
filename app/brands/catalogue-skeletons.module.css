@@ -1,5 +1,5 @@
 .fields, .tools, .filters, .card { pointer-events: none; }
-:is(.fields, .tools, .filters, .card, .vehicles, .options) span {
+:is(.fields, .tools, .filters, .card, .options) span {
   display: block;
   height: 12px;
   border-radius: 999px;
@@ -14,9 +14,6 @@
 .tools > span { width: 72px; }
 .tools > div span { height: 38px; width: 142px; }
 .tools > div span:first-child { width: 44px; }
-.vehicles li > div { flex: 1; margin: 14px 0; background: #f1f2f4; border-radius: 14px; }
-.vehicles span { width: 48%; }
-.toggle { width: 170px; height: 46px; margin: clamp(22px, 2vw, 32px) auto 0; background: #d8dbe0; border-radius: 999px; }
 .options.options { overflow: clip; }
 .options span { flex: 0 0 140px; height: 38px; }
 .card { background: #fefefe; padding: 6%; }
@@ -39,7 +36,7 @@
   .tools > div span { width: 35%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fields, .filters span, .tools span, .card > *, .vehicles li > *, .toggle, .options span {
+  .fields, .filters span, .tools span, .card > *, .options span {
     animation: pulse 1s ease-in-out infinite alternate;
   }
 }

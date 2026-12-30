@@ -97,6 +97,15 @@
   .upgradeBrandGrid[data-count="5"] > .upgradeBrandCard:nth-child(n+4) { grid-column: span 3; }
 }
 .hero { background: #141516; }
+.makePage { background: #111214; color: #f6f5f2; }
+.makePage .heroCar[data-cutout]::after { background: linear-gradient(transparent 78%, #111214); }
+:global(html):has(.makePage) {
+  --vehicle-row-height: 72px;
+  scroll-padding-top: calc(var(--site-header-height) + var(--vehicle-row-height) + 16px);
+}
+@media (max-width: 1050px) {
+  :global(html):has(.makePage) { --vehicle-row-height: 44px; }
+}
 .heroCar[data-cutout] {
   background: radial-gradient(ellipse closest-side, #44474a, transparent);
   mask-image: none;
@@ -174,6 +183,7 @@
   }
   .heroCar:not([data-cutout]) img { object-position: center 60%; transform: scale(1.22); }
   .heroCopy { width: 100%; padding-block: 14px clamp(136px, 40vw, 220px); }
+  .makePage .heroCar:not([data-cutout]) ~ .heroCopy { padding-bottom: var(--photo-height); }
   .heroIdentity h1 { font-size: clamp(21px, 6.4vw, 32px); }
   .heroIdentity .badge { --brand-mark-height: clamp(40px, 11.5vw, 60px); }
   .heroCopy p { font-size: 12px; margin-top: 10px; line-height: 1.5; }

@@ -3,15 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { permanentRedirect } from 'next/navigation';
 import { catalogueMetadata } from '@/lib/shop/catalogue-pages';
-import { featuredMakes } from '@/lib/shop/multi-make-catalogue';
+import { allProductsFitments } from '@/lib/shop/all-products-fitments';
 import { shopFeaturedOrder } from '@/lib/shop/vehicle-parts';
 import { legacyShopHref } from '@/lib/shop/routes';
 import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
-import { VehicleFinder } from '../preview/finder/vehicle-form';
 import { buildVehicleChoices } from '../preview/shop/vehicle-data';
 import { prepareBrandCatalogue } from '../preview/shop/brand-catalogue';
 import { ShopSearchField } from '../preview/shop/search-field';
-import { catalogueCards } from './catalogue-cards';
+import { catalogueCards, cataloguePhoto } from './catalogue-cards';
 import { ProductListing } from './product-listing';
 import shop from '../preview/novitec-shop/preview.module.css';
 import search from '../preview/shop/search/search-results.module.css';
@@ -37,12 +36,11 @@ export default async function Page({ searchParams }: Props) {
   const catalog = prepareBrandCatalogue(await getBrowseCatalog());
   const models = buildVehicleChoices(catalog);
   const { cards, statuses } = await catalogueCards(shopFeaturedOrder(catalog));
-  return <article className={shop.page}>
-    <CatalogueHeader searchField={<ShopSearchField models={models} />}>
-      <VehicleFinder hideFloatingContacts compactMobile models={models} current={{ make: '', model: '' }} />
-    </CatalogueHeader>
-    {cards.length ? <ProductListing catalogue products={cards} availability={statuses} programme="Shop"
-      featuredMakes={featuredMakes} />
+  const { products, fitments } = allProductsFitments(cards, models);
+  const listings = products.map(cataloguePhoto);
+  return <article className={shop.page} data-vehicle-finder data-all-products>
+    <CatalogueHeader searchField={<ShopSearchField models={models} />} />
+    {cards.length ? <ProductListing catalogue stickyFinder products={listings} fitments={fitments} availability={statuses} programme="Shop" />
       : <section className={search.empty}>
           <h2>No parts available</h2>
           <Link href="/contact">Ask our team about a part</Link>
