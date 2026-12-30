@@ -15,12 +15,22 @@ const sortOptions = [
   { value: 'name', name: 'Name — A–Z', short: 'A–Z' },
 ];
 
-export function VehicleSort({ sort, onSort, defaultLabel = 'Featured' }: {
+const availabilityOptions = [
+  { value: '', name: 'All availability' },
+  { value: 'stock', name: 'In Stock' },
+  { value: 'order', name: 'Special Order' },
+];
+
+export function VehicleSort({ sort, onSort, defaultLabel = 'Featured', availability = false }: {
+  availability?: boolean;
   defaultLabel?: string;
   sort: string;
   onSort: (value: string) => void;
 }) {
-  const current = sortOptions.find(option => option.value === sort) ?? sortOptions[0];
+  const options: typeof sortOptions = availability ? availabilityOptions : sortOptions;
+  const title = availability ? 'Availability' : 'Sort by';
+  const current = options.find(option => option.value === sort) ?? options[0];
+  const label = current.value || availability ? current.name : defaultLabel;
   const dropdown = useRef<HTMLDivElement>(null);
   useCatalogueDropdown(dropdown);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -32,25 +42,25 @@ export function VehicleSort({ sort, onSort, defaultLabel = 'Featured' }: {
     else dropdown.current?.hidePopover();
   }
 
-  const choices = <div className={s.sortChoices} role="group" aria-label="Sort products">
-    {sortOptions.map(option => <button key={option.value} type="button" aria-pressed={option === current}
+  const choices = <div className={s.sortChoices} role="group" aria-label={availability ? title : 'Sort products'}>
+    {options.map(option => <button key={option.value} type="button" aria-pressed={option === current}
       onClick={() => { close(); onSort(option.value); }}>
-      {option.value ? option.name : defaultLabel}
+      {option.value || availability ? option.name : defaultLabel}
       {option === current && <Check size={16} aria-hidden />}
     </button>)}
   </div>;
 
-  return <div className={s.sortMenu}>
+  return <div className={s.sortMenu} data-availability={availability || undefined}>
     <button type="button" className={`${s.sortTrigger} ${s.longSort}`} ref={trigger}
       popoverTarget={id}>
-      {current.value ? current.name : 'Sort by'} <ChevronDown size={13} aria-hidden />
+      {current.value ? current.name : title} <ChevronDown size={13} aria-hidden />
     </button>
     <button type="button" className={`${s.sortTrigger} ${s.shortSort}`} aria-haspopup="dialog"
       aria-describedby={id + '-current'}
       onClick={() => openDialog(sheet.current)}>
-      {current.value ? current.short ?? current.name : 'Sort by'} <ChevronDown size={13} aria-hidden />
+      {current.value ? current.short ?? current.name : title} <ChevronDown size={13} aria-hidden />
     </button>
-    <span id={id + '-current'} hidden>Current order is {current.value ? current.name : defaultLabel}</span>
+    <span id={id + '-current'} hidden>{availability ? 'Availability' : 'Current order is'} {label}</span>
     <div id={id} ref={dropdown} className={s.dropdown} popover="auto"
       onBeforeToggle={event => {
         // Older browsers can show popovers but cannot anchor them to the sticky toolbar.
@@ -61,11 +71,11 @@ export function VehicleSort({ sort, onSort, defaultLabel = 'Featured' }: {
       }}>
       {choices}
     </div>
-    <dialog ref={sheet} className={`${s.panel} ${s.sortSheet}`} aria-label="Sort by"
+    <dialog ref={sheet} className={`${s.panel} ${s.sortSheet}`} aria-label={title}
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className={s.panelHead}>
-        <h2>Sort by</h2>
-        <button type="button" aria-label="Close sorting" onClick={close}><X size={20} /></button>
+        <h2>{title}</h2>
+        <button type="button" aria-label={availability ? 'Close availability' : 'Close sorting'} onClick={close}><X size={20} /></button>
       </div>
       {choices}
     </dialog>

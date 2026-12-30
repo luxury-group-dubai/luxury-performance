@@ -18,8 +18,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const model = getModel((await params).model);
   const { filtered, suffix, titleSuffix } = catalogueMetadata(await searchParams);
   return withSharing({
-    title: 'TECHART Porsche ' + cars[model].name + ' Parts in Dubai' + titleSuffix,
-    description: cars[model].description,
+    title: cars[model].title + titleSuffix,
+    description: cars[model].metaDescription,
     alternates: { canonical: '/brands/techart/' + model + suffix },
     robots: { index: process.env.SHOP_SEO_LIVE === 'true' && !filtered, follow: true },
   });

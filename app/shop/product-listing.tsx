@@ -15,6 +15,7 @@ import { CurrencyMark } from '@/components/shop/money-amount';
 import { PriceRangeInputs } from '@/components/shop/price-range';
 import { ActionLabel } from '@/components/action-label';
 import { matchesSearch } from '@/lib/shop/search';
+import { vehicleBrowseHref } from '@/lib/shop/routes';
 import { capristoVariantForFilter, type CapristoCardOptions } from '@/lib/shop/capristo-variant-cards';
 import { capristoCardTitle } from '@/lib/shop/capristo-card-title';
 import type { WheelFrame } from '@/lib/shop/stock-thumbnails';
@@ -29,11 +30,12 @@ import {
   configurationFields, hasStyleChoice, huracanFitmentNote, readConfigurations, versionApplications, writeConfigurations,
   type ConfigurationKey, type Configurations, type HuracanMatch,
 } from '@/lib/shop/huracan-selection';
-import { capristoVersionKey, catalogueVersionGroups, matchesFitment, scopedVersions, type CatalogueFitments } from '@/lib/shop/catalogue-fitments';
-import { cayenneFilters, expand992Filters } from '@/lib/shop/matches-porsche';
+import { capristoVersionKey, catalogueVersionGroups, matchesFitment, scopedVersions, type CatalogueFitments, type Choice } from '@/lib/shop/catalogue-fitments';
+import { cayenneFilters, expand992Filters, porscheVersionOptions } from '@/lib/shop/matches-porsche';
 import { availabilityFilters, combinedAvailability } from '@/lib/shop/availability-filters';
 import type { Availability } from '@/lib/shop/vehicle-parts';
 import { mobileCategoryNames, MobileCatalogueTools, StickyFilters, VehicleFilterFields, type FinderField } from './vehicle-filter-select';
+import { CatalogueFilterPanel } from './catalogue-filter-panel';
 import shop from '../preview/novitec-shop/preview.module.css';
 import { FilterSidebar } from '@/app/shop/filter-sidebar';
 import s from './vehicle-results.module.css';
@@ -54,6 +56,8 @@ type ListingProps = {
   catalogue?: boolean;
   stickyFinder?: boolean;
   navigation?: ProgrammeNavigation;
+  modelPage?: { make: string; model: string; makes: Choice[]; models: Record<string, Choice[]> };
+  techart?: { model?: string; models: Choice[] };
   hasSystem?: boolean;
   stock?: { pills: ReactNode; vehicleMakes: string[] };
   brand?: boolean | 'makes' | 'models' | 'marque' | 'version';
@@ -74,12 +78,12 @@ function partCount(count: number) {
   return count + (count === 1 ? ' part' : ' parts');
 }
 
-export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, beforeProducts, search = false, catalogue = false, stickyFinder = false, navigation, hasSystem, stock, brand = false }: ListingProps) {
+export function ProductListing({ products, availability, programme, versions, ranges, fitments, featuredMakes, huracan, sectionRef, beforeProducts, search = false, catalogue = false, stickyFinder = false, navigation, modelPage, techart, hasSystem, stock, brand = false }: ListingProps) {
   const stockOnly = !!stock;
+  const allProducts = catalogue && stickyFinder;
   const vehicleMakes = stock?.vehicleMakes;
   const multiple = products.length > 1;
   const filterId = useId();
-  const filterHeadingId = filterId + '-heading';
   const modelByGeneration = fitments?.modelByGeneration;
   const nestedModels = useMemo(() => new Set(Object.values(modelByGeneration ?? {})), [modelByGeneration]);
   const versionGroups = useMemo(() => catalogueVersionGroups(fitments), [fitments]);
@@ -131,7 +135,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     layoutAnchor.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     layoutAnchor.current = null;
   }, [singleColumn]);
-  const framedGrid = stockOnly || /^\/brands\/(novitec|gintani|capristo|valvetronic|zacoe)(?:\/|$)/.test(path);
+  const framedGrid = allProducts || stockOnly || /^\/brands\/(novitec|gintani|capristo|valvetronic|zacoe)(?:\/|$)/.test(path);
   const from = path + (params.size ? '?' + params.toString() : '');
   const returnToBuilder = useRef<string | null>(null);
   const activeBuilder = useContext(ActiveBuilder);
@@ -140,6 +144,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const [pickerScope, setPickerScope] = useState<BuilderFinder | null>();
   const builder = pickerScope === undefined ? activeBuilder : pickerScope;
   const [builderMake, setBuilderMake] = useState<string>();
+  const [pendingMake, setPendingMake] = useState<string>();
   useLayoutEffect(() => {
     if (returnToBuilder.current !== from) return;
     returnToBuilder.current = null;
@@ -158,7 +163,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     return bounds;
   }, [products, huracan]);
   // Classify once per catalogue, including when a search spans hundreds of parts.
-  const byMake = brand === 'makes' || stockOnly;
+  const byMake = brand === 'makes' || stockOnly || (allProducts && !techart);
   const stockSearch = stockOnly ? params.get('q')?.trim() : '';
   const searchMatches = useMemo(() => stockSearch ? new Set(products.filter(item =>
     matchesSearch(item.reference ? { ...item, tags: [...item.tags, item.reference] } : item, stockSearch)
@@ -178,7 +183,7 @@ export function ProductListing({ products, availability, programme, versions, ra
 
   // Only shorten the visible controls. URL validation, counts and chips need the full list.
   function visibleControls(selection: Selection) {
-    if (navigation) return [];
+    if (navigation || allProducts) return [];
     if (stickyFinder && modelByGeneration) return controls.filter(group => group.key !== 'vehicle' && group.key !== 'upgrade');
     if (!featuredMakes || !limitMakes) return controls;
     const priority = new Map(featuredMakes.map((slug, index) => [slug, index]));
@@ -235,7 +240,8 @@ export function ProductListing({ products, availability, programme, versions, ra
   }
   // The brand root reserves generation= for redirects from the legacy TECHART picker.
   function queryKey(key: Facet) {
-    if (byMake && key === 'vehicle') return 'make';
+    // /shop?make=... is a legacy redirect to By Vehicle. Keep /shop's vehicle key.
+    if ((brand === 'makes' || stockOnly) && key === 'vehicle') return 'make';
     if (modelByGeneration && key === 'generation') return byMake ? 'model' : 'series';
     return key;
   }
@@ -267,7 +273,16 @@ export function ProductListing({ products, availability, programme, versions, ra
   // Old catalogue links can still contain price limits that shoppers can no longer edit.
   const low = stickyFinder ? floor : Math.max(floor, Math.min(ceiling, Number(params.get('min_price')) || floor));
   const high = stickyFinder ? ceiling : Math.max(low, Math.min(ceiling, Number(params.get('max_price')) || ceiling));
+  // History changes before the router renders the new query. If another button
+  // is clicked in that window, build on the selection just written to this URL.
+  const lastChange = useRef<{ href: string; selection: Selection } | null>(null);
+  function currentSelection(selection: Selection) {
+    const pending = lastChange.current;
+    return selection === applied && pending && pending.href !== from &&
+      pending.href === window.location.pathname + window.location.search ? pending.selection : selection;
+  }
   function update(selection: Selection, key: Facet, slug: string, mobile = false) {
+    selection = currentSelection(selection);
     if ((key === 'version' || key === 'generation' || key === 'vehicle') && panels[slug] !== undefined) {
       setPanels(current => {
         const remaining = { ...current };
@@ -317,7 +332,7 @@ export function ProductListing({ products, availability, programme, versions, ra
 
   // Old catalogue links may contain multiple makes and models. Keep the first valid pair.
   function vehicleChoices(key: 'vehicle' | 'generation', values: string[]) {
-    if (!stickyFinder || !modelByGeneration) return values;
+    if (!stickyFinder || !modelByGeneration || techart) return values;
     const first = filterValues(key).find(slug => values.includes(slug));
     return first ? [first] : [];
   }
@@ -337,9 +352,10 @@ export function ProductListing({ products, availability, programme, versions, ra
   const panel = useRef<HTMLDialogElement>(null);
   const [pendingFilters, setDraft] = useState<Selection | null>(null);
   const draft = pendingFilters ?? applied;
-  const [filterMode, setFilterMode] = useState<'vehicle' | 'system' | 'categories'>('vehicle');
-  const choosingCategories = stickyFinder && filterMode === 'categories';
-  const choosingVehicle = stickyFinder && filterMode !== 'categories';
+  const [filterMode, setFilterMode] = useState<'vehicle' | 'system' | 'categories' | 'brands'>('vehicle');
+  const optionField = filterMode === 'brands' ? 'supplier' : 'upgrade';
+  const choosingOptions = stickyFinder && (filterMode === 'categories' || filterMode === 'brands');
+  const choosingVehicle = stickyFinder && !choosingOptions;
   const finderSelection = navigation ? {
     ...applied,
     vehicle: navigation.make ? [navigation.make] : [],
@@ -355,7 +371,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   function openFilters(mode: typeof filterMode = 'vehicle') {
     setPickerScope(mode === 'vehicle' ? activeBuilder : null);
     setFilterMode(mode);
-    setDraft(mode === 'categories' ? applied : finderSelection);
+    setDraft(mode === 'categories' || mode === 'brands' ? applied : finderSelection);
     openDialog(panel.current);
   }
 
@@ -486,7 +502,8 @@ export function ProductListing({ products, availability, programme, versions, ra
       else next.delete(key);
     }
     const href = path + (next.size ? '?' + next : '');
-    if (href === from) return;
+    if (href === window.location.pathname + window.location.search) return;
+    lastChange.current = { href, selection };
     if (keepBuilder) {
       returnToBuilder.current = href;
       window.history.pushState(null, '', href + '#build-your-system');
@@ -509,7 +526,7 @@ export function ProductListing({ products, availability, programme, versions, ra
       inert={!expanded} aria-hidden={!expanded} data-expanded={expanded}>
       <div className={s.versionClip}>
         <div className={s.versionChoices} role="group" aria-label={name ?? 'Configuration'}>
-          {mobile && name && <strong>{name}</strong>}
+          {mobile && !modelPage && name && <strong>{name}</strong>}
           {configurationFields.map(({ key, title, available, options }) => {
             if (!available(version)) return null;
             return <div key={key} role="group" aria-label={title}>
@@ -519,7 +536,7 @@ export function ProductListing({ products, availability, programme, versions, ra
                 const next = configure(selection, version, key, slug);
                 return <button key={slug} type="button" aria-pressed={checked}
                   disabled={expanded && !checked && !matching(huracan.body ? next : { ...next, version: [version] }).length}
-                  onClick={() => mobile ? setDraft(next) : apply(next)}>{name}</button>;
+                  onClick={() => mobile ? setDraft(next) : apply(configure(currentSelection(selection), version, key, slug))}>{name}</button>;
               })}
             </div>;
           })}
@@ -623,9 +640,79 @@ export function ProductListing({ products, availability, programme, versions, ra
     return matching({ ...selection, [key]: [slug] }).length;
   }
 
-  const sortMenu = multiple && <VehicleSort defaultLabel={search ? 'Relevance' : 'Featured'}
+  const sortMenu = (multiple || allProducts) && <VehicleSort defaultLabel={search ? 'Relevance' : 'Featured'}
     sort={sort} onSort={value => apply(applied, value)} />;
+
+  // Porsche generations own their versions. Huracán versions own their
+  // body and drive selections. Reuse the same scoped counts and URL values
+  // as the original model filters, independently of the make/model links.
+  const modelGenerations = modelPage && fitments?.options.generation.length ? fitments.options.generation : undefined;
+  const hasGenerations = !!modelGenerations;
+  function nestedGenerations(filters: Selection, mobile: boolean) {
+    return ({ slug, name }: Choice) => {
+      const choices = generationChoices(filters, slug, name, mobile);
+      if (choices) return { toggle: disclosure(filters, slug, name, mobile), choices };
+    };
+  }
+
+  function modelFinder(filters: Selection, mobile: boolean, directory: NonNullable<ListingProps['modelPage']>) {
+    const make = pendingMake ?? directory.make;
+    const current = make === directory.make;
+    const key = hasGenerations ? 'generation' : 'version';
+    const options = modelGenerations ?? versions ?? fitments?.options.version ?? [];
+    const extraFields = controls.filter(field => field.key === 'body_style' || (hasGenerations && field.key === 'version'));
+    return {
+      selection: { ...filters, vehicle: [make], generation: current ? [directory.model] : [], version: current ? filters[key] : [] },
+      makes: directory.makes, models: directory.models[make] ?? [], building: false,
+      versions: current ? options.map(option => ({ ...option, count: optionCount(filters, key, option.slug) })) : [],
+      categories: mobile || !current ? [] : categoryOptions,
+      versionDetails: {
+        generations: hasGenerations,
+        hasSelection: filters.version.length + filters.body_style.length > 0,
+        nested: hasGenerations ? nestedGenerations(filters, mobile) : ({ slug, name }: Choice) => {
+          const choices = versionChoices(filters, slug, mobile);
+          if (choices) return { toggle: disclosure(filters, slug, name, mobile), choices };
+        },
+        additional: extraFields.map(field => <div key={field.key} className={s.versionChoices}>
+          <div className={s.trimOptions} role="group" aria-label={field.title}>
+            <span className={s.choiceLabel}>{field.title}</span>
+            {field.options.map(({ slug, name }) => {
+              const checked = filters[field.key].includes(slug);
+              const count = optionCount(filters, field.key, slug);
+              return <button key={slug} type="button" aria-pressed={checked} disabled={!checked && !count}
+                onClick={() => {
+                  const next = update(filters, field.key, slug);
+                  if (mobile) setDraft(next);
+                  else apply(next);
+                }}>{name} <span>{count}</span></button>;
+            })}
+          </div>
+        </div>),
+      },
+    };
+  }
+
   function vehicleFinder(filters: Selection, mobile = false) {
+    if (techart && fitments) {
+      const vehicle = techart.model ? [techart.model] : filters.vehicle;
+      const generations = fitments.options.generation.filter(option =>
+        !modelByGeneration || vehicle.includes(modelByGeneration[option.slug]));
+      const counted = (key: 'generation' | 'body_style' | 'version', options: Choice[]) =>
+        options.map(option => ({ ...option, count: optionCount(filters, key, option.slug) }));
+      return {
+        selection: { ...filters, vehicle }, building: false,
+        makes: techart.models, models: counted('generation', generations),
+        versions: versionGroups.size
+          ? porscheVersionOptions(generations, filters.generation, versionGroups, mobile ? draftCounts : appliedCounts)
+          : counted('version', fitments.options.version),
+        porsche: {
+          bodies: counted('body_style', fitments.options.body_style),
+          generationDetails: { nested: nestedGenerations(filters, mobile), hasSelection: !!filters.version.length },
+        },
+        categories: mobile ? [] : categoryOptions,
+      };
+    }
+    if (modelPage) return modelFinder(filters, mobile, modelPage);
     if (navigation) {
       const models = navigation.models.filter(item => item.make === filters.vehicle[0]);
       const model = models.find(item => item.slug === filters.generation[0]);
@@ -689,8 +776,55 @@ export function ProductListing({ products, availability, programme, versions, ra
     transition(() => router.push(href + (query.size ? '?' + query : '') + anchor, { scroll: !!anchor || !!pinned }));
   }
 
+  function navigateTechart(filters: Selection, model?: string) {
+    panel.current?.close();
+    if (model === techart?.model) {
+      // Legacy links can still select a Porsche on the brand root.
+      if (!model && filters.vehicle.length) apply({ ...filters, vehicle: [], generation: [], version: [], body_style: [] });
+      return;
+    }
+    // Keep a fan collection or product filter, never the previous Porsche's fitment.
+    const query = new URLSearchParams();
+    for (const field of ['range', 'upgrade', 'availability'] as const) {
+      for (const choice of filters[field]) query.append(field, choice);
+    }
+    if (sort) query.set('sort', sort);
+    const href = '/brands/techart' + (model ? '/' + model : '') + (query.size ? '?' + query : '');
+    transition(() => router.push(href + '#parts'));
+  }
+
   function selectVehicle(selection: Selection, mobile: boolean, key: FinderField, slug?: string) {
     const value = slug ? [slug] : [];
+    if (techart && key === 'vehicle') return navigateTechart(applied, slug);
+    if (techart && key === 'generation') {
+      const filters = mobile ? draft : currentSelection(applied);
+      const next = slug ? update(filters, key, slug) : { ...filters, generation: [], version: [] };
+      if (mobile) setDraft(next);
+      else apply(next);
+      return;
+    }
+    if (techart) selection = mobile ? draft : applied;
+    if (modelPage && (key === 'vehicle' || key === 'generation')) {
+      if (key === 'vehicle' && slug) {
+        setPendingMake(slug);
+        return;
+      }
+      const make = key === 'generation' ? pendingMake ?? modelPage.make : undefined;
+      panel.current?.close();
+      setPendingMake(undefined);
+      const href = vehicleBrowseHref(make, slug);
+      if (href !== path) transition(() => router.push(href));
+      return;
+    }
+    if (modelPage && key === 'version') {
+      const activeFilters = mobile ? draft : currentSelection(applied);
+      const next = slug ? update(activeFilters, hasGenerations ? 'generation' : 'version', slug)
+        : { ...activeFilters, version: [], generation: [], body_style: [], configs: {} };
+      if (mobile) setDraft(next);
+      else apply(next);
+      return;
+    }
+    if (modelPage) selection = applied;
     if (navigation && key === 'upgrade') {
       apply(slug ? toggle(applied, 'upgrade', slug) : { ...applied, upgrade: [] });
       return;
@@ -723,6 +857,11 @@ export function ProductListing({ products, availability, programme, versions, ra
   }
 
   const categoryCounts = new Map(categories.map(({ slug }) => [slug, optionCount(applied, 'upgrade', slug)]));
+  const categoryOptions = categories.map(({ slug, name }) => ({ slug, name, count: categoryCounts.get(slug) ?? 0 }));
+  const brands = allProducts ? facets.find(group => group.key === 'supplier')?.options.map(({ slug, name }) =>
+    ({ slug, name, count: optionCount(applied, 'supplier', slug) })) : undefined;
+  const optionTitle = filterMode === 'brands' ? 'Brands' : 'Categories';
+  const filterOptions = filterMode === 'brands' ? brands ?? [] : categoryOptions;
   const desktopFinder = vehicleFinder(finderSelection);
   const mobileFinder = choosingVehicle && pendingFilters && vehicleFinder(draft, true);
   const showCategories = !stickyFinder && !stockOnly && categories.length > 1;
@@ -744,7 +883,13 @@ export function ProductListing({ products, availability, programme, versions, ra
     return option ? [<button key={key} data-finder-chip={key} aria-label={'Remove ' + option.name + ' filter'}
       onClick={() => selectVehicle(finderSelection, false, key)}>{option.name} <X size={13} aria-hidden /></button>] : [];
   }) : [];
-  const showChips = routeChips.length > 0 || active > (showCategories ? applied.upgrade.length : 0);
+  const techartModel = techart?.models.find(item => item.slug === techart.model);
+  const showChips = !!techartModel || routeChips.length > 0 || active > (showCategories ? applied.upgrade.length : 0);
+  function finderChip(key: Facet) {
+    // Nested Porsche choices aren't named on the generation button.
+    if (!stickyFinder || key === 'range' || (modelPage && (key === 'body_style' || (hasGenerations && key === 'version')))) return;
+    if (allProducts || ['vehicle', 'generation', 'version', 'upgrade'].includes(key)) return key;
+  }
   if (stickyFinder) chipFacets.sort((a, b) => Number(b.key === 'vehicle') - Number(a.key === 'vehicle'));
   const builderLink = (hasSystem || (isCapristo && applied.generation.length === 1 && applied.vehicle.length === 1)) && (
     <a className={s.builderLink} href="#build-your-system">
@@ -780,7 +925,7 @@ export function ProductListing({ products, availability, programme, versions, ra
     const cardDetail = !stickyFinder && item.reference && 'Ref. ' + item.reference;
     const state = stockOnly ? undefined : item.stock ?? availability[item.id];
     const matches = versions?.filter(version => item.versions?.includes(version.slug));
-    const frame = stockOnly ? item.wheelFrame : undefined;
+    const frame = stockOnly || allProducts ? item.wheelFrame : undefined;
     const framing = frame ? {
       '--wheel-width': frame[0] + '%', '--wheel-left': frame[1] + '%', '--wheel-top': frame[2] + '%',
     } as CSSProperties : undefined;
@@ -840,7 +985,10 @@ export function ProductListing({ products, availability, programme, versions, ra
         </details>}
       </FilterSidebar>}
       {stickyFinder ? <div className={s.catalogueHeading}>
-        <h2>{programme} products&nbsp;<span aria-live="polite">({shown.length})</span></h2>
+        {allProducts ? <h2 aria-live="polite">{partCount(shown.length)}</h2>
+          : <h2>{programme} products&nbsp;<span aria-live="polite">({shown.length})</span></h2>}
+        {allProducts && <VehicleSort availability sort={applied.availability[0] ?? ''}
+          onSort={value => apply({ ...applied, availability: value ? [value] : [] })} />}
         {builderLink}
         {sortMenu}
       </div> : <div className={s.toolbar}>
@@ -865,28 +1013,18 @@ export function ProductListing({ products, availability, programme, versions, ra
         </button>}
         {sortMenu}
       </div>}
-      <dialog ref={panel} className={s.panel} aria-labelledby={filterHeadingId} onClose={event => {
-        if (event.target === event.currentTarget) {
+      <CatalogueFilterPanel panel={panel} dismiss={dismissFilters}
+        title={choosingOptions ? optionTitle : techart ? 'Find your Porsche' : stickyFinder ? 'Find your vehicle' : 'Filters'}
+        onClose={() => {
           setDraft(null);
+          setPendingMake(undefined);
           setPickerScope(undefined);
-        }
-      }} onCancel={event => {
-        if (event.target !== event.currentTarget) return;
-        event.preventDefault();
-        dismissFilters();
-      }} onClick={event => {
-        if (event.target === event.currentTarget) dismissFilters();
-      }}>
-        <div className={s.panelHead}>
-          <h2 id={filterHeadingId}>{choosingCategories ? 'Categories' : stickyFinder ? 'Find your vehicle' : 'Filters'}</h2>
-          <button aria-label="Close filters" onClick={dismissFilters}><X size={20} /></button>
-        </div>
-        {choosingCategories ? <div className={s.sortChoices + ' ' + s.categoryChoices} role="group" aria-label="Categories" data-lenis-prevent>
-          {categories.map(({ slug, name }) => {
-            const checked = draft.upgrade.includes(slug);
-            const count = categoryCounts.get(slug) ?? 0;
+        }}>
+        {choosingOptions ? <div className={s.sortChoices + ' ' + s.categoryChoices} role="group" aria-label={optionTitle} data-lenis-prevent>
+          {filterOptions.map(({ slug, name, count }) => {
+            const checked = draft[optionField].includes(slug);
             return <button key={slug} type="button" aria-pressed={checked} disabled={!checked && !count}
-              onClick={() => setDraft(toggle(draft, 'upgrade', slug))}>
+              onClick={() => setDraft(toggle(draft, optionField, slug))}>
               {name}<span>{count}</span><Check size={16} aria-hidden />
             </button>;
           })}
@@ -933,7 +1071,7 @@ export function ProductListing({ products, availability, programme, versions, ra
               setLow={value => setDraft({ ...draft, low: value })} setHigh={value => setDraft({ ...draft, high: value })}
               apply={showResults} />
           </div>}
-          {!navigation && !builder && !applied.availability.includes('order') && availabilityChoices.stock &&
+          {!navigation && !allProducts && !builder && !applied.availability.includes('order') && availabilityChoices.stock &&
             <label><input type="checkbox" checked={draft.availability.includes('stock')}
               onChange={() => {
                 const next = toggle(draft, 'availability', 'stock');
@@ -942,6 +1080,8 @@ export function ProductListing({ products, availability, programme, versions, ra
               }} /> In stock only</label>}
         </div>}
         {choosingVehicle ? <>
+          {techartModel && <button className={s.vehicleAction}
+            onClick={() => navigateTechart(applied)}>Clear vehicle</button>}
           {navigation && draft.vehicle.length > 0 && <button className={s.vehicleAction}
             onClick={() => navigateProgramme(reset)}>Clear vehicle</button>}
           {!builder && applied.vehicle.length > 0 && <button className={s.vehicleAction}
@@ -949,32 +1089,36 @@ export function ProductListing({ products, availability, programme, versions, ra
         </> : <div className={s.actions}>
           <button onClick={() => {
             setPanels({});
-            if (choosingCategories) setDraft({ ...draft, upgrade: [] });
+            if (choosingOptions) setDraft({ ...draft, [optionField]: [] });
             else setDraft(reset);
           }}>{stickyFinder ? 'Clear' : 'Clear all'}</button>
           <button disabled={!draftCount} onClick={showResults} aria-live="polite">
             {!draftCount ? 'No matches' : 'Show ' + partCount(draftCount)}
           </button>
         </div>}
-      </dialog>
+      </CatalogueFilterPanel>
       <div className={s.results} aria-busy={navigating || undefined} data-single-column={stickyFinder && singleColumn || undefined}>
         {showChips && <div className={s.chips} data-range={applied.range.length || undefined}
           role={stickyFinder ? 'group' : undefined} aria-label={stickyFinder ? 'Active filters' : undefined}>
           {routeChips}
+          {techartModel && <button data-finder-chip="vehicle" aria-label={'Remove Porsche ' + techartModel.name + ' filter'}
+            onClick={() => navigateTechart(applied)}>
+            Porsche {techartModel.name} <X size={13} aria-hidden />
+          </button>}
           {chipFacets.map(({ key, options }) => options.filter(option => applied[key].includes(option.slug)).map(option =>
-            <button key={key + ':' + option.slug} data-finder-chip={stickyFinder && ['vehicle', 'generation', 'version', 'upgrade'].includes(key) ? key : undefined}
+            <button key={key + ':' + option.slug} data-finder-chip={finderChip(key)}
               aria-label={stickyFinder ? 'Remove ' + option.name + ' filter' : undefined}
               onClick={() => apply(update(applied, key, option.slug))}>
               {option.name} <X size={13} aria-hidden />
             </button>))}
           {choices.map(({ version, key, slug, label }) =>
-            <button key={version + ':' + key} onClick={() => apply(configure(applied, version, key, slug))}>
+            <button key={version + ':' + key} onClick={() => apply(configure(currentSelection(applied), version, key, slug))}>
               {label} <X size={13} />
             </button>)}
           {withPrice && <button onClick={() => apply({ ...applied, low: floor, high: ceiling })}>
             <CurrencyMark code="AED" /> {low.toLocaleString('en-AE')} – {high.toLocaleString('en-AE')} <X size={13} />
           </button>}
-          {active > 1 && <button className={s.clear} onClick={() => apply(reset)}>Clear all</button>}
+          {active > 1 && <button className={s.clear} onClick={() => techartModel ? navigateTechart(reset) : apply(reset)}>Clear all</button>}
         </div>}
         {builderLink}
         {shown.length ? <ProductPages total={shown.length}>
@@ -988,10 +1132,11 @@ export function ProductListing({ products, availability, programme, versions, ra
     </section>;
 
   return <>
-    {desktopFinder && <StickyFilters {...desktopFinder} systemBoundary={navigation && hasSystem ? listing : undefined} openFilters={openFilters}
+    {desktopFinder && <StickyFilters {...desktopFinder} brands={brands} systemBoundary={navigation && hasSystem ? listing : undefined} openFilters={openFilters}
       onSelect={(key, slug) => selectVehicle(desktopFinder.selection, false, key, slug)}
       onVehicleOpen={() => setPickerScope(scope => scope === undefined ? activeBuilder : scope)}
       onVehicleClose={() => {
+        setPendingMake(undefined);
         setBuilderMake(undefined);
         setPickerScope(undefined);
       }} />}
@@ -1002,6 +1147,7 @@ export function ProductListing({ products, availability, programme, versions, ra
       {/* The tools stop at the last product while the vehicle finder continues over the builder. */}
       <MobileCatalogueTools revealWhenPinned={isZacoe && !!beforeProducts}
         selectedCategories={categories.length > 1 ? categories.filter(option => applied.upgrade.includes(option.slug)) : null}
+        selectedBrands={brands?.filter(option => applied.supplier.includes(option.slug))}
         openFilters={openFilters} sortMenu={sortMenu} singleColumn={singleColumn} onColumnChange={changeColumns} />
       {productList}
     </div> : productList}

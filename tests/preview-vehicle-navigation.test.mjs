@@ -18,7 +18,7 @@ function load(path) {
 }
 const { buildVehicleChoices, productFitmentNavigation } = load(resolve(root, 'app/preview/shop/vehicle-data.ts'));
 const { prepareBrandCatalogue } = load(resolve(root, 'app/preview/shop/brand-catalogue.ts'));
-const { vehicleChoiceHref, vehicleFinderHref } = load(resolve(root, 'app/preview/shop/vehicle-navigation.ts'));
+const { vehicleChoiceHref, vehicleDirectory, vehicleFinderHref, vehicleStepHref } = load(resolve(root, 'app/preview/shop/vehicle-navigation.ts'));
 const { selectRelatedProducts } = load(resolve(root, 'lib/shop/related-products.ts'));
 const part = (vendor, make, model, title = `${vendor} exhaust`) => ({ id: `${vendor}-${make}-${model}`, title, vendor, tags: [`make_${make}`, `model_${model}`] });
 
@@ -28,6 +28,47 @@ const listing = (handle, vendor, make, model, tags = [], productType = 'Exhaust'
 });
 
 const { upgradeBrandDescription } = load(resolve(root, 'app/vehicles/[make]/upgrade-brand-copy.ts'));
+
+test('make and model finders share available models and retain the current category on model links', () => {
+  const directory = vehicleDirectory({
+    rolls_royce: [{ slug: 'cullinan', name: 'Cullinan', brands: [] }],
+    audi: [],
+    ferrari: [{ slug: '12cilindri', name: '12Cilindri', variants: [{ body: 'spider' }], brands: [] }],
+  });
+  assert.deepEqual(directory.makes, [{ slug: 'ferrari', name: 'Ferrari' }, { slug: 'rolls_royce', name: 'Rolls-Royce' }]);
+  assert.deepEqual(directory.models.ferrari, [{ slug: '12cilindri', name: '12Cilindri' }]);
+  assert.equal(vehicleStepHref('ferrari', directory.models.ferrari[0].slug, undefined, 'wheels'), '/vehicles/ferrari/12cilindri?upgrade=wheels');
+  assert.equal(vehicleStepHref('rolls_royce', directory.models.rolls_royce[0].slug), '/vehicles/rolls-royce/cullinan');
+});
+
+test('All Products distinguishes a confirmed version from model-only OEM parts', () => {
+  const { allProductsFitments } = load(resolve(root, 'lib/shop/all-products-fitments.ts'));
+  const coupe = listing('coupe-exhaust', 'CAPRISTO', 'ferrari', '12cilindri', ['category_exhaust', 'fit_12cilindri_12cilindri']);
+  const wheels = { ...listing('used-wheels', 'LXP', 'ferrari', '12cilindri', [], 'Wheels'),
+    tags: ['condition_used'], title: 'Ferrari 12Cilindri wheels - Used' };
+  const other = { ...wheels, handle: 'other-wheels', id: 'other-wheels', title: 'Ferrari wheels - Used' };
+  const cards = [coupe, wheels, other];
+  const { products, fitments } = allProductsFitments(cards, buildVehicleChoices(cards));
+  assert.deepEqual(products.map(p => p.handle), cards.map(p => p.handle));
+  assert.deepEqual(products[1].fittedModels, ['ferrari']);
+  assert.deepEqual(fitments.byHandle[coupe.handle], [{ generation: 'ferrari-12cilindri', version: 'coupe' }]);
+  assert.deepEqual(fitments.byHandle[wheels.handle], [{ generation: 'ferrari-12cilindri', version: undefined }]);
+  assert.equal(fitments.byHandle[other.handle], undefined);
+});
+
+test('Search retains version filtering and relevance order when just one model matches', () => {
+  const { allProductsFitments } = load(resolve(root, 'lib/shop/all-products-fitments.ts'));
+  const { catalogueVersionGroups, matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
+  const cards = ['spider', '12cilindri'].map(version => listing(version, 'CAPRISTO', 'ferrari',
+    '12cilindri', ['category_exhaust', 'fit_12cilindri_' + version]));
+  const { products, fitments } = allProductsFitments(cards, buildVehicleChoices(cards));
+  const family = 'ferrari-12cilindri';
+  assert.deepEqual(products.map(p => p.handle), ['spider', '12cilindri']);
+  assert.deepEqual(catalogueVersionGroups(fitments).get(family).map(v => v.slug).sort(), ['coupe', 'spider']);
+  const selection = { vehicle: ['ferrari'], generation: [family], version: [family + ':spider'], body_style: [] };
+  const filtered = products.filter(p => matchesFitment(fitments, p.handle, selection, p.fittedModels));
+  assert.deepEqual(filtered.map(p => p.handle), ['spider']);
+});
 
 test('catalogue sitemaps keep standalone pages and omit retired Shop paths and filters', () => {
   const { cataloguePaths } = load(resolve(root, 'lib/sitemap-catalogue.ts'));
@@ -63,13 +104,20 @@ test('vehicle cards use factory profiles even when the catalogue only has NOVITE
   }
 });
 
-test('NOVITEC pickers use factory cutouts for models without a tuner profile', () => {
+test('812 Competizione editions are versions of the 812 and keep their own NOVITEC picker cutouts', () => {
   const slugs = ['812_competizione', '812_competizione_a', 'monza'];
   const items = slugs.map(slug => listing(slug, 'NOVITEC', 'ferrari', slug));
-  for (const choices of [buildVehicleChoices(items), buildVehicleChoices(items, 'novitec')]) {
-    for (const slug of slugs) {
-      assert.equal(choices.ferrari.find(car => car.slug === slug)?.profile,
-        '/images/brand-models/ferrari/' + slug.replaceAll('_', '-') + '.webp');
+  for (const artwork of ['factory', 'novitec']) {
+    const { ferrari } = buildVehicleChoices(items, artwork);
+    assert.deepEqual(ferrari.map(car => car.slug), ['812', 'monza']);
+    assert.equal(ferrari[1].profile, '/images/brand-models/ferrari/monza.webp');
+    assert.deepEqual(ferrari[0].variants.map(v => v.body), ['competizione', 'competizione_a']);
+    if (artwork === 'novitec') {
+      for (const version of ferrari[0].variants) {
+        assert.equal(version.profile, '/images/brand-models/ferrari/812-' + version.body.replaceAll('_', '-') + '.webp');
+      }
+    } else {
+      assert.equal(ferrari[0].profile, '/images/brand-models/ferrari/812.webp');
     }
   }
 });
@@ -153,6 +201,21 @@ test('TECHART filters refine each model independently and count shared parts onc
   assert.deepEqual(results(both, ['992-1', 'e3-2'], ['992-1:gt3-rs', 'e3-2:gts']), ['wing', 'emblem', 'trim']);
   assert.deepEqual(results(['911'], ['992-1'], ['992-1:turbo']), ['wheel']);
   assert.deepEqual(results(['cayenne'], ['e3-2'], ['e3-2:turbo']), ['spoiler']);
+});
+
+test('TECHART finder groups identical trim names by generation with independent counts', () => {
+  const { porscheVersionOptions } = load(resolve(root, 'lib/shop/matches-porsche.ts'));
+  const generations = [{ slug: '992-1', name: '992.1' }, { slug: '992-2', name: '992.2' }];
+  const turbo = { slug: 'turbo', name: 'Turbo' };
+  const groups = new Map([['992-1', [turbo, { slug: 'gt3', name: 'GT3' }]], ['992-2', [turbo]]]);
+  const counts = new Map([['992-1:turbo', 8], ['992-2:turbo', 3]]);
+  const options = selected => porscheVersionOptions(generations, selected, groups, counts);
+  assert.deepEqual(options([]).map(item => [item.group, item.slug, item.count]), [
+    ['992.1', '992-1:turbo', 8], ['992.1', '992-1:gt3', 0], ['992.2', '992-2:turbo', 3],
+  ]);
+  assert.deepEqual(options(['992-2']), [{ slug: '992-2:turbo', name: 'Turbo', group: undefined, count: 3 }]);
+  assert.deepEqual(options(['992-1', '992-2']), options([]));
+  assert.deepEqual(options(['e3-1']), []);
 });
 
 test('nested Porsche versions stay with their generation across multiple selections', () => {

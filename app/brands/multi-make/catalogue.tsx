@@ -4,10 +4,8 @@ import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { IntentLink } from '@/components/intent-link';
 import { BrandArtwork } from '@/components/brand-artwork';
-import { ArrowDown, ArrowUpRight, ChevronRight } from '@/components/icons';
-import { VehicleModelPicture } from '@/components/shop/vehicle-model-cards';
+import { ArrowUpRight, ChevronRight } from '@/components/icons';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
-import { ModelGrid } from '@/app/vehicles/[make]/model-grid';
 import { GintaniFilm } from '@/components/partners/gintani-film';
 import { CapristoSystem } from '@/components/partners/capristo-system';
 import { gintaniCard } from '@/lib/shop/gintani-range';
@@ -23,7 +21,6 @@ import { ProductListing } from '@/app/shop/product-listing';
 import { vehicleCardDetails } from '@/app/shop/vehicle-availability';
 import { searchCardCopy } from '@/lib/shop/vehicle-parts';
 import { catalogueMakes, featuredMakes, multiMakeCatalogue, type MultiMakeBrand } from '@/lib/shop/multi-make-catalogue';
-import { vehicleModelProfile } from '@/app/preview/shop/model-profile';
 import { tagsFor } from '@/lib/shop/taxonomy';
 import type { CatalogProduct } from '@/lib/shop/types';
 import type { Partner } from '@/lib/partners';
@@ -32,22 +29,13 @@ import gintaniExhaust from '@/public/images/partners/gintani/gintani-ferrari-pur
 import capristoLineup from '@/public/images/partners/capristo-exhaust-trio.webp';
 import lineup from '@/public/images/partners/valvetronic-exhaust-trio.webp';
 import mobileLineup from '@/public/images/partners/valvetronic-exhaust-trio-mobile.webp';
-import { MakeLink } from './finder';
 import { FinderSkeleton, PartsSkeleton } from '../catalogue-skeletons';
 import picker from '@/app/shop/vehicle-filter-select.module.css';
 import landing from '@/app/vehicles/[make]/brand.module.css';
-import grid from '@/app/vehicles/[make]/model-finder.module.css';
 import shop from '@/app/preview/novitec-shop/preview.module.css';
 import shared from '../novitec/catalogue.module.css';
 import partner from '../partners.module.css';
 import s from './catalogue.module.css';
-
-const cardProfiles: Record<string, string | undefined> = {
-  ferrari: vehicleModelProfile('ferrari', '12cilindri'),
-  lamborghini: vehicleModelProfile('lamborghini', 'revuelto'),
-  porsche: '/images/brand-models/porsche/911-gt3-shark-blue.webp',
-  mclaren: vehicleModelProfile('mclaren', '570s'),
-};
 
 const copy = {
   gintani: {
@@ -66,27 +54,6 @@ const copy = {
 
 type Catalogue = ReturnType<typeof multiMakeCatalogue>;
 type Props = { data: Promise<Catalogue>; slug: MultiMakeBrand };
-
-export function VehicleGrid({ makes, slug }: {
-  makes: { key: string; name: string; cover: { slug: string; profile?: string } }[];
-  slug: MultiMakeBrand | 'fi-exhaust';
-}) {
-  const rank = new Map(featuredMakes.map((key, index) => [key, index]));
-  const priority = (key: string) => rank.get(key) ?? featuredMakes.length;
-  const cards = [...makes].sort((a, b) => priority(a.key) - priority(b.key) || a.name.localeCompare(b.name, 'en'));
-  const alphabetical = cards.map((_, index) => index).sort((a, b) => cards[a].name.localeCompare(cards[b].name, 'en'));
-  return <section id="vehicles" className={shared.group + ' ' + s.vehicles} aria-labelledby="makes-title">
-    <h2 id="makes-title">Shop by vehicle</h2>
-    <ModelGrid count={makes.length} versions={false} noun="makes" expandedOrder={alphabetical}>
-      {cards.map(({ key, name, cover }) => <li key={key}>
-        <MakeLink className={grid.car} href={'/brands/' + slug + '?make=' + key + '#parts'}>
-          <VehicleModelPicture paper make={key} makeName={name} model={cover.slug} profile={cardProfiles[key] ?? cover.profile} />
-          <span className={grid.title + ' ' + shared.name}>{name}<ArrowUpRight size={17} aria-hidden /></span>
-        </MakeLink>
-      </li>)}
-    </ModelGrid>
-  </section>;
-}
 
 async function Parts({ data, slug }: Props) {
   const { products, fitments, makes } = await data;
@@ -173,7 +140,7 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
   name: string; intro: string; children?: React.ReactNode;
 }) {
   return (<header className={landing.hero} data-catalogue-hero={slug}>
-    <div className={slug !== 'fi-exhaust' ? landing.heroVisual + ' ' + s.finderHero : landing.heroVisual}>
+    <div className={landing.heroVisual + ' ' + s.finderHero}>
       <div className={landing.heroCar + ' ' + s.heroPhoto}>
         <Image src={image} alt={alt} fill loading="eager" fetchPriority="high" sizes="(max-width:700px) 100vw, 62vw" />
       </div>
@@ -187,7 +154,6 @@ export function CatalogueHero({ slug, image, alt, heading, name, intro, children
           <BrandArtwork brand={slug} labelled={false} className={s.mark} variant="hero" sizes="(max-width:700px) 185px, 24vw" />
         </h1>
         <p>{intro}</p>
-        {slug === 'fi-exhaust' && <a href="#parts">Browse all parts <ArrowDown size={15} aria-hidden /></a>}
       </div>
     </div>
     {children && <div className={landing.heroPicker}>{children}</div>}

@@ -11,57 +11,6 @@
 .trail svg { opacity:.6; flex:none; }
 .trail a { white-space:nowrap; }
 .trail [aria-current] { min-width:0; overflow-wrap:anywhere; }
-.changeCar { display:none; }
-@media(max-width:760px) {
-  .changeCar {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:9px;
-    margin:0 auto;
-    padding:0 18px;
-    min-height:44px;
-    min-width:136px;
-    background:#ffffff0d;
-    color:inherit;
-    border:1px solid #ffffff40;
-    border-radius:999px;
-    font-size:12px;
-    font-weight:600;
-  }
-  .changeCar svg { transition:transform 180ms ease; }
-  .changeCar[aria-expanded=true] svg { transform:rotate(180deg); }
-  .finderPanel {
-    display:grid;
-    grid-template-rows:0fr;
-    visibility:hidden;
-    pointer-events:none;
-    opacity:0;
-  }
-  .finderContent { min-height:0; overflow:clip; }
-  .changeCar[aria-expanded=true] + .finderPanel {
-    grid-template-rows:1fr;
-    margin-top:16px;
-    visibility:visible;
-    pointer-events:auto;
-    opacity:1;
-  }
-  .changeCar[aria-expanded=true] + .finderPanel .finderContent {
-    /* Let the option lists extend beyond the expanded panel. */
-    overflow:visible;
-  }
-}
-@media(max-width:760px) and (prefers-reduced-motion:no-preference) {
-  .finderPanel {
-    transition:grid-template-rows 180ms ease, margin-top 180ms ease, opacity 150ms ease, visibility 0s 180ms;
-  }
-  .changeCar[aria-expanded=true] + .finderPanel {
-    transition:grid-template-rows 220ms ease, margin-top 220ms ease, opacity 200ms ease;
-  }
-  .changeCar[aria-expanded=true] + .finderPanel .finderContent {
-    transition:overflow 0s 220ms allow-discrete;
-  }
-}
 .details { width:54%; }
 .details p { margin:14px 0 0; font-size:clamp(13px,1vw,15px); line-height:1.6; color:#bcbec1; max-width:43em; text-wrap:pretty; }
 .identity { gap:clamp(14px,1.55vw,26px); }
@@ -277,6 +226,18 @@
 .versionChoices .trimOptions button { display:inline-flex; align-items:center; padding:0 10px; gap:6px; }
 .trimOptions button span { opacity:.65; font-size:11px; font-variant-numeric:tabular-nums; }
 .versionChoices button:disabled { opacity:.42; cursor:default; }
+[data-model-page] .versionChoices {
+  padding-left:12px; margin:8px 0 14px;
+  border-left:1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+[data-model-page] .versionChoices button {
+  min-height:34px; padding-inline:11px; color:inherit; background:none;
+  border:1px solid #c2c5c7; border-radius:20px; font-size:12px;
+}
+[data-model-page] .versionChoices button:is(:enabled:hover,[aria-pressed=true]) { border-color:currentColor; }
+[data-model-page] .versionChoices button[aria-pressed=true] { background:#171819; color:#fff; }
+[data-model-page] .options .versionChoices button { border-color:#ffffff50; min-height:40px; }
+[data-model-page] .options .versionChoices button[aria-pressed=true] { background:#fff; color:#171819; }
 .sidebar .versionRow + .versionReveal .versionChoices { margin-left:7px; padding-left:17px; border-left:1px solid #cdd0d2; }
 .sidebar .versionChoices button { min-height:32px; border:1px solid #c2c5c7; }
 .sidebar .versionChoices button:enabled:hover { border-color:#171819; }
@@ -439,6 +400,8 @@
   .trail { font-size:10px; gap:2px; }
 }
 .sortMenu { position:relative; }
+.sortMenu[data-availability] .longSort { anchor-name:--shop-availability; }
+.sortMenu[data-availability] .dropdown { position-anchor:--shop-availability; }
 .longSort { anchor-name:--vehicle-sort; }
 .sortTrigger, .sortChoices button {
   display:flex;
@@ -761,5 +724,26 @@
   [data-vehicle-finder] .gridCard :global(.shop-product-view) { right:0; bottom:0; }
 }
 @keyframes openPanel { from { opacity:0; transform:translateY(10px); } }
+
+[data-all-products] .listing { color-scheme:light; --brand-heading:clamp(17px,1.55vw,26px); }
+[data-all-products] .hero { background:#111214; padding-bottom:0; color-scheme:dark; }
+[data-all-products] .hero [data-finder] { padding-bottom:0; }
+[data-all-products] .hero [data-finder] h1 { font-size:clamp(28px,3.1vw,52px); }
+[data-model-page] .vehicle { padding-bottom:10px; }
+[data-model-page] .versionFit { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+[data-all-products] .listing { padding-top:clamp(14px,1.6vw,30px); }
+[data-all-products] .catalogueHeading { margin-bottom:14px; }
+[data-all-products] .catalogueHeading .sortMenu[data-availability] { display:block; }
+:global(body):has([data-all-products] .hero) :global(.site-header) { box-shadow:none; }
+@media(max-width:1050px) {
+  [data-all-products] .listing { padding-top:8px; }
+  [data-all-products] .catalogueHeading { margin-bottom:8px; font-size:11px; }
+}
+@media(max-width:700px) {
+  [data-all-products]:not([data-model-page]) .hero .trail { display:none; }
+  [data-all-products] .hero [data-finder] { padding-top:14px; gap:16px; }
+  [data-all-products] .hero form { height:48px; border-color:transparent; border-radius:13px; }
+  [data-all-products] .hero form:focus-within { border-color:#ffffff75; }
+}
 
 .results[aria-busy="true"] .grid { opacity: .55; pointer-events: none; }

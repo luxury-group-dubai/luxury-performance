@@ -4,6 +4,7 @@ import { Fragment, Suspense, type ReactNode } from 'react';
 import { MoneyAmount } from '@/components/shop/money-amount';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
+import { fiRevuelto } from '@/lib/shop/featured-photos';
 import { getCatalog, getProduct } from '@/lib/shop/storefront';
 import type { Money, Variant } from '@/lib/shop/types';
 import { FaqEnquiryForm } from './faq-enquiry-form';
@@ -11,6 +12,11 @@ import { carBrandPath, productHref } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
 
 const priceExamples = {
+  'fi-exhaust': [
+    ['fi-exhaust-toyota-mk5-a90-supra-to-sprb58-cbe-tip63114s-2-cab-bt2b-act-bn', 'Toyota GR Supra A90 3.0 valved system'],
+    ['fi-exhaust-bmw-g80-m3-g82-m4-bn-g82mpf-cbe-tip70101s-4-cab-btb-2', 'BMW M3 G80 and M4 G82 M Performance system'],
+    [fiRevuelto, 'Lamborghini Revuelto Ultra valved muffler'],
+  ],
   capristo: [
     ['capristo-bmw-m3-and-m4-g8x-valved-exhaust', 'BMW M3/M4 G8X valved exhaust'],
     ['capristo-porsche-911-992-gt3-complete-exhaust', 'Porsche 911 (992) GT3 complete valved exhaust'],
@@ -100,24 +106,40 @@ export const novitecWarrantyAndRoadUse = [
 const questions = {
   'fi-exhaust': [
     {
-      question: 'How do I order an FI Exhaust system in Dubai?',
-      answer: <>Send our team an <Link href="/contact?programme=FI%20Exhaust">FI Exhaust enquiry</Link> with your vehicle model, year, engine and the sound you have in mind. We can help identify the available system and confirm its configuration, price and availability.</>,
+      question: 'How much does an FI Exhaust system cost in the UAE?',
+      answer: <><Suspense fallback={null}><PriceExamples brand="fi-exhaust" /></Suspense>Choose your car in the <a href="#parts">catalogue</a> for current parts prices. Ask for a separate quote for fitting or delivery.</>,
     },
     {
-      question: 'How do I confirm an FI Exhaust system fits my car?',
-      answer: 'Share your exact model, year, engine, body style and any existing exhaust modifications. We’ll check the fitting requirements and supplied components for the system you’re considering before you order.',
+      question: 'Are FI exhausts road legal in the UAE?',
+      answer: <>It depends on the car and the exact setup. Closing the valves doesn’t guarantee approval. UAE law prohibits driving a vehicle that makes <a href="https://www.uaelegislation.gov.ae/en/legislations/2598/download#page=5">excessive noise</a>. Under <a href="https://www.uaelegislation.gov.ae/en/legislations/2598/download#page=13">Article 26</a>, substantial changes to engine power require prior approval, then inspection and approval before road use. Check the proposed parts with your emirate’s licensing authority before ordering.</>,
     },
     {
-      question: 'How are the exhaust valves controlled?',
-      answer: 'The control setup depends on the vehicle and system. Ask us to confirm how the valves operate, which controls are included and whether additional components are needed for your car.',
+      question: 'Can I keep my factory valve controls or do I need a remote?',
+      answer: <>Some FI systems keep the factory valve controls. Others use a separate controller. The <ShopProductLink handle="fi-exhaust-porsche-992-1-carrera-s-gts-turbo-ph-992c-cboe" prefetch={false}>Porsche 911 992.1 system</ShopProductLink>, for example, offers a choice of factory controls or the FI Pro app and remote. Check the control option on the product page before adding a remote.</>,
     },
     {
-      question: 'Can you help with FI Exhaust installation in Dubai?',
-      answer: 'Yes. Tell us which system you’re considering and what is already fitted to your car. Our team can discuss compatibility, installation options and timing with you.',
+      question: 'How do I know if I need an OPF or non-OPF exhaust?',
+      answer: <>OPF and GPF both refer to a petrol particulate filter. Check your car’s build specification or ask your dealer to confirm it from the VIN. Two cars of the same year can have different exhausts depending on the market. An OPF-compatible kit fits a car with that filter, but the parts list determines whether the filter stays in place.</>,
     },
     {
-      question: 'How do I check FI Exhaust pricing and lead times?',
-      answer: 'Ask our team for a quotation for your exact vehicle and configuration. We’ll confirm current availability, the supplied components and the delivery estimate before you place an order.',
+      question: 'Will an FI downpipe trigger a check engine light?',
+      answer: <>It can. <a href="https://www.fi-exhaust.com/web/faq/faq.jsp?lang=en">FI’s technical FAQ</a> says both catless and 200-cell sport catalyst downpipes can trigger a fault on some cars. If you want to keep the factory catalysts, ask us which rear exhaust or cat-back system fits your car.</>,
+    },
+    {
+      question: 'Which exhaust tips fit the BMW M3 G80 and M4 G82?',
+      answer: <>Check the rear diffuser first. The <a href="#finishes">M Performance finish selector</a> shows four 101 mm tips in silver, titanium blue, diamond black, gold or carbon fibre. Choose a finish to see the system total. With a standard diffuser, check the <ShopProductLink handle="fi-exhaust-bmw-g80-m3-g82-m4-bn-g82mf-cbe-tip70114s-4-cab-btb-2" prefetch={false}>standard M3 and M4 system</ShopProductLink> instead.</>,
+    },
+    {
+      question: 'What warranty does FI Exhaust offer?',
+      answer: <><a href="https://www.fi-exhaust.com/web/faq/faq.jsp?lang=en">FI Exhaust lists a one-year product warranty</a>. Keep your invoice and part number for any claim. Your vehicle warranty is separate. Ask your authorised dealer how the proposed system could affect coverage before fitting it.</>,
+    },
+    {
+      question: 'Where can I buy and install FI Exhaust in Dubai?',
+      answer: <>Order through Luxury Performance in Al Quoz. <a href="#upgrade-cta">Send us your vehicle details</a> and the product link. We’ll check the parts against your existing exhaust, confirm stock or supplier lead time and arrange fitting in Dubai.</>,
+    },
+    {
+      question: 'Do you ship FI Exhaust systems to Saudi Arabia and the rest of the GCC?',
+      answer: <>Yes. We deliver across the UAE and ship to Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. Send us your city and the system you’ve chosen for a freight quote. For special orders, we’ll confirm supplier lead time and preparation in Dubai separately from courier transit.</>,
     },
   ],
   gintani: [
@@ -194,36 +216,6 @@ const questions = {
     {
       question: 'Do you offer installation in Dubai and delivery across the GCC?',
       answer: 'We can help arrange fitting in Dubai and delivery across the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain and Oman. Send your vehicle details, part number and delivery city for fitting options, shipping costs and timing. For special orders, allow for supplier lead time as well as transit.',
-    },
-  ],
-  techart: [
-    {
-      question: 'Where can I buy TECHART Porsche parts in Dubai?',
-      answer: <>Explore the <Link href="/brands/techart#parts">TECHART shop at Luxury Performance</Link> for Porsche bodywork, carbon fibre parts, wheels, exhausts, suspension and interior upgrades. Start with your 911 or Cayenne, then select its generation, body style and trim. Our Dubai team can help confirm part numbers, availability and installation options.</>,
-    },
-    {
-      question: 'Which Porsche models can I find TECHART parts for?',
-      answer: <>Browse TECHART parts for the <Link href="/brands/techart/911">Porsche 911</Link> and <Link href="/brands/techart/cayenne">Cayenne</Link>, then select the correct generation and body style. Availability varies by variant and the upgrade you’re considering.</>,
-    },
-    {
-      question: 'How do I confirm a TECHART part fits my Porsche?',
-      answer: 'Check the exact generation, model, body style and any fitment notes on the listing. Share your model year, factory options and existing modifications with us if you need help. Parts marked for fitment confirmation need an additional check before ordering.',
-    },
-    {
-      question: 'Can I order individual parts or a complete TECHART package?',
-      answer: 'You can explore individual upgrades or plan a package for your Porsche. Some components require matching parts or specific factory equipment, so ask us to confirm the full requirements for your build.',
-    },
-    {
-      question: 'Can you help with TECHART installation in Dubai?',
-      answer: 'Yes. Send us your vehicle details and the parts you have in mind. We’ll discuss compatibility, fitting requirements, installation options and timing.',
-    },
-    {
-      question: 'Are TECHART parts in stock or made to order?',
-      answer: 'Check each listing for its stock status. Availability and lead times depend on the part and specification. Contact us to confirm timing for special orders and any painting or finishing required.',
-    },
-    {
-      question: 'What is included with the part I’m ordering?',
-      answer: 'Check the listing for the supplied components and finish. Photos may show a car fitted with several upgrades. Ask us to confirm whether painting, fitting hardware or additional components are included in your chosen part.',
     },
   ],
   novitec: [

@@ -2,36 +2,16 @@ import type { StockProduct } from '@/app/preview/shop/stock-data';
 import type { VehicleChoices } from '@/app/preview/shop/vehicle-navigation';
 import type { CatalogueFitments } from './catalogue-fitments';
 import { stockThumbnail } from './stock-thumbnails';
-import { stockMakes } from './stock-makes';
-import { isUsedPart } from './used-parts';
+import { stockMakes, stockModels } from './stock-makes';
 import { approvedWheelOffers } from './used-wheel-offers';
 import { stockCollections, type StockCounts } from './stock-collections';
-import { label, tagsFor } from './taxonomy';
-import { normalizeSearch } from './search';
 import { searchCardCopy } from './vehicle-parts';
 
 export function stockCards(products: StockProduct[], choices: VehicleChoices) {
   return products.map(product => {
     const { title, reference } = searchCardCopy(product, product.stockedSku);
     const fittedModels = stockMakes(product);
-    const tagged = tagsFor(product, 'model');
-    // Earlier OEM imports use plain tags, e.g. "Porsche 911", instead of car_model_911.
-    const used = isUsedPart(product);
-    const plain = new Set(used ? product.tags.map(normalizeSearch) : []);
-    // Match complete model names in the listing, never a substring in a part number.
-    const modelText = used ? ' ' + normalizeSearch(title.split(' - ')[0]) + ' ' : '';
-    const models = fittedModels.flatMap(make => {
-      const cars = choices[make] ?? [];
-      const names = new Map(tagged.map(slug => [slug, label(slug)]));
-      for (const { slug, name } of cars) {
-        const model = normalizeSearch(name);
-        if (names.has(slug) || plain.has(model) || plain.has(normalizeSearch(label(make) + ' ' + name))
-          || (model.length >= 2 && modelText.includes(' ' + model + ' '))) {
-          names.set(slug, name);
-        }
-      }
-      return [...names].map(([slug, name]) => ({ slug: make + '-' + slug, name, make }));
-    });
+    const models = stockModels(product, choices, fittedModels, title);
     // applyWheelOffer already restricts the detail page to the approved offer.
     // Other cards still need their exact stocked option in the link.
     const approved = approvedWheelOffers[product.id];

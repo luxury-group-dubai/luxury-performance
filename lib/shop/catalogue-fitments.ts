@@ -9,7 +9,7 @@ export function capristoVersionKey(value: string) {
     key.replace(/_gt[bs]_/, '_'));
 }
 
-export function searchVehicleOptions(options: VehicleOption[], query: string) {
+export function searchVehicleOptions<T extends Choice & { group?: string }>(options: T[], query: string) {
   const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
   const term = normalize(query);
   return term ? options.filter(({ name, group }) => normalize((group ?? '') + name).includes(term)) : options;
@@ -25,7 +25,8 @@ type Selected = Record<keyof CatalogueFitments['options'], string[]>;
 
 export function catalogueVersionGroups(fits?: CatalogueFitments) {
   const groups = new Map<string, CatalogueFitments['options']['version']>();
-  if (!fits || fits.options.generation.length < 2) return groups;
+  // Even a single matching model in Search still needs its vehicle versions.
+  if (!fits || (!fits.modelByGeneration && fits.options.generation.length < 2)) return groups;
   const rows = Object.values(fits.byHandle).flat();
   // Keep the flat filter if nesting would hide any unassigned versions.
   if (rows.some(row => row.version && !row.generation)) return groups;

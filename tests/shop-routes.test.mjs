@@ -1093,7 +1093,9 @@ test('NOVITEC sharing uses framed model photos and version-specific profiles at 
         assert.ok(readFileSync(resolve(root, 'public', card.image.slice(1))).length, path);
         if (body) {
           assert.equal(card.photo, undefined, path);
-          assert.match(card.image, /\/shop-profiles\//, path);
+          if (make === 'ferrari' && model === '812' && ['competizione', 'competizione_a'].includes(body)) {
+            assert.equal(card.image, '/images/brand-models/ferrari/812-' + body.replaceAll('_', '-') + '.webp', path);
+          } else assert.match(card.image, /\/shop-profiles\//, path);
         } else {
           assert.ok(card.photo?.roof && card.photo.image === card.image, path);
         }
