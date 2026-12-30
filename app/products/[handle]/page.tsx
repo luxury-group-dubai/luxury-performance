@@ -2,6 +2,7 @@ import { defaultSocialImage } from '@/lib/social-images';
 import { ProductRelated } from '@/components/shop/product-related';
 import { ProductModelLinks } from '@/components/shop/product-model-links';
 import { productFitmentNavigation } from '@/app/preview/shop/vehicle-data';
+import { competizioneName, display812Title, spacer812 } from '@/lib/shop/novitec-ferrari-fitment';
 import { huracanProductSkus, huracanVersion, matchesHuracanSku } from '@/lib/shop/novitec-huracan-fitment';
 import { matchingContext, productBackLink, sameSiteShopReferrer } from '@/lib/shop/product-breadcrumbs';
 import { headers } from 'next/headers';
@@ -20,7 +21,7 @@ import { zacoeProductPhotos } from '@/lib/shop/zacoe-artwork';
 import { productInstallations } from '@/lib/shop/installation-server';
 import { getProductVideos } from '@/lib/shop/videos-server';
 import { ProductDetail } from '@/components/shop/product-detail';
-import { getProductDetailsContent, getVariantConfigurations, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
+import { getProductDetailsContent, getVariantConfigurations, scopeCompetizioneSpacers, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
 const configurableCapristoHandles = [...jaguarExhaustHandles, audiC8ExhaustHandle, ...r8DraftHandles, ...capristoProductGroups.map(group => group.handle)];
 type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;colour?:string;from?:string;fit?:string;fitment?:string}>};
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = live ?? (configurableCapristoHandles.includes(handle)
     ? (await getCapristoDraftExhausts(handle)).find(item => item.handle === handle)
     : handle.startsWith('zacoe-') ? await getZacoeDraft(handle) : await getFiDraft(handle));
-  const seo = product && productSeo(product);
+  const seo = product && productSeo({ ...product, title: display812Title(product) });
   return {
     title: seo ? { absolute: seo.title } : 'Product',
     description: seo?.description,
@@ -59,18 +60,26 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const context = matchingContext(p, fitment ?? from);
   const selectedHuracan = context && huracanVersion(context);
   const allowedSkus = selectedHuracan && huracanProductSkus(context, handle);
-  const scopedVariants = allowedSkus ? p.variants.nodes.filter(item => matchesHuracanSku(allowedSkus, item.sku)) : p.variants.nodes;
+  const edition = competizioneName(context);
+  const limitedSpacers = edition && handle === spacer812;
+  const scopedVariants = limitedSpacers
+    ? p.variants.nodes.filter(item => item.sku === 'F5 812 10' || item.sku === 'F5 812 11')
+    : allowedSkus ? p.variants.nodes.filter(item => matchesHuracanSku(allowedSkus, item.sku)) : p.variants.nodes;
   if (!scopedVariants.length) notFound();
-  const product = allowedSkus ? { ...p, variants: { nodes: scopedVariants, pageInfo: { hasNextPage: false } } } : p;
+  const product = {
+    ...p, title: display812Title(p, edition),
+    variants: allowedSkus || limitedSpacers ? { nodes: scopedVariants, pageInfo: { hasNextPage: false } } : p.variants,
+  };
   const [detailsContent, installations, videos, configurations] = await Promise.all([
     getProductDetailsContent(p.id),
     draft ? {} : productInstallations(product),
     p.tags.includes('brand_valvetronic') ? getProductVideos(p.id) : [],
     groupedCapristo ? getVariantConfigurations(scopedVariants.map(item => item.id)) : undefined,
   ]);
-  const origin=process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3002';const schema={'@context':'https://schema.org','@type':'Product',name:p.title,description:p.description,image:p.images.nodes.map(i=>i.url),brand:{'@type':'Brand',name:p.vendor},offers:p.variants.nodes.map(v=>({'@type':'Offer',url:`${origin}/products/${handle}?variant=${v.id.split('/').pop()}`,price:v.price.amount,priceCurrency:v.price.currencyCode,sku:v.sku||undefined,availability:`https://schema.org/${!v.availableForSale?'OutOfStock':v.currentlyNotInStock?'BackOrder':'InStock'}`,itemCondition:p.tags.includes('condition_used')?'https://schema.org/UsedCondition':undefined}))};
-  const scopedDetails = selectedHuracan && detailsContent ? scopeHuracanProductDetails(detailsContent, selectedHuracan, scopedVariants) : detailsContent;
-  let backFrom = from;
+  const origin=process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3002';const schema={'@context':'https://schema.org','@type':'Product',name:product.title,description:p.description,image:p.images.nodes.map(i=>i.url),brand:{'@type':'Brand',name:p.vendor},offers:product.variants.nodes.map(v=>({'@type':'Offer',url:`${origin}/products/${handle}?variant=${v.id.split('/').pop()}`,price:v.price.amount,priceCurrency:v.price.currencyCode,sku:v.sku||undefined,availability:`https://schema.org/${!v.availableForSale?'OutOfStock':v.currentlyNotInStock?'BackOrder':'InStock'}`,itemCondition:p.tags.includes('condition_used')?'https://schema.org/UsedCondition':undefined}))};
+  const scopedDetails = limitedSpacers && detailsContent ? scopeCompetizioneSpacers(detailsContent)
+    : selectedHuracan && detailsContent ? scopeHuracanProductDetails(detailsContent, selectedHuracan, scopedVariants) : detailsContent;
+  let backFrom = edition ? fitment ?? from : from;
   if (!backFrom) {
     const request = await headers();
     if (request.get('sec-fetch-mode') === 'navigate') {
@@ -87,7 +96,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { makes, models } = live ? productFitmentNavigation(p, detailsContent?.fitment?.primaryHtml) : { makes: [], models: [] };
   return <>
     {!draft && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />}
-    <ProductDetail key={selectedHuracan ? `${p.id}-${selectedHuracan.name}` : p.id} product={product}
+    <ProductDetail key={edition ? p.id + edition : selectedHuracan ? `${p.id}-${selectedHuracan.name}` : p.id} product={product}
       fitmentLinks={models.length ? <ProductModelLinks models={models} /> : undefined}
       vehicleFitment={selectedHuracan?.name} backLink={productBackLink(p, backFrom, models)} initialColour={colour} initialVariant={variant ?? preferredVariant?.id.split('/').pop()}
       detailsContent={scopedDetails} installations={installations} videos={videos}

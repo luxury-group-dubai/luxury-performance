@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { FaqSection, NovitecPartPrice, novitecWarrantyAndRoadUse } from '@/components/partners/partner-faq';
 import { ShopProductLink } from '@/components/shop/shop-product-link';
 import { ferrariSystems, programmeOptions } from '@/lib/shop/novitec-ferrari-system';
+import { supplierVehicleHref } from '@/lib/shop/routes';
 import { exhaustRange } from '@/lib/shop/novitec-system';
 import type { CatalogProduct } from '@/lib/shop/types';
 import { ferrariAdvice } from './guide';
@@ -21,6 +22,12 @@ function examples({ model, body, parts }: Props) {
   if (model === '12cilindri') {
     return exhaustRange.filter(p => (p.code === '70' || p.code === '11') && available.has(p.handle))
       .map(p => ({ handle: p.handle, label: p.code === '70' ? 'valved exhaust for Ferrari tips' : 'valved exhaust for NOVITEC tips' }));
+  }
+  if (model === '812' && (body === 'competizione' || body === 'competizione_a')) {
+    return [
+      { handle: 'novitec-xpipe-heat-protected-812', label: priceLabels.cross },
+      { handle: 'novitec-sport-cats-opf-heat-812', label: priceLabels.sport },
+    ].filter(p => available.has(p.handle));
   }
   const compare = !body && (model === '458' || model === '488');
   const routes = compare
@@ -86,17 +93,19 @@ export function FerrariFaq(props: Props) {
   const { question, answer } = ferrariAdvice(model, body);
   const [systemQuestion, systemAnswer] = systemAdvice[model];
   const prices = examples(props);
+  const from = supplierVehicleHref('novitec', 'ferrari', model, body);
+  const hasBuilder = model === '12cilindri' || Object.hasOwn(ferrariSystems, body ? model + '/' + body : model);
   const wheel = parts.find(p => /\bNF12\b/i.test(p.title));
   const entries = [
     { question: 'How much do NOVITEC parts for the Ferrari ' + name + ' cost in the UAE?',
-      answer: <><Suspense fallback={null}>{prices.map(p => <NovitecPartPrice key={p.handle} {...p} />)}</Suspense>
+      answer: <><Suspense fallback={null}>{prices.map(p => <NovitecPartPrice key={p.handle} from={from} {...p} />)}</Suspense>
         Check the <a href="#parts">parts list</a> for your preferred finish. Ask for a separate quote for installation or shipping.</> },
     { question, answer },
     fitment(model, body),
-    { question: systemQuestion, answer: <>{systemAnswer} <a href="#build-your-system">Build your system</a> to compare the options.</> },
+    { question: systemQuestion, answer: <>{systemAnswer}{hasBuilder && <> <a href="#build-your-system">Build your system</a> to compare the options.</>}</> },
     wheel ? {
       question: 'Can I order NF12 wheels for the ' + name + ' without tyres?',
-      answer: <>Open the <ShopProductLink handle={wheel.handle} prefetch={false}>NF12 wheel set</ShopProductLink> and check the tyre options for your size and finish. We sell complete sets. If you plan to reuse tyres, send us both front and rear sizes first.</>,
+      answer: <>Open the <ShopProductLink from={from} handle={wheel.handle} prefetch={false}>NF12 wheel set</ShopProductLink> and check the tyre options for your size and finish. We sell complete sets. If you plan to reuse tyres, send us both front and rear sizes first.</>,
     } : {
       question: 'What should I check before ordering wheel spacers for the ' + name + '?',
       answer: 'Send the wheel widths, offsets and tyre sizes for both axles. Include any suspension changes so we can check arch clearance and the wheel bolts required.',

@@ -180,10 +180,10 @@ const fitmentChecks: Record<string, string> = {
   '849_testarossa': 'your preferred tailpipe finish and rear exhaust reference',
 };
 
-function BuildGuide({ products }: { products: { handle: string; cardTitle: string }[] }) {
+function BuildGuide({ products, from }: { from: string; products: { handle: string; cardTitle: string }[] }) {
   function link(pattern: RegExp, label: string) {
     const part = products.find(p => pattern.test(p.cardTitle));
-    return part && <ShopProductLink handle={part.handle} prefetch={false}>{label}</ShopProductLink>;
+    return part && <ShopProductLink from={from} handle={part.handle} prefetch={false}>{label}</ShopProductLink>;
   }
   const valved = link(/^(?:Power Optimized )?(?:Valved Exhaust System|Exhaust System with flap[- ]regulation)/i, 'valved exhaust');
   const fixed = link(/(?:non-valved exhaust system|exhaust system (?:race )?without flap[- ]regulation)/i, 'non-valved system');
@@ -194,7 +194,7 @@ function BuildGuide({ products }: { products: { handle: string; cardTitle: strin
     {valved && fixed ?
       <p>For control over the exhaust note, start with the {valved}. Compare it with the {fixed} if you prefer a fixed setup.</p>
       : pipe && <p>Considering the {pipe}? Send us the reference for your current exhaust so we can check how the two sections connect.</p>}
-    {wheels && <p>For the <ShopProductLink handle={wheels.handle} prefetch={false}>{wheels.cardTitle.split(' ')[0]} wheels</ShopProductLink>,
+    {wheels && <p>For the <ShopProductLink from={from} handle={wheels.handle} prefetch={false}>{wheels.cardTitle.split(' ')[0]} wheels</ShopProductLink>,
       share your front and rear tyre sizes{springs && <> and let us know if you’re fitting {springs}</>}. We’ll check the fit before you order.</p>}
   </>;
 }
@@ -237,7 +237,7 @@ async function Catalogue({ page }: { page: PageData }) {
       <h2 id="version-guide">NOVITEC Ferrari {name} in the UAE &amp; GCC</h2>
       <div className={s.notes}>
         {build && <p>{build.lead}</p>}
-        <BuildGuide products={products} />
+        <BuildGuide products={products} from={href(model, body)} />
         <p>For fitting in Dubai or delivery across the GCC, <a href="#upgrade-cta">send our team</a> {fitmentChecks[model]}.</p>
       </div>
       {detail ? <VersionGallery photos={photos} name={'NOVITEC Ferrari ' + name} detail={detail}

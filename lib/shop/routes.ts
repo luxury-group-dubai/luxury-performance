@@ -126,7 +126,16 @@ export function legacyShopHref(values: ShopRouteFilters) {
 }
 
 // Navigation context does not change the product's canonical URL.
-export function novitecHuracanContext(path: string): ShopRouteFilters | undefined {
+export function novitecFitmentContext(source: string): ShopRouteFilters | undefined {
+  const path = source.split('?')[0];
+  const edition = /^\/brands\/novitec\/ferrari\/812\/(competizione(?:-a)?)$/.exec(path);
+  if (edition) return { brand: 'novitec', make: 'ferrari', model: '812', body: key(edition[1]) };
+  if (path === '/vehicles/ferrari/812') {
+    const versions = new URLSearchParams(source.split('?')[1]).getAll('version');
+    if (versions.length && versions.every(v => v === 'competizione' || v === 'competizione-a')) {
+      return { brand: 'novitec', make: 'ferrari', model: '812', body: key(versions[0]) };
+    }
+  }
   const match = /^\/brands\/novitec\/lamborghini\/huracan\/([a-z-]+)\/([a-z-]+)$/.exec(path);
   if (!match) return;
   const body = key(match[1]), submodel = key(match[2]);
@@ -139,7 +148,10 @@ export function productHref(handle: string, from?: string) {
   const path = `/products/${handle}`;
   if (!from) return path;
   const sourcePath = from.split(/[?#]/, 1)[0];
-  if (novitecHuracanContext(sourcePath)) return path + '?' + new URLSearchParams({ fitment: sourcePath });
+  if (novitecFitmentContext(from)) {
+    const fitment = sourcePath === '/vehicles/ferrari/812' ? from.split('#')[0] : sourcePath;
+    return path + '?' + new URLSearchParams({ fitment });
+  }
   if (!from.startsWith('/shop/')) return path;
   const query = new URLSearchParams();
   // TECHART 092.100.822.009 uses the Cabrio/Targa base frame, not the Coupé frame.

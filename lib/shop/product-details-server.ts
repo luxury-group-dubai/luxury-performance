@@ -110,6 +110,22 @@ function faqEntries(field: { value: string } | null) {
   })).filter(entry => entry.answerHtml);
 }
 
+export function scopeCompetizioneSpacers(content: ProductDetailsContent): ProductDetailsContent {
+  return {
+    ...content,
+    fitmentNote: 'Check axle clearance before choosing between 10 mm and 15 mm spacers.',
+    description: {
+      ...content.description,
+      secondaryHtml: content.description.secondaryHtml.replace(/<li>.*?<\/li>/g, row =>
+        /20 mm per side/i.test(row.replace(/<[^>]+>/g, '')) ? '' : row),
+    },
+    included: {
+      primaryHtml: '<h3>What’s included</h3><p>Two spacers with mounting material and chromed bolts.</p>',
+      secondaryHtml: '<h4>Part numbers for this version</h4><ul><li>10 mm — F5 812 10</li><li>15 mm — F5 812 11</li></ul>',
+    },
+  };
+}
+
 export function scopeHuracanProductDetails(content: ProductDetailsContent, vehicle: { key: string; name: string }, variants: Variant[]): ProductDetailsContent {
   const isRwd = vehicle.key.startsWith('rwd');
   const isSpyder = vehicle.key.endsWith('spyder');

@@ -7,7 +7,7 @@ import { getBrowseCatalog } from '@/lib/shop/capristo-catalogue';
 import { getCatalog, getProduct } from '@/lib/shop/storefront';
 import type { Money, Variant } from '@/lib/shop/types';
 import { FaqEnquiryForm } from './faq-enquiry-form';
-import { carBrandPath } from '@/lib/shop/routes';
+import { carBrandPath, productHref } from '@/lib/shop/routes';
 import styles from './partner-faq.module.css';
 
 const priceExamples = {
@@ -38,7 +38,8 @@ async function PriceExamples({ brand }: { brand: keyof typeof priceExamples }) {
 
 // Catalogue minimums can include paused NOVITEC finishes. Link to the exact
 // orderable variant used for each example, as on the product page.
-async function PartPrice({ handle, label, variants }: {
+async function PartPrice({ handle, label, variants, from }: {
+  from?: string;
   handle: string; label: string;
   variants?: readonly Pick<Variant, 'id' | 'price' | 'availableForSale'>[];
 }) {
@@ -52,7 +53,8 @@ async function PartPrice({ handle, label, variants }: {
     .filter(variant => variant.availableForSale && validPrice(variant.price))
     .sort((a, b) => Number(a.price.amount) - Number(b.price.amount));
   if (!starting) return null;
-  const href = `/products/${handle}?variant=${starting.id.split('/').pop()}`;
+  const path = productHref(handle, from);
+  const href = path + (path.includes('?') ? '&' : '?') + 'variant=' + starting.id.split('/').pop();
   return <>The <ShopProductLink handle={handle} href={href} prefetch={false}>{label}</ShopProductLink> starts at <MoneyAmount price={starting.price} />. </>;
 }
 

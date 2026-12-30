@@ -16,7 +16,7 @@ const versionAdvice: Record<string, string> = {
   '296': 'Choose GTB or GTS for the standard 296. If you have a Speciale, choose Speciale for the fixed roof or Speciale A for the open-top car.',
   '458': 'The fixed-roof 458 Italia and the 458 Spider have separate listings. If you drive a Speciale, choose Speciale or Speciale Aperta according to the body style.',
   '488': 'Start with GTB or Spider for the standard 488. The Pista and Pista Spider each have their own selection, so check the edition as well as the roof.',
-  '812': 'Choose Superfast for the fixed-roof car or GTS for the convertible. If your 812 is a different edition, send us its full designation before ordering.',
+  '812': 'Select Superfast or GTS for the standard 812. For the limited editions, choose Competizione for the fixed roof or Competizione A for the removable roof panel.',
   f8: 'Choose Tributo for the fixed-roof F8 or Spider for the convertible. Check the body style again on the listing, particularly for parts around the engine cover.',
   f12: 'Check whether your car is an F12berlinetta or an F12tdf. If it already has an aftermarket body kit, send us a photo of the area you want to change.',
   roma: 'Choose Coupé for the fixed-roof Roma or Spider for the soft-top car. For rear bodywork, include a photo of the boot lid and bumper when checking fitment.',

@@ -56,6 +56,8 @@ export function novitecModelName(model: string) {
 }
 
 export function novitecModelCover(model: string) {
+  if (model === '812_competizione') return '/images/novitec-ferrari/812-competizione-1.webp';
+  if (model === '812_competizione_a') return '/images/novitec-ferrari/812-competizione-a-2.webp';
   const mclarenCover = mclarenModelCover(model);
   if (mclarenCover) return mclarenCover;
   if (model === '12cilindri_spider' || model === '12cilindri_coupe') return '/images/novitec-models/' + model.replace('_', '-') + '-side.jpg';
@@ -105,6 +107,11 @@ const graphiteProfiles = new Set(['senna', '812-superfast']);
 
 export function novitecShopProfile(model: string, body?: string) {
   const version = body ? `${model}_${body}` : model;
+  if (version === '812_competizione' || version === '812_competizione_a') return {
+    src: '/images/brand-models/ferrari/' + version.replaceAll('_', '-') + '.webp',
+    name: novitecModelName(version),
+    separateShadow: true,
+  };
   const mclarenProfile = mclarenModelProfile(version);
   if (mclarenProfile) return { src: mclarenProfile, name: novitecModelName(version), separateShadow: true };
   if (lamborghiniProfiles.has(version)) return {

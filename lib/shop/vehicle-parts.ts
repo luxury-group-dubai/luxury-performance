@@ -1,3 +1,4 @@
+import { display812Title, spacer812 } from './novitec-ferrari-fitment';
 import { fiVehicles } from './fi-vehicle-fitment';
 import { usedPartCopy } from './used-parts';
 import { gintaniVersions, reviewedGintani } from './gintani-fitment';
@@ -146,7 +147,7 @@ export function vehicleParts(products: CatalogProduct[], make: string, model: st
 
 function cardProductTitle(product: CatalogProduct) {
   return product.handle === 'capristo-ferrari-f430-and-430-scuderia-sport-catalysts'
-    ? 'Ferrari F430 Sport Catalytic Converters' : product.title;
+    ? 'Ferrari F430 Sport Catalytic Converters' : display812Title(product);
 }
 
 // Search spans vehicles. Keep the model and version in the title while moving
@@ -182,6 +183,12 @@ export function ferrariCardCopy(product: CatalogProduct, name: string) {
   const cleaned = cardProductTitle(product).replace(/^(?:NOVITEC|CAPRISTO|Valvetronic Designs|GINTANI|FI Exhaust)\s*(?:-\s*)?/i, '');
   const reference = / - ((?:F\d[ -]\d{3}[ -]\d{2}|\d{2}FE\d{8})[^]*)$/i.exec(cleaned);
   let title = reference ? cleaned.slice(0, reference.index) : cleaned;
+  if (supplier === 'novitec' && name.startsWith('812 ') && product.tags.includes('model_812_competizione')) {
+    title = title.replace(/ for Ferrari 812$/, '');
+  }
+  if (product.handle === spacer812 && name.startsWith('812 Competizione')) {
+    return { title, reference: 'F5 812 10/ 11' };
+  }
   // Retain restrictions and version names whenever the title covers more than this car.
   if (title.endsWith(' for Ferrari ' + name)) title = title.slice(0, -(' for Ferrari ' + name).length);
   if (title.startsWith('Ferrari ' + name + ' ')) title = title.slice(('Ferrari ' + name + ' ').length);

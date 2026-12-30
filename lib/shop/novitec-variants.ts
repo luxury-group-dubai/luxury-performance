@@ -16,6 +16,8 @@ export const novitecVariantFamilies: Record<string, Record<string, readonly Vari
     '812': [
       { key: 'gts', name: '812 GTS', model: '812_gts', tag: '812_gts' },
       { key: 'superfast', name: '812 Superfast', model: '812_superfast', tag: '812_superfast' },
+      { key: 'competizione', name: '812 Competizione', model: '812_competizione', tag: '812_competizione' },
+      { key: 'competizione_a', name: '812 Competizione A', model: '812_competizione_a', tag: '812_competizione_a' },
     ],
     f8: [
       { key: 'spider', name: 'F8 Spider', model: 'f8_spider', tag: 'f8' },
