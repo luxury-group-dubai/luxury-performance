@@ -63,7 +63,7 @@ export function Footer() {
 
           <div className={styles.sitemap}>
             <FooterGroup title="Discover" className={styles.navigation}>
-              <IntentLink href="/shop">Shop <ActionArrow size={15} /></IntentLink>
+              <IntentLink href="/shop">All Products <ActionArrow size={15} /></IntentLink>
               <IntentLink href="/categories">Categories</IntentLink>
               <Link href="/in-stock" prefetch={false}>In stock</Link>
               <IntentLink href="/tuning">Tuning</IntentLink>

@@ -1,3 +1,4 @@
+import { retiredShopTarget } from './retired-shop';
 import { label, type Filters } from './taxonomy';
 import { vehicleModelKey } from './vehicle-model-key';
 import { hasNovitecProgramme, hasNovitecLamborghiniPage, normalizeNovitecFilters, novitecListedVariants } from './novitec-variants';
@@ -16,6 +17,8 @@ export function carBrandPath(make: string) {
 function brandHrefWithFilters(path: string, filters: ShopRouteFilters, omit: string[] = []) {
   const query = new URLSearchParams();
   for (const name of extraKeys) if (filters[name] && !omit.includes(name)) query.set(name, filters[name]!);
+  const retired = retiredShopTarget(path, query);
+  if (retired) return retired;
   return (brandDirectoryPath(path, query) ?? path) + (query.size ? `?${query}` : '');
 }
 

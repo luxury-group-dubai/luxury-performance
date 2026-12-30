@@ -13,7 +13,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: ['/products/:handle', '/vehicles/:make/:model/:version', '/shop',
-    '/shop/novitec/:path*', '/shop/capristo', '/shop/gintani', '/shop/valvetronic', '/shop/fi-exhaust',
+    '/shop/novitec/:path*', '/shop/capristo/:path*', '/shop/gintani/:path*', '/shop/valvetronic/:path*',
+    '/shop/oem', '/shop/urban', '/shop/fi-exhaust',
     '/shop/techart/:path*', '/shop/vehicles/:path*', '/shop/brands/:path*',
     '/shop/collectibles', '/shop/in-stock', '/partners/:path*', '/upgrades/:path*', '/brands/:path*'],
 };

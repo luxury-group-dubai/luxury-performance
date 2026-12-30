@@ -1,3 +1,4 @@
+import { retiredShopTarget } from './retired-shop';
 import { carMakes } from './car-makes';
 import { lxpCategoryBySlug, lxpCategoryScope } from './lxp-categories';
 import { brandDirectoryPath, isCombinedVehicle, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
@@ -50,6 +51,8 @@ export function directoryRedirect(path: string, search: URLSearchParams) {
     params.set('stock_group', 'urban');
     return destination('/in-stock', params);
   }
+  const retired = retiredShopTarget(path, search);
+  if (retired) return retired;
   const directory = brandDirectoryPath(path, search);
   if (directory) return destination(directory);
   // Keep legacy selectors on their existing page when the catalogue cannot apply their filters.
