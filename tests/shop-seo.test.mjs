@@ -424,3 +424,48 @@ test('Aventador front lip titles distinguish the four compatible model groups', 
   assert.deepEqual(names.map(name => name.split('Aventador ')[1]),
     ['S & Ultimae', 'SVJ Coupé & Roadster', 'Coupé & Roadster', 'SV Coupé & Roadster']);
 });
+
+const { latestDate, productDate } = load(resolve(root, 'lib/sitemap-dates.ts'));
+const { enabledGroups, sitemapIndex, urlSet } = load(resolve(root, 'lib/sitemap-xml.ts'));
+
+test('the sitemap index lists six root-level files and respects the storefront gate', async () => {
+  const previous = process.env.SHOP_SEO_LIVE;
+  try {
+    process.env.SHOP_SEO_LIVE = 'true';
+    const response = sitemapIndex();
+    assert.match(response.headers.get('content-type'), /application\/xml/);
+    const body = await response.text();
+    assert.match(body, /<sitemapindex /);
+    assert.deepEqual(Array.from(body.matchAll(/\/sitemap-([a-z]+)\.xml<\/loc>/g), m => m[1]),
+      ['products', 'brands', 'vehicles', 'categories', 'news', 'pages']);
+    assert.doesNotMatch(body, /lastmod/);
+    process.env.SHOP_SEO_LIVE = 'false';
+    assert.deepEqual(enabledGroups(false), ['news', 'pages']);
+    assert.doesNotMatch(await sitemapIndex().text(), /sitemap-(products|brands|vehicles|categories)/);
+  } finally {
+    if (previous === undefined) delete process.env.SHOP_SEO_LIVE;
+    else process.env.SHOP_SEO_LIVE = previous;
+  }
+});
+
+test('sitemap URLs are unique, escaped and omit unknown modification dates', async () => {
+  const entry = { path: '/products/a&b', modified: '2026-12-24' };
+  const xml = await urlSet([entry, entry, { path: '/about' }]).text();
+  assert.match(xml, /\/products\/a&amp;b<\/loc><lastmod>2026-12-24<\/lastmod>/);
+  assert.equal(xml.match(/<url>/g).length, 2);
+  assert.equal(xml.match(/<lastmod>/g).length, 1);
+});
+
+test('only affected product pages inherit the SEO release, and later Shopify changes win', () => {
+  const custom = { handle: 'original', updatedAt: '2026-12-14T05:21:00Z', seo: { title: 'Custom', description: 'Custom copy' } };
+  const automatic = { ...custom, seo: { title: null, description: null } };
+  const corrected = { ...custom, handle: 'novitec-ferrari-488-f1-488-60',
+    seo: { ...custom.seo, title: 'NOVITEC Non-Valved Exhaust System | Ferrari 488' } };
+  assert.equal(productDate(custom), '2026-12-14');
+  assert.equal(productDate(automatic), '2026-12-30');
+  assert.equal(productDate(corrected), '2026-12-30');
+  assert.equal(productDate({ ...automatic, updatedAt: '2027-01-05T16:21:00Z' }), '2027-01-05');
+  assert.equal(productDate({ ...custom, updatedAt: 'invalid' }), undefined);
+  assert.equal(latestDate([automatic, corrected], '2026-12-12'), '2026-12-14');
+  assert.equal(latestDate([custom], '2026-12-18'), '2026-12-18');
+});

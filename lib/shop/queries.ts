@@ -1,6 +1,6 @@
 export const PRODUCT_CARD = `id title handle vendor productType tags availableForSale createdAt featuredImage { url altText } priceRange { minVariantPrice { amount currencyCode } }`;
 export const VARIANT = `id title sku availableForSale currentlyNotInStock requiresShipping price { amount currencyCode } image { url altText } selectedOptions { name value }`;
-export const CATALOG_QUERY = `query Catalog($after: String) { products(first: 100, after: $after) { nodes { ${PRODUCT_CARD} } pageInfo { hasNextPage endCursor } } }`;
+export const CATALOG_QUERY = `query Catalog($after: String, $sitemap: Boolean! = false) { products(first: 100, after: $after) { nodes { ${PRODUCT_CARD} updatedAt @include(if: $sitemap) seo @include(if: $sitemap) { title description } } pageInfo { hasNextPage endCursor } } }`;
 export const PRODUCT_QUERY = `query Product($handle: String!) { product(handle: $handle) { ${PRODUCT_CARD} description descriptionHtml seo { title description } images(first: 250) { nodes { url altText } } variants(first: 100) { nodes { ${VARIANT} } pageInfo { hasNextPage } } } }`;
 export const COLLECTION_QUERY = `query Collection($handle: String!, $after: String) { collection(handle: $handle) { title description seo { title description } products(first: 100, after: $after) { nodes { ${PRODUCT_CARD} } pageInfo { hasNextPage endCursor } } } }`;
 export const COLLECTIONS_QUERY = `query Collections($after: String) { collections(first: 100, after: $after) { nodes { handle title } pageInfo { hasNextPage endCursor } } }`;
