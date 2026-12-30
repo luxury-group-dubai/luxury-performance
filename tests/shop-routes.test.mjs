@@ -128,17 +128,18 @@ test('stock, vehicle and search legacy links use their production destinations',
 
 test('CAPRISTO generation and version survive category and sort links', () => {
   const url = new URL(shopBrandHref('capristo', { make: 'porsche', model: '911', generation: '992_1', fit: '992_1_gt3', category: 'Exhaust', sort: 'price-up' }), 'https://example.com');
-  assert.equal(url.pathname, '/shop/capristo/porsche/911');
-  assert.equal(url.searchParams.get('generation'), '992_1');
-  assert.equal(url.searchParams.get('fit'), '992_1_gt3');
-  assert.equal(url.searchParams.get('category'), 'Exhaust');
+  assert.equal(url.pathname, '/brands/capristo');
+  assert.equal(url.searchParams.get('make'), 'porsche');
+  assert.equal(url.searchParams.get('model'), 'porsche-911');
+  assert.equal(url.searchParams.get('version'), '992_1_gt3');
+  assert.equal(url.searchParams.get('upgrade'), 'performance-and-exhausts');
   assert.equal(url.searchParams.get('sort'), 'price-up');
 });
 
 test('Valvetronic legacy model aliases resolve to canonical models and retain selections', () => {
   assert.equal(shopBrandHref('valvetronic', { make: 'bmw', model: 'm240', generation: 'g42', fit: 'g42_m240i' }),
-    '/shop/valvetronic/bmw/m240i?fit=g42_m240i&generation=g42');
-  assert.equal(shopBrandHref('valvetronic', { make: 'mercedes', model: 'g63' }), '/shop/valvetronic/mercedes/g-class');
+    '/brands/valvetronic?make=bmw&model=bmw-m240i&version=g42_m240i');
+  assert.equal(shopBrandHref('valvetronic', { make: 'mercedes', model: 'g63' }), '/brands/valvetronic?make=mercedes&model=mercedes-g_class');
 });
 
 test('all 20 Valvetronic cards open their matching make in the brand catalogue', () => {
@@ -163,8 +164,8 @@ test('retired Shopify collection aliases keep vehicle and body context', () => {
 });
 test('retired brand and category collections lead to relevant current ranges', () => {
   assert.equal(legacyCollectionHref('techart-porsche-911'), '/shop/techart/porsche/911');
-  assert.equal(legacyCollectionHref('valvetronic-mercedes-amg'), '/shop/valvetronic/mercedes');
-  assert.equal(legacyCollectionHref('valvetronic-aston-martin'), '/shop/valvetronic/aston-martin');
+  assert.equal(legacyCollectionHref('valvetronic-mercedes-amg'), '/brands/valvetronic?make=mercedes');
+  assert.equal(legacyCollectionHref('valvetronic-aston-martin'), '/brands/valvetronic?make=aston_martin');
   assert.equal(legacyCollectionHref('rev-arts-scale-cars-copy'), '/collectibles?category=Model+Cars');
   assert.equal(legacyCollectionHref('category-exhaust'), '/search?q=Exhaust');
   assert.equal(legacyCollectionHref('ferrari-f8-copy', { brand: 'novitec' }), '/shop/novitec/ferrari/f8');
@@ -751,13 +752,43 @@ test('only equivalent shop directories move to the current brand catalogue', () 
     assert.equal(shopBrandHref(brand, { make, sort: 'price-up' }), target + '?sort=price-up');
     assert.equal(productBackLink({ handle: 'example', vendor: brand.replace('-', ' '), tags: [] }, target + query).href, target + query);
   }
-  for (const path of ['/shop', '/shop/oem', '/shop/urban', '/shop/capristo/ferrari', '/shop/gintani/porsche/911',
-    '/shop/valvetronic/ferrari/812/gts', '/shop/capristo?view=accessories', '/shop/novitec/ferrari?choose=1',
+  for (const path of ['/shop', '/shop/capristo?view=accessories', '/shop/novitec/ferrari?choose=1',
     '/shop/valvetronic?category=Exhaust', '/shop/capristo?min_price=1000', '/shop/capristo?fit=992_1_gt3']) {
     assert.equal(migrated(path), undefined, path);
   }
   assert.equal(shopBrandHref('capristo', { view: 'accessories' }), '/shop/capristo?view=accessories');
   assert.equal(shopPathFilters('/shop/fi-exhaust').brand, 'fi-exhaust');
+});
+
+test('retired shop directories go directly to a current catalogue with the car still selected', () => {
+  for (const [old, target] of [
+    ['/shop/oem', '/in-stock?stock_group=used'],
+    ['/shop/urban', '/in-stock'],
+    ['/shop/capristo/ferrari', '/brands/capristo?make=ferrari'],
+    ['/shop/gintani/porsche/911', '/brands/gintani?make=porsche&model=porsche-911'],
+    ['/shop/capristo/porsche/911?generation=992_1', '/vehicles/porsche/911?generation=992-1&supplier=capristo'],
+    ['/shop/valvetronic/ferrari/812/gts', '/vehicles/ferrari/812?version=gts&supplier=valvetronic'],
+    ['/shop/valvetronic/ferrari/sf90/spider', '/brands/valvetronic?make=ferrari&model=ferrari-sf90'],
+    ['/shop/capristo/ferrari/812/gts', '/brands/capristo?make=ferrari&model=ferrari-812&version=812_gts'],
+    ['/shop/capristo/ferrari/12cilindri/coupe', '/vehicles/ferrari/12cilindri?version=coupe&supplier=capristo'],
+    ['/shop/capristo/ferrari/sf90/spider', '/brands/capristo?make=ferrari&model=ferrari-sf90&version=sf90_spider'],
+    ['/shop/capristo/ferrari/f8/tributo', '/brands/capristo?make=ferrari&model=ferrari-f8&version=f8_tributo'],
+    ['/shop/capristo/ferrari/f8?fit=f8_tributo', '/brands/capristo?make=ferrari&model=ferrari-f8&version=f8_tributo'],
+  ]) {
+    assert.equal(migrated(old), target, old);
+    assert.equal(migrated(target), undefined);
+  }
+  for (const model of ['california', 'ff', 'monza', 'portofino']) {
+    const link = '/vehicles/ferrari/' + model + '?supplier=novitec';
+    assert.equal(migrated('/shop/novitec/ferrari/' + model), link);
+    assert.equal(shopBrandHref('novitec', { make: 'ferrari', model }), link);
+  }
+  const params = new URL(migrated('/shop/capristo/ferrari/812/superfast?utm_source=mail&upgrade=wheels&upgrade=suspension'), 'https://example.com').searchParams;
+  assert.deepEqual(params.getAll('version'), ['812_superfast_with_opf','812_superfast_without_opf']);
+  assert.deepEqual(params.getAll('upgrade'), ['wheels','suspension']);
+  assert.equal(params.get('utm_source'), 'mail');
+  assert.equal(migrated('/shop/capristo/ferrari/812/invalid'), undefined);
+  assert.equal(migrated('/shop?page=2'), undefined);
 });
 
 test('old upgrade paths retain campaign tracking, TECHART selections and stock groups', () => {

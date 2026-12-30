@@ -29,6 +29,20 @@ const listing = (handle, vendor, make, model, tags = [], productType = 'Exhaust'
 
 const { upgradeBrandDescription } = load(resolve(root, 'app/vehicles/[make]/upgrade-brand-copy.ts'));
 
+test('catalogue sitemaps keep standalone pages and omit retired Shop paths and filters', () => {
+  const { cataloguePaths } = load(resolve(root, 'lib/sitemap-catalogue.ts'));
+  const paths = cataloguePaths([
+    listing('ff-wheels', 'NOVITEC', 'ferrari', 'ff', [], 'Wheels'),
+    listing('12cilindri-exhaust', 'NOVITEC', 'ferrari', '12cilindri'),
+    listing('audi-exhaust', 'CAPRISTO', 'audi', 'rs_q8'),
+    listing('911-exhaust', 'TECHART', 'porsche', '911'),
+  ]);
+  for (const path of paths) assert.doesNotMatch(path, /^\/shop(?:\/|$)|\?/);
+  for (const path of ['/vehicles/ferrari/ff', '/vehicles/audi/rs-q8', '/brands/capristo',
+    '/brands/novitec/ferrari/12cilindri', '/brands/techart/911']) assert.ok(paths.has(path), path);
+  assert.ok(!paths.has('/brands/novitec/ferrari/ff'));
+});
+
 test('vehicle cards use factory profiles even when the catalogue only has NOVITEC products', () => {
   const { vehicleModelProfile } = load(resolve(root, 'app/preview/shop/model-profile.ts'));
   const { novitecModelPickerCover, novitecShopProfile } = load(resolve(root, 'lib/shop/novitec-models.ts'));
@@ -325,16 +339,16 @@ test('model aliases share a vehicle card while preserving supplier-specific fitm
     part('Valvetronic Designs', 'ferrari', 'gtc4lusso'),
   ]);
   for (const [make, slug, name, links] of [
-    ['audi', 'rs_q8', 'RS Q8', ['/shop/capristo/audi/rs-q8', '/shop/valvetronic/audi/rsq8']],
-    ['audi', 'tt_rs', 'TT RS', ['/shop/capristo/audi/tt-rs', '/shop/valvetronic/audi/ttrs']],
-    ['ferrari', 'gtc4_lusso', 'GTC4Lusso', ['/shop/novitec/ferrari/gtc4-lusso', '/shop/valvetronic/ferrari/gtc4lusso']],
+    ['audi', 'rs_q8', 'RS Q8', ['/brands/capristo?make=audi&model=audi-rs_q8', '/brands/valvetronic?make=audi&model=audi-rs_q8']],
+    ['audi', 'tt_rs', 'TT RS', ['/brands/capristo?make=audi&model=audi-tt_rs', '/brands/valvetronic?make=audi&model=audi-tt_rs']],
+    ['ferrari', 'gtc4_lusso', 'GTC4Lusso', ['/brands/valvetronic?make=ferrari&model=ferrari-gtc4_lusso', '/shop/novitec/ferrari/gtc4-lusso']],
   ]) {
     const matching = choices[make].filter(choice => choice.name === name);
     assert.equal(matching.length, 1);
     assert.equal(matching[0].slug, slug);
     const base = '/vehicles';
     assert.equal(vehicleChoiceHref(make, matching[0]), `${base}/${make}/${slug.replaceAll('_', '-')}`);
-    assert.deepEqual(matching[0].brands.map(brand => new URL(brand.href, 'https://example.com').pathname).sort(), links);
+    assert.deepEqual(matching[0].brands.map(brand => brand.href).sort(), links);
   }
 });
 

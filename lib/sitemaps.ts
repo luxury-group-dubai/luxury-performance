@@ -47,7 +47,7 @@ function directoryEntries(group: 'vehicles' | 'brands', products: CatalogProduct
       entries.push(editorial(path));
       continue;
     }
-    // Supplier-specific fitment pages still under /shop belong with their brand.
+    // Read the brand path using the shared catalogue filter parser.
     const scope = shopPathFilters(path.replace(/^\/brands\//, '/shop/'));
     if (scope.brand === 'techart') {
       scope.make = 'porsche';

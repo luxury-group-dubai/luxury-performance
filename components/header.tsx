@@ -26,7 +26,7 @@ import s from './navigation.module.css';
 
 const navigation = ['By Vehicle', 'By Brand', 'Categories', 'In Stock'];
 const siteLinks = [
-  {name: 'Shop', href: '/shop'}, {name: 'News', href: '/news'},
+  {name: 'News', href: '/news'},
   {name: 'About', href: '/about'}, {name: 'Contact', href: '/contact'},
 ];
 
