@@ -22,10 +22,10 @@ export async function storefront<T>(query: string, variables: Record<string, unk
   return result.data as T;
 }
 type Connection<T> = { nodes: T[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } };
-export const getCatalog = cache(async () => {
+export const getCatalog = cache(async (mode?: 'sitemap') => {
   const products: CatalogProduct[] = []; let after: string | null = null;
   do {
-    const data: { products: Connection<CatalogProduct> } = await storefront(CATALOG_QUERY, { after });
+    const data: { products: Connection<CatalogProduct> } = await storefront(CATALOG_QUERY, { after, sitemap: mode === 'sitemap' });
     products.push(...data.products.nodes);
     after = data.products.pageInfo.hasNextPage ? data.products.pageInfo.endCursor : null;
   } while (after);
