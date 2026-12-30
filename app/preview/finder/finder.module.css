@@ -1,4 +1,5 @@
-:global(#main):has(.home) { padding:0; }
+:global(#main):has(.home) { padding:0; background:#101112; }
+:global(.page-arrival):has(> .home) { animation:none; }
 .home { --pad:max(5vw,calc((100vw - 1620px)/2)); color:white; background:#101112; position:relative; }
 .finder button { background:none; padding:0; color:inherit; }
 :is(.home,.finder) :is(a,button) { transition:color .22s,background-color .22s,opacity .22s; }

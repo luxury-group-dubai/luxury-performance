@@ -17,7 +17,7 @@ export function FinderHero() {
   const current = slides[slide];
   return <section className={s.hero}>
     <div className={s.art}>
-      <Image key={current.image} src={current.image} alt={current.label} className={s.photo} data-brand={current.brand} fill priority unoptimized/>
+      <Image key={current.image} src={current.image} alt={current.label} className={s.photo} data-brand={current.brand} fill loading="eager" fetchPriority="high" unoptimized/>
     </div>
     <div className={s.copy}>
       <div className={s.kicker}>Luxury Performance <span>/</span> Dubai</div>
