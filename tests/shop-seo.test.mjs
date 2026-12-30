@@ -320,3 +320,107 @@ test('991.2 Touring excludes fixed-wing hardware and keeps uncertain rear panels
   assert.equal(bodyMatch(wheelSet, wingFit, 'coupe'), 'review');
   assert.equal(bodyMatch(wheelSet, touringFit, 'coupe'), 'review');
 });
+
+const { productSeo } = load(resolve(root, 'lib/shop/product-seo.ts'));
+const offer = (amount, availableForSale = true, sku = null) => ({
+  price: { currencyCode: 'AED', amount }, availableForSale, sku,
+});
+const listing = {
+  title: 'GINTANI - Full Exhaust System for Lamborghini Aventador SVJ / Ultimae',
+  vendor: 'Gintani', description: 'DescriptionGINTANI...Compatibility', tags: [],
+  seo: { title: null, description: null },
+  variants: { nodes: [offer('52500'), offer('56500')], pageInfo: { hasNextPage: false } },
+};
+
+test('automated snippets use the full fitment and the lowest offered price', () => {
+  const { title, description } = productSeo(listing);
+  assert.equal(title, 'Gintani Full Exhaust for Lamborghini Aventador SVJ / Ultimae | UAE');
+  assert.match(description, /Full Exhaust System for Lamborghini Aventador SVJ \/ Ultimae from AED 52,500\./);
+  assert.match(description, /Dubai across the GCC\.$/);
+  assert.doesNotMatch(description, /Description|Compatibility|in stock/i);
+});
+
+test('honours custom SEO independently and adds the site name only once', () => {
+  const title = 'Exhaust | Luxury Performance';
+  const description = 'Handwritten copy.';
+  assert.deepEqual(productSeo({ ...listing, seo: { title, description } }), { title, description });
+  assert.equal(productSeo({ ...listing, seo: { title: 'Exhaust', description: ' ' } }).description, productSeo(listing).description);
+  assert.equal(productSeo({ ...listing, seo: { title: ' ', description } }).title, productSeo(listing).title);
+});
+
+test('single price ignores unavailable options and avoids misleading estimates', () => {
+  const copy = (nodes, hasNextPage = false) => productSeo({ ...listing, variants: { nodes, pageInfo: { hasNextPage } } }).description;
+  assert.match(copy([offer('100', false), offer('7500'), offer('7500')]), /— AED 7,500\./);
+  for (const result of [copy([]), copy([offer('0')]), copy([offer('300', false)]), copy([offer('90')], true),
+    copy([{ ...offer('99'), price: { currencyCode: 'USD', amount: '99' } }])]) {
+    assert.doesNotMatch(result, /AED/);
+  }
+});
+
+test('keeps part numbers, trim details and used condition in the right place', () => {
+  const moduleSeo = productSeo({ ...listing, vendor: 'Novitec', title: 'NOVITEC - Novitec GTRONIC Module for Ferrari SF90 Stradale & Spider - F1 090 88' });
+  assert.equal(moduleSeo.title, 'NOVITEC GTRONIC Module for Ferrari SF90 Stradale & Spider | UAE');
+  assert.match(moduleSeo.description, /Part F1 090 88\./);
+  const used = productSeo({ ...listing, vendor: 'Ferrari', title: 'Ferrari SF90 OEM GPF Pair - Left / Right - 867549 / 867548 - Used' });
+  assert.match(used.title, /^Used Ferrari SF90 OEM GPF Pair - Left \/ Right/);
+  assert.match(used.description, /867549 \/ 867548\. Check condition/);
+});
+
+test('distinguishes similarly named kits without publishing a list of components', () => {
+  const kit = sku => productSeo({ ...listing, vendor: 'FI Exhaust', title: 'FI Exhaust - Valved Exhaust System for Toyota MK5 A90 Supra',
+    variants: { nodes: [offer('13200', true, sku + ' + TIP63114S*2 + CAB-BT2B')], pageInfo: { hasNextPage: false } } });
+  const a = kit('TO-SPRB58-CBE'), b = kit('TO-SPRB48-CBE');
+  assert.notEqual(a.title, b.title);
+  assert.notEqual(a.description, b.description);
+  assert.doesNotMatch(a.title, /TIP63114|Exhaust Valved Exhaust/);
+});
+
+test('long fitment lists lose the optional prompt before any vehicle name is cut', () => {
+  const title = 'CAPRISTO - Complete System with Rear Muffler, 250-Cell Sports Catalytic Converters and Manifolds for Porsche 718 Spyder / Cayman GT4 / GTS - 02PO01003021';
+  const result = productSeo({ ...listing, vendor: 'Capristo', title });
+  assert.match(result.description, /Porsche 718 Spyder \/ Cayman GT4 \/ GTS from AED 52,500\.$/);
+  assert.ok(result.description.length <= 160);
+});
+
+const fitmentListing = (handle, originalTitle) => ({
+  ...listing, vendor: 'Novitec', handle: 'novitec-' + handle,
+  seo: { title: 'NOVITEC ' + originalTitle, description: 'Original Shopify description.' },
+});
+
+test('shared NOVITEC references still get separate titles for different 488 fitments', () => {
+  const lamps = 'Cover Tail Lights | Ferrari 488';
+  const pista = productSeo(fitmentListing('ferrari-488-f6-488-06', lamps));
+  const gtb = productSeo(fitmentListing('ferrari-488-f6-488-06-529', lamps));
+  assert.equal(pista.title, 'NOVITEC Tail Light Covers for Ferrari 488 Pista & Pista Spider');
+  assert.equal(gtb.title, 'NOVITEC Tail Light Covers for Ferrari 488 GTB, Spider & N-LARGO');
+  assert.equal(gtb.description, 'Original Shopify description.');
+  assert.equal(productSeo(fitmentListing('ferrari-488-f6-488-03', 'Side Panels (Set) | Ferrari 488')).title,
+    'NOVITEC Side Panel Set for Ferrari 488 GTB & Spider');
+});
+
+test('NOVITEC fitment corrections apply only to the imported title and matching listing', () => {
+  const revised = fitmentListing('ferrari-458-f1-458-65', 'Speciale custom copy');
+  const unrelated = fitmentListing('ferrari-458-another-part', 'Non-Valved Exhaust System | Ferrari 458');
+  for (const item of [revised, unrelated]) assert.equal(productSeo(item).title, item.seo.title + ' | Luxury Performance');
+});
+
+test('Huracán spring, roof and bonnet titles retain the relevant equipment restrictions', () => {
+  const springs = 'Sport Spring Set | Lamborghini Huracán';
+  const roof = 'Roof-Air-Scoop Only for Cars with Glass-Bonnet (Not for Spyder';
+  const bonnet = 'Engine Bonnet N-LARGO (Only for Cars Original without Glass-Bo';
+  const title = (reference, original) => productSeo(fitmentListing('lamborghini-huracan-' + reference, original)).title;
+  assert.match(title('l5-222-03', springs), /with MAGNETO Dampers/);
+  assert.match(title('l5-222-04', springs), /without MAGNETO Dampers/);
+  assert.match(title('l6-222-29', roof), /Huracán & EVO Coupés .*Glass Bonnet Only/);
+  assert.match(title('l6-222-09', roof), /Huracán Coupé .*Glass Bonnet Only/);
+  assert.match(title('l6-222-32', bonnet), /Huracán & EVO Coupés without Factory Glass Bonnet/);
+  assert.match(title('l6-222-12', bonnet), /Huracán Coupé without Factory Glass Bonnet/);
+});
+
+test('Aventador front lip titles distinguish the four compatible model groups', () => {
+  const names = ['65', '90', '21', '71'].map(code => productSeo(fitmentListing(
+    'lamborghini-aventador-l6-111-' + code, 'Front Spoiler Lip | Lamborghini Aventador',
+  )).title);
+  assert.deepEqual(names.map(name => name.split('Aventador ')[1]),
+    ['S & Ultimae', 'SVJ Coupé & Roadster', 'Coupé & Roadster', 'SV Coupé & Roadster']);
+});
