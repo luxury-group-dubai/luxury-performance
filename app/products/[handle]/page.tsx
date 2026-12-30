@@ -14,6 +14,7 @@ import { audiC8ExhaustHandle } from '@/lib/shop/capristo-audi-exhaust';
 import { jaguarExhaustHandles } from '@/lib/shop/jaguar-exhausts';
 import { getCapristoDraftExhausts, getFiDraft } from '@/lib/shop/capristo-exhausts-preview';
 import { getProduct } from '@/lib/shop/storefront';
+import { productSeo } from '@/lib/shop/product-seo';
 import { getZacoeDraft } from '@/lib/shop/zacoe-draft-preview';
 import { zacoeProductPhotos } from '@/lib/shop/zacoe-artwork';
 import { productInstallations } from '@/lib/shop/installation-server';
@@ -22,7 +23,22 @@ import { ProductDetail } from '@/components/shop/product-detail';
 import { getProductDetailsContent, getVariantConfigurations, scopeHuracanProductDetails } from '@/lib/shop/product-details-server';
 const configurableCapristoHandles = [...jaguarExhaustHandles, audiC8ExhaustHandle, ...r8DraftHandles, ...capristoProductGroups.map(group => group.handle)];
 type Props={params:Promise<{handle:string}>;searchParams:Promise<{variant?:string;colour?:string;from?:string;fit?:string;fitment?:string}>};
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {handle}=await params;const live=await getProduct(handle);const p=live ?? (configurableCapristoHandles.includes(handle) ? (await getCapristoDraftExhausts(handle)).find(item=>item.handle===handle) : handle.startsWith('zacoe-') ? await getZacoeDraft(handle) : await getFiDraft(handle));return {title:p?.seo.title||p?.title||'Product',description:p?.seo.description||p?.description.slice(0,160),alternates:{canonical:`/products/${handle}`},openGraph:p?{title:p.title,description:p.seo.description||p.description.slice(0,160),images:[defaultSocialImage]}:undefined,robots:{index:!!live&&process.env.SHOP_SEO_LIVE==='true',follow:true}};}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { handle } = await params;
+  const live = await getProduct(handle);
+  const product = live ?? (configurableCapristoHandles.includes(handle)
+    ? (await getCapristoDraftExhausts(handle)).find(item => item.handle === handle)
+    : handle.startsWith('zacoe-') ? await getZacoeDraft(handle) : await getFiDraft(handle));
+  const seo = product && productSeo(product);
+  return {
+    title: seo ? { absolute: seo.title } : 'Product',
+    description: seo?.description,
+    alternates: { canonical: `/products/${handle}` },
+    openGraph: seo ? { ...seo, images: [defaultSocialImage] } : undefined,
+    robots: { index: !!live && process.env.SHOP_SEO_LIVE === 'true', follow: true },
+  };
+}
+
 export default async function ProductPage({ params, searchParams }: Props) {
   const { handle } = await params;
   const live = await getProduct(handle);
