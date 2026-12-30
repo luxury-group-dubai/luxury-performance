@@ -179,6 +179,10 @@ const artwork: Record<string, string[]> = {
   ]
 };
 export const zacoeHandles = Object.keys(artwork);
+export const zacoeProgrammeHandles = [
+  'zacoe-lamborghini-temerario-carbon-fibre-engine-air-intake-set',
+  'zacoe-lamborghini-temerario-carbon-fibre-rear-wing-set',
+];
 export function zacoePhotos(handle: string): Photo[] {
   return (artwork[handle] ?? []).map(path => ({url: '/images/partners/zacoe/' + path, altText: path.includes('quad-exhaust-official') ? 'Official ZACOE and FI Exhaust quad-conversion product image' : path.endsWith('-installed.webp') ? 'ZACOE component shown installed on the vehicle' : path.startsWith('products/') ? 'ZACOE supplier illustration of the selected component' : 'Official ZACOE kit photograph'}));
 }
@@ -188,7 +192,7 @@ export function zacoeCardPhoto<T extends CatalogProduct>(product: T): T {
 export function zacoeProductPhotos(product: Product): Product {
   if (product.images.nodes.length || !artwork[product.handle]) return product;
   const images = zacoePhotos(product.handle);
-  const twoKitPhotos = ['zacoe-lamborghini-temerario-carbon-fibre-engine-air-intake-set','zacoe-lamborghini-temerario-carbon-fibre-rear-wing-set'].includes(product.handle);
+  const twoKitPhotos = zacoeProgrammeHandles.includes(product.handle);
   return {...product, images: { nodes: images }, featuredImage: images[0] ?? null,
     variants: {...product.variants, nodes: product.variants.nodes.map(variant => ({...variant, image: variant.image ?? (twoKitPhotos ? images[variant.selectedOptions.some(option => option.value === 'Widebody Kit') ? 1 : 0] ?? null : null)}))}};
 }

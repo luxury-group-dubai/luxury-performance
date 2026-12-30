@@ -2,15 +2,16 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { usesNativeScroll } from './smooth-scroll';
 
 /** Small, event-driven enhancements. The document remains readable without JS. */
 export function SiteMotion() {
   const pathname = usePathname();
+  const nativeScroll = usesNativeScroll(pathname);
   const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // The homepage only needs the progress bar. Use the browser's scroll
-    // timeline where available, without measuring the page on every frame.
-    if (pathname === '/' && CSS.supports('animation-timeline: scroll(root)')) return;
+    // The browser can drive the progress bar without a per-frame layout read.
+    if (nativeScroll && CSS.supports('animation-timeline: scroll(root)')) return;
     const root = document.documentElement;
     // Keep per-frame style changes on the bar, outside the document-wide cascade.
     const bar = progress.current;
@@ -54,6 +55,6 @@ export function SiteMotion() {
       removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll);
       motion.removeEventListener('change', resetMotion);
     };
-  }, [pathname]);
-  return <div ref={progress} className="reading-progress" data-home={pathname === '/' || undefined} aria-hidden="true" />;
+  }, [pathname, nativeScroll]);
+  return <div ref={progress} className="reading-progress" data-native-scroll={nativeScroll || undefined} aria-hidden="true" />;
 }

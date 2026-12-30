@@ -95,7 +95,7 @@ html[data-lxp-intro="wings"] .site-header .company-emblem{animation:intro-wings 
 html[data-lxp-intro] .reading-progress{opacity:0}
 @supports (animation-timeline: scroll(root)) {
   @keyframes home-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .reading-progress[data-home] {
+  .reading-progress[data-native-scroll] {
     animation: home-progress linear both;
     animation-timeline: scroll(root);
   }
@@ -104,7 +104,7 @@ html[data-lxp-intro] .reading-progress{opacity:0}
 @keyframes cinema-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes cinema-photo{from{opacity:0;clip-path:inset(7% 3% 0)}to{opacity:1;clip-path:inset(0)}}
 .page-arrival{animation:page-arrive .65s ease both}
-.page-arrival:has(>[data-home-hero], >.shop-page .shop-tab-intro, >[data-upgrades-theme] >[data-partner="capristo"]){animation:none}
+.page-arrival:has(>[data-home-hero], >.shop-page .shop-tab-intro, >[data-upgrades-theme] >:is([data-partner="capristo"],[data-partner="zacoe"])){animation:none}
 @keyframes page-arrive{from{opacity:.3}to{opacity:1}}
 .reveal{transition:opacity 1s ease,transform 1.1s var(--ease-out)}
 .reveal-pending{transform:translateY(42px)}
@@ -141,6 +141,10 @@ html{overflow-anchor:none}
 html{scrollbar-gutter:auto}
 html[data-lxp-scrollbar]{scrollbar-width:none}
 html[data-lxp-scrollbar]::-webkit-scrollbar{display:none;width:0;height:0}
+/* Reserve the overlay scrollbar's full content width before hydration on ZACOE. */
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) and (scripting:enabled) {
+  html:has([data-catalogue-brand="zacoe"]){scrollbar-width:none}
+}
 .site-header.hero-header{position:fixed;inset:0 0 auto;--header-readability:max(var(--glass-progress,0),var(--hero-glass-progress,0))}
 .site-header.hero-header:before{background:var(--nav-glass-background);-webkit-backdrop-filter:blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturation));backdrop-filter:blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturation));opacity:var(--header-readability)}
 .site-header.hero-header.is-scrolled{box-shadow:none}

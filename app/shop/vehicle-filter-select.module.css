@@ -210,7 +210,7 @@
     pointer-events:none;
   }
   /* Keep the overlap on the listing so the sticky row stops at the catalogue edge. */
-  .revealTools + section[id="parts"] {
+  .revealTools + [id="parts"] {
     margin-top:-24px;
     scroll-margin-top:calc(var(--finder-offset) - 24px);
   }
