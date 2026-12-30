@@ -99,6 +99,12 @@ export function techartFitKeys(fit: string, body?: string) {
   const generation = body === 'targa' && /^(99[12]_[12])_carrera_(?:4_gts|targa_gts)$/.exec(fit)?.[1];
   return generation ? [`${generation}_carrera_4_gts`, `${generation}_carrera_targa_gts`] : [fit];
 }
+// The 812 family tag alone does not establish a Competizione application.
+export function requires812EditionFitment(f: Filters) {
+  return (f.brand === 'capristo' || f.brand === 'valvetronic') && f.make === 'ferrari' &&
+    f.model === '812' && (f.body === 'competizione' || f.body === 'competizione_a');
+}
+
 export function filterProducts<T extends CatalogProduct>(products: T[], f: Filters) {
   const f8Body = isF8Selection(f) && isF8Body(f.body) ? f.body : undefined;
   const sf90Body = isSF90Selection(f) && isSF90Body(f.body) ? f.body : undefined;
@@ -113,6 +119,8 @@ export function filterProducts<T extends CatalogProduct>(products: T[], f: Filte
   const matchesVehicleFitment = (product: CatalogProduct) => {
     if (!['capristo', 'valvetronic'].includes(f.brand ?? '') || !f.make || !f.model) return true;
     const options = f.brand === 'capristo' ? capristoProductFitments(product, f.make, f.model) : valvetronicProductFitments(product, f.make, f.model);
+    if (requires812EditionFitment(f) && !options.some(option =>
+      option.key === f.body || option.key === '812_' + f.body)) return false;
     if (!f.generation && !f.fit) return f.brand !== 'valvetronic' || !valvetronicVehicles(product) || options.length > 0;
     return options.some(fitment =>
       (!f.generation || fitment.generation === f.generation) && (!f.fit || fitment.key === f.fit));
