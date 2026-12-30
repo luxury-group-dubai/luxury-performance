@@ -30,7 +30,7 @@ export function novitecArticleNumbers(value: string) {
 
 type Programme = { source: string; sections: { name: string; entries: { title?: string; article: string }[] }[] };
 const programmes: Record<string, Programme> = { ...publishedOrder.models, ...mclarenOrder, ...lamborghiniOrder, ...rollsRoyceOrder };
-const aliases: Record<string, string> = { '750s_coupe': '750s', artura_coupe: 'artura', artura_spider: 'artura', '12cilindri': '12cilindri_coupe', urus: 'urus_original', cullinan: 'cullinan_series_i' };
+const aliases: Record<string, string> = { '812_competizione': '812_superfast', '812_competizione_a': '812_superfast', '750s_coupe': '750s', artura_coupe: 'artura', artura_spider: 'artura', '12cilindri': '12cilindri_coupe', urus: 'urus_original', cullinan: 'cullinan_series_i' };
 
 export function prepareNovitecProgramme(products: CatalogProduct[], model: string) {
   const programme = programmes[aliases[model] ?? model];

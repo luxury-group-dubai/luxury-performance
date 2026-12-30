@@ -1,6 +1,6 @@
 import type { CatalogProduct } from './types';
 import { filterProducts, label, supplierOf, suppliers, tagsFor, type Filters } from './taxonomy';
-import { novitecHuracanContext, vehicleBackLabel, productModelHref, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
+import { novitecFitmentContext, vehicleBackLabel, productModelHref, shopPathFilters, supplierVehicleHref, vehicleBrowseHref } from './routes';
 import { catalogueSource } from './product-return';
 import { zacoeBrandPath, zacoeModel } from './zacoe-range';
 import { isUsedPart } from './used-parts';
@@ -29,9 +29,11 @@ export function sameSiteShopReferrer(referrer: string | null, host: string | nul
 
 // Treat incoming navigation context as a suggestion, never as fitment evidence.
 export function matchingContext(product: CatalogProduct, from?: string): Filters | undefined {
-  if (typeof from !== 'string' || !from || from.length > 1800 || (!from.startsWith('/shop/') && !novitecHuracanContext(from.split('?')[0])) || /[\\\\#]/.test(from)) return;
+  if (typeof from !== 'string' || !from || from.length > 1800 || /[\\\\#]/.test(from)) return;
+  const novitec = novitecFitmentContext(from);
+  if (!from.startsWith('/shop/') && !novitec) return;
   const url = new URL(from, 'https://www.luxuryperformance.com');
-  const scope = novitecHuracanContext(url.pathname) ?? shopPathFilters(url.pathname);
+  const scope = novitec ?? shopPathFilters(url.pathname);
   if (scope.brand !== supplierOf(product) || scope.view || !scope.model || !scope.make) return;
   const filters: Filters = { ...Object.fromEntries(['generation', 'fit'].flatMap(key => url.searchParams.get(key) ? [[key, url.searchParams.get(key)!]] : [])), ...Object.fromEntries(Object.entries(scope).filter(([, value]) => value !== undefined)) };
   if (!filterProducts([product], filters).length) return;
@@ -127,7 +129,7 @@ export function productBackLink(product: CatalogProduct, from?: string, models?:
   }
   if (from?.startsWith('/shop/capristo/') && from.length <= 1800 && !/[\\\\#]/.test(from)) {
     const url = new URL(from, 'https://www.luxuryperformance.com');
-    const scope = novitecHuracanContext(url.pathname) ?? shopPathFilters(url.pathname);
+    const scope = shopPathFilters(url.pathname);
     const upgrade = lxpCategoryBySlug(url.searchParams.get('upgrade'));
     if (scope.make && !scope.model &&
         filterProducts([product], { brand: 'capristo', make: scope.make }).length &&

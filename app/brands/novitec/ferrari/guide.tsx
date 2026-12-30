@@ -39,9 +39,9 @@ const overviews: Record<string, Overview> = {
     answer: 'The NF12, for example, comes in two front and rear combinations. The smaller set pairs 20-inch fronts with 21-inch rears. The larger one pairs 21-inch fronts with 22-inch rears.',
   },
   '812': {
-    intro: 'Explore NOVITEC V12 exhausts, X-pipes, wheels and suspension for the Ferrari 812 Superfast and GTS.',
+    intro: 'Explore NOVITEC exhausts, forged wheels and suspension for the Ferrari 812 Superfast, GTS, Competizione and Competizione A.',
     photo: '812-superfast-1', alt: 'Yellow NOVITEC Ferrari 812 Superfast viewed from the front',
-    guide: 'The Superfast and GTS share rear exhaust options. Further forward, the important distinction is whether the car has a petrol particulate filter (OPF). For carbon around the rear deck, start with the roof type instead.',
+    guide: 'Select your 812 edition first. The Superfast and GTS share rear exhaust options. Both Competizione versions have separate catalogues for their X-pipes, catalysts, wheels and suspension. Check whether your car has a petrol particulate filter (OPF) before choosing catalysts.',
     question: 'How do I know if my 812 has an OPF?',
     answer: 'Ask your workshop to confirm the factory exhaust specification and check what is still fitted. NOVITEC lists separate catalyst sets for cars with and without the filter.',
   },
@@ -145,6 +145,16 @@ const specifics: Record<string, Advice> = {
     intro: 'Find NOVITEC rear exhausts, side panels and staggered wheel sets for the Ferrari 488 Pista Spider.',
     question: 'Does the Pista Spider share exhausts with the fixed-roof Pista?',
     answer: 'Yes. The two Pista versions share the valved and fixed systems. Use the Pista Spider listing for rear bodywork around the folding roof.',
+  },
+  '812/competizione': {
+    intro: 'Explore NOVITEC X-pipes, sport catalysts, forged wheels and suspension for the Ferrari 812 Competizione.',
+    question: 'Which NOVITEC spacers fit the 812 Competizione?',
+    answer: 'NOVITEC lists 10 mm and 15 mm per side for the Competizione. Send us your wheel offsets, tyre sizes and any changes to ride height so we can check clearance on each axle.',
+  },
+  '812/competizione_a': {
+    intro: 'Shop NOVITEC forged wheel sets, sport springs and V12 exhaust upgrades for the open-top Ferrari 812 Competizione A.',
+    question: 'Can I fit NOVITEC spacers to the 812 Competizione A with lowered suspension?',
+    answer: 'The listed sizes are 10 mm and 15 mm per side. Lowering changes the available clearance. Share your ride height, wheel offsets and tyre sizes so we can check the fit before you order.',
   },
   '812/superfast': {
     intro: 'Shop NOVITEC V12 exhausts, X-pipes and catalysts for the Ferrari 812 Superfast with or without an OPF.',
