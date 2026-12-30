@@ -22,7 +22,6 @@
 .modelFeature { padding-bottom:clamp(30px,3vw,52px); }
 .modelFeature button { background:#f4f4f4; }
 .modelFeature a:focus-visible,.vehicleGrid a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
-.loading { min-height:360px; background:var(--paper); }
 @media(min-width:701px) and (max-width:950px) {
   .vehicleHeroPhoto::before {
     content:'';

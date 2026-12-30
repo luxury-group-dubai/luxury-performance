@@ -1,7 +1,7 @@
-import type { CatalogProduct, Money, Photo, Product } from './types';
+import type { CatalogProduct, Money, Photo, Variant } from './types';
 import type { CatalogueFitments } from './catalogue-fitments';
 import { tagsFor } from './taxonomy';
-import { zacoeHandles } from './zacoe-artwork';
+import { zacoeHandles, zacoePhotos, zacoeProgrammeHandles } from './zacoe-artwork';
 import { zacoeBrandPath, zacoeMakes, zacoeModel, zacoeModels } from './zacoe-range';
 
 const names: Record<string, string> = {
@@ -11,11 +11,14 @@ const names: Record<string, string> = {
 export const zacoeProductOrder = [...zacoeHandles.filter(handle => /(?:widebody(?:-aero)?-kit|soft-kit)$/.test(handle)), ...zacoeHandles.filter(handle => !/(?:widebody(?:-aero)?-kit|soft-kit)$/.test(handle))];
 export type ZacoeProgrammeOption = { key: 'softkit' | 'widebody'; variantId: string; price: Money; image: Photo | null };
 export type ZacoeListingProduct = CatalogProduct & { zacoeProgrammeOptions?: ZacoeProgrammeOption[] };
-export function withZacoeProgrammeOptions(product: Product): ZacoeListingProduct {
-  const choices = product.variants.nodes.flatMap(variant => {
+export type ZacoeProgrammeVariants = { nodes: Pick<Variant, 'id' | 'selectedOptions' | 'price' | 'image'>[] };
+export function withZacoeProgrammeOptions({variants, ...product}: CatalogProduct & { variants: ZacoeProgrammeVariants }): ZacoeListingProduct {
+  const photos = !product.featuredImage && zacoeProgrammeHandles.includes(product.handle) ? zacoePhotos(product.handle) : [];
+  const choices = variants.nodes.flatMap(variant => {
     const selected = variant.selectedOptions.find(option => option.name === 'Programme')?.value;
     const key = selected === 'Soft Kit' ? 'softkit' as const : selected === 'Widebody Kit' ? 'widebody' as const : undefined;
-    return key ? [{key, variantId:variant.id.split('/').pop()!, price:variant.price, image:variant.image}] : [];
+    const image = variant.image ?? photos[key === 'widebody' ? 1 : 0] ?? null;
+    return key ? [{key, variantId:variant.id.split('/').pop()!, price:variant.price, image}] : [];
   });
   return choices.length ? {...product, zacoeProgrammeOptions:choices} : product;
 }

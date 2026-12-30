@@ -60,3 +60,28 @@
 @media (max-width: 700px) {
   [data-catalogue-brand="novitec"] .card span:last-child { margin-top: 10px; }
 }
+
+/* ZACOE has square artwork, availability, two title lines and a price with no SKU. */
+[data-catalogue-brand="zacoe"] .card {
+  display: grid;
+  grid-template-rows: auto 18px repeat(2, 20.3px) calc(var(--action-size) + 26px);
+  padding: 0;
+  align-items: center;
+}
+[data-catalogue-brand="zacoe"] .card > div { width: 100%; }
+[data-catalogue-brand="zacoe"] .card > span {
+  height: 12px;
+  margin: 0 6%;
+  max-width: 86%;
+}
+[data-catalogue-brand="zacoe"] .card > span:first-of-type { height: 9px; width: 38%; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-catalogue-brand="zacoe"] .card > * { animation: none; }
+  [data-catalogue-brand="zacoe"] .card { animation: pulse 1s ease-in-out infinite alternate; }
+}
+@media (max-width: 700px) {
+  [data-catalogue-brand="zacoe"] .card {
+    grid-template-rows: auto 17px repeat(2, 17.4px) calc(var(--action-size) + 10px);
+  }
+  [data-catalogue-brand="zacoe"] .card > span { margin-inline: 0; height: 10px; }
+}

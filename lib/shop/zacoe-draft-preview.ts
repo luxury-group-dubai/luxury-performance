@@ -1,10 +1,10 @@
 import 'server-only';
 import { cache } from 'react';
 import { shopifyAdmin } from './admin';
-import { storefront, getProduct } from './storefront';
-import { withZacoeProgrammeOptions, type ZacoeListingProduct } from './zacoe-catalogue';
+import { storefront } from './storefront';
+import { withZacoeProgrammeOptions, type ZacoeListingProduct, type ZacoeProgrammeVariants } from './zacoe-catalogue';
 import { PRODUCT_CARD } from './queries';
-import { zacoeCardPhoto, zacoeHandles, zacoeProductPhotos } from './zacoe-artwork';
+import { zacoeCardPhoto, zacoeHandles, zacoeProductPhotos, zacoeProgrammeHandles } from './zacoe-artwork';
 import { formatDescription } from './description';
 import type { CatalogProduct, Product, Variant } from './types';
 
@@ -56,19 +56,39 @@ const fetchDrafts = cache(async (handle?: string): Promise<Product[]> => {
 });
 
 export const getZacoeDraft = cache(async (handle: string) => (await fetchDrafts(handle))[0]);
+
+// Get the two programme-dependent prices and photos alongside the cards, without
+// waiting for a second round of full product and gallery requests.
+const catalogueQuery = `query ZacoeProducts {
+  products(first:100,query:"vendor:ZACOE") { nodes { ${PRODUCT_CARD} } }
+  ${zacoeProgrammeHandles.map((handle, index) => `
+    kit${index}: product(handle: "${handle}") {
+      handle
+      variants(first:100) { nodes { id selectedOptions { name value } price { amount currencyCode } image { url altText } } }
+    }`).join('\n')}
+}`;
+
+async function publishedCards(): Promise<ZacoeListingProduct[]> {
+  const data = await storefront<{ products: {nodes: CatalogProduct[]} } &
+    Record<`kit${number}`, {handle: string; variants: ZacoeProgrammeVariants} | null>>(catalogueQuery, {}, true);
+  const byHandle = new Map<string, ZacoeProgrammeVariants>();
+  zacoeProgrammeHandles.forEach((_, index) => {
+    const kit = data[`kit${index}`];
+    if (kit) byHandle.set(kit.handle, kit.variants);
+  });
+  return data.products.nodes.filter(item => item.vendor.toUpperCase() === 'ZACOE').map(product => {
+    const variants = byHandle.get(product.handle);
+    return zacoeCardPhoto(variants ? withZacoeProgrammeOptions({...product, variants}) : product);
+  });
+}
+
 export const getZacoeProducts = cache(async (): Promise<ZacoeListingProduct[]> => {
   const [live,drafts] = await Promise.all([
-    storefront<{ products:{nodes:CatalogProduct[]} }>(`query ZacoeProducts { products(first:100,query:"vendor:ZACOE") { nodes { ${PRODUCT_CARD} } } }`, {}, true)
-      .then(data => data.products.nodes.filter(item => item.vendor.toUpperCase() === 'ZACOE'))
-      .catch(() => []),
+    publishedCards().catch(() => []),
     fetchDrafts(),
   ]);
   const products = new Map<string,ZacoeListingProduct>(drafts.map(product => [product.handle,withZacoeProgrammeOptions(product)]));
   // Published products always win, and live data is the only source in production.
-  await Promise.all(live.map(async product => {
-    const programmeSpecific = ['zacoe-lamborghini-temerario-carbon-fibre-engine-air-intake-set','zacoe-lamborghini-temerario-carbon-fibre-rear-wing-set'].includes(product.handle);
-    const detail = programmeSpecific ? await getProduct(product.handle).catch(()=>null) : null;
-    products.set(product.handle,detail ? withZacoeProgrammeOptions(zacoeProductPhotos(detail)) : zacoeCardPhoto(product));
-  }));
+  for (const product of live) products.set(product.handle, product);
   return [...products.values()];
 });
