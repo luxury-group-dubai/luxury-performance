@@ -24,7 +24,7 @@ import { Catalog } from '@/components/shop/catalog';
 import { ShopEntryPage } from '../entry-page';
 import { vehicleOptions } from '@/lib/shop/techart-fitment';
 import { cayenneOptions } from '@/lib/shop/techart-cayenne';
-import { filterProducts } from '@/lib/shop/taxonomy';
+import { filterProducts, requires812EditionFitment } from '@/lib/shop/taxonomy';
 import { normalizeTechartRoute } from '@/lib/shop/techart-routes';
 import { techartStep, techartUpgradeOptions } from '@/lib/shop/techart-steps';
 import { techartShopMetadata } from '@/lib/shop/techart-seo';
@@ -107,6 +107,7 @@ export default async function Page({ params, searchParams }: Props) {
   ]);
   const upgrade = lxpCategoryBySlug(query.upgrade);
   const catalog = upgrade ? fullCatalog.filter(product => lxpCategoryOf(product).slug === upgrade.slug) : fullCatalog;
+  if (requires812EditionFitment(scope) && !filterProducts(catalog, scope).length) notFound();
   const choices = buildVehicleChoices(catalog);
   if (scope.view === 'vehicles') {
     const models = scope.make ? choices[scope.make] : undefined;
