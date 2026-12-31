@@ -1,4 +1,4 @@
-import type { CatalogProduct } from './types';
+import type { CardPhotoSource } from './types';
 
 const cutouts = new Map([
   ['lamborghini-revuelto-f1-exhaust-package', 'home/featured/valvetronic-revuelto-clean'],
@@ -54,7 +54,7 @@ const frames = new Map<string, WheelFrame>([
 ]);
 
 // The stock grid must show the complete offer, including the number of wheels.
-export function stockThumbnail(product: CatalogProduct) {
+export function stockThumbnail(product: CardPhotoSource) {
   const image = product.featuredImage;
   if (!image) return {};
   const photo = cutouts.get(product.handle);

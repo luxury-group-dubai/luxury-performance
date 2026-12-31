@@ -1,6 +1,6 @@
 import { valvetronicCardPhotos } from './valvetronic-card-photos';
 import { zacoeCardPhoto } from './zacoe-artwork';
-import type { CatalogProduct } from './types';
+import type { CardPhotoSource } from './types';
 
 // Card artwork is separate from the Shopify gallery and variant photos.
 const collectiblePhotos = new Map([
@@ -545,7 +545,7 @@ export function capristoPartPhoto(handle: string, sku: string) {
   return capristoPhotos.get('capristo-' + sku.toLowerCase()) ?? capristoPhotos.get(handle);
 }
 
-export function productCardPhoto(product: CatalogProduct & { reference?: string; stockedVariantId?: string }) {
+export function productCardPhoto(product: CardPhotoSource & { reference?: string; stockedVariantId?: string }) {
   const valvetronic = valvetronicCardPhotos.get(product.handle);
   if (valvetronic) {
     // These galleries only show the exhaust installed on the vehicle.
