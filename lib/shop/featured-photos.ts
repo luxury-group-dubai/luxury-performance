@@ -1,4 +1,4 @@
-import type { CatalogProduct } from './types';
+import type { CardPhotoSource } from './types';
 
 export const fiRevuelto = 'fi-exhaust-lamborghini-revuelto-lm-rvtu-cboe';
 const nf10 = 'novitec-nf10-wheel-set-purosangue';
@@ -56,7 +56,7 @@ const categoryPhotos = new Map([
 ]);
 export const categoryPhotoOrder = Array.from(categoryPhotos.keys());
 
-export function withFeaturedPhoto(product: CatalogProduct): CatalogProduct {
+export function withFeaturedPhoto<T extends CardPhotoSource>(product: T): T {
   const photo = highlights.get(product.handle) ?? categoryPhotos.get(product.handle);
   if (!photo || !product.featuredImage) return product;
   return { ...product, featuredImage: { url: `/images/home/featured/${photo}.webp`, altText: null } };

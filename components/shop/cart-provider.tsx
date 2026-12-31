@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, X } from '@/components/icons';
 import { MoneyAmount } from '@/components/shop/money-amount';
+import { CatalogThumbnail } from './catalog-thumbnail';
 import type { SystemRequest } from '@/lib/shop/capristo-system';
 import type { Cart, CartLine, CartReply, OrderPlan } from '@/lib/shop/types';
 import { installationFor } from '@/lib/shop/installation';
@@ -86,7 +87,9 @@ function CartItem({ line, busy, onClose, onUpdate, onIncrease, onInstallation }:
   return (
     <li className={styles.item}>
       <div className={styles.thumbnail}>
-        {image && <img src={image.url} alt="" loading="lazy" />}
+        {line.thumbnailUrl
+          ? <CatalogThumbnail src={line.thumbnailUrl} alt="" sizes="(max-width: 550px) 70px, 96px" />
+          : image && <img src={image.url} alt="" loading="lazy" />}
       </div>
       <div className={styles.itemDetails}>
         <h3><Link href={`/products/${product.handle}` + (system || colour ? '?variant=' + merchandise.id.split('/').pop() : '') + (colour ? '&colour=' + encodeURIComponent(colour) : '')} onClick={onClose}>{product.title}</Link></h3>

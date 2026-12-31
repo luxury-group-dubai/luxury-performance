@@ -1,4 +1,4 @@
-import type { CatalogProduct, Photo, Product } from './types';
+import type { CardPhotoSource, Photo, Product } from './types';
 
 // Official manufacturer kit and installed-part photos, plus exact component illustrations from supplied artwork; never price pages.
 const artwork: Record<string, string[]> = {
@@ -186,7 +186,7 @@ export const zacoeProgrammeHandles = [
 export function zacoePhotos(handle: string): Photo[] {
   return (artwork[handle] ?? []).map(path => ({url: '/images/partners/zacoe/' + path, altText: path.includes('quad-exhaust-official') ? 'Official ZACOE and FI Exhaust quad-conversion product image' : path.endsWith('-installed.webp') ? 'ZACOE component shown installed on the vehicle' : path.startsWith('products/') ? 'ZACOE supplier illustration of the selected component' : 'Official ZACOE kit photograph'}));
 }
-export function zacoeCardPhoto<T extends CatalogProduct>(product: T): T {
+export function zacoeCardPhoto<T extends CardPhotoSource>(product: T): T {
   return !product.featuredImage && artwork[product.handle] ? {...product, featuredImage: zacoePhotos(product.handle)[0]} : product;
 }
 export function zacoeProductPhotos(product: Product): Product {

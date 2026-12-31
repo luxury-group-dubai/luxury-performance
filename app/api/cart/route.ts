@@ -7,6 +7,7 @@ import { wheelColours } from '@/lib/shop/novitec-wheel-colours';
 import { lineColour, planAddition, orderLines, checkoutLines, checkoutIssue } from '@/lib/shop/order-policy';
 import { installationFor, installationGroup, installationHandles, parentQuantity, linkedInstallationUpdates } from '@/lib/shop/installation';
 import { getInstallation, cartWithInstallations } from '@/lib/shop/installation-server';
+import { cartThumbnailUrl } from '@/lib/shop/cart-thumbnail';
 import { validMcLarenSpofecBuild } from '@/lib/shop/novitec-mclaren-spofec-system';
 import { validLamborghiniBuild } from '@/lib/shop/novitec-lamborghini-system';
 import { validFerrariBuild } from '@/lib/shop/novitec-ferrari-system';
@@ -22,7 +23,8 @@ async function visible(cart: Cart | null, checked = false) {
   const decorated = await cartWithInstallations(cart).catch(() => cart);
   if (!decorated) return null;
   const { totalQuantity, cost, lines } = decorated;
-  return { totalQuantity, cost, lines, checkoutUrl: checked ? cart.checkoutUrl : undefined };
+  const nodes = lines.nodes.map(line => ({ ...line, thumbnailUrl: cartThumbnailUrl(line.merchandise) }));
+  return { totalQuantity, cost, lines: { ...lines, nodes }, checkoutUrl: checked ? cart.checkoutUrl : undefined };
 }
 async function readCart(){const id=(await cookies()).get(cookieName)?.value;if(!id)return null;return (await storefront<{cart:Cart|null}>(CART_QUERY,{id},true)).cart;}
 export async function GET() {
