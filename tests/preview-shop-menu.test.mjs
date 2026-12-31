@@ -8,6 +8,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import * as icons from '../components/icons.ts';
+import { hasHeaderOverlay } from '../lib/brand-hero-images.ts';
 
 const require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,6 +103,15 @@ const vehicleModels = {
 const vehicleMenuHtml = (pathname, mobile = false) => renderToStaticMarkup(React.createElement(VehicleMenu, {
   models: vehicleModels, pathname, paper: false, onBack: mobile ? () => {} : undefined,
 }));
+
+test('the header overlays the homepage both at build time and after regeneration', () => {
+  assert.equal(hasHeaderOverlay('/'), true);
+  assert.equal(hasHeaderOverlay('/index'), true);
+  assert.equal(hasHeaderOverlay('/about'), true);
+  for (const path of ['/indexing', '/shop', '/news', '/brands/novitec', '/vehicles/ferrari']) {
+    assert.equal(hasHeaderOverlay(path), false, path);
+  }
+});
 
 test('By Vehicle keeps navigation usable while its rows load', () => {
   const pending = (pathname, mobile = false) => renderToStaticMarkup(React.createElement(VehicleMenu, {

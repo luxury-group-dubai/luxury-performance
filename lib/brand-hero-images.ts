@@ -48,6 +48,13 @@ export function hasPartnerHeroOverlay(slug: string) {
   return slug !== 'novitec' && slug !== 'techart' && slug !== 'valvetronic' && slug !== 'capristo' && slug !== 'gintani' && Object.hasOwn(partnerHeroImages, slug);
 }
 
+export function hasHeaderOverlay(pathname: string) {
+  // Vercel can render the same homepage as /index during background regeneration.
+  if (['/', '/index', '/preview/finder', '/about', '/novitec-12cilindri-n-largo'].includes(pathname)) return true;
+  const partner = /^\/brands\/([^/]+)$/.exec(pathname)?.[1];
+  return Boolean(partner && hasPartnerHeroOverlay(partner));
+}
+
 /** Shared brand-card artwork for the partner directory and Luper suggestions. */
 export const partnerCardImages: Partial<Record<string, Pick<HeroImage, 'image' | 'alt'>>> = {
   ...partnerHeroImages,
