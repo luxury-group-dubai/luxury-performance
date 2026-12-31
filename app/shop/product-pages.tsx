@@ -9,14 +9,13 @@ import s from './vehicle-results.module.css';
 
 type Props = {
   total: number;
-  serverPage?: number;
   children: (start: number, end: number) => ReactNode;
 };
 
-export function ProductPages({ total, serverPage, children }: Props) {
+export function ProductPages({ total, children }: Props) {
   const path = usePathname();
   const params = useSearchParams();
-  const page = serverPage ?? cataloguePage(params.get('page'));
+  const page = cataloguePage(params.get('page'));
   const pages = Math.ceil(total / pageSize);
   const start = (page - 1) * pageSize;
   const end = Math.min(start + pageSize, total);
@@ -44,11 +43,8 @@ export function ProductPages({ total, serverPage, children }: Props) {
     const href = pageHref(path, params.toString(), number);
     return <Link key={number} href={href} prefetch={false} scroll={false} aria-label={label}
       onNavigate={event => {
-        // Categories load a page from the server. Other listings already have every matching card.
-        if (serverPage === undefined) {
-          event.preventDefault();
-          window.history.pushState(null, '', href);
-        }
+        event.preventDefault();
+        window.history.pushState(null, '', href);
         const parts = document.getElementById('parts');
         if (!parts) return;
         parts.focus({ preventScroll: true });

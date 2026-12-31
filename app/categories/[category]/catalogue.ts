@@ -69,10 +69,5 @@ export function categoryCatalogue(raw: CatalogProduct[], slug: string) {
     if (!choice) return byMake.get(make) ?? [];
     return unique(partsForModel(choice, applications));
   }
-  // The finder only needs names and keys. Keep supplier URLs and artwork on the server.
-  function option({ slug, name, body, variants }: VehicleChoice): VehicleChoice {
-    return { slug, name, body, brands: [], variants: variants?.map(option) };
-  }
-  const finder = Object.fromEntries(Object.entries(models).map(([make, choices]) => [make, choices.map(option)]));
-  return { models, finder, parts };
+  return { models, applications, parts };
 }

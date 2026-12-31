@@ -16,6 +16,7 @@ import { PriceRangeInputs } from '@/components/shop/price-range';
 import { ActionLabel } from '@/components/action-label';
 import { matchesSearch } from '@/lib/shop/search';
 import { vehicleBrowseHref } from '@/lib/shop/routes';
+import { categoryVehicle, writeCategoryVehicle } from '@/lib/shop/category-filters';
 import { capristoVariantForFilter, type CapristoCardOptions } from '@/lib/shop/capristo-variant-cards';
 import { capristoCardTitle } from '@/lib/shop/capristo-card-title';
 import type { WheelFrame } from '@/lib/shop/stock-thumbnails';
@@ -109,6 +110,8 @@ export function ProductListing({ products, availability, programme, versions, ra
   const listing = sectionRef ?? fallbackRef;
   const params = useSearchParams();
   const path = usePathname();
+  const categorySelection = path.startsWith('/categories/')
+    ? categoryVehicle(params.get('make') ?? '', params.get('model') ?? '', params.getAll('body')) : undefined;
   const router = useRouter();
   const [navigating, transition] = useTransition();
   const isCapristo = path === '/brands/capristo';
@@ -202,7 +205,7 @@ export function ProductListing({ products, availability, programme, versions, ra
       <ChevronDown size={14} aria-hidden />
     </button>;
   }
-  const categories = isZacoe ? [] : lxpCategories.filter(category =>
+  const categories = isZacoe || categorySelection ? [] : lxpCategories.filter(category =>
     products.some(product => attributes.get(product.id)?.category === category.slug));
   const allFacets: { key: Facet; title: string; options: readonly { slug: string; name: string }[] }[] = [
     { key: 'generation', title: 'Generation', options: fitments?.options.generation ?? [] },
@@ -248,6 +251,7 @@ export function ProductListing({ products, availability, programme, versions, ra
   const cayenne = !modelByGeneration && fitments?.options.generation.some(option => /^e[23]-[12]$/.test(option.slug))
     ? cayenneFilters(params.getAll('generation'), params.getAll('version')) : undefined;
   function filterValues(key: Facet) {
+    if (categorySelection && (key === 'vehicle' || key === 'generation' || key === 'version')) return categorySelection[key];
     const values = params.getAll(queryKey(key));
     if (isCapristo && key === 'version') return values.map(capristoVersionKey);
     if (isZacoe && key === 'version' && !values.length) return params.getAll('kit');
@@ -485,7 +489,9 @@ export function ProductListing({ products, availability, programme, versions, ra
       next.delete('category');
       if (selection === reset && !shown.length) next.delete('q');
     }
+    if (categorySelection) writeCategoryVehicle(next, selection);
     for (const { key } of facets) {
+      if (categorySelection && (key === 'vehicle' || key === 'generation' || key === 'version')) continue;
       next.delete(queryKey(key));
       for (const value of selection[key]) {
         const compact = key === 'version' && versionGroups.size && selection.generation.length === 1;

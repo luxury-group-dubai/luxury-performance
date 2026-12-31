@@ -13,7 +13,7 @@ export async function categoryResults(category: string, query: Record<string, st
   const make = first(query.make);
   const model = first(query.model);
   const body = first(query.body);
-  const { models, finder, parts } = categoryCatalogue(await getVehicleCatalog(), category);
+  const { models, parts } = categoryCatalogue(await getVehicleCatalog(), category);
   const family = Object.hasOwn(models, make) ? models[make].find(item => item.slug === model) : undefined;
   const choice = body ? family?.variants?.find(item => item.body === body) : family;
   if ((make && (!Object.hasOwn(models, make) || !models[make].length)) || ((model || body) && !choice)) notFound();
@@ -34,6 +34,5 @@ export async function categoryResults(category: string, query: Record<string, st
   if (!Number.isSafeInteger(page) || page < 1 || page > pages) notFound();
   const visible = results.slice((page - 1) * pageSize, page * pageSize);
   const availability = await vehicleAvailability(visible);
-  return { make, model, body, choice, finder, brands, selected, sort, floor, ceiling, low, high,
-    total: results.length, page, visible, availability };
+  return { visible, availability };
 }
