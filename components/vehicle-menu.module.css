@@ -18,7 +18,7 @@
 }
 .column h2 {margin:0;align-self:center;color:var(--muted);letter-spacing:.12em;}
 .makes {position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
-.makes button,.models a {
+.makes button,.models a,.pendingRow {
   display:flex;
   align-items:center;
   gap:12px;
@@ -32,8 +32,8 @@
   color:var(--muted);
   line-height:1.25;
 }
-.makes button svg,.models a svg {flex:none;margin-left:auto;}
-.desktop .makes button {width:calc(100% - 7px);}
+.makes button svg,.models a svg,.pendingRow svg {flex:none;margin-left:auto;}
+.desktop .makes button,.desktop .makes .pendingRow {width:calc(100% - 7px);}
 .desktop .makes button[aria-pressed=true],.desktop .models a[data-selected],.desktop .models a:hover,
 .desktop .makes button:focus-visible,.desktop .models a:focus-visible {color:inherit;background:var(--hover);}
 .desktop .makes button:hover {color:inherit;}
@@ -54,8 +54,10 @@
 .all svg {transition:transform .2s;}
 .all:hover svg,.preview:hover .all svg {transform:translateX(3px);}
 .preview {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;text-align:center;}
-.photo {width:100%;height:clamp(140px,14vw,215px);margin-bottom:10px;}
+.photo {position:relative;width:100%;height:clamp(140px,14vw,215px);margin-bottom:10px;}
 .photo > img {width:100%;height:100%;object-fit:contain;animation:reveal .26s ease-out;}
+.photo > img[data-ready=false] {opacity:0;animation:none;}
+.photo > svg {position:absolute;inset:0;margin:auto;width:85%;max-height:100%;}
 .preview strong {font-size:clamp(17px,1.48vw,24px);letter-spacing:-.04em;line-height:1.2;text-transform:uppercase;}
 .preview .all {color:var(--muted);}
 @keyframes reveal {from {opacity:0;transform:translateY(5px);}}
@@ -67,12 +69,28 @@
 .mobile h2 {font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:-.035em;line-height:1.15;margin:16px 0;}
 .mobile .makes {overflow:visible;}
 .mobile .models {grid-template-columns:1fr;}
-.mobile .models a,.mobile .makes button {padding:0;color:inherit;font-size:15px;}
+.mobile .models a,.mobile .makes button,.mobile .pendingRow {padding:0;color:inherit;font-size:15px;}
 .mobile .models a svg,.mobile .makes button svg {color:var(--muted);}
 .forward,.reverse {animation:slide .24s ease-out;}
 .forward {--direction:32px;}
 .reverse {--direction:-32px;}
 @keyframes slide {from {opacity:0;transform:translateX(var(--direction));}}
+.pending,.preview .all.pending {color:var(--line);pointer-events:none;}
+.pendingRow {color:inherit;}
+.pendingRow .badge::before {content:"";width:22px;height:22px;border-radius:50%;background:currentColor;}
+.line {display:block;width:5.5em;height:10px;border-radius:5px;background:currentColor;}
+.models .line {width:4em;}
+.pendingRow:nth-child(5n+2) .line {width:6.5em;}
+.pendingRow:nth-child(5n+3) .line {width:4.5em;}
+.pendingRow:nth-child(5n+4) .line {width:3em;}
+.pendingRow:nth-child(7n+6) .line {width:7.5em;}
+.preview strong.pending {display:grid;align-items:center;height:1.2em;}
+.preview strong .line {width:10em;height:15px;}
+.all.pending .line {width:108px;height:8px;}
+@keyframes pulse {from {opacity:.55;} to {opacity:.9;}}
+@media (prefers-reduced-motion:no-preference) {
+  .pending {animation:pulse 1s ease-in-out infinite alternate;}
+}
 @media (prefers-reduced-motion:reduce) {
   .photo img,.forward,.reverse {animation:none;}
   .all svg,.desktop .models a svg {transition:none;}

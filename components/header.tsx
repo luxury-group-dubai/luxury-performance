@@ -139,11 +139,11 @@ function Navigation({ pathname }: { pathname: string }) {
     requestAnimationFrame(() => sectionButtons.current[panel]?.focus({preventScroll:true}));
   }
   const contents = panel && panel !== 'Menu' && <>
-    {panel === 'By Vehicle' ? (models && Object.keys(models).length
+    {panel === 'By Vehicle' ? (!models || Object.keys(models).length
       ? <VehicleMenu models={models} pathname={pathname} paper={news} onBack={mobile ? backToMenu : undefined}/>
       : <div className={s.vehicleStatus}>
           {mobile && <button ref={menuBack} onClick={backToMenu}>Back to menu</button>}
-          <p role="status">{models ? 'Vehicle list unavailable' : 'Loading vehicles…'}</p>
+          <p role="status">Vehicle list unavailable</p>
           <IntentLink href="/vehicles">View all vehicles <ArrowRight size={15}/></IntentLink>
         </div>)
       : panel === 'By Brand' ? (mobile ? <MobileBrandMenu onBack={backToMenu} backRef={menuBack}/> : <DesktopBrandMenu pathname={pathname}/>)

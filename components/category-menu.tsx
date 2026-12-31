@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { categoryHref } from '@/lib/shop/category-pages';
 import { lxpCategories } from '@/lib/shop/lxp-categories';
+import { MenuArtwork } from './menu-artwork';
 import s from './navigation.module.css';
 
 const artwork: Record<string, string> = {
@@ -18,10 +19,10 @@ export function CategoryMenu() {
     {lxpCategories.map(({ slug, name }) => (
       <li key={slug}>
         <Link href={categoryHref(slug)} prefetch={false} data-category={slug}>
-          <span className={s.categoryArt}>
+          <MenuArtwork className={s.categoryArt}>
             <Image src={artwork[slug]} alt="" fill loading="eager"
               sizes="(max-width: 520px) 41vw, (max-width: 1050px) 210px, (max-width: 1600px) 14vw, 225px" />
-          </span>
+          </MenuArtwork>
           <span>{slug === 'accessories' ? 'Accessories' : name}</span>
         </Link>
       </li>
