@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation';
 import { lockOverlayScroll } from '@/lib/overlay-scroll-lock';
 import { HomeLink } from './home-link';
 import { LogoOnPaperFilter } from './logo-on-paper-filter';
-import { hasPartnerHeroOverlay } from '@/lib/brand-hero-images';
+import { hasHeaderOverlay } from '@/lib/brand-hero-images';
 import { useShopCart } from '@/components/shop/cart-provider';
 import { CategoryMenu } from './category-menu';
 import { ActionLabel } from './action-label';
@@ -37,9 +37,7 @@ export function Header() {
 }
 
 function Navigation({ pathname }: { pathname: string }) {
-  const partner = /^\/brands\/([^/]+)$/.exec(pathname)?.[1];
-  const overlay = ['/', '/preview/finder', '/about', '/novitec-12cilindri-n-largo'].includes(pathname)
-    || Boolean(partner && hasPartnerHeroOverlay(partner));
+  const overlay = hasHeaderOverlay(pathname);
   const news = pathname === '/news' || pathname.startsWith('/news/');
   const [models, setModels] = useState<VehicleChoices | null>(null);
   const cart = useShopCart();
