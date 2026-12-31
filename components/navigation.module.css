@@ -86,7 +86,8 @@
   letter-spacing:.015em;
 }
 .categoryArt {
-  position:relative;
+  --art-inset:8% 5%;
+  --art-radius:clamp(12px,1.2vw,20px);
   width:min(100%,225px);
   height:clamp(108px,10vw,166px);
   filter:drop-shadow(0 9px 7px rgb(0 0 0 / 32%));
@@ -138,7 +139,10 @@
   gap:clamp(8px,1.5vh,18px) 2vw;
 }
 .brandGroups .brands > a {height:clamp(54px,7.6vh,84px);}
-.brandGroups .brands > a > [data-brand-artwork] {width:min(87%,172px);max-height:48px;}
+.brandGroups .brands > a > .brandLogo {width:min(87%,172px);height:48px;max-height:48px;--art-inset:13px 7%;--art-radius:7px;}
+.brandLogo [data-brand-artwork] {max-height:48px;}
+.brands a:nth-child(3n+2) .brandLogo {--art-inset:16px 4%;}
+.brands a:nth-child(3n) .brandLogo {--art-inset:11px 12%;}
 .brandMenu .brandGroups:has(.brands a:is(:hover,:focus-visible)) .brands a:not(:hover,:focus-visible) {opacity:.48;}
 .brandAction {
   display:flex;
@@ -159,12 +163,13 @@
   gap:clamp(14px,2.2vh,24px);
 }
 .brandImage {
-  position:relative;
+  --art-inset:8% 2%;
   width:100%;
   height:clamp(152px,min(17vw,26vh),275px);
 }
 .brandImage img {object-fit:contain;}
 .brandPreview[data-brand="lxp-used"] .brandImage {width:auto;aspect-ratio:1;overflow:hidden;border-radius:18px;}
+.brandPreview:is([data-brand="fi-exhaust"],[data-brand="lxp-used"]) .brandImage {--art-inset:0;--art-radius:18px;}
 .brandPreview[data-brand="fi-exhaust"] .brandImage img {object-fit:cover;border-radius:18px;}
 .brandPreview[data-brand="liberty-walk"] .brandImage img {padding:6%;filter:brightness(0) invert(1);}
 .brandPreview[data-brand="voltrix"] .brandImage img {padding-inline:11%;}
@@ -179,8 +184,10 @@
   .brandCopy p {min-height:4.95em;}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .brandCopy,.brandImage img {animation:brandReveal .26s ease-out;}
+  .brandCopy,.brandImage[data-art="ready"] img {animation:brandReveal .26s ease-out;}
+  .brandLogo[data-art="ready"] > span,.categoryArt[data-art="ready"] img {animation:artReveal .16s ease-out;}
 }
+@keyframes artReveal {from {opacity:0;}}
 @keyframes brandReveal {from {opacity:0;transform:translateY(6px);}}
 
 /* A native modal keeps keyboard and touch interaction inside the side panel. */
@@ -317,7 +324,8 @@
 .mobileBrands .brands > a {height:clamp(52px,9dvh,86px);}
 .mobileBrands .brands > a:last-child:nth-child(odd) {grid-column:1 / -1;justify-self:center;width:calc((100% - 6vw) / 2);}
 .mobileBrands .brands > a:active {opacity:.6;}
-.mobileBrands .brands > a > [data-brand-artwork] {width:min(95%,174px);min-height:0;height:48px;}
+.mobileBrands .brands > a > .brandLogo {width:min(95%,174px);}
+.mobileBrands .brandLogo [data-brand-artwork] {min-height:0;height:48px;}
 @media(prefers-reduced-motion:no-preference) {
   .mobileBrands .brandGroups {animation:menuForward .24s ease-out;}
 }

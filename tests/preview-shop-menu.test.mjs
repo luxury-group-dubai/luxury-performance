@@ -103,6 +103,22 @@ const vehicleMenuHtml = (pathname, mobile = false) => renderToStaticMarkup(React
   models: vehicleModels, pathname, paper: false, onBack: mobile ? () => {} : undefined,
 }));
 
+test('By Vehicle keeps navigation usable while its rows load', () => {
+  const pending = (pathname, mobile = false) => renderToStaticMarkup(React.createElement(VehicleMenu, {
+    pathname, models: null, paper: false, onBack: mobile ? () => {} : undefined,
+  }));
+  const desktop = pending('/');
+  assert.match(desktop, /role="status".*Loading vehicles/);
+  assert.match(desktop, /<h2>Make<\/h2>.*<h2>Model<\/h2>/);
+  assert.match(desktop, /href="\/vehicles"/);
+  assert.doesNotMatch(desktop, /<button|<img/);
+  const drawer = pending('/', true);
+  assert.match(drawer, /Menu<\/button>.*View all vehicles.*<h2>By vehicle<\/h2>/);
+  const models = pending('/vehicles/ferrari/f8', true);
+  assert.match(models, /All makes<\/button>.*href="\/vehicles\/ferrari".*<h2>Ferrari<\/h2>/);
+  assert.equal(models.match(/<button/g)?.length, 1);
+});
+
 test('vehicle dropdown prioritises models and links the preview to the active model', () => {
   const html = vehicleMenuHtml('/vehicles');
   assert.match(html, /Next models/);

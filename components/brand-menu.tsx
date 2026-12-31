@@ -8,6 +8,7 @@ import tuningPhoto from '@/app/tuning/obd-killer-overview-cutout.webp';
 import { ActionArrow } from './action-arrow';
 import { ActionLabel } from './action-label';
 import { BrandArtwork } from './brand-artwork';
+import { MenuArtwork } from './menu-artwork';
 import s from './navigation.module.css';
 
 type Preview = {
@@ -116,7 +117,9 @@ export function DesktopBrandMenu({ pathname }: { pathname: string }) {
           primary.current?.focus();
         }
       }}>
-      <BrandArtwork brand={item.id} labelled={false} variant="selector"/>
+      <MenuArtwork className={s.brandLogo} fallback={item.name}>
+        <BrandArtwork brand={item.id} labelled={false} variant="selector"/>
+      </MenuArtwork>
     </Link>;
   }
 
@@ -164,9 +167,9 @@ function BrandPreview({ active, primary, logos }: {
           logos.current?.querySelector<HTMLAnchorElement>('a[data-active]')?.focus();
         }
       }}>
-      <div className={s.brandImage}>
-        <Image key={active.id} src={active.image} alt="" fill loading="eager" sizes="(max-width: 1800px) 35vw, 620px" />
-      </div>
+      <MenuArtwork key={active.id + '-image'} className={s.brandImage}>
+        <Image src={active.image} alt="" fill loading="eager" sizes="(max-width: 1800px) 35vw, 620px" />
+      </MenuArtwork>
       <div className={s.brandCopy} key={active.id}>
         <h2>{active.name}</h2>
         <p>{active.description}</p>
@@ -181,7 +184,9 @@ function BrandPreview({ active, primary, logos }: {
 export function MobileBrandMenu({ onBack, backRef }: { onBack: () => void; backRef?: Ref<HTMLButtonElement> }) {
   function logo(item: Brand) {
     return <Link key={item.id} href={item.href} prefetch={false} aria-label={item.name}>
-      <BrandArtwork brand={item.id} labelled={false} variant="selector"/>
+      <MenuArtwork className={s.brandLogo} fallback={item.name}>
+        <BrandArtwork brand={item.id} labelled={false} variant="selector"/>
+      </MenuArtwork>
     </Link>;
   }
 

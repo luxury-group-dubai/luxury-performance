@@ -1,0 +1,16 @@
+.art {position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;}
+.art[data-art=loading] > * {opacity:0;animation:none;}
+.art[data-art=loading]::before {
+  content:"";
+  position:absolute;
+  inset:var(--art-inset,0);
+  border-radius:var(--art-radius,16px);
+  background:var(--line);
+  pointer-events:none;
+}
+.art[data-art=failed] {color:var(--muted);font-size:12px;font-weight:600;text-align:center;}
+@keyframes pulse {from {opacity:.55;} to {opacity:.9;}}
+@media (prefers-reduced-motion:no-preference) {
+  .pulse,.art[data-art=loading]::before {animation:pulse 1s ease-in-out infinite alternate;}
+  .art[data-art=loading]::before {animation-delay:var(--art-delay,90ms);opacity:0;}
+}
