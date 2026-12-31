@@ -537,6 +537,38 @@ const { vehicleParts, modelOnlyExhausts } = load(resolve(root, 'lib/shop/vehicle
 const { productBackLink } = load(resolve(root, 'lib/shop/product-breadcrumbs.ts'));
 const { categoryCatalogue } = load(resolve(root, 'app/categories/[category]/catalogue.ts'));
 
+test('category finder round-trips existing vehicle links and clears dependent versions', () => {
+  const { categoryVehicle, writeCategoryVehicle } = load(resolve(root, 'lib/shop/category-filters.ts'));
+  const { scopedVersions } = load(resolve(root, 'lib/shop/matches-porsche.ts'));
+  const selection = categoryVehicle('ferrari', '812', ['competizione', 'competizione_a']);
+  const query = new URLSearchParams('supplier=novitec&make=porsche&model=911&body=old');
+  writeCategoryVehicle(query, { ...selection, version: scopedVersions(selection.generation, selection.version) });
+  assert.equal(query.toString(), 'supplier=novitec&make=ferrari&model=812&body=competizione&body=competizione_a');
+  writeCategoryVehicle(query, { ...selection, generation: [] });
+  assert.equal(query.toString(), 'supplier=novitec&make=ferrari');
+  writeCategoryVehicle(query, { ...selection, vehicle: [] });
+  assert.equal(query.toString(), 'supplier=novitec');
+});
+
+test('category finder uses confirmed applications and skips title-only OEM matches', () => {
+  const { allProductsFitments } = load(resolve(root, 'lib/shop/all-products-fitments.ts'));
+  const { matchesFitment } = load(resolve(root, 'lib/shop/catalogue-fitments.ts'));
+  const { categoryVehicle } = load(resolve(root, 'lib/shop/category-filters.ts'));
+  const { scopedVersions } = load(resolve(root, 'lib/shop/matches-porsche.ts'));
+  const cards = ['spider', '12cilindri'].map(version => listing(version, 'CAPRISTO', 'ferrari',
+    '12cilindri', ['category_exhaust', 'fit_12cilindri_' + version]));
+  cards.push({ ...listing('used', 'LXP', 'ferrari', '12cilindri'), tags: ['condition_used', 'category_exhaust'],
+    title: 'Ferrari 12Cilindri exhaust - Used' });
+  const { parts, models, applications } = categoryCatalogue(cards, 'exhausts');
+  const { products, fitments } = allProductsFitments(parts(''), models, applications);
+  assert.equal(products.length, 3);
+  assert.deepEqual(products.find(item => item.handle === 'used').fittedModels, []);
+  const selection = categoryVehicle('ferrari', '12cilindri', ['coupe']);
+  const filters = { ...selection, body_style: [], version: scopedVersions(selection.generation, selection.version) };
+  const filtered = products.filter(p => matchesFitment(fitments, p.handle, filters, p.fittedModels));
+  assert.deepEqual(filtered.map(p => p.handle), ['12cilindri']);
+});
+
 test('one multi-make listing keeps the BMW and Alpina applications separate', () => {
   const item = listing('shared', 'CAPRISTO', 'alpina', 'b3', ['make_bmw', 'model_m3', 'fit_b3_g20_b3', 'fit_g80_m3']);
   const models = buildVehicleChoices([item]);
